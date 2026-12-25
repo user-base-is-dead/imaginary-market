@@ -1,0 +1,408 @@
+.paywallet {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+.paywallet__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.paywallet__top > div {
+  min-width: 0;
+}
+.paywallet h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-16);
+  font-weight: 650;
+}
+.paywallet__addr {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.paywallet a:not(.adm-btn),
+.paylist a:not(.adm-btn) {
+  width: fit-content;
+  color: var(--ember-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+}
+.paywallet a:not(.adm-btn):hover,
+.paylist a:not(.adm-btn):hover {
+  text-decoration-color: currentColor;
+}
+.paywallet__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.paywallet__facts > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+}
+.paywallet__facts small,
+.pay1 small,
+.payfee small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.paywallet__facts b {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.paywallet__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paywallet__top .paywallet__tools {
+  flex: none;
+}
+.paywallet__offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--ember-50);
+}
+.paywallet__offer p {
+  max-width: 640px;
+  margin-top: 3px;
+  color: var(--ink-2);
+}
+.paywallet__offer b {
+  font-weight: 650;
+}
+.paywallet__offer .adm-btn {
+  flex: none;
+}
+.paywallet__pick {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.paywallet__pick legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.paywallet__pick label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.paywallet__pick input {
+  flex: none;
+  margin-top: 3px;
+  accent-color: var(--ember-600);
+}
+.paywallet__pick b,
+.paywallet__pick small {
+  display: block;
+}
+.paywallet__form small button {
+  color: var(--ember-700);
+  font-weight: 600;
+}
+.paywallet__form .copyrow {
+  width: 100%;
+}
+.paywallet__form {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 560px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.paywallet__form .adm-field {
+  width: 100%;
+}
+.adm .paywallet__form small {
+  color: var(--ink-3);
+}
+
+.paynote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: var(--fs-14);
+}
+.paynote > svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.paynote > span {
+  flex: 1 1 240px;
+}
+.paynote--warn {
+  background: var(--ember-50);
+}
+.paynote--warn > svg {
+  color: var(--ember-700);
+}
+
+
+.paylist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pay1 {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.pay1 + .pay1 {
+  border-top: 1px solid var(--line);
+}
+.pay1__main {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 20px;
+}
+.pay1__amount,
+.pay1__who {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.pay1__amount b {
+  font-size: 18px;
+  font-weight: 610;
+  font-variant-numeric: tabular-nums;
+}
+.pay1__who b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pay1__side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pay1__send {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-3);
+}
+.pay1__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.payfee {
+  display: grid;
+  gap: 3px;
+  max-width: 640px;
+}
+.payfee dl {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  margin: 0 0 6px;
+}
+.payfee dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.payfee dt {
+  color: var(--ink-2);
+}
+.payfee dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.payfee dl > div:last-child {
+  padding-top: 6px;
+  border-top: 1px solid var(--line-2);
+}
+.payfee dl > div:last-child * {
+  color: var(--ink-1);
+  font-weight: 650;
+}
+.payfee b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.pay1 .payfee__bad {
+  color: var(--red-500);
+  font-weight: 600;
+}
+.pay1__phone {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.pay1__qr {
+  display: grid;
+  gap: 8px;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  text-align: center;
+}
+.pay1__steps {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.pay1__steps > .copyrow,
+.pay1__steps details,
+.pay1__steps .adm-field {
+  width: 100%;
+}
+.pay1__steps summary {
+  width: fit-content;
+  color: var(--ember-700);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pay1__steps form {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 12px;
+}
+/* the link only opens something on a phone */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .pay1 .pay1__app {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .paywallet,
+  .pay1 {
+    padding: 16px;
+  }
+  .paywallet__top,
+  .paywallet__offer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .paywallet__facts,
+  .pay1__phone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pay1__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pay1__side {
+    justify-content: space-between;
+  }
+  .pay1__do .adm-btn,
+  .pay1__side .adm-btn,
+  .pay1__steps > .adm-btn {
+    height: 44px;
+  }
+  .pay1__do .adm-btn,
+  .pay1__steps > .adm-btn {
+    width: 100%;
+  }
+  .pay1__qr {
+    order: 2;
+    width: 240px;
+    justify-self: center;
+  }
+}
+
+/* ---------- Money and profit ---------- */
+.paybook {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 20px 0;
+}
+.paybook > div {
+  padding: 0 20px;
+}
+.paybook > div + div {
+  border-left: 1px solid var(--line);
+}
+.paybook h2 {
+  margin-bottom: 8px;
+  font-size: var(--fs-16);
+  font-weight: 650;
+}
+.paybook dl {
+  margin: 0;
+}
+.paybook dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+}
+.paybook dt {
+  color: var(--ink-2);
+}
+.paybook dt small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+.paybook dd {
+  flex: none;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.paybook .paybook__total {
+  margin: 5px 0;
+  padding: 11px 0;
+  border-block: 1px solid var(--line);
+}
+.paybook__total dt {
+  color: var(--ink-1);
+  font-weight: 650;
+}
+.paybook__total dd {
+  font-size: 19px;
+  font-weight: 650;
+}
+.paybook p {
+  margin-top: 8px;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 980px) {
+  .paybook {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .paybook > div + div {
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

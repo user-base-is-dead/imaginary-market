@@ -1,0 +1,683 @@
+/* Only the Latin subset is needed for the UI, plus the two currency signs below. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* ₹ and ₮ from the same family, so they stand as tall as the digits beside them */
+@font-face {
+  font-family: 'Inter Variable';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+20AE,U+20B9;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* native bits (scrollbars, autofill, pickers) stay light even when the OS is dark */
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* no grey flash on tap in mobile browsers; every control has its own pressed state */
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: var(--line-strong) transparent;
+  scroll-padding-block-start: calc(var(--header-h) + 12px);
+  /* short pages keep the scrollbar's space, so nothing shifts sideways between pages */
+  scrollbar-gutter: stable;
+}
+
+.scroll-indicator {
+  display: none;
+}
+
+@media (forced-colors: none) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-indicator {
+    display: block;
+    position: fixed;
+    z-index: 100;
+    top: 6px;
+    right: 4px;
+    width: 3px;
+    border-radius: 3px;
+    background: #88837a;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+  .scroll-indicator.is-scrolling {
+    opacity: 0.45;
+    transition-duration: 60ms;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-14);
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Chats and Wallet (.capp) bring their own look: the resets below leave them alone. */
+img:where(:not(.capp *)),
+svg:where(:not(.capp *)) {
+  display: block;
+  max-width: 100%;
+}
+
+:is(button, input, select, textarea):where(:not(.capp *)) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button:where(:not(.capp *)) {
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+input,
+textarea {
+  caret-color: var(--ember-500);
+}
+
+/* Browser autofill paints inputs pale blue or yellow. Keep each field's own background and ink. */
+input:where(:not(.capp *)):-webkit-autofill,
+input:where(:not(.capp *)):-webkit-autofill:hover,
+input:where(:not(.capp *)):-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink-1);
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+}
+
+a:where(:not(.capp *)) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:is(h1, h2, h3, h4, p, dl, dd, figure, blockquote):where(:not(.capp *)) {
+  margin: 0;
+}
+
+:is(ul, ol):where(:not(.capp *)) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--ember-100);
+  color: var(--ink-1);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.hdr, .topstrip, .carousel--dark, .rail--dark, .ftr {
+  --focus: #ffb389;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}
+
+#main {
+  min-height: 60vh;
+}
+
+/* ---------- Utilities ---------- */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.display {
+  font-family: var(--font-display);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.eyebrow {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  --h: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--h);
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  font-weight: 600;
+  font-size: var(--fs-14);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.btn--sm {
+  --h: 36px;
+  padding: 0 14px;
+  font-size: var(--fs-13);
+  border-radius: var(--r-sm);
+}
+.btn--lg {
+  --h: 48px;
+  padding: 0 20px;
+  font-size: var(--fs-15);
+}
+.btn--primary {
+  background: var(--ember-600);
+  color: #fff;
+}
+.btn--primary:hover {
+  background: var(--ember-700);
+}
+.btn--ink {
+  background: var(--ink-1);
+  color: #fff;
+}
+.btn--ink:hover {
+  background: #34302a;
+}
+.btn--ghost {
+  background: var(--surface);
+  color: var(--ink-1);
+  border: 1px solid var(--line-2);
+}
+.btn--ghost:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.btn--soft {
+  background: var(--ember-50);
+  color: var(--ember-700);
+}
+.btn--soft:hover {
+  background: var(--ember-100);
+}
+.btn--block {
+  width: 100%;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn--danger {
+  background: var(--surface);
+  color: var(--red-500);
+  border: 1px solid color-mix(in srgb, var(--red-500) 35%, transparent);
+}
+.btn--danger:hover {
+  background: #fff4f2;
+}
+
+/* ---------- Forms ---------- */
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.field > span {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.field > small {
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  transition:
+    border-color var(--dur-1),
+    box-shadow var(--dur-1);
+}
+.field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px #f3eee4;
+}
+.form-error {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: #fff4f2;
+  color: var(--red-500);
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+
+/* ---------- Simple pages (account, selling, admin) ---------- */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  padding-block: 24px 8px;
+}
+.page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.page__head h1 {
+  font-size: var(--fs-28);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.page__head p {
+  margin-top: 4px;
+  color: var(--ink-3);
+}
+.page__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line-2);
+  gap: clamp(12px, 2vw, 28px);
+  flex-wrap: wrap;
+}
+.page__tabs a {
+  height: 42px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 3px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.page__tabs a:hover {
+  color: var(--ember-700);
+}
+.page__tabs a.active {
+  border-color: var(--ember-500);
+  color: var(--ink-1);
+}
+.page-empty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 28px;
+}
+.page-empty h2 {
+  font-size: var(--fs-20);
+  font-weight: 650;
+}
+.page-empty p {
+  color: var(--ink-2);
+  max-width: 560px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-13);
+}
+.table th,
+.table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.table th {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+.table tr:last-child td {
+  border-bottom: 0;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-11);
+  font-weight: 650;
+  white-space: nowrap;
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+.status--good {
+  background: var(--green-50);
+  color: var(--green-600);
+}
+.status--wait {
+  background: #fff6e0;
+  color: var(--amber-500);
+}
+.status--bad {
+  background: #fff4f2;
+  color: var(--red-500);
+}
+
+/* ---------- Chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink-2);
+  transition:
+    border-color var(--dur-1),
+    background var(--dur-1),
+    color var(--dur-1);
+}
+.chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-1);
+}
+.chip[aria-pressed='true'],
+.chip.is-active {
+  background: var(--ink-1);
+  border-color: var(--ink-1);
+  color: #fff;
+}
+
+/* Rating chip — green / amber / red by score */
+.rating {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 6px 0 7px;
+  border-radius: 5px;
+  background: var(--green-500);
+  color: #fff;
+  font-size: var(--fs-12);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.rating svg {
+  width: 10px;
+  height: 10px;
+}
+.rating--mid {
+  background: var(--amber-500);
+}
+.rating--low {
+  background: var(--red-500);
+}
+
+/* ---------- Skeleton ---------- */
+.skel {
+  background: linear-gradient(90deg, var(--surface-3) 0%, var(--bg-deep) 40%, var(--surface-3) 80%);
+  background-size: 300% 100%;
+  animation: skel 1.4s var(--ease-in-out) infinite;
+  border-radius: var(--r-sm);
+}
+@keyframes skel {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep hover feedback local to controls without animating layout or live data. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(.page__tabs a, .suggest [role="option"], .qty button, .line__title,
+    .line__link, .svariants__x, .svariants__row input, .lcats a, .lbar__sort button,
+    .lchip, .pager__num, .pager__step, .crumbs a, .price__go, .sel-opt) {
+    transition: color 160ms ease, background-color 160ms ease,
+      border-color 160ms ease, box-shadow 180ms var(--ease-out);
+  }
+  .hdr__action:active, .search__go:active {
+    scale: .97;
+  }
+  .rate-controls, .form-error {
+    animation: surface-in 200ms var(--ease-out);
+  }
+}
+@keyframes surface-in {
+  from { opacity: 0; }
+}
+@media (max-width: 760px) {
+  .field input:not([type="checkbox"], [type="radio"], .otp-input),
+  .field select, .field textarea { font-size: 16px; }
+}
+
+/* ---------- Native controls, styled to match (shop and admin) ----------
+ * Most dropdowns use <Select>; this covers any native one that remains, plus
+ * checkboxes, radios, date/time pickers and number spinners, so nothing shows
+ * the operating system's grey box look. */
+:root {
+  accent-color: var(--ink-1);
+  color-scheme: light;
+}
+select:not([multiple]):not([size]):where(:not(.capp *)) {
+  appearance: none;
+  min-height: 38px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b655c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+  transition: border-color 140ms, box-shadow 140ms;
+}
+select:hover {
+  border-color: var(--ink-4);
+}
+select:focus-visible {
+  outline: none;
+  border-color: var(--ink-1);
+  box-shadow: 0 0 0 3px rgb(31 29 26 / 0.1);
+}
+input[type='checkbox']:where(:not(.capp *)),
+input[type='radio']:where(:not(.capp *)) {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+:is(input[type='date'], input[type='time'], input[type='datetime-local'], input[type='month']):where(:not(.capp *)) {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator,
+input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  opacity: 0.4;
+}
+
+/* ---------- Online dot: green and blinking while someone is there ---------- */
+.live-dot {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #a9a49b;
+}
+.live-dot.is-on {
+  background: #2fb765;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot.is-on {
+    animation: live-blink 2.4s var(--ease-in-out) infinite;
+  }
+}
+@keyframes live-blink {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+/* ---------- Motion: short, one direction, never moving the layout ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .bmode__how[open] > ul,
+  .oescrow__form,
+  .creq-form {
+    animation: rise-in var(--dur-2) var(--ease-out);
+  }
+  .btn--primary:active,
+  .btn--ink:active {
+    transform: scale(0.98);
+  }
+  /* Rows further down a page ease in as they are scrolled to, without any script. */
+  @supports (animation-timeline: view()) {
+    .rail,
+    .reco,
+    .budget,
+    .block {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

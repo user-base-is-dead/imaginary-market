@@ -1,0 +1,198 @@
+.bmode {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+.bmode legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 650;
+  font-size: var(--fs-14);
+}
+.bmode__opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.bmode__opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 4px 12px;
+  padding: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    background var(--dur-2) var(--ease-out);
+}
+.bmode__opt:hover {
+  border-color: var(--line-strong);
+}
+.bmode__opt input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.bmode__opt:has(:checked) {
+  border-color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px var(--ink-1);
+  background: var(--surface-2);
+}
+.bmode__opt:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.bmode__icon {
+  grid-row: 1 / -1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--green-50);
+  color: var(--green-600);
+}
+.bmode__opt--direct .bmode__icon {
+  background: #fbf0dc;
+  color: #8a5a08;
+}
+.bmode__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.bmode__name b {
+  font-size: var(--fs-15);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.bmode__name em {
+  font-style: normal;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--green-600);
+}
+.bmode__opt--direct .bmode__name em {
+  color: #8a5a08;
+}
+.bmode__text {
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+  line-height: 1.45;
+}
+.bmode__cost {
+  margin-top: 4px;
+  font-size: var(--fs-13);
+  color: var(--ink-3);
+}
+.bmode__cost b {
+  color: var(--ink-1);
+  font-size: var(--fs-14);
+}
+.bmode__how {
+  margin-top: 8px;
+}
+.bmode__how summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.bmode__how summary::-webkit-details-marker {
+  display: none;
+}
+.bmode__how summary svg {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.bmode__how[open] summary svg {
+  transform: rotate(180deg);
+}
+.bmode__how ul {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0 4px 18px;
+  list-style: disc;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+.bmode__how li::marker {
+  color: var(--ink-4);
+}
+@media (max-width: 520px) {
+  .bmode__opts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Which mode an order used ---------- */
+.mode-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: var(--green-50);
+  color: var(--green-600);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mode-tag--direct {
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+
+/* ---------- Where the held money is ---------- */
+.escrow-note {
+  display: flex;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+.escrow-note > svg {
+  flex: none;
+}
+.escrow-note > div {
+  min-width: 0;
+}
+.escrow-note > div > b {
+  color: var(--ink-1);
+  font-size: var(--fs-14);
+}
+.escrow-note--released {
+  background: var(--green-50);
+}
+.escrow-note--released > svg {
+  color: var(--green-600);
+}
+.escrow-note--disputed {
+  background: #fbf0dc;
+}
+.escrow-note--disputed > svg {
+  color: #8a5a08;
+}
+.escrow-note__quote {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}

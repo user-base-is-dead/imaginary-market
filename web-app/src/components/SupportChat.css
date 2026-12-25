@@ -1,0 +1,656 @@
+.schat,
+.support-trigger {
+  --support-accent: var(--ember-600);
+  --tab: clamp(30px, 3.5vw, 40px);
+  --edge: calc(var(--tab) + 12px);
+  --bottom: max(24px, env(safe-area-inset-bottom));
+  position: fixed;
+  right: var(--edge);
+  z-index: 58;
+}
+/* The launcher: a slim terracotta tab on the right edge. It is as wide as the page's own
+ * margin (--gutter), so it never lies on top of anything. On phones it is a round button.
+ * It sits in ONE fixed spot on every page.
+ * Never move it per page; a page with its own bottom bar makes room for it instead. */
+.support-trigger {
+  right: 0;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  bottom: var(--bottom);
+  padding: 14px 0;
+  width: var(--tab);
+  border-radius: 12px 0 0 12px;
+  background: var(--ember-600);
+  color: #fff;
+  box-shadow: 0 4px 14px rgb(35 25 15 / 0.2);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    box-shadow 180ms,
+    background 160ms;
+}
+.support-trigger:hover {
+  background: var(--ember-700);
+}
+/* read from bottom to top, like the spine of a book */
+.support-trigger span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.support-trigger span:lang(zh) {
+  transform: none;
+}
+.support-trigger b {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  padding: 1px 6px;
+  min-width: 21px;
+  background: var(--ink-1);
+  color: white;
+  border-radius: 99px;
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.schat {
+  bottom: var(--bottom);
+  display: flex;
+  flex-direction: column;
+  width: min(398px, calc(100vw - 2 * var(--edge)));
+  /* 122px so it stops under the header and category bar */
+  height: min(644px, calc(100dvh - 122px - var(--bottom)));
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow:
+    0 24px 60px rgb(35 25 15/0.17),
+    0 2px 9px rgb(35 25 15/0.08);
+  overflow: hidden;
+  outline: none;
+}
+.schat[hidden] {
+  display: none;
+}
+.schat__head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px 15px 15px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.schat__head > svg {
+  color: var(--support-accent);
+}
+.schat__head > div {
+  flex: 1 1 auto;
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+}
+.schat__head strong {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.schat__head > button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--ink-2);
+}
+.schat__head > button:hover {
+  background: var(--surface-3);
+}
+.schat__subject {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.schat__request {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.schat__fields {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.schat__fields h3,
+.schat__fields p,
+.schat__notice p {
+  margin: 0;
+}
+.schat__fields h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.schat__fields p,
+.schat__notice p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+.schat__fields label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 13px;
+}
+.schat__fields input,
+.schat__fields textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 400;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  min-height: 42px;
+  padding: 9px 12px;
+  resize: none;
+  background: var(--surface);
+}
+.schat__actions {
+  display: flex;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+.schat__actions .btn {
+  flex: 1;
+}
+.schat__actions .btn--primary {
+  flex: 2;
+}
+.schat__notice {
+  margin: auto 0 0;
+  text-align: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding: 14px;
+}
+.schat__reason {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.schat__reason p {
+  margin: 4px 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.schat__reason time {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.schat__closed {
+  padding: 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.schat__expiry {
+  padding: 7px 10px;
+  color: var(--ink-3);
+  text-align: center;
+  font-size: 12px;
+  background: var(--surface-2);
+}
+.schat__error {
+  color: var(--red-500);
+  font-size: 13px;
+  padding: 10px 16px;
+}
+.schat__error button {
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  /* high enough to clear the buy bar, the offer bar and the chat box on every phone page */
+  .schat,
+  .support-trigger {
+    --edge: 12px;
+    --bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .schat {
+    bottom: calc(var(--bottom) + 60px);
+    height: min(644px, calc(100dvh - 182px - var(--bottom)));
+  }
+  .support-trigger {
+    right: var(--edge);
+    padding: 0;
+    width: 50px;
+    height: 50px;
+    border-radius: 25px;
+    box-shadow: 0 8px 22px rgb(35 25 15 / 0.28);
+  }
+  .support-trigger b {
+    top: -6px;
+    right: -4px;
+    left: auto;
+  }
+  .support-trigger span {
+    display: none;
+  }
+  .schat__fields input,
+  .schat__fields textarea {
+    font-size: 16px;
+  }
+}
+/* The Android app shows Support over its own Chats and Wallet: nothing else of the page is there then. */
+.support-over,
+.support-over body {
+  background: transparent;
+}
+.support-over #root > :not(.schat, .support-trigger),
+.support-over #root > :not(.schat, .support-trigger) * {
+  visibility: hidden !important;
+  transition: none !important;
+}
+/* Small screens: the chat ends above the button (or beside it, on a phone held sideways), so the same button closes it. */
+@media (max-width: 560px) {
+  .schat {
+    height: min(644px, calc(100dvh - 72px - var(--bottom)));
+    z-index: 60;
+  }
+}
+@media (max-height: 530px) {
+  .schat {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    height: calc(100dvh - 20px - env(safe-area-inset-bottom));
+    z-index: 60;
+  }
+}
+@media (max-height: 530px) and (max-width: 760px) {
+  .schat {
+    right: calc(var(--edge) + 60px);
+    width: min(398px, calc(100vw - 2 * var(--edge) - 60px));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .schat:not([hidden]) {
+    transform-origin: bottom right;
+    animation: schat-in var(--dur-2) var(--ease-out);
+  }
+  @keyframes schat-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+    }
+  }
+}
+
+/* ---------- Chat list ---------- */
+.schat__glyph {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--ink-1);
+  color: #fff;
+}
+.schat__head small {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.schat__head--thread {
+  padding-left: 10px;
+}
+.schat__head--thread strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.schat__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.schat__tabs button {
+  position: relative;
+  padding: 8px 12px 10px;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.schat__tabs button span {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  font-size: 11.5px;
+}
+.schat__tabs button.is-on {
+  color: var(--ink-1);
+}
+.schat__tabs button.is-on::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink-1);
+}
+.schat__new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  margin: 12px 12px 0;
+  min-height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  color: var(--ink-1);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 140ms, border-color 140ms;
+}
+.schat__new:hover {
+  border-color: var(--ink-3);
+  background: var(--surface-2);
+}
+.schat__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.schat__row {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 11px 10px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background 120ms;
+}
+.schat__row:hover {
+  background: var(--surface-3);
+}
+.schat__row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.schat__row-top b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.schat__row-top time {
+  flex: none;
+  color: var(--ink-4);
+  font-size: 12px;
+}
+.schat__row-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.schat__row-last {
+  flex: 1;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.schat__row.is-unread .schat__row-last {
+  color: var(--ink-1);
+  font-weight: 550;
+}
+.schat__row-sub i {
+  flex: none;
+  min-width: 19px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--ember-500);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+}
+.schat__chip {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.schat__chip--pending {
+  background: #fbf0dc;
+  color: var(--amber-500);
+}
+.schat__chip--open {
+  background: var(--green-50);
+  color: var(--green-600);
+}
+.schat__chip--closed {
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+.schat__empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 28px;
+  text-align: center;
+}
+.schat__empty-icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 4px;
+  border-radius: 18px;
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.schat__empty h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+.schat__empty p {
+  margin: 0 0 8px;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.schat__new-big {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 22px;
+  min-height: 44px;
+  border-radius: var(--r-md);
+  background: var(--ember-600);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 160ms;
+}
+.schat__new-big:hover {
+  background: var(--ember-700);
+}
+.schat__link {
+  color: var(--ink-1);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Header in charcoal, so the panel reads as its own place ---------- */
+.schat {
+  border: 0;
+  border-radius: 20px;
+}
+.schat__head {
+  border: 0;
+  background: var(--ink-1);
+  color: #fff;
+}
+.schat__head > button {
+  color: #d9d3c8;
+}
+.schat__head > button:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.schat__head .schat__glyph {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.schat__head small,
+.schat__head .st-id {
+  color: #c9c3b8;
+}
+.schat__head .st-id:hover {
+  color: #fff;
+}
+.schat__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+}
+.schat__state span::before {
+  content: '·';
+  margin-right: 7px;
+}
+.support-trigger .live-dot {
+  /* lighter than on paper, to read clearly on the terracotta */
+  background: #7bed9f;
+}
+.schat__away {
+  display: flex;
+  gap: 11px;
+  margin: 14px 16px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbf0dc;
+  color: #5f4309;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.schat__away > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.schat__away p {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.schat__fields .schat__away,
+.st-log .schat__away {
+  margin: 0;
+}
+.schat .st-log {
+  background: #f6efe7;
+}
+.schat .st-line p {
+  border: 0;
+  border-radius: 5px 16px 16px 16px;
+  box-shadow: 0 1px 2px rgb(60 40 20 / 0.09);
+}
+.schat .st-line--sent p {
+  border-radius: 16px 5px 16px 16px;
+}
+.schat .st-compose textarea {
+  padding-inline: 16px;
+  border-radius: 21px;
+}
+.schat .st-compose button[type='submit'] {
+  width: 42px;
+  padding: 0;
+  border-radius: 50%;
+}
+@media (max-width: 760px) {
+  .support-trigger .live-dot {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 8px;
+    height: 8px;
+  }
+}
+
+/* ---------- Over dark Chats and Wallet the panel is dark too ---------- */
+:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat {
+  --surface: #282725;
+  --surface-2: #32312e;
+  --surface-3: #3a3936;
+  --line: rgb(255 255 255 / 0.12);
+  --line-2: rgb(255 255 255 / 0.2);
+  --ink-1: #f7f6f3;
+  --ink-2: #c9c6bf;
+  --ink-3: #aba79f;
+  --ink-4: #8d8a83;
+  --green-50: rgb(93 190 133 / 0.16);
+  --green-600: #7fd3a2;
+  --amber-500: #e9bf6b;
+  --red-500: #f0907f;
+  color: var(--ink-1);
+  color-scheme: dark;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+}
+:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat__head {
+  background: #3a3936;
+}
+:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) :is(.schat__away, .schat__chip--pending) {
+  background: rgb(233 191 107 / 0.14);
+}
+:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat__away {
+  color: #ecd3a0;
+}
+:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat .st-log {
+  background: #1e1d1b;
+}
+:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat .st-compose textarea {
+  background: var(--surface-2);
+}

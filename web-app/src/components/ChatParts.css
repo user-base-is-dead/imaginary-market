@@ -1,0 +1,240 @@
+/* A username inside a message: the same colour as the words around it, so it reads on every bubble. */
+.tagged.tagged {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 650;
+  margin: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.tagged.tagged:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Photos in messages ---------- */
+.cpic {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-3);
+}
+.cpic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+button.cpic {
+  cursor: zoom-in;
+}
+.cpic-gone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 9px 13px;
+  border: 1px dashed var(--line-2);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-3);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.cpic-gone svg {
+  flex: none;
+}
+.bigpic {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-1);
+}
+.bigpic::backdrop {
+  background: rgb(31 29 26 / 0.7);
+}
+.bigpic img {
+  display: block;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 84px);
+  margin: 0 auto;
+}
+.bigpic footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 12px 8px 16px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.bigpic footer span {
+  margin-right: auto;
+}
+.bigpic footer button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bigpic footer button:hover {
+  background: var(--surface-3);
+}
+
+/* ---------- The writing box ---------- */
+.cbox {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.cbox__add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--ink-3);
+}
+.cbox__add + .cbox__add {
+  margin-left: -8px;
+}
+.cbox__add:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.cbox__add:disabled {
+  opacity: 0.45;
+}
+.cdraft {
+  display: flex;
+  align-items: center;
+  flex: 1 0 100%;
+  gap: 12px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.cdraft img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.cdraft span {
+  flex: 1;
+  min-width: 0;
+}
+.cdraft button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: var(--ink-3);
+}
+.cdraft button:hover {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.cdraft__error {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--red-500);
+  font-size: 13px;
+}
+.cnames {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: max(100%, 230px);
+  max-width: min(360px, calc(100vw - 96px));
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(35 25 15 / 0.16);
+}
+
+/* on phones it starts at the left edge and ends before the Support button */
+@media (max-width: 760px) {
+  .cnames {
+    left: -80px;
+    width: min(320px, calc(100vw - 100px));
+    max-width: none;
+  }
+}
+.cnames button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--ink-1);
+  font-size: 14px;
+  text-align: left;
+}
+.cnames button.is-on {
+  background: var(--surface-3);
+}
+.cnames b {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.cnames small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cnames__face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-4);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 650;
+}
+.cnames__face.is-store {
+  border-radius: 9px;
+}
+.cnames__hint {
+  padding: 9px 10px;
+  color: var(--ink-3);
+  font-size: 13px;
+}

@@ -1,0 +1,18 @@
+{
+    "custom_config": {
+        "node_id": 1,
+        "fcm_key_file": "",
+        "wallet_network": "mainnet",
+        "wallet_gasless": true,
+        "wallet_local_only": true
+    },
+    "app": {
+        "number_of_threads": 0,
+        "upload_path": "build/uploads",
+        "client_max_body_size": "6M",
+        "enable_server_header": false,
+        "log": {
+            "log_level": "INFO"
+        }
+    }
+}

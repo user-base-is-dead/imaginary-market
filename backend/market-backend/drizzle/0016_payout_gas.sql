@@ -1,0 +1,1 @@
+ALTER TABLE "payouts" ADD COLUMN "gas" bigint DEFAULT 0 NOT NULL;

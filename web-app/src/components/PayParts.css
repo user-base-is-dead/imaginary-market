@@ -1,0 +1,53 @@
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: #fff;
+}
+.qr path {
+  fill: #1f1d1a;
+}
+.copyrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px 11px 14px;
+  border-radius: 10px;
+  background: var(--surface-3);
+}
+.copyrow > div {
+  min-width: 0;
+}
+.copyrow small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.copyrow b {
+  display: block;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.copyrow--strong b {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.copyrow button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ember-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+.copyrow button:hover {
+  background: var(--surface-4);
+}

@@ -1,0 +1,236 @@
+/* ---------- Sign in / sign up ---------- */
+.auth {
+  display: grid;
+  place-items: center;
+  padding-block: 48px;
+}
+.auth__card {
+  display: grid;
+  gap: 18px;
+  width: min(440px, 100%);
+  padding: clamp(20px, 5vw, 36px);
+  box-shadow: var(--shadow-1);
+}
+.auth__card h1 {
+  font-size: var(--fs-24);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.auth__password label {
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.auth__password input, .auth__password button {
+  grid-area: 2 / 1;
+}
+.auth__password input { padding-right: 74px; }
+.auth__password button {
+  justify-self: end;
+  padding-inline: 14px;
+  color: var(--ink-2);
+  font-size: var(--fs-13);
+  font-weight: 550;
+}
+.auth__password button:hover { color: var(--ember-700); }
+.auth__switch {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: var(--fs-13);
+  color: var(--ink-3);
+}
+.auth__switch a,
+.auth__switch .linkbtn {
+  font-weight: 600;
+  color: var(--ember-700);
+}
+.auth__lead {
+  font-size: var(--fs-14);
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+.linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.linkbtn:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+.otp-input {
+  font-size: var(--fs-24);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+/* ---------- Orders ---------- */
+.orders {
+  display: grid;
+  gap: 12px;
+}
+.ocard {
+  padding: 16px 18px;
+}
+.ocard__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-13);
+  color: var(--ink-3);
+}
+.ocard__head b {
+  color: var(--ink-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+}
+.ocard__head .ocard__total {
+  margin-left: auto;
+  color: var(--ink-1);
+  font-weight: 650;
+}
+.oitem {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.oitem:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.oitem__thumb {
+  display: block;
+  aspect-ratio: 5 / 4;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--tint) 12%, #f3f1ec);
+}
+.oitem__title {
+  font-weight: 600;
+}
+.oitem__meta {
+  margin-top: 2px;
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+}
+.oitem__price {
+  font-weight: 650;
+  text-align: right;
+}
+.delivery {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--green-50);
+  border: 1px solid color-mix(in srgb, var(--green-500) 25%, transparent);
+}
+.delivery .eyebrow {
+  color: var(--green-600);
+}
+.delivery pre {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: all;
+}
+.pay {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+}
+.pay__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pay__note {
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+}
+.ochat {
+  margin-top: 10px;
+}
+
+/* ---------- Fees and escrow on an order ---------- */
+.ocard__sums {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 360px);
+  margin: 0 0 0 auto;
+  padding: 14px 0 0;
+  color: var(--ink-3);
+}
+.ocard__sums div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.ocard__sums .is-total {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-1);
+  font-weight: 650;
+}
+.ocard__pay {
+  margin-top: 14px;
+}
+.ocard__check {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.oescrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.oescrow__form {
+  margin-top: 14px;
+}
+.oitem .escrow-note {
+  margin-top: 12px;
+}
+/* On phones the code, notes and buttons use the card's full width, under the picture. */
+@media (max-width: 520px) {
+  .oitem {
+    gap: 2px 14px;
+  }
+  .oitem > div {
+    display: contents;
+  }
+  .oitem > div > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .oitem__thumb {
+    grid-row: 1 / span 3;
+  }
+  .oitem > div > .oitem__title {
+    grid-area: 1 / 2;
+  }
+  .oitem > div > .oitem__meta {
+    grid-column: 2 / -1;
+  }
+  .oitem > div > .status {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .oitem__price {
+    grid-area: 1 / 3;
+  }
+}

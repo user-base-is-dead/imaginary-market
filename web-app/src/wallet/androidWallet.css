@@ -1,0 +1,65 @@
+.androidWallet { --support-foot: calc(158px + var(--app-bottom, 0px)); }
+.androidWallet #root { position: fixed; inset: 0; }
+.androidWallet body::before,
+.androidWallet body::after {
+    content: '';
+    position: fixed;
+    z-index: 4;
+    background: color-mix(in srgb, var(--canvas) 62%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    pointer-events: none;
+}
+.androidWallet body::after {
+    inset: 0 0 auto;
+    height: var(--app-top, 0px);
+}
+
+.androidWallet body::before {
+    inset: auto 0 0;
+    height: var(--app-nav, 0px);
+    background: color-mix(in srgb, #FFFFFF 62%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+.androidWallet[data-theme="dark"] body::before {
+    background: color-mix(in srgb, #282725 62%, transparent);
+}
+
+.androidWallet * { scrollbar-width: none !important; }
+.androidWallet *::-webkit-scrollbar { display: none !important; }
+
+@keyframes walletEnter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes walletPanel {
+    from { opacity: 0; transform: translateY(-6px) scale(.97); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .androidWallet :is(button, a, input, textarea, [role="button"]) {
+        transition: transform 130ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out !important;
+    }
+    .androidWallet :is(button, a, [role="button"]):active {
+        transform: scale(.96);
+    }
+    .androidWallet main > :first-child,
+    .androidWallet dialog[open],
+    .androidWallet [role="group"] + p {
+        animation: walletEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+    }
+    .androidWallet [aria-expanded="true"] + div {
+        transform-origin: top center;
+        animation: walletPanel 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .androidWallet[data-theme-animating] :is(body, main, section, header, nav, div, button, input, span, a) {
+        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+    }
+}

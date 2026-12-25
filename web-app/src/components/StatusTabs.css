@@ -1,0 +1,28 @@
+.ptabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.ptabs__pill {
+  height: 36px;
+}
+.ptabs__pill span {
+  font-weight: 700;
+}
+.ptabs__pill.is-empty:not([aria-pressed='true']) {
+  color: var(--ink-3);
+}
+.ptabs__pill.is-empty span {
+  font-weight: 500;
+  opacity: 0.6;
+}
+.ptabs__hint {
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+}
+@media (max-width: 760px) {
+  .ptabs__pill {
+    height: 44px;
+  }
+}

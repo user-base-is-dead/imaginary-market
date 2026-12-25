@@ -1,0 +1,62 @@
+.fold {
+  margin-top: 20px;
+}
+/* these pages already space their panels with a grid gap */
+.scenter__main > .fold,
+.sapply > .fold,
+.oeditor__main > .fold {
+  margin-top: 0;
+}
+.fold summary,
+.fold__body {
+  padding: 20px clamp(18px, 3vw, 28px);
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  /* follows the panel's corners, inside its 1px border */
+  border-radius: calc(var(--r-lg) - 1px);
+  cursor: pointer;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary:hover {
+  background: var(--surface-2);
+}
+.fold summary:focus-visible {
+  outline-offset: -2px;
+}
+.fold[open] summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.fold summary svg {
+  flex: none;
+}
+.fold__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.fold__text b {
+  font-size: var(--fs-16);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.fold__text small {
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+}
+.fold__chev {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.fold[open] .fold__chev {
+  transform: rotate(180deg);
+}
+.fold__body {
+  border-top: 1px solid var(--line);
+}

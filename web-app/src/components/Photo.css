@@ -1,0 +1,159 @@
+/* What stands where a picture should be. (Twice, so it beats the class the picture itself had.) */
+.nophoto.nophoto {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+.nophoto > span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 2px;
+  text-align: center;
+}
+.nophoto b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+@container (max-width: 110px) {
+  .nophoto svg {
+    display: none;
+  }
+  .nophoto b {
+    font-size: 10.5px;
+  }
+}
+@container (max-width: 38px) {
+  .nophoto svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  .nophoto b {
+    display: none;
+  }
+}
+
+/* Fills whatever avatar it is in: the avatar decides the size and the corners. */
+.face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* The wide picture on top of a profile or store. */
+.cover {
+  position: relative;
+  height: clamp(96px, 16vw, 190px);
+  background: var(--surface-4);
+}
+.cover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover > .photobtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* beside the button that changes it, the note moves to the free side */
+.cover:has(> .photobtn) .nophoto.nophoto {
+  place-items: start;
+}
+.cover:has(> .photobtn) .nophoto > span {
+  grid-auto-flow: column;
+  align-items: center;
+  height: 34px;
+  margin: 12px 14px;
+}
+.slide .nophoto.nophoto {
+  background: none;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.photobtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.photobtn:hover {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.photobtn--cam {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+/* a finger needs more room than the circle shows */
+.photobtn--cam::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.photodlg__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.photodlg__head button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -6px -8px -6px 0;
+  border-radius: 8px;
+  color: var(--ink-3);
+}
+.photodlg__head button:hover {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.photodlg__photo {
+  justify-self: center;
+  width: 176px;
+  aspect-ratio: 1;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.photodlg__photo.is-wide {
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  border-radius: 12px;
+}
+.photodlg__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ask__cancel.photodlg__remove {
+  color: var(--red-600, #9a3412);
+}

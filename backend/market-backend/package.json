@@ -1,0 +1,42 @@
+{
+  "name": "imaginary-market-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../.env --import tsx src/index.ts",
+    "start": "node --env-file-if-exists=../.env --import tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "backup": "node --env-file-if-exists=../.env --import tsx src/scripts/backup.ts backup",
+    "restore": "node --env-file-if-exists=../.env --import tsx src/scripts/backup.ts restore",
+    "banners": "node --env-file-if-exists=../.env --import tsx src/scripts/banners.ts",
+    "make-admin": "node --env-file-if-exists=../.env --import tsx src/scripts/make-admin.ts",
+    "app-release": "node --env-file-if-exists=../.env --import tsx src/scripts/app-release.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@hono/node-server": "^2.1.13",
+    "@ip-location-db/asn-mmdb": "^2.3.2026061719",
+    "@ip-location-db/dbip-city-mmdb": "^2.3.2026060513",
+    "@noble/hashes": "^2.5.1",
+    "@types/mailparser": "^3.9.0",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.3",
+    "imapflow": "^2.15.1",
+    "mailparser": "^3.15.6",
+    "maxmind": "^5.1.1",
+    "nodemailer": "^10.6.8",
+    "postgres": "^4.3.0",
+    "sharp": "^0.35.6",
+    "viem": "^2.58.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

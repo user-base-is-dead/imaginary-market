@@ -1,0 +1,186 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { adminApi } from '../api'
+import { useAdmin } from './AdminApp'
+
+/*
+ * Live mode. One light request every few seconds asks the server for a handful of
+ * counters. When any of them moves, `tick` goes up and every open page reloads its
+ * own data; the nav badges show what is new since you last opened each section.
+ */
+
+export type Counts = Record<string, number>
+
+const POLL_MS = 5000
+const STORAGE = 'adm-seen'
+
+/** Which section each badge belongs to, and which counter feeds it. */
+export const BADGES: Record<string, { counter: string; mode: 'new' | 'now'; plus?: string }> = {
+  '/admin/orders': { counter: 'orders', mode: 'new' },
+  // applications waiting for a decision, right now
+  '/admin/stores': { counter: 'store_applications', mode: 'now' },
+  // conversations with unread messages
+  '/admin/support': { counter: 'support_unread', mode: 'now' },
+  '/admin/users': { counter: 'users', mode: 'new' },
+  '/admin/listings': { counter: 'listings', mode: 'new' },
+  '/admin/reviews': { counter: 'reviews', mode: 'new' },
+  // problems still waiting for a decision
+  '/admin/escrow': { counter: 'escrow_disputes', mode: 'now' },
+  // messages from buyers and sellers you haven't read
+  '/admin/order-chats': { counter: 'order_chats', mode: 'now' },
+  // payouts to send, and payments that need a decision
+  '/admin/payments': { counter: 'payments_due', mode: 'now' },
+  // sellers asking for a new category
+  '/admin/categories': { counter: 'category_requests', mode: 'now' },
+  // Mail shows what is unread right now, not what arrived since the last visit.
+  '/admin/mail': { counter: 'mail_unread', mode: 'now' },
+}
+
+interface LiveCtx {
+  counts: Counts | null
+  /** goes up every time any counter changes */
+  tick: number
+  /** badge number per section path, 0 when there is nothing new */
+  badge: (path: string) => number
+  /** paths whose badge went up in the last few seconds, for the extra blink */
+  fresh: ReadonlySet<string>
+  /** call when a section is opened, so its badge clears */
+  markSeen: (path: string) => void
+  online: boolean
+}
+
+const Ctx = createContext<LiveCtx>({
+  counts: null,
+  tick: 0,
+  badge: () => 0,
+  fresh: new Set(),
+  markSeen: () => undefined,
+  online: true,
+})
+
+export const useLive = () => useContext(Ctx)
+
+/** Runs `reload` whenever the server reports a change (not on first render). */
+export function useLiveReload(reload: () => unknown, enabled = true) {
+  const { tick } = useLive()
+  const first = useRef(tick)
+  const latest = useRef(reload)
+  latest.current = reload
+  useEffect(() => {
+    if (!enabled || tick === first.current) return
+    first.current = tick
+    latest.current()
+  }, [tick, enabled])
+}
+
+const readSeen = (): Counts => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+export function LiveProvider({ children }: { children: ReactNode }) {
+  const { handle } = useAdmin()
+  const [counts, setCounts] = useState<Counts | null>(null)
+  const [tick, setTick] = useState(0)
+  const [seen, setSeen] = useState<Counts>({})
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
+  const [online, setOnline] = useState(true)
+  const last = useRef<Counts | null>(null)
+  const timers = useRef<number[]>([])
+
+  const poll = useCallback(async () => {
+    try {
+      const next = await adminApi.live()
+      setOnline(true)
+      const prev = last.current
+      last.current = next
+      setCounts(next)
+      if (!prev) {
+        // First answer: anything already there counts as seen, so badges only show what is new from now on.
+        const stored = readSeen()
+        const baseline: Counts = {}
+        for (const { counter, mode } of Object.values(BADGES))
+          if (mode === 'new') baseline[counter] = stored[counter] ?? next[counter]
+        setSeen(baseline)
+        return
+      }
+      if (JSON.stringify(prev) === JSON.stringify(next)) return
+      // A new support message updates its badge. It should not reload the catalog or charts.
+      if (Object.keys(next).some((key) => key !== 'support_last' && prev[key] !== next[key])) setTick((t) => t + 1)
+      const up = Object.entries(BADGES)
+        .filter(([, b]) => (next[b.counter] ?? 0) > (prev[b.counter] ?? 0) || (b.plus && (next[b.plus] ?? 0) > (prev[b.plus] ?? 0)))
+        .map(([path]) => path)
+      if (up.length) {
+        setFresh((old) => new Set([...old, ...up]))
+        const id = window.setTimeout(() => setFresh((old) => new Set([...old].filter((p) => !up.includes(p)))), 6000)
+        timers.current.push(id)
+      }
+    } catch (e) {
+      // A lapsed session sends you to sign in; any other failure just shows as offline.
+      handle(e)
+      setOnline(false)
+    }
+  }, [handle])
+
+  useEffect(() => {
+    void poll()
+    const every = window.setInterval(() => {
+      if (!document.hidden) void poll()
+    }, POLL_MS)
+    const wake = () => {
+      if (!document.hidden) void poll()
+    }
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('focus', wake)
+    window.addEventListener('online', wake)
+    return () => {
+      window.clearInterval(every)
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('focus', wake)
+      window.removeEventListener('online', wake)
+      timers.current.forEach(window.clearTimeout)
+    }
+  }, [poll])
+
+  const markSeen = useCallback((path: string) => {
+    const b = BADGES[path]
+    if (!b || b.mode !== 'new') return
+    const now = last.current?.[b.counter]
+    if (now === undefined) return
+    setSeen((old) => {
+      const next = { ...old, [b.counter]: now }
+      try {
+        localStorage.setItem(STORAGE, JSON.stringify({ ...readSeen(), [b.counter]: now }))
+      } catch {
+        /* storage is full or blocked: the badge just resets on reload */
+      }
+      return next
+    })
+    setFresh((old) => {
+      if (!old.has(path)) return old
+      const copy = new Set(old)
+      copy.delete(path)
+      return copy
+    })
+  }, [])
+
+  const value = useMemo<LiveCtx>(
+    () => ({
+      counts,
+      tick,
+      fresh,
+      online,
+      markSeen,
+      badge: (path) => {
+        const b = BADGES[path]
+        if (!b || !counts) return 0
+        const now = counts[b.counter] ?? 0
+        return (b.mode === 'now' ? now : Math.max(0, now - (seen[b.counter] ?? now))) + (b.plus ? (counts[b.plus] ?? 0) : 0)
+      },
+    }),
+    [counts, tick, fresh, online, markSeen, seen],
+  )
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}

@@ -1,0 +1,180 @@
+.ask {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--line, #ebe6de);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--ink-1, #1f1d1a);
+  box-shadow:
+    0 24px 64px rgb(35 25 15 / 0.22),
+    0 2px 8px rgb(35 25 15 / 0.08);
+}
+.ask::backdrop {
+  background: rgb(31 29 26 / 0.38);
+  backdrop-filter: blur(2px);
+}
+.ask__box {
+  display: grid;
+  gap: 8px;
+  padding: 22px 22px 18px;
+}
+.ask h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.ask p {
+  margin: 0;
+  color: var(--ink-3, #6b655c);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ask__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ask__actions button {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 140ms, border-color 140ms;
+}
+.ask__cancel {
+  border: 1px solid var(--line-2, #ddd6cb);
+  background: var(--surface, #fff);
+  color: var(--ink-1, #1f1d1a);
+}
+.ask__cancel:hover {
+  background: var(--surface-3, #f4f1ec);
+}
+.ask__ok {
+  background: var(--ink-1, #1f1d1a);
+  color: #fff;
+}
+.ask__ok:hover {
+  background: #34302a;
+}
+.ask__ok--danger {
+  background: var(--red-500, #c2410c);
+}
+.ask__ok--danger:hover {
+  background: var(--red-600, #9a3412);
+}
+.ask__actions button:focus-visible {
+  outline: 2px solid var(--ink-1, #1f1d1a);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask[open] {
+    animation: ask-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes ask-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+}
+
+/* ---------- Deleting for good: what goes, and proof that you mean it ---------- */
+.ask--delete {
+  width: min(480px, calc(100vw - 32px));
+}
+.ask--delete .ask__box {
+  gap: 16px;
+}
+.ask--delete ul {
+  display: grid;
+  gap: 7px;
+  padding: 14px 16px 14px 32px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  list-style: disc;
+}
+.ask--delete li::marker {
+  color: var(--ink-4);
+}
+.ask .form-error {
+  display: flex;
+  gap: 8px;
+  color: var(--red-500);
+}
+.ask .form-error svg {
+  flex: none;
+  margin-top: 3px;
+}
+.ask--delete .ask__actions {
+  margin-top: 2px;
+}
+.ask button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.danger-zone h3 {
+  margin: 0 0 4px;
+  font-size: var(--fs-16);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.danger-zone p {
+  color: var(--ink-3);
+  max-width: 62ch;
+}
+.danger-zone .btn {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .danger-zone {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ask--delete .ask__actions > button {
+    flex: 1;
+  }
+}
+
+/* three choices: one under the other, the usual one on top */
+.ask__actions--three {
+  flex-direction: column-reverse;
+}
+.ask__reason {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.ask__reason textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-2, #ddd6cb);
+  border-radius: 9px;
+  background: var(--surface, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 450;
+  resize: vertical;
+}
+.ask__reason textarea:focus {
+  outline: 2px solid var(--ember-600);
+  outline-offset: -1px;
+}
+.ask__ok:disabled {
+  opacity: 0.5;
+}

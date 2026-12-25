@@ -1,0 +1,7 @@
+set(FILE "trantor/trantor/net/inner/tlsprovider/OpenSSLProvider.cc")
+file(READ "${FILE}" SOURCE)
+string(REGEX REPLACE "([\n ])X509_NAME \\*subjectName = X509_get_subject_name" "\\1const X509_NAME *subjectName = X509_get_subject_name" FIXED "${SOURCE}")
+string(REPLACE "const const X509_NAME" "const X509_NAME" FIXED "${FIXED}")
+if(NOT FIXED STREQUAL SOURCE)
+    file(WRITE "${FILE}" "${FIXED}")
+endif()

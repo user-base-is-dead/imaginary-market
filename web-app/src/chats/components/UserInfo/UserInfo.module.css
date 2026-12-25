@@ -1,0 +1,264 @@
+.panel {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--radius-sheet);
+    background: var(--panel);
+    --surface: var(--surface-base);
+    overflow: hidden;
+}
+
+.top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 60px;
+    padding: 0 10px 0 20px;
+    color: #ffffff;
+}
+
+.solid {
+    background: var(--chroma);
+}
+
+.title {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.back,
+.close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.25s var(--ease-spring);
+}
+
+.back {
+    display: none;
+}
+
+.back:hover,
+.close:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.back:active,
+.close:active {
+    transform: scale(0.9);
+}
+
+.body {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 14px 18px;
+}
+
+.hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 0 -14px;
+    padding: 100px 20px 6px;
+    text-align: center;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 158px;
+    background: var(--chroma);
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 158px;
+    background: #ffffff;
+    -webkit-mask: var(--doodle) 0 0 / 260px repeat;
+    mask: var(--doodle) 0 0 / 260px repeat;
+    opacity: 0.9;
+}
+
+.hero > :first-child {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 10px;
+    box-shadow: 0 0 0 6px var(--panel);
+    animation: pop 0.6s var(--ease-spring) 0.1s backwards;
+}
+
+@keyframes pop {
+    from {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+}
+
+.name {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.name.nameDisabled {
+    color: var(--muted-icon);
+    text-decoration: line-through;
+}
+
+.name.nameDeleted {
+    color: var(--text-muted);
+}
+
+.status {
+    position: relative;
+    max-width: 100%;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+}
+
+.row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: var(--radius-control);
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    transition: background 0.2s;
+}
+
+button.row {
+    cursor: pointer;
+}
+
+button.row:hover,
+.action:hover {
+    background: var(--panel);
+}
+
+.value,
+.bio {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.bio {
+    white-space: pre-wrap;
+}
+
+.valueMuted {
+    color: var(--text-muted);
+}
+
+.label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.action {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border: none;
+    border-radius: var(--radius-control);
+    background: transparent;
+    font: inherit;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.action svg {
+    width: 20px;
+    height: 20px;
+    color: var(--icon);
+}
+
+.danger,
+.danger svg {
+    color: var(--danger);
+}
+
+.danger:hover {
+    background: var(--danger-soft);
+}
+
+@media (max-width: 768px) {
+    .panel {
+        border-radius: 0;
+        border: none;
+    }
+
+    .body {
+        padding-bottom: var(--support-foot, 18px);
+    }
+
+    .back {
+        display: flex;
+    }
+
+    .close {
+        display: none;
+    }
+
+    .top {
+        padding-left: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero > :first-child {
+        animation: none;
+    }
+}

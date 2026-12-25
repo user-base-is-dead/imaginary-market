@@ -1,0 +1,124 @@
+.wrap {
+    position: relative;
+    width: calc(100% - 24px);
+    max-width: 840px;
+    margin: 0 auto;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .wrap {
+        width: calc(100% - 16px);
+    }
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bar {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 48px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--surface-strong);
+    border: 0;
+    flex-shrink: 0;
+}
+
+.iconButton,
+.emojiButton {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--input-icon);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s var(--ease-spring);
+}
+
+.iconButton:hover,
+.emojiButton:hover,
+.emojiButtonActive {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.iconButton:active,
+.emojiButton:active {
+    transform: scale(0.92);
+}
+
+
+.input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 15.5px;
+    outline: none;
+}
+
+.input:focus-visible {
+    outline: none;
+}
+
+.input::placeholder {
+    color: color-mix(in srgb, var(--text) 72%, var(--panel));
+    opacity: 1;
+}
+
+.sendButton {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--chroma);
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s var(--ease-spring);
+}
+
+.sendButton svg {
+    width: 22px;
+    height: 22px;
+}
+
+.sendButton[type="submit"] svg {
+    margin-left: 3px;
+}
+
+.sendButton:active {
+    transform: scale(0.92);
+}
+
+.iconButton svg {
+    width: 22px;
+    height: 22px;
+}
+
+@media (max-width: 768px) {
+    .iconButton,
+    .emojiButton {
+        width: 38px;
+        height: 38px;
+    }
+}

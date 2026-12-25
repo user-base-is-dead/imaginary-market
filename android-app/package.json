@@ -1,0 +1,10 @@
+{
+  "name": "imaginary-market-android",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "apk": "node build.mjs apk",
+    "phone": "node build.mjs phone"
+  }
+}

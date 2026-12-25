@@ -1,0 +1,292 @@
+# Imaginary Market
+
+A marketplace for digital goods with chats and a crypto wallet, as a web app and an Android app. One account opens all three parts:
+
+1. **Buy & Sell**: gift cards, game top-ups, accounts, keys, subscriptions, skins, software licences. Independent sellers list them; buyers order, pay, and get the code or handover from the seller on their order page.
+2. **Chats**: direct chats, groups with channels and roles, public channels, and a chat for every order.
+3. **Wallet**: a crypto wallet whose keys never leave the person's own device.
+
+It starts empty. Every listing, store, order, review and message comes from real accounts using the site.
+
+```
+web-app/                 the web app (React): all three parts, and the admin panel
+android-app/             the Android app (Kotlin). Chats are native; Buy & Sell and the wallet's screens are the web app's
+backend/
+├─ market-backend/       accounts, shop, orders, payments, support, admin (Node, TypeScript)
+└─ cpp-backend/          chats, groups, channels, wallets, app versions (C++, Drogon)
+```
+
+Both servers use the same database and the same accounts. `backend/run.mjs` starts and stops them together.
+
+## Run it
+
+Needs Node 22 or newer, a Postgres server, and for the C++ server a compiler with a few libraries. On Windows all of those come with [MSYS2](https://www.msys2.org); the exact list is at the top of `backend/build-chat.mjs`.
+
+```powershell
+npm --prefix backend run setup
+```
+
+```powershell
+npm --prefix web-app install
+```
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Put the address of the Postgres server into `DATABASE_URL` in `backend\.env`. Then start the backend and the web app, each in its own terminal:
+
+```powershell
+npm --prefix backend run dev
+```
+
+```powershell
+npm --prefix web-app run dev
+```
+
+Then open http://localhost:5173.
+
+- `setup` installs the market's packages and builds the C++ server. The first build takes a few minutes, later ones only what changed: `npm --prefix backend run build`.
+- Without `DATABASE_URL` the market runs on a built-in database in `backend/data`, with chats and the wallet off.
+- `run dev` starts a server again when its files, or `.env`, change. A freshly built C++ server is picked up by itself.
+
+### Make yourself an admin
+
+Sign up on the site, then:
+
+```powershell
+npm --prefix backend run make-admin -- you@example.com
+```
+
+With the built-in database, stop the backend first: only one process can open it at a time. Then open http://localhost:5173/admin/login. The admin panel has its own sign-in and its own 12-hour session: signing in to the shop doesn't open it, and the shop doesn't link to it.
+
+### Email verification codes
+
+New accounts confirm their email with a 6-digit code before they can place orders or open a store. Set the `SMTP_*` lines in `backend\.env` to send the codes from a real mailbox (for a Hostinger business email: `smtp.hostinger.com`, port 465, the mailbox address and its password). Without `SMTP_HOST`, development prints each code in the backend's terminal instead. The backend logs whether it could sign in to the mail server.
+
+## The Android app
+
+Java, the Android SDK and Gradle's downloads live in one folder, `android-tools`, next to the project (or where `IM_ANDROID_TOOLS` says). With the site running:
+
+```powershell
+npm --prefix android-app run phone
+```
+
+This makes the app and opens it on a phone connected by cable with USB debugging on, or else on a pretend phone on this computer. `run apk` only makes the file, into `android-app/out`.
+
+An app made for `http://localhost:5173` is for trying things out. The app for the real site needs its address (https) and your own signing key: `android-app/signing.example.properties` says how to make it. **Keep that key and its password safe**: phones only take updates that are signed with the same one.
+
+### A new version for everybody
+
+The site itself hands out the app and its updates. With the real site's settings and the site running:
+
+```powershell
+npm --prefix backend run app-release -- 1.1 "New: what is new" "Fixed: what works again"
+```
+
+It makes the app for `APP_ORIGIN`, puts it into `backend/cpp-backend/releases`, and checks that phones really get it. Apps that are open show the update within seconds. Add `--required` and older versions stop until they are updated. The `releases` folder has to be on the server that runs the site.
+
+Notifications while the app is closed need a Firebase project of your own: `google-services.json` in `android-app/app`, and its key file as `IM_FCM_KEY` in `backend/.env`. Without them everything else works.
+
+## How it works
+
+| Part | What happens |
+| --- | --- |
+| Accounts | Email and password. Passwords are hashed with scrypt; sessions are an httpOnly cookie that lasts 30 days. Sign-up emails a 6-digit code (10 minutes, 5 tries) that must be entered before ordering or selling. The same session counts in the shop, in chats, in the wallet and in the Android app. |
+| Selling | Any account can open a store at `/sell`, add listings with options, prices, stock and an image, and publish them. Listings start as drafts. |
+| Buying | The cart is kept on the server once you sign in. Placing an order holds the stock for 30 minutes; unpaid orders are cancelled after that and the stock goes back. |
+| Payment | USDT on BNB Smart Chain (BEP20), straight into the wallet set in **Admin → Payments**. No wallet is filled in by default, and until one is set nobody can pay. While it is off, `PAYMENT_MODE=test` shows a test-payment button: no money moves. The market refuses to start with test payments when `NODE_ENV=production`. |
+| Delivery | Paid items appear under **Orders** in the seller dashboard. The seller enters the code or handover details, and only that buyer sees them. |
+| Reviews | Only buyers whose item was delivered can review, once per product. |
+| Admin | Approves stores, gives badges, takes down listings, suspends stores and accounts, answers support and order chats, closes groups, and sees every order. |
+
+## Chats
+
+- People are shown by their **username**, never by the name in their account.
+- A first message goes to the receiver's **Message Requests**. Only the owner of an approved store that allows contact gets it straight away. Anybody can be restricted.
+- **Groups** have text channels in categories, roles, permissions per channel, invitations and an invite link. **Channels** are for posts with reactions and comments. Public ones share one set of names with people and stores.
+- A paid item gets a chat of its own with buyer and seller, opened from the order; a reported problem opens it by itself. The team isn't listed in it, but can read it and answer as "Imaginary Market" under **Admin → Order chats**. These chats can't be left or deleted.
+- Admins see the names and numbers of groups and channels and can close one (**Admin → Chats**), but not what is said inside. In a closed one nothing new can be written.
+- Someone muted can still write in order chats and to Support.
+- Messages are stored on the server. There is no end-to-end encryption, and the app says so.
+- The **Support** button is a separate chat with the team: no account needed, on every page, always in the same place.
+- Not made yet: calls, voice messages, and files or photos in chats.
+
+## Wallet
+
+Wallets are made or brought in on the person's own device. The 12 words and private keys are locked there with the wallet's password and are never sent anywhere; the server keeps that locked copy, public addresses and history. Nobody, the team included, can open a wallet or bring back a lost password.
+
+**The wallet uses real coins.** For now it only opens on the computer the servers run on (`wallet_local_only` in `backend/cpp-backend/config/config.json`); everybody else is told that it isn't open yet. Turn that off only when the site has https and you are ready for customers' money. `IM_WALLET_NETWORK=testnet` makes it work with worthless coins.
+
+`backend/cpp-backend/relayer` is an optional extra server that pays network fees on BNB Smart Chain and takes them in USDT. It needs a wallet with BNB of its own and isn't started with the others; without it, fees are paid in the network's own coin.
+
+This wallet has nothing to do with the marketplace's own payout wallet in **Admin → Payments**.
+
+## Settings (`backend/.env`)
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `8787` | The market's port |
+| `IM_HOST` | `127.0.0.1` | Where the market listens: only on this computer. `0.0.0.0` only if the web server runs on another one |
+| `IM_CHAT_PORT` | `8788` | The chat server's port. It only answers on this computer; the web server passes `/v1` on to it |
+| `APP_ORIGIN` | `http://localhost:5173` | The site's address. Requests that change data from any other origin are refused. |
+| `DATABASE_URL` | empty | The Postgres server. Empty: built-in database, without chats and wallet |
+| `DATABASE_CA` | empty | The certificate of the database's own authority, to be sure who answers |
+| `IM_DATABASE_CONNECTIONS` | `6` | How many connections the chat server may open. The market opens up to 8 |
+| `PGLITE_DIR` | `./data/pglite` | Where the built-in database lives |
+| `UPLOAD_DIR` | `./data/uploads` | Where pictures are stored without `CLOUDINARY_URL` |
+| `PAYMENT_MODE` | `test` | `test` or `off`; used only while USDT is off |
+| `WALLET_SECRET` | empty | 32+ random characters that lock the key of the marketplace's payout wallet. Needed before that wallet can be made; never change or lose it while the wallet holds money |
+| `PROXY_HOPS` | `1` | Public proxies in front of the site that add to `X-Forwarded-For`: 1 for your own web server, 2 with a service such as Cloudflare before it. Wrong, and every visitor shows the proxy’s address |
+| `BSC_RPC` | public nodes | BNB Smart Chain nodes, separated by commas. The first must allow `eth_getLogs` |
+| `IM_WALLET_NETWORK` | `mainnet` | `testnet` for a wallet with worthless coins |
+| `IM_FCM_KEY` | empty | Key file of your Firebase project, for notifications on phones |
+| `NODE_ENV` | `development` | `production` for a live deployment |
+
+`backend/.env.example` explains the rest (mail, inbox, Cloudinary, backups).
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm --prefix backend run dev` | Both servers, with restart on change |
+| `npm --prefix backend start` | Both servers without watching |
+| `npm --prefix backend run build` | Builds the C++ server |
+| `npm --prefix backend run make-admin -- <email>` | Gives an account admin rights |
+| `npm --prefix backend run backup` / `restore` | A locked copy of the whole database, and back |
+| `npm --prefix backend run app-release -- <version> "<notes>"` | Gives everybody a new version of the Android app |
+| `npm --prefix backend/market-backend run typecheck` | TypeScript check of the market |
+| `npm --prefix backend/market-backend run db:generate` | New SQL migration after editing `src/db/schema.ts` (applied on the next start) |
+| `npm --prefix web-app run dev` | Web app with hot reload |
+| `npm --prefix web-app run build` | Type check, then the production build into `web-app/dist` and `dist-server` |
+| `npm --prefix android-app run phone` / `apk` | The Android app, on a phone or as a file |
+
+## Where things live
+
+```
+backend/market-backend/
+├─ drizzle/              SQL migrations for the whole database, applied at the start
+└─ src/
+   ├─ db/                schema and the database connection
+   ├─ lib/               auth, catalog queries, orders, payments, photos, what the chat server is told
+   ├─ routes/            auth, catalog, cart and wishlist, orders, seller, support, admin; internal: what the chat server asks
+   └─ scripts/           make-admin, backup, banners, app-release
+backend/cpp-backend/
+├─ config/               networks and coins of the wallet, fixed settings
+├─ relayer/              optional: pays network fees in USDT
+├─ releases/             the Android app's versions
+└─ src/
+   ├─ core/              sessions, database, live connections, limits
+   └─ features/          chats, buysell (wallet), users, app versions
+web-app/src/
+├─ pages/, components/   the shop, its header and the switch between the three parts
+├─ chats/                Chats: direct, groups, channels, settings
+├─ wallet/               Wallet, and the cryptography in the browser
+├─ admin/                the admin panel, rendered on the server
+├─ lib/host.ts           what the web app and the Android app tell each other
+└─ styles/               design tokens and base styles
+android-app/app/src/main/java/com/imaginarymarket/app/
+├─ data/                 session, calls to the servers, live connection
+├─ ui/                   chats, groups, settings; main/ShopLayer.kt shows the web app inside
+└─ update/, alerts/      updates and notifications
+```
+
+The chat server asks the market who a cookie belongs to (`/internal/session`), so every rule about sessions, devices, mutes and suspensions exists once, in Node. Both share a key that `run.mjs` makes new on every start. Chat and wallet tables are in the schemas `chat` and `wallet`, everything else in `public`; a person's number there is `users.uid`. Chat ids are 64-bit numbers: always strings in JavaScript.
+
+Brand and product names describe the listings only. No real logos are used.
+
+## Photos, database and GitHub
+
+**Photos.** An uploaded PNG, JPG or WebP (up to 10 MB) is made small on our own server with [sharp](https://sharp.pixelplumbing.com) (open source) and saved as WebP, without the place and camera data phones add: products 1200 pixels a side plus a 600 pixel copy for cards, profile, store and group pictures 320 × 320, backgrounds 1600 × 500, banners 2000. Quality is only lowered while a picture is heavier than its kind may be (`KINDS` in `backend/market-backend/src/lib/photos.ts`). Cloudinary's own resizing is never used, so an upload costs one transformation per stored file and viewing costs none. A picture that can't be loaded shows “No image” (`web-app/src/components/Photo.tsx`). With `CLOUDINARY_URL` it goes to Cloudinary, otherwise into `UPLOAD_DIR`. The database only holds its address. A photo that is replaced, or whose product, store or account is deleted, is removed from the storage at once.
+
+Every upload is also written down in the table `photos`, with who sent it. **Manage → Photos** shows each stored picture, whose it is, where it is used, its size, and which ones nobody uses; there they can be deleted one by one or all unused ones together. The site cleans by itself too: uploads that were never saved go after a day, and a removal that failed is tried again every ten minutes. **Check storage** compares the list with what is really stored; pictures it only finds there are listed as unused but never removed by themselves, because another copy of the site may use them.
+
+Photos sent to **Support** (20 an hour and 60 a day per person) are deleted from the storage 24 hours after they were sent, and the message then says that the photo has expired.
+
+**GitHub.** The root `.gitignore` keeps out the keys (`.env`, the app's signing key, Firebase files), the database, backups, uploads, built files and every picture except the logos and the small ones the wallet and the Android app are made with. The banner pictures in `web-app/public` therefore don't reach a server that is set up from GitHub: run `npm --prefix backend run banners` once, with that server's `DATABASE_URL` and `CLOUDINARY_URL`, and the site takes them from there.
+
+**Database.** This site uses Aiven for PostgreSQL (free plan: 1 GB, 20 connections, one server). Its address is `DATABASE_URL` in `backend/.env`, and `backend/aiven-ca.crt` (public, not a secret) lets both servers check that they are really talking to Aiven. To move from the built-in database to a Postgres server:
+
+1. Stop the backend, set `BACKUP_PASSWORD` in `backend/.env` and run `npm --prefix backend run backup`.
+2. Set `DATABASE_URL` in `backend/.env`.
+3. Run `npm --prefix backend run restore -- data/backups/<file>`. It refuses a database that already has accounts in it.
+
+Run `backup` regularly and keep the files on another computer or drive. They hold the shop, the chats and the locked wallets, and are locked with `BACKUP_PASSWORD` (AES-256). Photos are not in them. A database elsewhere can be backed up while the site runs; the built-in one needs the backend stopped.
+
+## Going online
+
+- One address for everything. The web server in front has to pass on `/api` and `/uploads` to the market, `/v1` (with WebSocket) to the chat server, and must **never** pass on `/internal`. Both servers listen on this computer only.
+- `/` and `/admin` are rendered by a Node server (`web-app/admin-server.ts`); static hosting alone can't do that. Every other address gets `dist/index.html`. Keep signed-in answers private and uncached, and don't buffer the event streams.
+- The web app and the Android app only accept `https` outside this computer. Set `NODE_ENV=production`, `APP_ORIGIN`, `PROXY_HOPS`, SMTP and the payout wallet first: **Admin → Overview → Take action** lists what is missing.
+- Build the C++ server on the machine it runs on, and take the `releases` folder along.
+
+## Account security
+
+**Profile → Security** lists every device an account is signed in on, with its place, internet provider and address, the Android app included. A device that turns up in another region gets a new entry under the old one, which stays as it was. Entries are kept for 90 days. From there one device, all the others or every device can be signed out, and the password changed (which signs the others out). A signed-out page notices at once. **Sign out** also asks: this device or all of them.
+
+- Places come from a file on the server (`@ip-location-db`, IP Geolocation by DB-IP), so no visitor's address is sent anywhere. The country is nearly always right, the city only close. On `localhost` there is no public address, so only the country shows, from the browser's time zone.
+- "Looks like a VPN or proxy" is a hint, not proof: the network belongs to a company that rents out servers, or the device's clock belongs to another part of the world.
+- The owner gets an email when a new device signs in, when a signed-in one turns up in a new country, and when the password changes: at most 8 a day.
+- An admin session only works in the browser and system it was started in. Copied elsewhere, it ends.
+- Passwords that are easy to guess are refused.
+- Built pages carry a strict content policy (`vite.config.ts`): nothing from another site is loaded or sent anywhere, because the wallet's keys are in the page.
+
+The city file is no longer updated on npm. When it gets too old, swap it for another one in `backend/market-backend/src/lib/geo.ts`.
+
+## Admin workspace
+
+Open `/admin/login`. Set `API_ORIGIN` and `CHAT_ORIGIN` for the web app's server if the two backends run somewhere other than `http://127.0.0.1:8787` and `http://127.0.0.1:8788`.
+
+Configure SMTP in `backend/.env` for outbound mail. Set `IMAP_HOST` and optionally separate credentials as shown in `backend/.env.example`. Choose **Sync inbox** manually or enable **Sync every minute**. Both import text from the latest 50 inbox messages up to 2 MB each. Automatic sync is off by default. Attachments are omitted. Read status, stars and folders apply to the local copy only. Deleting is different: a message deleted for good (with **Delete forever**, **Empty Trash**, or auto-delete) is removed from the panel and, for synced mail, from the INBOX on the mail server too (flagged and expunged, so it doesn't land in the server's own Trash). **Auto-delete** covers every folder (Inbox, Sent, Starred, Archive and Trash): any message older than the chosen period, counted from when it was sent or received, is deleted for good. It is off by default and is set in hours (presets from 1 hour to 30 days, or any custom number of hours up to a year). Saving a period immediately deletes mail already older than it. If the mail server can't be reached, the cleanup keeps the affected messages and retries every minute.
+
+### Buying: escrow or direct
+
+- **Escrow** marks the payment as held until the buyer confirms. If the buyer does nothing for the check time (72 hours by default) after delivery, it is released to the seller. A reported problem stops that timer, and an admin decides in **Escrow**: pay the seller or refund the buyer.
+- **Direct buy** counts as paid to the seller at once. Buyers see it marked as risky.
+- Fees are a percentage of the sale, split equally between buyer and seller: 4% for the marketplace and 2% more for escrow by default. Change them in **Settings**. Placed orders keep the fees they were placed with.
+- With USDT on, all money arrives in the marketplace's wallet. Escrow sales are owed to the seller once released, direct sales once delivered, refunds go back in full. An admin sends each one from **Payments**.
+- The site has its own payout wallet, made once under **Payments → Set it up**. Its key is made on the server and stored encrypted with `WALLET_SECRET`; save the backup key offline. Pressing **Send now** signs and sends the transfer: the network fee is paid in BNB from that wallet and the same value in USDT comes off the receiver's money first. A transfer is written down before it leaves and only that same signed transfer is ever sent again, so a crash can't pay twice. **Take money out** moves only what isn't owed to anyone. Without this wallet, payouts are sent from a phone with a QR code.
+- Orders paid with the test button move no money and create no payouts.
+
+### Badges, suspensions and moderation
+
+- A store application asks for the country, state and city. Buyers see only the country. Stores that opened before this can add it once under **My store → Profile**.
+- Approving a store only lets it sell. **Verified**, **Official seller**, **Premium seller** and **Best seller** are given by an admin, by hand, from **Stores → Badges** or from the store's page.
+- An admin signed in on the main site can act there too: take a product down, give badges, suspend a store or an account, mute someone in chats, write to them, and close a group. **Main site** in the admin panel shows the whole app, chats included. Money, passwords, roles and settings stay in the admin panel.
+- A suspended store and its products disappear, but it can still deliver the orders already paid for. A suspended account is signed out everywhere and its stores go with it; lifting it brings those stores back.
+- Admin accounts can't be muted or suspended.
+
+### Categories, support hours and deletion
+
+- Only admins create categories, and a published offer needs one. Sellers apply under **My store → Categories**; admins approve, decline with a reason, chat or email from the **Categories** page.
+- Support shows as online by hand or on a daily schedule (India time), set in **Support chat → Hours**. Each chat gets its own agent name, which can be changed for that chat.
+- Sellers can delete a store and people can delete their account once their paid orders are finished. Order records and reviews stay, without the person's details.
+
+### Daily operations
+
+- The admin header keeps Overview, Orders, Escrow and Payments on the left, Support chat, Order chats, Chats and Mail on the right, and everything else in **Manage**. Overview starts with **Take action**: what still has to be set up (wallet, email, categories, backup key and so on), marked needed or optional, and gone once it is done. Then come distinct visiting browsers over seven days and users. **Payments** shows what is left with you, your profit after gas, and the gas money kept in USDT with the BNB it would buy; changing it into BNB is done by hand. Visits are recorded in hourly buckets.
+- A visitor can have one pending or open support conversation per account or guest browser. Approve requests to begin messaging. Decline with an optional explanation, or close a conversation permanently. Pending and open threads expire after seven inactive days. A new request can reference a previous closed chat belonging to the same visitor.
+- The red number on **Chats** in the header is the exact count of unread messages, on the web and on the phone, pushed live. Muted chats don't count.
+- A seller can apply for additional stores from Seller Center. Each application has its own approval and question history. Approved stores appear on the seller's profile. Contact is off until enabled in that store's profile settings.
+- **Manage → Home layout** previews 1440, 820 and 390 pixel widths. Home section order and visibility apply to all sizes. Banner height, slide crops, card sizing and product photo focus save by screen size. Grid widths are minimum widths. Card previews reuse catalog examples, including sample artwork if the shop is empty. Search a product to fine-tune its image on all card surfaces for that device. Click **Save layout** to publish.
+
+## Good to know when changing things
+
+**Tests.** Run them in `backend/market-backend` with `node --import tsx --test src/**/*.test.ts`. Set `DATABASE_URL` to nothing and `PGLITE_DIR` to an empty folder first, so that a test can never open your real data.
+
+**Database.** Migrations from 0017 on are written by hand (`drizzle/`, with an entry in `drizzle/meta/_journal.json`). The C++ server has none of its own: it uses what the market has prepared.
+
+**Web app.**
+
+- Vite allows one build per project at a time. The web app's build, its server part and the Android app's wallet run one after the other.
+- `firstPage()` in `vite.config.ts` keeps everything the first page needs in one file. Split over several, the base styles would load last and undo what a page changes.
+- The Support button never moves. Pages leave room for it instead: `--support-room` beside it, `--support-foot` under a page's end.
+- Chats and the wallet are written without comments, semicolons and TypeScript, like the project they come from. The rest is TypeScript.
+
+**Android app.**
+
+- The page and the app talk through `web-app/src/lib/host.ts` and `ui/main/Shop.kt`. The app's own calls must send exactly the WebView's User-Agent (`Session.agent`): an admin session that turns up with another one is ended.
+- `Session.agent` and `Session.jar` stay `lazy(LazyThreadSafetyMode.PUBLICATION)`; with a normal `lazy` the app locks up at the start.
+- Both WebViews need `MATCH_PARENT` for width and height, or the page's `100dvh` is 0.
+- A Compose `Dialog` is a window of its own: it hides the header and the Support button. Use a page (`Pane` in `MainScreen.kt`).
+- Sizes in `dp` are scaled by `APP_SIZE_SCALE`. `Int.pageDp` gives the web app's real size.

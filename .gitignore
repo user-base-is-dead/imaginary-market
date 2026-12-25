@@ -1,0 +1,59 @@
+# Never on GitHub: keys and passwords, the database, backups and uploads
+.env
+.env.*
+!.env.example
+/backend/data/
+/backend/cpp-backend/relayer/data/
+*.imbackup
+fcm-key*.json
+google-services.json
+signing.properties
+*.keystore
+*.jks
+
+# The site as it was before chats, wallet and app were joined with it. Not used any more
+/old-version/
+
+# Installed or built again on every computer
+node_modules/
+dist/
+dist-server/
+dist-wallet/
+*.tsbuildinfo
+*.log
+.claude/settings.local.json
+/backend/cpp-backend/build/
+/android-app/out/
+/android-app/build/
+/android-app/app/build/
+/android-app/local.properties
+.gradle/
+.kotlin/
+.cxx/
+
+# The app's versions that phones download: they belong on the server, not in the code
+/backend/cpp-backend/releases/
+
+# Pictures and videos stay out of the code: `npm run banners` stores the banner pictures where uploads go
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.avif
+*.heic
+*.bmp
+*.psd
+*.mp4
+*.mov
+*.webm
+
+# ...except the site's own logos, and the small pictures the wallet and the Android app are built with
+!/web-app/public/im.png
+!/web-app/public/imaginary.png
+!/web-app/public/imaginary-ink.png
+!/web-app/public/favicon.png
+!/web-app/src/chats/**/*.png
+!/web-app/src/wallet/**/*.png
+!/android-app/app/src/main/res/**/*.png
+!/android-app/app/src/main/res/**/*.webp

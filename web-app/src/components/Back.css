@@ -1,0 +1,57 @@
+:root {
+  --back-h: 40px;
+  /* the whole line, for pages that size themselves to the screen */
+  --backrow-h: calc(var(--back-h) + 8px);
+}
+@media (max-width: 760px) {
+  :root {
+    --back-h: 44px;
+  }
+}
+.backrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+/* the pages' own top padding would leave a hole under Back */
+.backrow + main {
+  padding-top: 8px;
+}
+.back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--back-h);
+  /* lines the arrow up with the page edge */
+  margin-left: -6px;
+  padding: 0 12px 0 6px;
+  border-radius: var(--r-md);
+  color: var(--ink-2);
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+.back:hover {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.backrow__crumbs {
+  flex: 1;
+  min-width: 0;
+}
+.backrow .crumbs {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.backrow .crumbs > * {
+  flex: none;
+}
+.backrow .crumbs [aria-current] {
+  flex: 0 1 auto;
+  min-width: 8ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

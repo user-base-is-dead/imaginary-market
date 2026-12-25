@@ -1,0 +1,142 @@
+.st-id,
+.st-older {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.st-id {
+  font-family: var(--font-mono);
+  user-select: text;
+}
+.st-id:hover,
+.st-older:hover {
+  color: var(--ink-1);
+  text-decoration: underline;
+}
+.st-log {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface-2);
+  padding: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.st-log > * {
+  flex-shrink: 0;
+}
+.st-older {
+  align-self: center;
+}
+.st-line {
+  align-self: flex-start;
+  max-width: min(85%, 580px);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.st-line .cpic + p {
+  margin-top: 5px;
+}
+.st-line--sent :is(.cpic, .cpic-gone) {
+  margin-left: auto;
+}
+.st-compose .cbox__add {
+  height: 42px;
+}
+.st-line p {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 12px 12px 12px 3px;
+  white-space: pre-wrap;
+}
+.st-line--sent {
+  align-self: flex-end;
+}
+.st-line--sent p {
+  border-color: transparent;
+  background: var(--support-accent);
+  color: white;
+  border-radius: 12px 12px 3px 12px;
+}
+.st-line small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: 11px;
+  margin: 4px 1px 0;
+}
+.st-line--sent small {
+  justify-content: flex-end;
+}
+.st-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.st-compose textarea {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  height: 42px;
+  max-height: min(120px, 18dvh);
+  padding: 10px 12px;
+  line-height: 20px;
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  resize: none;
+}
+@supports (field-sizing: content) {
+  .st-compose textarea {
+    field-sizing: content;
+    height: auto;
+  }
+}
+.st-compose button[type='submit'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--support-accent);
+  color: white;
+  padding: 0 12px;
+  height: 42px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.st-compose button[type='submit']:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.st-compose p {
+  flex-basis: 100%;
+  color: var(--red-500);
+  font-size: 13px;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .st-compose textarea {
+    font-size: 16px;
+  }
+  .st-log {
+    padding: 12px;
+  }
+}

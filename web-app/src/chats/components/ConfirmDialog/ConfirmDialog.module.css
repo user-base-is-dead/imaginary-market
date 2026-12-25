@@ -1,0 +1,116 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(8, 8, 10, 0.4);
+    animation: fadeIn 0.25s ease-out;
+}
+
+.dialog {
+    width: 100%;
+    max-width: 380px;
+    padding: 28px 24px 20px;
+    border-radius: var(--radius-sheet);
+    background: var(--panel);
+    --surface: var(--surface-base);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lift);
+    animation: popIn 0.45s var(--ease-spring);
+}
+
+.title {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--text);
+}
+
+.text {
+    margin: 0 0 24px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.cancel,
+.confirm {
+    flex: 1;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, filter 0.2s, transform 0.25s var(--ease-spring);
+}
+
+.cancel:active,
+.confirm:active {
+    transform: scale(0.95);
+}
+
+.cancel {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.cancel:hover {
+    background: var(--surface-strong);
+}
+
+.confirm {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.confirm:hover {
+    filter: brightness(1.08);
+}
+
+.cancel:disabled,
+.confirm:disabled {
+    cursor: default;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.88) translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop,
+    .dialog {
+        animation: none;
+    }
+}

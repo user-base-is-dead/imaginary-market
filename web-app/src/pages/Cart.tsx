@@ -1,0 +1,322 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { lookupVariants, ordersApi } from '../api'
+import type { LookupItem } from '../api/types'
+import { useLocale } from '../state/locale'
+import { offPct, rupees } from '../lib/format'
+import { useReconnects } from '../lib/connection'
+import { useTitle } from '../lib/useTitle'
+import StoreBadges from '../components/StoreBadges'
+import Icon from '../components/Icon'
+import { deliveryText } from '../components/ProductCard'
+import ProductImage, { stageTint } from '../components/ProductImage'
+import { useStore } from '../state/store'
+import BuyModeChoice, { costOf, useBuyMode, useMarket } from '../components/BuyMode'
+import './Cart.css'
+
+function EmptyCart() {
+  const { t } = useLocale()
+  const { wishlist } = useStore()
+  return (
+    <main id="main" className="container cart">
+      <section className="cart-empty panel">
+        <Icon name="bag" size={42} strokeWidth={1.5} className="cart-empty__art" />
+        <h1>{t('Your cart is empty', 'आपका कार्ट खाली है', '购物车为空')}</h1>
+        <p>{t('Add a product to see your order total here.', 'आपके जोड़े गए कोड, क्रेडिट और गेम की यहाँ दिखेंगे।', '您添加的兑换码、点数和密钥会显示在这里。')}</p>
+        <div className="cart-empty__actions">
+          <Link to="/" className="btn btn--primary btn--lg">
+            {t('Continue shopping', 'स्टोर देखें', '浏览商城')}
+          </Link>
+          {wishlist.length ? (
+            <Link to="/wishlist" className="btn btn--ghost btn--lg">
+              {t('View wishlist', 'विशलिस्ट देखें', '查看心愿单')} ({wishlist.length})
+            </Link>
+          ) : null}
+        </div>
+      </section>
+    </main>
+  )
+}
+
+export default function Cart() {
+  const { t, money, currency, language } = useLocale()
+  const { cart, setQty, removeLine, clearCart, wishlist, toggleWish, toast, me } = useStore()
+  const navigate = useNavigate()
+  const [info, setInfo] = useState<Map<string, LookupItem> | null>(null)
+  const [placing, setPlacing] = useState(false)
+  const reconnects = useReconnects()
+  const [error, setError] = useState('')
+  const [mode, setMode] = useBuyMode()
+  const [checkNote, setCheckNote] = useState('')
+  const { fees } = useMarket()
+  const cartTitle = t('Cart', 'कार्ट', '购物车')
+  const priceDetails = t('Price details', 'कीमत का विवरण', '金额明细')
+  useTitle(cartTitle)
+
+  const ids = useMemo(() => [...new Set(cart.map((l) => l.variantId))].sort().join(','), [cart])
+  useEffect(() => {
+    if (!ids) {
+      setInfo(new Map())
+      return
+    }
+    let live = true
+    lookupVariants(ids.split(','))
+      .then((r) => {
+        if (!live) return
+        setInfo(new Map(r.items.map((it) => [it.variantId, it])))
+        setError('')
+      })
+      .catch((e: Error) => live && setError(e.message))
+    return () => {
+      live = false
+    }
+  }, [ids, reconnects])
+
+  if (!cart.length) return <EmptyCart />
+  if (!info)
+    return (
+      <main id="main" className="container cart" aria-busy="true">
+        <div className="skel" style={{ height: 260, borderRadius: 10 }} />
+      </main>
+    )
+
+  const lines = cart.map((l) => ({ ...l, it: info.get(l.variantId) }))
+  const ok = lines.filter((l) => l.it?.available && l.it.variant)
+  const blocked = lines.some((l) => !l.it?.available || !l.it.variant || l.it.variant.stock < l.qty)
+  const count = ok.reduce((n, l) => n + l.qty, 0)
+  const mrp = ok.reduce((n, l) => n + l.it!.variant!.mrp * l.qty, 0)
+  const total = ok.reduce((n, l) => n + l.it!.variant!.price * l.qty, 0)
+  const saved = mrp - total
+  const cost = fees && costOf(ok.map((l) => l.it!.variant!.price * l.qty), mode, fees)
+  const due = cost?.total ?? total
+
+  const placeOrder = async () => {
+    if (!me?.user) {
+      navigate('/login?next=/cart')
+      return
+    }
+    if (!me.user.emailVerified) {
+      navigate('/verify?next=/cart')
+      return
+    }
+    setPlacing(true)
+    setError('')
+    try {
+      const { order } = await ordersApi.place(cart, currency, mode, mode === 'escrow' ? checkNote.trim() : '')
+      clearCart()
+      navigate(`/orders/${order.code}`, { replace: true })
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setPlacing(false)
+    }
+  }
+
+  return (
+    <main id="main" className="container cart">
+      <div className="cart__grid">
+        <div className="cart__main">
+        <section className="panel cart__list" aria-label={t('Items in your cart', 'कार्ट में मौजूद सामान', '购物车中的商品')}>
+          <header className="cart__head">
+            <h1>
+              {cartTitle} <span className="tnum">({count})</span>
+            </h1>
+            <p>
+              <Icon name="info" size={15} /> {t('Sellers deliver to your order page', 'डिलीवरी आपके ऑर्डर पेज पर होगी', '卖家将在订单页面交付商品')}
+            </p>
+          </header>
+          <ul>
+            {lines.map((l) => {
+              const key = `${l.variantId}|${l.playerId}`
+              const p = l.it?.product
+              const v = l.it?.variant
+              if (!p) {
+                return (
+                  <li key={key} className="line line--gone">
+                    <div className="line__main">
+                      <p className="line__title">{t('This item was removed by its seller.', 'विक्रेता ने यह आइटम हटा दिया है।', '卖家已下架此商品。')}</p>
+                      <button type="button" className="line__link" onClick={() => removeLine(l.variantId, l.playerId)}>
+                        {t('Remove', 'हटाएँ', '移除')}
+                      </button>
+                    </div>
+                  </li>
+                )
+              }
+              const off = v ? offPct(v.price, v.mrp) : 0
+              const wished = wishlist.includes(p.id)
+              const problem = !l.it!.available || !v
+                ? t('No longer available', 'अब उपलब्ध नहीं है', '已下架')
+                : v.stock <= 0
+                  ? t('Sold out', 'स्टॉक ख़त्म', '已售罄')
+                  : v.stock < l.qty
+                    ? t(`Only ${v.stock} left — lower the quantity`, `सिर्फ़ ${v.stock} बचे हैं। मात्रा कम करें।`, `仅剩 ${v.stock} 件，请减少数量`)
+                    : ''
+              return (
+                <li key={key} className={`line${problem ? ' line--gone' : ''}`}>
+                  <Link to={`/p/${p.slug}`} aria-label={p.title} tabIndex={-1} className="line__thumb" style={stageTint(p.category)}>
+                    <ProductImage image={p.image} category={p.category} size="sm" />
+                  </Link>
+                  <div className="line__main">
+                    <Link to={`/p/${p.slug}`} className="line__title">
+                      {p.title}
+                    </Link>
+                    <p className="line__variant">
+                      {v?.label ?? t('Option removed', 'विकल्प हटा दिया गया', '此选项已移除')}
+                      {l.playerId ? (
+                        <>
+                          {' '}
+                          · <span className="mono">{l.playerId}</span>
+                        </>
+                      ) : null}
+                    </p>
+                    <p className="line__seller">
+                      {t('Seller', 'विक्रेता', '卖家')} · {p.store.name}
+                      <StoreBadges store={p.store} size={13} />
+                    </p>
+                    {problem ? (
+                      <p className="line__problem">
+                        <Icon name="info" size={13} /> {problem}
+                      </p>
+                    ) : (
+                      <p className={`line__eta${p.delivery === 'instant' ? ' is-instant' : ''}`}>
+                        <Icon name={p.delivery === 'instant' ? 'bolt' : 'clock'} size={13} />
+                        {deliveryText(p, t)}
+                      </p>
+                    )}
+                    <div className="line__actions">
+                      <div className="qty" role="group" aria-label={t('Quantity', 'मात्रा', '数量')}>
+                        <button type="button" onClick={() => setQty(l.variantId, l.playerId, l.qty - 1)} disabled={l.qty <= 1} aria-label={t('Decrease quantity', 'मात्रा घटाएँ', '减少数量')}>
+                          <Icon name="minus" size={14} strokeWidth={2.2} />
+                        </button>
+                        <span className="tnum" aria-live="polite">
+                          {l.qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setQty(l.variantId, l.playerId, l.qty + 1)}
+                          disabled={l.qty >= 10 || !v || l.qty >= v.stock}
+                          aria-label={t('Increase quantity', 'मात्रा बढ़ाएँ', '增加数量')}
+                        >
+                          <Icon name="plus" size={14} strokeWidth={2.2} />
+                        </button>
+                      </div>
+                      {me?.user ? (
+                        <button
+                          type="button"
+                          className="line__link"
+                          onClick={async () => {
+                            if (!wished) await toggleWish(p.id)
+                            removeLine(l.variantId, l.playerId)
+                            toast({ title: t('Moved to wishlist', 'विशलिस्ट में जोड़ा गया', '已移至心愿单'), body: p.title })
+                          }}
+                        >
+                          {t('Save for later', 'बाद के लिए रखें', '移至心愿单')}
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="line__link"
+                        onClick={() => {
+                          removeLine(l.variantId, l.playerId)
+                          toast({ title: t('Removed from cart', 'कार्ट से हटाया गया', '已从购物车移除'), body: p.title })
+                        }}
+                      >
+                        {t('Remove', 'हटाएँ', '移除')}
+                      </button>
+                    </div>
+                  </div>
+                  {v ? (
+                    <div className="line__price">
+                      <b className="tnum">{money(v.price * l.qty)}</b>
+                      {off > 0 ? (
+                        <>
+                          <s className="tnum">{money(v.mrp * l.qty)}</s>
+                          <span>{t(`${off}% off`, `${off}% छूट`, `省 ${off}%`)}</span>
+                        </>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+          {count > 0 && (
+            <section className="panel cart__mode">
+              <BuyModeChoice amounts={ok.map((l) => l.it!.variant!.price * l.qty)} mode={mode} onChange={setMode} />
+              {mode === 'escrow' && (
+                <label className="field">
+                  <span>{t('Anything we should check? (optional)', 'कुछ खास जँचवाना है? (वैकल्पिक)', '需要核对什么？（选填）')}</span>
+                  <textarea
+                    value={checkNote}
+                    onChange={(e) => setCheckNote(e.target.value)}
+                    rows={2}
+                    maxLength={1000}
+                    placeholder={t('e.g. the account must have its original email', 'जैसे अकाउंट के साथ असली ईमेल मिलना चाहिए', '例如账号必须附带原始邮箱')}
+                  />
+                  <small>{t('The seller and the escrow admin both see this.', 'यह विक्रेता और एस्क्रो एडमिन दोनों को दिखेगा।', '卖家和担保管理员都能看到。')}</small>
+                </label>
+              )}
+            </section>
+          )}
+        </div>
+
+        <aside className="cart__side">
+          <section className="panel summary" aria-label={priceDetails}>
+            <h2 className="eyebrow">{priceDetails}</h2>
+            <dl>
+              <div>
+                <dt>
+                  {t(`Price (${count.toLocaleString(language)} ${count === 1 ? 'item' : 'items'})`, `कीमत (${count.toLocaleString(language)} आइटम)`, `商品金额（${count.toLocaleString(language)} 件）`)}
+                </dt>
+                <dd className="tnum">{money(mrp)}</dd>
+              </div>
+              {saved > 0 ? (
+                <div>
+                  <dt>{t('Discount', 'छूट', '优惠')}</dt>
+                  <dd className="tnum summary__save">− {money(saved)}</dd>
+                </div>
+              ) : null}
+              {cost && cost.market > 0 ? (
+                <div>
+                  <dt>{t('Marketplace fee (your half)', 'मार्केटप्लेस फ़ीस (आपका आधा)', '平台手续费（你的一半）')}</dt>
+                  <dd className="tnum">{money(cost.market)}</dd>
+                </div>
+              ) : null}
+              {cost && cost.escrow > 0 ? (
+                <div>
+                  <dt>{t('Escrow fee (your half)', 'एस्क्रो फ़ीस (आपका आधा)', '担保手续费（你的一半）')}</dt>
+                  <dd className="tnum">{money(cost.escrow)}</dd>
+                </div>
+              ) : null}
+            </dl>
+            <div className="summary__total">
+              <span>{t('Total amount', 'कुल राशि', '合计')}</span>
+              <b className="tnum">{money(due)}</b>
+            </div>
+            {currency !== 'INR' && count > 0 ? (
+              <p className="summary__note">
+                {t('Amount due in ₹', '₹ में देय राशि', '实际应付金额（₹）')} · <b className="tnum">{rupees(due)}</b>
+              </p>
+            ) : null}
+            {error ? (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <button type="button" className="btn btn--primary btn--lg btn--block" onClick={placeOrder} disabled={placing || blocked || !count || !fees}>
+              {placing
+                ? t('Placing order…', 'ऑर्डर किया जा रहा है…', '正在提交订单…')
+                : me?.user && !me.user.emailVerified
+                  ? t('Verify your email to check out', 'चेकआउट के लिए ईमेल सत्यापित करें', '验证邮箱后结算')
+                  : me?.user
+                  ? `${t('Place order', 'ऑर्डर करें', '提交订单')} · ${money(due)}`
+                  : t('Sign in to check out', 'चेकआउट के लिए साइन इन करें', '登录后结算')}
+            </button>
+            {blocked ? <p className="summary__note">{t('Fix the items marked above to continue.', 'आगे बढ़ने के लिए ऊपर चिह्नित आइटम जाँचें।', '请先处理上方标记的商品。')}</p> : null}
+          </section>
+        </aside>
+      </div>
+    </main>
+  )
+}

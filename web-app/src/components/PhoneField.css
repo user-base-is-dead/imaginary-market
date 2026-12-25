@@ -1,0 +1,31 @@
+.phone {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.phone__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+.phone__code {
+  min-width: 96px;
+  min-height: 42px;
+  justify-content: space-between;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-1);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.phone__code:hover,
+.phone__code.is-open {
+  border-color: var(--line-strong);
+}
+.phone__code.is-empty .sel__value {
+  color: var(--ink-3);
+}

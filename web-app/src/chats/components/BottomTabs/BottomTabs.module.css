@@ -1,0 +1,290 @@
+.bar {
+    width: 72px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0 8px;
+    animation: railIn 0.5s var(--ease-out) backwards;
+}
+
+@keyframes railIn {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
+    }
+}
+
+.more {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.more svg { width: 22px; height: 22px; }
+
+.morePanel {
+    -webkit-user-select: none;
+    user-select: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 32px;
+    border: 0;
+    background: black;
+    color: white;
+    text-align: center;
+}
+
+:global([data-theme="dark"]) .morePanel { background: white; color: black; }
+
+.morePanel[open] { display: flex; flex-direction: column; align-items: center; }
+@media (max-width: 768px) { .morePanel { padding: 32px 20px; } }
+.brand {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+.brand img { width: 34px; height: 34px; border-radius: 10px; }
+.menuOptions {
+    width: 100%;
+    max-width: 620px;
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.menuOption {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 4px;
+    border: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.optionNumber { align-self: flex-start; padding-top: 8px; font-size: 13px; font-weight: 700; opacity: 0.5; font-variant-numeric: tabular-nums; }
+.optionName { flex: 1; min-width: 0; font-size: clamp(30px, 8.4vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; }
+.optionEnd { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
+.optionEnd svg { width: 22px; height: 22px; color: black; }
+:global([data-theme="dark"]) .optionEnd svg { color: white; }
+.soonTag {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.optionSoon { cursor: default; }
+.optionSoon .optionName, .optionSoon .optionNumber { opacity: 0.4; }
+.optionSoon .soonTag { opacity: 0.6; }
+.closeMenu {
+    -webkit-user-select: none;
+    user-select: none;
+    position: absolute;
+    top: var(--trigger-y);
+    left: var(--trigger-x);
+    width: var(--trigger-width);
+    height: var(--trigger-height);
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, currentColor 18%, transparent);
+    color: inherit;
+    cursor: pointer;
+}
+.closeMenu svg { width: 22px; height: 22px; }
+
+.tab {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s, background 0.25s var(--ease-out), transform 0.3s var(--ease-spring);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.slider {
+    display: none;
+}
+
+.circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.circle svg {
+    width: 22px;
+    height: 22px;
+}
+
+.tab:hover {
+    color: var(--text);
+    background: var(--surface-strong);
+}
+
+.tab:active {
+    transform: scale(0.94);
+}
+
+.tabActive, .tabActive:hover {
+    color: var(--text);
+    background: var(--surface-strong);
+}
+
+.label {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.settingsTab {
+    display: none;
+}
+
+.me {
+    margin-top: auto;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.3s var(--ease-spring);
+}
+
+.me:hover {
+    transform: scale(1.05);
+}
+
+.me:active {
+    transform: scale(0.95);
+}
+
+@media (max-width: 768px) {
+    .bar {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        z-index: 5;
+        width: auto;
+        flex-direction: row;
+        gap: 0;
+        padding: 6px;
+        border: 1px solid var(--border);
+        border-radius: 30px;
+        background: var(--dock);
+        -webkit-backdrop-filter: blur(20px) saturate(1.8);
+        backdrop-filter: blur(20px) saturate(1.8);
+        box-shadow: var(--shadow);
+        animation: none;
+    }
+
+    .slider {
+        display: block;
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        left: calc(8px + var(--slot) * (100% - 12px) / 4);
+        width: calc((100% - 12px) / 4 - 4px);
+        border-radius: 999px;
+        background: var(--surface-strong);
+        transition: left 0.38s cubic-bezier(0.3, 1.25, 0.5, 1);
+    }
+
+    .more,
+    .me {
+        display: none;
+    }
+
+    .tab {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+        width: auto;
+        height: auto;
+        gap: 1px;
+        height: 56px;
+        border-radius: 999px;
+    }
+
+    .tabActive .circle {
+        transform: scale(1.08);
+    }
+
+    .circle {
+        transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+
+    .tab:hover,
+    .tabActive,
+    .tabActive:hover {
+        background: transparent;
+    }
+
+    .tabActive,
+    .tabActive:hover {
+        color: var(--text);
+    }
+
+    .settingsTab {
+        display: flex;
+    }
+
+    .label {
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .circle svg {
+        width: 25px;
+        height: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar {
+        animation: none;
+    }
+
+    .slider {
+        transition: none;
+    }
+}
+

@@ -1,0 +1,117 @@
+package com.imaginarymarket.app
+
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
+import com.imaginarymarket.app.alerts.AppState
+import com.imaginarymarket.app.alerts.EXTRA_CHAT_ID
+import com.imaginarymarket.app.ui.main.HomeScreen
+import com.imaginarymarket.app.ui.main.PageSizes
+import com.imaginarymarket.app.ui.main.Route
+import com.imaginarymarket.app.ui.main.Section
+import com.imaginarymarket.app.ui.main.Shop
+import com.imaginarymarket.app.ui.theme.Canvas
+import com.imaginarymarket.app.ui.theme.DragOnlyOverscroll
+import com.imaginarymarket.app.ui.theme.MarketTheme
+import com.imaginarymarket.app.ui.theme.Paper
+import com.imaginarymarket.app.update.AppUpdate
+import com.imaginarymarket.app.update.UpdateAnnouncement
+import com.imaginarymarket.app.update.UpdateRequiredScreen
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val LOGO_LIMIT = 2_500L
+
+class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        AppState.visible = true
+        lifecycleScope.launch { AppUpdate.check((application as MarketApp).http) }
+    }
+
+    override fun onStop() {
+        AppState.visible = false
+        super.onStop()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        routeFrom(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        Route.save(outState)
+    }
+
+    private fun routeFrom(intent: Intent?) {
+        intent?.getStringExtra(EXTRA_CHAT_ID)?.let(Route::openChat)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        AppUpdate.attach(this)
+        Shop.load(this)
+        if (savedInstanceState != null) Route.restore(savedInstanceState) else routeFrom(intent)
+        val clearBar = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = clearBar, navigationBarStyle = clearBar)
+        setContent {
+            MarketTheme {
+                DragOnlyOverscroll {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (AppUpdate.required) {
+                            UpdateRequiredScreen()
+                        } else {
+                            HomeScreen()
+                            UpdateAnnouncement()
+                            LaunchLogo()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LaunchLogo() {
+    val fade = remember { Animatable(if (Shop.painted) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        withTimeoutOrNull(LOGO_LIMIT) {
+            snapshotFlow { Shop.painted || Shop.failed || Route.section != Section.Shop }.first { it }
+        }
+        fade.animateTo(0f, tween(220))
+    }
+    if (fade.value == 0f) return
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = fade.value }
+            .background(if (Route.section == Section.Shop) Paper else Canvas),
+    ) {
+        PageSizes { Image(painterResource(R.drawable.splash), null, Modifier.requiredSize(288.dp)) }
+    }
+}

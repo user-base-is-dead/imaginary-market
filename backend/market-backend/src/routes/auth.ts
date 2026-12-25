@@ -1,0 +1,109 @@
+import { and, asc, desc, eq, ne, sql } from 'drizzle-orm'
+import { Hono } from 'hono'
+import { HTTPException } from 'hono/http-exception'
+import { z } from 'zod'
+import { db, schema } from '../db/client.js'
+import { endSession, hashPassword, limit, refuseWeak, requireUser, startSession, refuseSuspended, toUser, userColumns, verifyNothing, verifyPassword, type User } from '../lib/auth.js'
+import { checkCode, RESEND_SECONDS, sendCode } from '../lib/email-codes.js'
+import { clientIp as ip } from '../lib/geo.js'
+import { username } from '../lib/username.js'
+import { handleTaken } from '../lib/handles.js'
+import { body, fail, type AppEnv } from '../lib/http.js'
+
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .pipe(z.email({ message: 'Enter a valid email address' }))
+const password = z.string().min(8, 'Password must be at least 8 characters').max(200, 'Password is too long')
+
+/** The first approved store remains the default for existing single-store links. */
+export async function me(user: User | null) {
+  if (!user) return { user: null, store: null, stores: [] }
+  const S = schema.stores
+  const stores = await db
+    .select({ id: S.id, name: S.name, slug: S.slug, about: S.about, logo: S.logo, cover: S.cover, verified: S.verified, badges: S.badges, status: S.status,
+      country: S.country, region: S.region, city: S.city,
+      allowContact: S.allowContact, application: S.application, reviewNote: S.reviewNote, applicationMessages: S.applicationMessages })
+    .from(S).where(and(eq(S.ownerId, user.id), ne(S.status, 'closed')))
+    .orderBy(desc(sql`${S.status} = 'approved'`), asc(S.createdAt), asc(S.id))
+  return { user, store: stores[0] ?? null, stores }
+}
+
+export const auth = new Hono<AppEnv>()
+  .get('/me', async (c) => c.json(await me(c.get('user'))))
+
+  .post('/register', async (c) => {
+    limit(`register:${ip(c)}`, 10, 60 * 60_000)
+    const input = await body(c, z.object({ name: z.string().trim().min(1, 'Enter your name').max(80), username, email, password }))
+    if (await handleTaken(input.username)) fail(409, 'That username is taken. Pick another')
+    refuseWeak(input.password, input)
+    const passwordHash = await hashPassword(input.password)
+    const [row] = await db
+      .insert(schema.users)
+      .values({ name: input.name, username: input.username, email: input.email, passwordHash })
+      .onConflictDoNothing({ target: schema.users.email })
+      .returning(userColumns)
+      .catch((e) => {
+        // two sign-ups racing for the same username: the database's unique index decides
+        if ((e as { code?: string; cause?: { code?: string } }).code === '23505' || (e as { cause?: { code?: string } }).cause?.code === '23505')
+          fail(409, 'That username is taken. Pick another')
+        throw e
+      })
+    if (!row) fail(409, 'An account with this email already exists. Sign in instead.')
+    const user = toUser(row)
+    await startSession(c, user.id)
+    // The account exists either way; if the mail server is down, the verify page can resend.
+    let codeSent = true
+    try {
+      await sendCode(user)
+    } catch (e) {
+      console.error('Could not send the verification code', e)
+      codeSent = false
+    }
+    return c.json({ ...(await me(user)), codeSent }, 201)
+  })
+
+  .post('/login', async (c) => {
+    const input = await body(c, z.object({ email, password: z.string().min(1).max(200) }))
+    limit(`login:${ip(c)}`, 30, 15 * 60_000)
+    limit(`login:${input.email}`, 8, 15 * 60_000)
+    const [row] = await db.select().from(schema.users).where(eq(schema.users.email, input.email))
+    const ok = row ? await verifyPassword(input.password, row.passwordHash) : await verifyNothing(input.password)
+    if (!row || !ok) fail(401, 'Email or password is wrong')
+    refuseSuspended(row)
+    await startSession(c, row.id)
+    return c.json(await me(toUser(row)))
+  })
+
+  /** Emails a new code to the signed-in account. */
+  .post('/verify/send', async (c) => {
+    const user = requireUser(c)
+    if (user.emailVerified) return c.json({ ok: true, alreadyVerified: true })
+    limit(`verify-send:${user.id}`, 6, 60 * 60_000)
+    try {
+      await sendCode(user)
+    } catch (e) {
+      if (e instanceof HTTPException) throw e
+      console.error('Could not send the verification code', e)
+      fail(503, 'We couldn’t send the email right now. Try again in a few minutes.')
+    }
+    return c.json({ ok: true, resendIn: RESEND_SECONDS })
+  })
+
+  /** Checks the code the user typed. */
+  .post('/verify', async (c) => {
+    const user = requireUser(c)
+    const input = await body(c, z.object({ code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from the email') }))
+    if (!user.emailVerified) {
+      limit(`verify:${user.id}`, 20, 60 * 60_000)
+      await checkCode(user, input.code)
+    }
+    return c.json(await me({ ...user, emailVerified: true }))
+  })
+
+  .post('/logout', async (c) => {
+    await endSession(c)
+    return c.json({ ok: true })
+  })

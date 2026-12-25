@@ -1,0 +1,92 @@
+/* ------------------------------------------------------------------
+   imaginary — design tokens
+   Neutral surfaces, ember actions and green delivery signals.
+   ------------------------------------------------------------------ */
+:root {
+  /* Warm, soft neutrals: paper and charcoal, no blue cast. */
+  --bg: #f6f4f0;
+  --bg-deep: #ece8e1;
+  --surface: #ffffff;
+  --surface-2: #fcfbf8;
+  --surface-3: #f4f1ec;
+  --surface-4: #ebe7e0;
+  --ink-1: #1f1d1a;
+  --ink-2: #48443d;
+  --ink-3: #6e695f;
+  --ink-4: #9c968b;
+  --line: #ebe6de;
+  --line-2: #dcd6cc;
+  --line-strong: #aaa398;
+
+  /* Header / dark surfaces */
+  --night: #1a1815;
+  --night-2: #23211d;
+  --night-3: #33302a;
+  --night-line: rgba(255, 255, 255, 0.08);
+  --night-ink: #faf8f4;
+  --night-ink-2: #c9c3b8;
+
+  /* Accent: a calm terracotta, used sparingly for actions */
+  --ember-50: #fdf5ef;
+  --ember-100: #f8e2d3;
+  --ember-300: #eba57f;
+  --ember-500: #d9622b;
+  --ember-600: #bf5021;
+  --ember-700: #a3431b;
+  --focus: #1f1d1a;
+
+  /* Signals */
+  --green-50: #eaf4ec;
+  --green-500: #2f7a4b;
+  --green-600: #2b7046;
+  --amber-500: #9a6408;
+  --red-500: #b8402f;
+  --blue-500: #48443d;
+  /* Type */
+  --font-ui: 'Inter Variable', 'Noto Sans Devanagari Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-ui);
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Consolas, monospace;
+
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-28: 1.75rem;
+  --fs-32: 2rem;
+
+  /* Radii */
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(40, 32, 20, 0.04);
+  --shadow-2: 0 1px 2px rgba(40, 32, 20, 0.03), 0 8px 24px -12px rgba(40, 32, 20, 0.12);
+  --shadow-3: 0 2px 6px rgba(40, 32, 20, 0.04), 0 20px 44px -22px rgba(40, 32, 20, 0.22);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 420ms;
+
+  /* Layout */
+  --container: 1440px;
+  --gutter: clamp(16px, 3.5vw, 48px);
+  --header-h: 68px;
+  --catnav-h: 47px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 110px;
+  }
+}

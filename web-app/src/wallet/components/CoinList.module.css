@@ -1,0 +1,403 @@
+.list {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    background: var(--panel);
+    overflow: visible;
+    font-variant-numeric: tabular-nums;
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.search {
+    flex: 1 1 180px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--canvas);
+    color: var(--text-muted);
+}
+
+.search:focus-within {
+    border-color: var(--accent);
+}
+
+.search svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+}
+
+.networkFilter,
+.manage {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--canvas);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.networkFilter {
+    flex: 1 1 130px;
+    min-width: 0;
+    position: relative;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.networkFilter > button { min-height: 40px; border-radius: 999px; font-size: 13.5px; font-weight: 500; }
+.networkFilter > div { position: absolute; top: calc(100% + 6px); right: 0; z-index: 4; width: min(320px, calc(100vw - 64px)); box-shadow: var(--shadow-small); }
+
+.networkFilter:focus-visible,
+.manage:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.head {
+    display: none;
+}
+
+.entry { position: relative; }
+.entry + .entry { border-top: 1px solid var(--border); }
+
+.row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 10px 40px 10px 14px;
+    border: none;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.row:hover {
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.text,
+.end {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.end {
+    max-width: 46cqw;
+    align-items: flex-end;
+    text-align: right;
+}
+
+.name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.big {
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+
+.hint {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: pre;
+}
+
+.networks {
+    display: flex;
+    gap: 3px;
+    margin-left: 8px;
+}
+
+.price {
+    display: none;
+}
+
+.empty {
+    margin: 0;
+    padding: 24px 16px;
+    font-size: 14px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.more {
+    height: 46px;
+    border: none;
+    border-top: 1px solid var(--border);
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.more:hover {
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.star {
+    margin-left: 6px;
+    color: var(--accent);
+}
+
+@container (min-width: 600px) {
+    .search {
+        flex: 1 1 auto;
+    }
+
+    .networkFilter {
+        flex: 0 0 170px;
+    }
+
+    .search input {
+        font-size: 14px;
+    }
+
+    .head,
+    .row {
+        grid-template-columns: 40px minmax(0, 1fr) minmax(110px, 1fr) minmax(150px, 26%);
+    }
+
+    .head {
+        display: grid;
+        gap: 12px;
+        padding: 10px 40px 10px 18px;
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+    }
+
+    .head span:first-child {
+        grid-column: 1 / 3;
+    }
+
+    .head span:not(:first-child) {
+        text-align: right;
+    }
+
+    .head span:nth-child(2) {
+        text-align: center;
+    }
+
+    .row {
+        padding-inline: 18px 40px;
+    }
+
+    .narrow {
+        display: none;
+    }
+
+    .price {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .end {
+        max-width: none;
+    }
+}
+
+.up,
+.down {
+    margin-left: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.up {
+    color: var(--success);
+}
+
+.down {
+    color: var(--danger);
+}
+
+.price .up,
+.price .down {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 12px;
+}
+
+
+.issue {
+    position: absolute;
+    inset-inline-end: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.fault, .issueRetry {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.fault {
+    width: 25px;
+    height: 25px;
+    color: var(--danger);
+    border-color: currentColor;
+    font: inherit;
+    font-weight: 700;
+}
+
+.issuePanel {
+    position: absolute;
+    z-index: 5;
+    inset-inline-end: 0;
+    bottom: calc(100% + 6px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34px;
+    align-items: center;
+    gap: 8px;
+    width: min(250px, calc(100cqw - 20px));
+    min-height: 58px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+    box-shadow: var(--shadow-small);
+    font-size: 13px;
+}
+
+.issuePanel strong, .issuePanel small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.issuePanel small { margin-top: 3px; color: var(--text-muted); }
+.issueRetry { width: 34px; height: 34px; }
+.issueRetry svg { width: 16px; height: 16px; }
+
+:global(:root) .list { border-radius: 18px; }
+:global(:root) .tools { gap: 6px; padding: 10px; }
+:global(:root) .search {
+    height: 38px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
+}
+:global(:root) .search:focus-within { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+:global(:root) .search svg { width: 17px; height: 17px; }
+:global(:root) .search input { height: 36px; font-size: 15px; }
+:global(:root) .networkFilter > button,
+:global(:root) .manage {
+    min-height: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+:global(:root) .manage { color: var(--accent); }
+:global(:root) .networkFilter > div { border-radius: 18px; }
+:global(.androidWallet) .row { min-height: 62px; gap: 12px; padding: 9px 38px 9px 12px; }
+:global(:root) .row:active { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+:global(.androidWallet) .text .hint { overflow: hidden; -webkit-mask-image: linear-gradient(to left, transparent, #000 18px); mask-image: linear-gradient(to left, transparent, #000 18px); }
+:global(.androidWallet) .networks { flex-shrink: 0; margin-left: 6px; }
+:global(.androidWallet) .end { max-width: 48cqw; }
+:global(.androidWallet) .big { display: flex; max-width: 100%; gap: 4px; white-space: nowrap; }
+:global(.androidWallet) .amount { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:global(.androidWallet) .unit { flex-shrink: 0; }
+:global(.androidWallet) .end .hint { justify-content: flex-end; }
+:global(.androidWallet) .more { height: 44px; }
+:global(.androidWallet) .search { flex: 1 1 100%; }
+:global(.androidWallet) .networkFilter { flex: 1 1 0; }
+:global(:root) .manage { padding: 0 14px; }
+:global(.androidWallet) .manage { flex: 0 0 auto; }
+@media (max-width: 768px) {
+    :global(:root) .row { min-height: 62px; gap: 12px; padding: 9px 38px 9px 12px; }
+    :global(:root) .search { flex: 1 1 100%; }
+    :global(:root) .networkFilter { flex: 1 1 0; }
+    :global(:root) .manage { flex: 0 0 auto; }
+    :global(:root) .text .hint { overflow: hidden; -webkit-mask-image: linear-gradient(to left, transparent, #000 18px); mask-image: linear-gradient(to left, transparent, #000 18px); }
+    :global(:root) .networks { flex-shrink: 0; margin-left: 6px; }
+    :global(:root) .end { max-width: 48cqw; }
+    :global(:root) .big { display: flex; max-width: 100%; gap: 4px; white-space: nowrap; }
+    :global(:root) .amount { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    :global(:root) .unit { flex-shrink: 0; }
+    :global(:root) .end .hint { justify-content: flex-end; }
+    :global(:root) .more { height: 44px; }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :global(.androidWallet) .entry { animation: rise 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards !important; }
+    :global(.androidWallet) .entry:nth-of-type(3) { animation-delay: 60ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(4) { animation-delay: 88ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(5) { animation-delay: 116ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(6) { animation-delay: 144ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(7) { animation-delay: 172ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(8) { animation-delay: 200ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(9) { animation-delay: 228ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(10) { animation-delay: 256ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(11) { animation-delay: 284ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(12) { animation-delay: 312ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(13) { animation-delay: 340ms !important; }
+    :global(.androidWallet) .entry:nth-of-type(14) { animation-delay: 368ms !important; }
+}

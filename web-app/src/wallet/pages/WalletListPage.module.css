@@ -1,0 +1,358 @@
+.list {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+}
+
+.round {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.notice {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.rows {
+    composes: scroll from '../components/ScrollArea.module.css';
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+}
+
+.empty {
+    margin: 48px 0 8px;
+    font-size: 16px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface);
+}
+.tabs button {
+    min-height: 34px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    cursor: pointer;
+}
+.tabs button:focus:not(:focus-visible) {
+    outline: none;
+}
+.tabs button:focus-visible {
+    outline: 2px solid var(--text-muted);
+    outline-offset: -3px;
+}
+.tabs button[aria-pressed="true"] {
+    background: var(--panel);
+    color: var(--text);
+    font-weight: 600;
+
+}
+
+@media (max-width: 768px) {
+    .list {
+        padding: calc(12px + var(--app-top, 0px)) 16px var(--support-foot, calc(16px + var(--app-bottom, env(safe-area-inset-bottom))));
+    }
+}
+
+.header { position: relative; }
+.picker { flex-shrink: 0; }
+.popover {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + 6px);
+    z-index: 3;
+    width: min(320px, 100%);
+    padding: 6px;
+    box-sizing: border-box;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+
+}
+
+:global(.androidWallet) .header { min-height: 40px; }
+:global(.androidWallet) .picker {
+    position: fixed;
+    right: 10px;
+    bottom: calc(max(var(--app-bottom, 0px), env(safe-area-inset-bottom)) + 28px);
+    z-index: 5;
+}
+:global(.androidWallet) .picker > button {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: var(--shadow-small);
+}
+:global(.androidWallet) .popover {
+    width: min(320px, calc(100vw - 40px));
+    top: auto;
+    bottom: calc(100% + 10px);
+}
+:global(.androidWallet) .list { padding-bottom: 0; }
+:global(.androidWallet) .rows { padding-bottom: var(--support-foot); }
+
+.listTools { display: flex; align-items: center; gap: 8px; }
+.listTools > .tabs { flex: 1; min-width: 0; }
+
+:global(.androidWallet) .tabs { position: relative; }
+.tabIndicator {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 2);
+    border-radius: 999px;
+    background: var(--panel);
+    pointer-events: none;
+}
+:global(.androidWallet) .tabs button {
+    position: relative;
+    background: transparent;
+    box-shadow: none;
+    transition: none !important;
+}
+:global(.androidWallet) .tabs button:active { transform: none !important; }
+
+@keyframes walletListNext {
+    from { opacity: .4; transform: translateX(14px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes walletListPrevious {
+    from { opacity: .4; transform: translateX(-14px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :global(.androidWallet) .tabIndicator { transition: transform 280ms cubic-bezier(.2, .7, .2, 1) !important; }
+    :global(.androidWallet) .rows[data-wallet-list="deleted"] { animation: walletListNext 240ms ease-out both !important; }
+    :global(.androidWallet) .rows[data-wallet-list="active"] { animation: walletListPrevious 240ms ease-out both !important; }
+}
+
+
+.reorder {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.reorder[aria-pressed=true] { background: var(--accent-soft); }
+
+.walletItem { display: grid; grid-template-columns: minmax(0, 1fr); flex-shrink: 0; }
+.walletItem:has(.drag) { grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 4px; }
+.rows[data-reordering] {
+    overflow-anchor: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.walletItem[data-dragging] {
+    position: relative;
+    z-index: 1;
+    border-radius: var(--radius-card);
+    background: var(--panel);
+    box-shadow: var(--shadow-small);
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rows[data-reordering] > .walletItem:not([data-dragging]) {
+        transition: transform 160ms cubic-bezier(.22, 1, .36, 1) !important;
+    }
+}
+
+.drag {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.drag:focus-visible, .drag:hover { background: var(--surface); }
+.walletItem[data-dragging] .drag { cursor: grabbing; }
+.drag span { width: 14px; height: 20px; background: radial-gradient(circle, currentColor 1px, transparent 1.7px) 0 0 / 7px 7px; }
+
+:global(:root) .listTools { gap: 6px; }
+:global(:root) .tabs { border-radius: 12px; padding: 3px; background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent); }
+:global(:root) .tabs button { min-height: 32px; border-radius: 9px; font-size: 13.5px; font-weight: 600; }
+:global(:root) .tabIndicator { border-radius: 9px; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+:global(html:not(.androidWallet)) .tabs button[aria-pressed="true"] { box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+:global(:root) .reorder {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+:global(:root) .reorder[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+:global(:root) .listTools > .round {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
+}
+:global(:root) .listTools > .round svg { width: 19px; height: 19px; }
+:global(.androidWallet) .picker > button {
+    width: 54px;
+    height: 54px;
+    border: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+:global(:root) .popover { border-radius: 20px; padding: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); }
+:global(:root) .rows { gap: 6px; }
+:global(:root) .empty { margin-top: 56px; font-size: 15px; }
+:global(:root) .drag { height: 40px; border-radius: 10px; }
+.emptyState { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
+:global(:root) .emptyState { margin-top: 64px; }
+:global(:root) .emptyIcon {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+}
+:global(:root) .emptyIcon svg { width: 30px; height: 30px; }
+:global(:root) .emptyState .empty { margin: 16px 0 0; font-size: 18px; font-weight: 700; color: var(--text); }
+:global(:root) .emptyHint { display: block; margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+
+@keyframes menuIn {
+    from { opacity: 0; transform: scale(0.9) translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :global(.androidWallet) .popover { transform-origin: top right; animation: menuIn 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards !important; }
+}
+
+.picker > .round svg { transform-origin: center; }
+.picker > .round[aria-expanded="true"] svg { transform: rotate(45deg); }
+
+.dim {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: rgba(0, 0, 0, .34);
+}
+
+@keyframes fabMenuIn {
+    from { opacity: 0; transform: translateY(10px) scale(.92); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes fabMenuOut {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(8px) scale(.94); }
+}
+@keyframes fabOptionIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes dimIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes dimOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(.androidWallet) .picker > .round svg { transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
+    :global(.androidWallet) .picker > .popover {
+        transform-origin: bottom right;
+        animation: fabMenuIn 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards !important;
+    }
+    :global(.androidWallet) .picker > .popover button {
+        animation: fabOptionIn 300ms cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards !important;
+    }
+    :global(.androidWallet) .picker > .popover button:nth-child(2) { animation-delay: 120ms !important; }
+    :global(.androidWallet) .picker > .popover[data-closing] {
+        pointer-events: none;
+        animation: fabMenuOut 170ms cubic-bezier(0.4, 0, 1, 1) forwards !important;
+    }
+    :global(.androidWallet) .picker > .popover[data-closing] button { animation: none !important; }
+    :global(.androidWallet) .dim { animation: dimIn 220ms ease-out backwards !important; }
+    :global(.androidWallet) .dim[data-closing] { animation: dimOut 170ms ease-in forwards !important; }
+}
+
+.listHeading {
+    flex: 1;
+    min-width: 0;
+    margin: 0 0 0 4px;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+:global(:root) .reorder { width: 84px; padding: 0; flex-shrink: 0; }

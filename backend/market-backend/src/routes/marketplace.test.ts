@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { eq } from 'drizzle-orm'
+import { Hono } from 'hono'
+import type { AppEnv } from '../lib/http.js'
+
+// Escrow and direct orders, category requests, support names, and deleting stores and accounts.
+test('marketplace rules', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'imaginary-market-'))
+  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
+  const { db, schema: s, closeDb } = await import('../db/client.js')
+  t.after(async () => {
+    await closeDb()
+    await rm(dir, { recursive: true, force: true })
+  })
+  const { toUser, hashPassword } = await import('../lib/auth.js')
+  const { orders } = await import('./orders.js')
+  const { seller } = await import('./seller.js')
+  const { account } = await import('./account.js')
+  const { admin } = await import('./admin.js')
+  const { supportChat } = await import('./live-support.js')
+  const { releaseDue } = await import('../lib/orders.js')
+
+  const passwordHash = await hashPassword('test-only-pass')
+  const people = await db
+    .insert(s.users)
+    .values(
+      ['anna', 'sam', 'boss', 'newbie'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: n === 'boss' ? ('admin' as const) : ('buyer' as const) })),
+    )
+    .returning()
+  const user = Object.fromEntries(people.map((p) => [p.username, p]))
+  const site = new Hono<AppEnv>()
+  site.use('*', async (c, next) => {
+    const as = c.req.header('as') ?? 'anna'
+    c.set('user', toUser(user[as]))
+    c.set('admin', as === 'boss' ? toUser(user.boss) : null)
+    await next()
+  })
+  site.route('/', supportChat).route('/', account).route('/', orders).route('/seller', seller).route('/admin', admin)
+  const call = async (as: string, method: string, path: string, data?: unknown) => {
+    const res = await site.request(path, { method, headers: { as, 'content-type': 'application/json' }, body: data ? JSON.stringify(data) : undefined })
+    return { status: res.status, data: (await res.json()) as any }
+  }
+
+  await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys', blurb: '', icon: 'box', tint: '#aa7755', position: 0 })
+  const [store] = await db.insert(s.stores).values({ ownerId: user.sam.id, name: 'Sam', slug: 'samstore', status: 'approved' }).returning()
+  const listing = { title: 'Game key', brand: 'Acme', category: 'keys', delivery: 'instant', eta: 'Instant', variants: [{ label: 'One', price: 1000, mrp: 1000, stock: 10 }] }
+  const made = await call('sam', 'POST', '/seller/products', listing)
+  const product = made.data.product
+  await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
+  const line = { variantId: product.variants[0].id, qty: 1, playerId: '' }
+  const buy = async (mode: string, checkNote = '') => {
+    const o = await call('anna', 'POST', '/orders', { lines: [line], mode, checkNote })
+    await call('anna', 'POST', `/orders/${o.data.order.code}/pay-test`)
+    return (await call('anna', 'GET', `/orders/${o.data.order.code}`)).data.order
+  }
+  const deliver = (id: string) => call('sam', 'POST', `/seller/orders/items/${id}/deliver`, { note: 'CODE-1' })
+
+  await t.test('a listing needs a category that exists', async () => {
+    assert.equal((await call('sam', 'POST', '/seller/products', { ...listing, category: '' })).status, 422)
+    assert.equal((await call('sam', 'POST', '/seller/products', { ...listing, category: 'made-up' })).status, 422)
+    await db.update(s.products).set({ category: 'gone', status: 'draft' }).where(eq(s.products.id, product.id))
+    assert.equal((await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })).status, 422)
+    await db.update(s.products).set({ category: 'keys', status: 'active' }).where(eq(s.products.id, product.id))
+  })
+
+  await t.test('fees are split equally and the mode must be chosen', async () => {
+    assert.equal((await call('boss', 'PUT', '/admin/fees', { marketPct: 2, escrowPct: 5, releaseHours: 72 })).status, 200)
+    assert.equal((await call('sam', 'PUT', '/admin/fees', { marketPct: 0, escrowPct: 0, releaseHours: 72 })).status, 401)
+    assert.equal((await call('anna', 'POST', '/orders', { lines: [line] })).status, 422)
+    const direct = await buy('direct')
+    assert.deepEqual([direct.subtotal, direct.fees, direct.escrowFees, direct.total, direct.items[0].escrow], [1000, 10, 0, 1010, null])
+    await deliver(direct.items[0].id)
+    const row = (await call('sam', 'GET', '/seller/orders')).data.items.find((i: any) => i.id === direct.items[0].id)
+    assert.deepEqual([row.fee, row.payout], [10, 990])
+  })
+
+  await t.test('escrow holds, releases on confirm, and only for the buyer', async () => {
+    const o = await buy('escrow', 'Check the region')
+    const id = o.items[0].id
+    assert.deepEqual([o.total, o.items[0].escrow, o.checkNote], [1035, 'held', 'Check the region'])
+    assert.equal((await call('anna', 'POST', `/orders/items/${id}/confirm`)).status, 409)
+    await deliver(id)
+    assert.equal((await call('sam', 'POST', `/orders/items/${id}/confirm`)).status, 404)
+    const done = await call('anna', 'POST', `/orders/items/${id}/confirm`)
+    assert.equal(done.data.order.items[0].escrow, 'released')
+    assert.equal((await call('boss', 'POST', `/admin/escrow/${id}/settle`, { decision: 'refund', note: 'too late now' })).status, 409)
+  })
+
+  await t.test('held money releases by itself only after its time', async () => {
+    const id = (await buy('escrow')).items[0].id
+    await deliver(id)
+    await releaseDue()
+    const state = async () => (await db.select().from(s.orderItems).where(eq(s.orderItems.id, id)))[0].escrow
+    assert.equal(await state(), 'held')
+    await db.update(s.orderItems).set({ releaseAt: new Date(Date.now() - 1000) }).where(eq(s.orderItems.id, id))
+    await releaseDue()
+    assert.equal(await state(), 'released')
+  })
+
+  await t.test('a dispute stops the clock and an admin decides; an undelivered refund restocks', async () => {
+    const o = await buy('escrow')
+    const id = o.items[0].id
+    const stock = async () => (await db.select().from(s.variants).where(eq(s.variants.id, line.variantId)))[0].stock
+    const before = await stock()
+    assert.equal((await call('anna', 'POST', `/orders/items/${id}/dispute`, { reason: 'short' })).status, 422)
+    const d = await call('anna', 'POST', `/orders/items/${id}/dispute`, { reason: 'The seller never answered my messages.' })
+    assert.equal(d.data.order.items[0].escrow, 'disputed')
+    await releaseDue()
+    assert.equal((await call('boss', 'GET', '/admin/live')).data.escrow_disputes, 1)
+    assert.equal((await call('boss', 'GET', '/admin/escrow')).data.rows[0].id, id)
+    assert.equal((await call('boss', 'POST', `/admin/escrow/${id}/settle`, { decision: 'refund', note: 'Not delivered in time.' })).status, 200)
+    const after = (await call('anna', 'GET', `/orders/${o.code}`)).data.order.items[0]
+    assert.deepEqual([after.escrow, after.status, after.settleNote], ['refunded', 'cancelled', 'Not delivered in time.'])
+    assert.equal(await stock(), before + 1)
+  })
+
+  const ask = { name: 'Vinyl', reason: 'Collectors keep asking me for digital vinyl rips and sleeves.', sells: 'Sleeve art packs and licensed audio files.', process: 'Bought from labels, delivered as a download link.' }
+  await t.test('category requests: described, approved for everyone, or declined with a reason', async () => {
+    assert.equal((await call('sam', 'POST', '/seller/category-requests', { ...ask, reason: 'please' })).status, 422)
+    assert.equal((await call('sam', 'POST', '/seller/category-requests', { ...ask, name: 'keys' })).status, 409)
+    const sent = await call('sam', 'POST', '/seller/category-requests', ask)
+    assert.equal(sent.status, 201)
+    assert.equal((await call('sam', 'POST', '/seller/category-requests', ask)).status, 409)
+    const id = sent.data.requests[0].id
+    assert.equal((await call('sam', 'POST', `/admin/category-requests/${id}/approve`, { name: 'Vinyl' })).status, 401)
+
+    const chat = await call('boss', 'POST', `/admin/category-requests/${id}/chat`, { message: 'Do you hold the licences?' })
+    const again = await call('boss', 'POST', `/admin/category-requests/${id}/chat`, { message: 'And which labels?' })
+    assert.equal(chat.status, 201)
+    assert.equal(again.data.threadId, chat.data.threadId)
+    const seen = await call('sam', 'GET', `/support/chat?thread=${chat.data.threadId}`)
+    assert.equal(seen.data.messages.length, 2)
+    assert.equal(seen.data.thread.agentName, undefined)
+    assert.ok(seen.data.messages[0].author)
+    assert.equal((await call('boss', 'POST', `/admin/category-requests/${id}/mail`, { subject: 'Hi', text: 'Hi' })).status, 503)
+
+    assert.equal((await call('boss', 'POST', `/admin/category-requests/${id}/approve`, { name: 'Vinyl', icon: 'creative', tint: '#aa7755' })).status, 200)
+    assert.equal((await call('sam', 'POST', '/seller/products', { ...listing, category: 'vinyl' })).status, 201)
+    const second = await call('sam', 'POST', '/seller/category-requests', { ...ask, name: 'Other' })
+    const other = second.data.requests.find((r: any) => r.name === 'Other').id
+    assert.equal((await call('boss', 'POST', `/admin/category-requests/${other}/decline`, { note: '' })).status, 422)
+    assert.equal((await call('boss', 'POST', `/admin/category-requests/${other}/decline`, { note: 'Use Vinyl for this.' })).status, 200)
+    const list = (await call('sam', 'GET', '/seller/category-requests')).data.requests
+    assert.equal(list.find((r: any) => r.id === other).note, 'Use Vinyl for this.')
+  })
+
+  await t.test('every support chat gets its own agent name', async () => {
+    const open = (subject: string) => call('anna', 'POST', '/support/chat/request', { subject, reason: 'Something went wrong here.', contactEmail: 'anna@example.test', phone: '+911234567890' })
+    const a = (await open('First')).data.thread.id
+    const b = (await open('Second')).data.thread.id
+    const name = async (id: string) => (await call('boss', 'GET', `/admin/support/${id}`)).data.thread.agentName
+    assert.notEqual(await name(a), await name(b))
+    await call('boss', 'POST', `/admin/support/${a}/agent`, { name: 'Custom Name' })
+    await call('boss', 'POST', `/admin/support/${a}`, { body: 'Hello' })
+    await call('boss', 'POST', `/admin/support/${a}/agent`, {})
+    const messages = (await call('anna', 'GET', `/support/chat?thread=${a}`)).data.messages
+    assert.equal(messages.at(-1).author, 'Custom Name')
+    assert.notEqual(await name(a), 'Custom Name')
+    const set = await call('boss', 'PUT', '/admin/support/settings', { mode: 'manual', online: true, from: '08:00', to: '21:00', repliesFrom: '08:30', showHours: false })
+    assert.equal(set.status, 200)
+    assert.deepEqual((await call('anna', 'GET', '/support/status')).data, { online: true, showHours: false, hours: null })
+  })
+
+  await t.test('deleting stores and accounts protects unfinished orders and keeps receipts', async () => {
+    const o = await buy('escrow')
+    assert.equal((await call('sam', 'DELETE', `/seller/store/${store.id}`, { confirm: 'wrong' })).status, 422)
+    assert.equal((await call('anna', 'DELETE', `/seller/store/${store.id}`, { confirm: 'samstore' })).status, 404)
+    assert.equal((await call('sam', 'DELETE', `/seller/store/${store.id}`, { confirm: 'samstore' })).status, 409)
+    assert.equal((await call('anna', 'DELETE', '/profile', { password: 'test-only-pass' })).status, 409)
+    assert.equal((await call('sam', 'DELETE', '/profile', { password: 'test-only-pass' })).status, 409)
+    await deliver(o.items[0].id)
+    await call('anna', 'POST', `/orders/items/${o.items[0].id}/confirm`)
+    assert.equal((await call('sam', 'DELETE', `/seller/store/${store.id}`, { confirm: '@samstore' })).status, 200)
+    assert.equal((await call('anna', 'GET', `/orders/${o.code}`)).data.order.items[0].store, 'Sam')
+    assert.equal((await call('boss', 'GET', '/admin/stores')).data.stores.length, 0)
+
+    assert.equal((await call('anna', 'DELETE', '/profile', { password: 'nope' })).status, 403)
+    assert.equal((await call('boss', 'DELETE', '/profile', { password: 'test-only-pass' })).status, 409)
+    assert.equal((await call('newbie', 'DELETE', '/profile', { password: 'test-only-pass' })).status, 200)
+    assert.equal((await db.select().from(s.users).where(eq(s.users.id, user.newbie.id))).length, 0)
+    assert.equal((await call('anna', 'DELETE', '/profile', { password: 'test-only-pass' })).status, 200)
+    const [gone] = await db.select().from(s.users).where(eq(s.users.id, user.anna.id))
+    assert.equal(gone.name, 'Deleted user')
+    assert.ok(!gone.email.includes('anna') && gone.deletedAt)
+  })
+})

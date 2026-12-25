@@ -1,0 +1,187 @@
+.atools-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-1);
+  font-size: 13px;
+}
+.atools-inline > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--ember-700);
+}
+.atools-inline__state {
+  margin-right: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.atools-inline button {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-1);
+}
+.atools-inline button:hover {
+  background: var(--surface-3);
+}
+.atools-inline button.is-bad {
+  color: #b3261a;
+}
+.atools-inline button.is-good {
+  color: #11794c;
+}
+.atools-inline button:disabled {
+  opacity: 0.6;
+}
+.atools-inline a {
+  margin-left: auto;
+  padding: 6px 2px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.atools-inline a:hover {
+  color: var(--ink-1);
+  text-decoration: underline;
+}
+.upage > .atools-inline {
+  margin: 0;
+}
+.atools-inline .atools-inline__state {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* On a product tile: under the wishlist heart, for admins only */
+.atools-tile {
+  position: absolute;
+  top: 52px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: #17140e;
+  color: #ffb48a;
+}
+.atools-tile:hover {
+  background: #c33124;
+  color: #fff;
+}
+.atools-gone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  border-radius: inherit;
+  background: rgb(23 20 14 / 0.82);
+  color: #fff;
+}
+.atools-gone button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #fff;
+  color: #17140e;
+  font-weight: 650;
+}
+.bdialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-1);
+  font-size: 14px;
+}
+.bdialog::backdrop {
+  background: rgb(20 17 12 / 0.5);
+}
+.bdialog form {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+}
+.bdialog h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.bdialog p {
+  margin-bottom: 6px;
+  color: var(--ink-3);
+}
+.bdialog label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.bdialog label.is-on {
+  border-color: var(--ember-600);
+  background: var(--ember-50);
+}
+.bdialog input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--ember-600);
+}
+.bdialog small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.bdialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.bdialog__actions button {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  font-weight: 650;
+}
+.bdialog__actions .is-main {
+  border-color: var(--ember-600);
+  background: var(--ember-600);
+  color: #fff;
+}
+/* Inside the admin panel itself there is no need to stand out. */
+.atools-inline.is-panel {
+  margin: 0;
+  padding: 14px 20px;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-1);
+}
+.atools-inline.is-panel > span:first-child {
+  display: none;
+}

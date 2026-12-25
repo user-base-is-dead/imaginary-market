@@ -1,0 +1,171 @@
+.rail {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 18px 0 14px;
+}
+.rail__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px 14px;
+}
+.rail__titles {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.rail__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.rail__sub {
+  margin-top: 3px;
+  font-size: var(--fs-13);
+  color: var(--ink-3);
+}
+.rail__all {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: color var(--dur-1);
+}
+.rail__all:hover {
+  color: var(--ember-700);
+}
+
+.rail__viewport {
+  position: relative;
+}
+.rail__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max(176px, calc((100% - 20px) / 6));
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 12px;
+  padding: 2px 12px 8px;
+}
+
+.rail__track > * {
+  scroll-snap-align: start;
+}
+.rail__arrow {
+  position: absolute;
+  top: 34%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 56px;
+  background: var(--surface);
+  color: var(--ink-1);
+  box-shadow: 0 4px 18px -4px rgba(18, 18, 20, 0.22);
+  border: 1px solid var(--line);
+  opacity: 0;
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    background var(--dur-1);
+}
+.rail__arrow--prev {
+  left: 0;
+  border-radius: 0 10px 10px 0;
+  border-left: 0;
+}
+.rail__arrow--next {
+  right: 0;
+  border-radius: 10px 0 0 10px;
+  border-right: 0;
+}
+.rail:hover .rail__arrow:not(:disabled) {
+  opacity: 1;
+}
+.rail__arrow:hover {
+  background: var(--surface-3);
+}
+.rail__arrow:disabled {
+  pointer-events: none;
+}
+
+/* Dark variant — for skins & items */
+.rail--dark {
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--night-ink);
+}
+.rail--dark .rail__sub {
+  color: var(--night-ink-2);
+}
+.rail--dark .rail__all {
+  color: var(--night-ink);
+}
+
+.rail--dark .pcard {
+  background: var(--night-2);
+}
+.rail--dark .pcard:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 22px 44px -20px rgba(0, 0, 0, 0.8);
+}
+.rail--dark .pcard__title {
+  color: var(--night-ink);
+}
+.rail--dark .pcard__brand,
+.rail--dark .pcard__meta,
+.rail--dark .pcard__manual,
+.rail--dark .pcard__price s {
+  color: var(--night-ink-2);
+}
+.rail--dark .pcard__off,
+.rail--dark .pcard__instant {
+  color: #4ade80;
+}
+.rail--dark .rail__arrow {
+  background: var(--night-3);
+  color: var(--night-ink);
+  border-color: var(--night-line);
+}
+
+@media (hover: none) {
+  .rail__arrow {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .rail {
+    border-radius: var(--r-md);
+    padding-top: 14px;
+  }
+  .rail__head {
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    padding: 0 14px 10px;
+  }
+  .rail__titles {
+    flex: 1 1 min-content;
+  }
+
+  .rail__title {
+    font-size: var(--fs-18);
+  }
+  .rail__track {
+    grid-auto-columns: max(153px, 45%);
+    padding-inline: 8px;
+  }
+
+}
+@media (max-width: 400px) {
+
+  .rail__head .rail__all {
+    gap: 3px;
+    font-size: var(--fs-12);
+  }
+}

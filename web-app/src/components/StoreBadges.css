@@ -1,0 +1,48 @@
+/* The tick and the other badges of a store. Each has its own shape, so they never depend on colour alone. */
+.marks {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  vertical-align: -0.16em;
+}
+.marks .mark {
+  flex: none;
+}
+.marks .mark--verified,
+.badges .mark--verified svg {
+  color: var(--green-600);
+}
+.marks .mark--official,
+.badges .mark--official svg {
+  color: var(--ember-600);
+}
+.marks .mark--premium,
+.badges .mark--premium svg {
+  color: #a8720f;
+}
+.marks .mark--best,
+.badges .mark--best svg {
+  color: #7b3f52;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.badges li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  color: var(--ink-1);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}

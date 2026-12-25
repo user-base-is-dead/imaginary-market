@@ -1,0 +1,469 @@
+.adm.workspace {
+  /* the same warm paper-and-charcoal palette as the shop */
+  --accent: var(--ember-700);
+  --desk-top: 112px;
+  color: var(--ink-1);
+}
+.work-header {
+  box-shadow: var(--shadow-1);
+}
+.work-top {
+  height: 62px;
+}
+.work-top .adm-find {
+  margin-inline: auto;
+  border-radius: 9px;
+  background: #f8f6f4;
+}
+.work-top .adm-store-link,
+.work-top .adm-live {
+  color: var(--ink-2);
+}
+.work-account summary {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.desk-nav,
+.desk-nav nav,
+.desk-nav a,
+.desk-start button,
+.adm-head__actions,
+.adm .work-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.desk-nav {
+  max-width: 1680px;
+  margin: auto;
+  padding: 0 clamp(16px, 3vw, 40px) 10px;
+  justify-content: space-between;
+  position: relative;
+}
+.desk-nav nav {
+  gap: 3px;
+}
+.desk-nav a,
+.desk-start button {
+  min-height: 38px;
+  padding: 0 13px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 540;
+  white-space: nowrap;
+  border-radius: 8px;
+  position: relative;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.desk-nav a:hover,
+.desk-start button:hover,
+.desk-start button[aria-expanded='true'] {
+  background: var(--surface-3);
+  color: var(--ink-1);
+}
+.desk-nav a.active,
+.desk-start button.active {
+  color: var(--ink-1);
+  background: var(--surface-4);
+  font-weight: 620;
+}
+.desk-nav .desk-inbox {
+  background: #f8f6f4;
+  padding: 3px;
+  border-radius: 11px;
+}
+.desk-inbox a {
+  min-height: 34px;
+}
+.desk-inbox a.active {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(40 32 20 / 0.12);
+}
+.desk-nav .adm-badge,
+.desk-count {
+  animation: none;
+  font-size: 11px;
+}
+.desk-nav .adm-badge.is-new {
+  animation: adm-ring 1.2s ease-out 3;
+}
+.desk-count {
+  border-radius: 5px;
+  padding: 2px 6px;
+  background: var(--surface-4);
+  color: var(--ink-2);
+}
+.desk-menu:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 4px);
+  left: clamp(16px, 3vw, 40px);
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - var(--desk-top) - 12px);
+  overflow: auto;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow:
+    0 12px 36px rgb(40 32 20 / 0.12),
+    0 2px 5px rgb(40 32 20 / 0.05);
+}
+.desk-menu section:last-child {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.desk-menu h2 {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin: 4px 10px 6px;
+  font-weight: 600;
+}
+.desk-menu a {
+  padding-inline: 10px;
+}
+.desk-menu a .adm-badge {
+  margin-left: auto;
+}
+.adm-head__actions,
+.adm .work-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.adm-head {
+  align-items: center;
+}
+.adm-head > div:first-child {
+  min-width: 0;
+  flex: 1 1 260px;
+  overflow-wrap: anywhere;
+}
+.adm-head__actions {
+  justify-content: flex-end;
+}
+.adm .adm-btn {
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.adm .adm-btn--primary {
+  background: var(--ember-600);
+  color: white;
+  border-color: var(--ember-600);
+}
+.adm .adm-btn--primary:hover:not(:disabled) {
+  background: var(--ember-700);
+  border-color: var(--ember-700);
+}
+.adm .adm-card,
+.adm-kpis {
+  border-radius: 13px;
+  box-shadow: var(--shadow-1);
+}
+.adm-kpi {
+  min-width: 0;
+}
+.adm-kpi__value {
+  font-size: clamp(19px, 1.8vw, 27px);
+  overflow-wrap: anywhere;
+}
+#traffic {
+  scroll-margin-top: calc(var(--desk-top) + 12px);
+}
+@media (min-width: 1031px) {
+  .adm-kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1030px) {
+  .adm-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adm-kpi:last-child {
+    grid-column: 1/-1;
+  }
+  .desk-nav a,
+  .desk-start button {
+    font-size: 13px;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+}
+@media (max-width: 920px) {
+  .desk-start > a span,
+  .desk-start button span,
+  .desk-count {
+    display: none;
+  }
+  .desk-nav .desk-start > a,
+  .desk-start button {
+    min-width: 36px;
+    justify-content: center;
+  }
+  .desk-nav .adm-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 15px;
+    height: 15px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+  .desk-menu a .adm-badge {
+    position: static;
+  }
+  .adm-head__actions {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 650px) {
+  .work-top {
+    height: 53px;
+  }
+  .desk-nav {
+    padding: 0 10px 8px;
+    gap: 4px;
+  }
+  .desk-nav nav {
+    gap: 1px;
+  }
+  .desk-nav .desk-inbox {
+    padding: 2px;
+  }
+  .desk-nav .desk-inbox a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10px;
+    min-width: 40px;
+    min-height: 45px;
+    padding: 4px 6px;
+  }
+  .desk-nav .desk-inbox span {
+    max-width: 49px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .desk-start button svg:last-child {
+    display: none;
+  }
+  .desk-menu:not([hidden]) {
+    gap: 8px;
+    padding: 10px;
+  }
+  .desk-menu a {
+    padding: 0 5px;
+  }
+  .adm .adm-page {
+    gap: 15px;
+  }
+  .adm-head {
+    gap: 12px;
+  }
+  .adm-head__actions,
+  .adm .work-actions {
+    gap: 7px;
+  }
+  .adm .adm-head__actions .adm-btn {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .desk-nav .desk-inbox a {
+    min-width: 36px;
+    padding: 3px;
+  }
+  .desk-nav .desk-start > a,
+  .desk-start button {
+    min-width: 32px;
+    padding-inline: 6px;
+  }
+  .work-top .adm-live {
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+.desk-short {
+  display: none;
+}
+.studio-panel .sel,
+.an-custom .sel {
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: white;
+  padding: 0 10px;
+  height: 36px;
+}
+.adm-head:not(:has(p)) > div:first-child {
+  flex: 1 1 auto;
+}
+@media (max-width: 650px) {
+  .desk-nav .desk-inbox a:has(.desk-short) span {
+    display: none;
+  }
+  .desk-short {
+    display: block;
+    font-weight: inherit;
+  }
+  .adm .adm-head:has(.adm-head__actions .adm-btn:only-child) > div:first-child {
+    flex-basis: 145px;
+  }
+}
+
+.mailbox .retention__bar {
+  background: #fcfaf8;
+  color: var(--ink-2);
+  padding: 10px 18px;
+  border-color: var(--line);
+}
+.mailbox .adm-toolbar {
+  gap: 12px;
+}
+.mail-tools,
+.mail-tools label,
+.mail-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mail-tools {
+  padding: 12px 18px;
+  gap: 10px 20px;
+  color: var(--ink-2);
+  font-size: 13px;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--line);
+}
+.mail-tools button {
+  font-weight: 580;
+  color: var(--accent);
+  padding: 4px;
+}
+.mail-tools .mail-sync {
+  margin-left: auto;
+}
+.mail-tools input,
+.mail-line input {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.mail-line {
+  border-bottom: 1px solid var(--line);
+  padding-left: 18px;
+  gap: 0;
+}
+.mail-line:last-child {
+  border: 0;
+}
+.mail-line.checked,
+.mail-line:hover {
+  background: var(--surface-2);
+}
+.mail-line .work-row {
+  border: 0;
+  min-width: 0;
+}
+.mail-line .work-row:hover {
+  background: transparent;
+}
+.mail-quote summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+.mail-quote p {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  max-height: 200px;
+  overflow: auto;
+  color: var(--ink-3);
+}
+.mail-more {
+  margin: 15px;
+}
+@media (max-width: 700px) {
+  .mailbox .adm-seg {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .mailbox .adm-seg button {
+    flex: auto;
+    padding-inline: 6px;
+  }
+  .mailbox .adm-select {
+    width: 100%;
+  }
+  .mail-line .work-row {
+    padding: 14px;
+  }
+  .mail-tools .mail-sync {
+    margin: 0;
+  }
+}
+
+/* ---------- Manage menu: every section says what it is for ---------- */
+.desk-nav .desk-menu:not([hidden]) {
+  gap: 10px 20px;
+  width: min(620px, calc(100vw - 32px));
+}
+.desk-nav a.desk-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 9px 10px;
+  white-space: normal;
+}
+.desk-row b,
+.desk-row small {
+  display: block;
+}
+.desk-row b {
+  color: var(--ink-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+.desk-row small {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.35;
+}
+.desk-nav .desk-row .adm-badge {
+  position: static;
+}
+.desk-menu section:last-child h2 {
+  display: none;
+}
+@media (max-width: 520px) {
+  .desk-nav .desk-menu:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-menu section:last-child {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-menu:not([hidden]) {
+    animation: desk-menu-in var(--dur-2) var(--ease-out);
+    transform-origin: top left;
+  }
+}
+@keyframes desk-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

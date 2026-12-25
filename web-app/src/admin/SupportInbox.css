@@ -1,0 +1,325 @@
+.adm .adm-page.helpdesk {
+  --support-accent: var(--ink-1);
+  height: calc(100dvh - var(--desk-top, 112px));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-block: 32px 24px;
+  gap: 16px;
+  overflow: hidden;
+}
+.helpdesk__head,
+.helpdesk__tabs,
+.helpdesk__search,
+.helpdesk__row div,
+.helpdesk__pages,
+.helpdesk__thread > header,
+.helpdesk__decision > div,
+.helpdesk__decide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.helpdesk__head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.helpdesk__head h1 {
+  margin: 0;
+  font-size: clamp(23px, 2vw, 27px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.helpdesk__tabs {
+  background: var(--surface-3);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+.helpdesk__tabs button {
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.helpdesk__tabs button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #0001;
+  color: var(--ink-1);
+}
+.helpdesk__tabs span {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.helpdesk__desk {
+  display: grid;
+  grid-template-columns: clamp(280px, 26vw, 380px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.helpdesk__queue,
+.helpdesk__thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.helpdesk__queue {
+  border-right: 1px solid var(--line);
+}
+.helpdesk__search {
+  padding: 16px;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--line);
+}
+.helpdesk__search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--ink-1);
+}
+.helpdesk__rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.helpdesk__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.helpdesk__row:hover {
+  background: var(--surface-2);
+}
+.helpdesk__row[aria-current='true'] {
+  background: var(--surface-3);
+  box-shadow: inset 3px 0 var(--support-accent);
+}
+.helpdesk__row div,
+.helpdesk__pages {
+  justify-content: space-between;
+}
+.helpdesk__row span,
+.helpdesk__row strong,
+.helpdesk__thread h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.helpdesk__row time {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.helpdesk__row strong {
+  color: var(--ink-1);
+  font-weight: 600;
+  font-size: 14px;
+}
+.helpdesk__row b {
+  background: var(--support-accent);
+  color: white;
+  min-width: 18px;
+  padding: 1px 5px;
+  text-align: center;
+  border-radius: 15px;
+  font-size: 11px;
+}
+.helpdesk__row > span {
+  color: var(--ink-3);
+}
+.helpdesk__pages {
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.helpdesk__blank,
+.helpdesk__empty,
+.helpdesk__closed {
+  margin: auto;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-3);
+  max-width: 385px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.helpdesk__blank > svg {
+  margin-inline: auto;
+}
+.helpdesk__blank h2 {
+  font-size: 18px;
+  margin: 14px 0 6px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--ink-1);
+}
+.helpdesk__blank p {
+  margin: 0 0 20px;
+}
+.helpdesk__thread > header,
+.helpdesk__decide,
+.helpdesk__decision {
+  padding: 15px 20px;
+}
+.helpdesk__thread > header > div {
+  flex: 1;
+  min-width: 0;
+}
+.helpdesk__thread h2 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.helpdesk__thread [data-status] {
+  font-size: 12px;
+  font-weight: 550;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--surface-3);
+}
+.helpdesk__thread [data-status='open'] {
+  color: var(--green-600);
+  background: var(--green-50);
+}
+.helpdesk__thread [data-status='pending'] {
+  color: #815812;
+  background: #fff5dc;
+}
+.helpdesk__details {
+  font-size: 13px;
+  padding: 10px 20px;
+  border-block: 1px solid var(--line);
+  overflow-y: auto;
+  max-height: 30%;
+  min-height: 40px;
+  overscroll-behavior: contain;
+}
+.helpdesk__details summary {
+  cursor: pointer;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.helpdesk__details dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 10px 0 2px;
+}
+.helpdesk__details dt {
+  color: var(--ink-3);
+}
+.helpdesk__details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.helpdesk__details button {
+  text-decoration: underline;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.helpdesk__decide,
+.helpdesk__decision {
+  border-top: 1px solid var(--line);
+}
+.helpdesk__decide,
+.helpdesk__decision > div {
+  justify-content: flex-end;
+}
+.helpdesk__decision label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.helpdesk__decision textarea {
+  border: 1px solid var(--line-2);
+  padding: 8px;
+  border-radius: 8px;
+  resize: none;
+}
+.helpdesk__error {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--red-500);
+  margin: 0;
+}
+.helpdesk__error button {
+  text-decoration: underline;
+}
+.helpdesk__back {
+  display: none;
+}
+@media (max-width: 800px) {
+  .adm .adm-page.helpdesk {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .helpdesk__desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .helpdesk__desk.has-active .helpdesk__queue,
+  .helpdesk__blank {
+    display: none;
+  }
+  .helpdesk__queue {
+    border: none;
+  }
+  .helpdesk__back {
+    display: block;
+  }
+  .helpdesk__tabs {
+    max-width: 100%;
+    overflow: auto;
+  }
+  .helpdesk__tabs button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .helpdesk__thread > header,
+  .helpdesk__decide,
+  .helpdesk__decision,
+  .helpdesk__details {
+    padding: 10px;
+  }
+  .helpdesk__thread [data-status='open'] {
+    display: none;
+  }
+  .helpdesk__head h1 {
+    font-size: 18px;
+  }
+}
+@media (max-height: 600px) {
+  .adm .adm-page.helpdesk {
+    padding-block: 5px;
+    gap: 4px;
+  }
+  .helpdesk__head h1 {
+    display: none;
+  }
+  .helpdesk__decision textarea {
+    height: 32px;
+  }
+  .helpdesk__decision,
+  .helpdesk__thread > header,
+  .helpdesk__decide {
+    padding-block: 5px;
+  }
+}

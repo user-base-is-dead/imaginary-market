@@ -1,0 +1,155 @@
+.upay {
+  gap: 18px;
+  padding: clamp(16px, 2.4vw, 24px);
+}
+.upay h2 {
+  font-size: var(--fs-20);
+}
+.upay header p {
+  margin-top: 4px;
+  color: var(--ink-3);
+}
+.upay__body {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.upay__qr {
+  display: grid;
+  gap: 8px;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: #fff;
+  text-align: center;
+}
+.upay__qr small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.upay__how {
+  display: grid;
+  gap: 10px;
+}
+.upay .pay__actions {
+  margin-top: 6px;
+}
+.upay__warn,
+.upay__state {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.upay__warn {
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--ember-50);
+}
+.upay__warn svg,
+.upay__state svg {
+  flex: none;
+  margin-top: 1px;
+}
+.upay__warn svg {
+  color: var(--ember-700);
+}
+.upay__state {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+/* the link only opens something on a phone */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .upay .upay__trust {
+    display: none;
+  }
+}
+.upay__help summary {
+  width: fit-content;
+  color: var(--ember-700);
+  font-weight: 600;
+  cursor: pointer;
+}
+.upay__help form {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 620px;
+  margin-top: 14px;
+}
+.upay__help .field {
+  width: 100%;
+}
+.pay__tx {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  color: var(--ember-700);
+  font-weight: 600;
+}
+.pay__tx:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .upay__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .upay__qr {
+    order: 2;
+    width: 220px;
+    justify-self: center;
+  }
+  .upay .pay__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Money on its way to a seller or back to a buyer ---------- */
+.payout-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+.payout-note svg {
+  color: var(--ink-3);
+}
+.payout-note.is-sent > svg {
+  color: var(--green-600);
+}
+
+/* ---------- My USDT wallet ---------- */
+.mywallet {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+.mywallet h2 {
+  font-size: var(--fs-16);
+}
+.mywallet h2 + p {
+  margin-top: 4px;
+  color: var(--ink-3);
+}
+.mywallet form {
+  display: grid;
+  gap: 14px;
+}
+.mywallet__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mywallet__now b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,210 @@
+@property --chroma {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #BF5021;
+}
+
+.capp {
+    --app-header-height: calc(var(--header-h) + 1px);
+    color-scheme: light;
+    --chroma: #BF5021;
+    --doodle: url('./assets/doodle-pattern-light.svg');
+    --doodle-solid: url('./assets/doodle-solid.svg');
+    --font-ui: 'Inter Variable', 'Noto Color Emoji', 'Noto Sans Devanagari Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    --font-display: var(--font-ui);
+    --canvas: #F6F4F0;
+    --bg: var(--canvas);
+    --panel-base: #FFFFFF;
+    --surface-base: #F4F1EC;
+    --panel: var(--panel-base);
+    --surface: var(--surface-base);
+    --surface-strong: #EBE7E0;
+    --switch-off: #C4BDB0;
+    --stage: #F3EFE8;
+    --stage-tint: 0%;
+    --doodle-ink: #EAE4D9;
+    --bubble-shadow: 0 1px 0.5px rgba(40, 32, 20, 0.12);
+    --dock: rgba(255, 255, 255, 0.95);
+    --fab: var(--text);
+    --on-fab: var(--canvas);
+    --border: #E6E0D6;
+    --border-strong: #D3CCBF;
+    --text: #1F1D1A;
+    --text-muted: #6E695F;
+    --icon: #6E695F;
+    --input-icon: #48443D;
+    --muted-icon: #A8A297;
+    --muted-badge: #D8D2C7;
+    --accent: var(--chroma);
+    --accent-hover: color-mix(in srgb, var(--chroma) 86%, #000000);
+    --accent-soft: color-mix(in srgb, var(--chroma) 12%, transparent);
+    --focus-ring: color-mix(in srgb, var(--chroma) 40%, transparent);
+    --on-accent: #FFFFFF;
+    --avatar-blank: #F3E5DB;
+    --avatar-blank-icon: #C98A68;
+    --bubble-other: #FFFFFF;
+    --bubble-other-text: #1F1D1A;
+    --bubble-other-muted: #777166;
+    --bubble-ring: rgba(61, 57, 41, 0.14);
+    --bubble-mine-mix: 0%;
+    --bubble-mine-base: #E9E4DB;
+    --bubble-mine-shadow: var(--bubble-shadow);
+    --bubble-mine-ring: var(--bubble-ring);
+    --bubble-mine-selection: color-mix(in srgb, var(--chroma) 35%, transparent);
+    --bubble-mine-text: #1F1D1A;
+    --bubble-mine-muted: var(--text-muted);
+    --bubble-mine-failed: var(--danger);
+    --doodle-strength: 1;
+    --danger: #B8402F;
+    --danger-soft: rgba(184, 64, 47, 0.1);
+    --success: #2B7046;
+    --field: color-mix(in srgb, var(--surface-strong) 60%, transparent);
+    --field-focus: color-mix(in srgb, var(--accent) 70%, transparent);
+    --shadow: 0 1px 2px rgba(40, 32, 20, 0.06), 0 8px 24px rgba(40, 32, 20, 0.1);
+    --shadow-small: 0 0 0 1px rgba(61, 57, 41, 0.12), 0 1px 2px rgba(40, 32, 20, 0.08);
+    --shadow-lift: 0 2px 6px rgba(40, 32, 20, 0.06), 0 20px 56px rgba(40, 32, 20, 0.16);
+    --scrollbar: rgba(61, 57, 41, 0.2);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --radius-sheet: 16px;
+    --radius-card: 14px;
+    --radius-control: 12px;
+    --radius-bubble: 18px;
+    --role-red: #D93636;
+    --role-orange: #D9480F;
+    --role-amber: #B7791F;
+    --role-yellow: #A68B00;
+    --role-lime: #5C940D;
+    --role-green: #2B8A3E;
+    --role-teal: #099268;
+    --role-cyan: #0B7285;
+    --role-blue: #1C7ED6;
+    --role-indigo: #4263EB;
+    --role-purple: #8E3BC9;
+    --role-pink: #C2255C;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 400;
+    font-feature-settings: 'cv11', 'ss03';
+    letter-spacing: -0.006em;
+    line-height: normal;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="dark"] .capp,
+.capp[data-theme="dark"] {
+    color-scheme: dark;
+    --chroma: #D9622B;
+    --doodle: url('./assets/doodle-pattern.svg');
+    --canvas: #1E1D1B;
+    --panel-base: #282725;
+    --surface-base: #333230;
+    --surface-strong: #41403C;
+    --switch-off: #5F5D57;
+    --stage: #222120;
+    --doodle-ink: #2C2B29;
+    --bubble-shadow: none;
+    --dock: rgba(48, 47, 45, 0.95);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.22);
+    --text: #F7F6F3;
+    --text-muted: #ABA79F;
+    --icon: #ABA79F;
+    --input-icon: #C9C6BF;
+    --muted-icon: #76736C;
+    --muted-badge: #4A4945;
+    --accent: color-mix(in srgb, var(--chroma) 86%, #FFFFFF);
+    --accent-hover: color-mix(in srgb, var(--chroma) 66%, #FFFFFF);
+    --accent-soft: color-mix(in srgb, var(--chroma) 22%, transparent);
+    --focus-ring: color-mix(in srgb, var(--chroma) 55%, transparent);
+    --avatar-blank: #4A3A33;
+    --avatar-blank-icon: #D98E72;
+    --bubble-other: #333230;
+    --bubble-ring: rgba(255, 255, 255, 0.12);
+    --bubble-other-text: #F7F6F3;
+    --bubble-other-muted: #ABA79F;
+    --bubble-mine-base: #41403C;
+    --bubble-mine-shadow: none;
+    --bubble-mine-ring: transparent;
+    --bubble-mine-selection: rgba(255, 255, 255, 0.35);
+    --bubble-mine-text: #FFFFFF;
+    --bubble-mine-muted: rgba(255, 255, 255, 0.76);
+    --bubble-mine-failed: #FFD3D6;
+    --danger: #F2705F;
+    --danger-soft: rgba(242, 112, 95, 0.14);
+    --success: #6CC48A;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow-small: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-lift: 0 2px 8px rgba(0, 0, 0, 0.4), 0 30px 80px rgba(0, 0, 0, 0.6);
+    --scrollbar: rgba(255, 255, 255, 0.14);
+    --role-red: #FF6B6B;
+    --role-orange: #FF8A4C;
+    --role-amber: #F5B841;
+    --role-yellow: #F0D43A;
+    --role-lime: #A3E048;
+    --role-green: #51CF66;
+    --role-teal: #38D9A9;
+    --role-cyan: #3BC9DB;
+    --role-blue: #4DABF7;
+    --role-indigo: #8C9EFF;
+    --role-purple: #CC8CF0;
+    --role-pink: #F783AC;
+}
+
+:where(.capp) *,
+:where(.capp) *::before,
+:where(.capp) *::after {
+    box-sizing: border-box;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+:where(.capp) :is(img, svg, video, audio) {
+    -webkit-user-drag: none;
+}
+
+:where(.capp) :is(input, textarea, [contenteditable="true"]) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+
+:where(.capp) :is(button, input, textarea) {
+    font-family: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+}
+
+:where(.capp) :is(input, textarea) {
+    caret-color: var(--accent);
+}
+
+:where(.capp) button {
+    -webkit-tap-highlight-color: transparent;
+}
+
+:where(.capp) ::selection {
+    background: color-mix(in srgb, var(--chroma) 28%, transparent);
+    color: inherit;
+}
+
+:where(.capp) :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+html.capp body {
+    margin: 0;
+    background: var(--bg);
+}
+
+html.capp,
+html.capp body {
+    overscroll-behavior-y: none;
+}

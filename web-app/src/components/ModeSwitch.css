@@ -1,0 +1,197 @@
+.mode {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-3);
+}
+.mode a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  font-size: var(--fs-14);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.mode a:hover {
+  color: var(--ink-1);
+}
+.mode a[aria-current] {
+  background: var(--surface);
+  color: var(--ink-1);
+  box-shadow: 0 1px 3px rgb(40 32 20 / 0.14);
+}
+/* Messages waiting. */
+.count {
+  flex: none;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--red-500);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.mode .count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  /* over the next part when that one is chosen */
+  z-index: 1;
+}
+
+.hdr__start {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 26px);
+  min-width: 0;
+}
+.hdr__logo .mark,
+.hdr__logo .logo--night {
+  display: none;
+}
+/* Names without pictures, then the short logo: the switch looks the same in all three parts at every width. */
+@media (max-width: 1240px) {
+  .mode a svg {
+    display: none;
+  }
+}
+@media (max-width: 1040px) {
+  .hdr__logo .logo {
+    display: none;
+  }
+  .hdr__logo .mark {
+    display: block;
+  }
+}
+@media (max-width: 760px) {
+  .hdr__start {
+    grid-area: 1 / 1;
+    gap: 8px;
+  }
+  .mode a {
+    height: 36px;
+    padding: 0 9px;
+    font-size: var(--fs-13);
+  }
+}
+@media (max-width: 345px) {
+  .hdr .hdr__logo {
+    display: none;
+  }
+}
+
+/* Chats and Wallet: one slim bar, and the rest of the screen is theirs. */
+:root:has(.hdr--app) {
+  --catnav-h: 0px;
+  --backrow-h: 0px;
+}
+.hdr--app .hdr__inner {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.hdr__tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-sm);
+  color: var(--ink-1);
+}
+.hdr__tool:hover {
+  background: var(--surface-3);
+}
+.hdr__tool:disabled {
+  color: var(--ink-4);
+}
+.hdr__tool .count {
+  position: absolute;
+  top: 1px;
+  right: 0;
+}
+.hdr__update {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  background: var(--ember-600);
+  color: #fff;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hdr__update svg {
+  display: none;
+}
+@media (max-width: 760px) {
+  :root:has(.hdr--app) {
+    --header-h: 58px;
+  }
+  .hdr--app .hdr__inner {
+    height: var(--header-h);
+    padding-block: 0;
+  }
+  .hdr--app .hdr__actions {
+    display: flex;
+    gap: 2px;
+  }
+  .hdr--app .hdr__label {
+    display: none;
+  }
+  .hdr__tool--refresh {
+    display: none;
+  }
+  .hdr__update {
+    width: 38px;
+    padding: 0;
+  }
+  .hdr__update svg {
+    display: block;
+  }
+  .hdr__update span,
+  .hdr--app:has(.hdr__update) .hdr__logo {
+    display: none;
+  }
+}
+
+/* Dark is a choice for Chats and Wallet; their header goes along. */
+[data-theme='dark'] .hdr--app {
+  --surface: #282725;
+  --surface-3: #3a3936;
+  --line: rgb(255 255 255 / 0.12);
+  --ink-1: #f7f6f3;
+  --ink-2: #c9c6bf;
+  --ink-3: #aba79f;
+  --ink-4: #76736c;
+}
+[data-theme='dark'] .hdr--app .mode a[aria-current] {
+  background: #55534e;
+  box-shadow: none;
+}
+@media (min-width: 1041px) {
+  [data-theme='dark'] .hdr--app .hdr__logo .logo {
+    display: none;
+  }
+  [data-theme='dark'] .hdr--app .hdr__logo .logo--night {
+    display: block;
+  }
+}
+:root[data-theme='dark']:has(.hdr--app) body {
+  background: #1e1d1b;
+}
+:root[data-theme='dark']:has(.hdr--app) .support-trigger b {
+  background: #f7f6f3;
+  color: #1f1d1a;
+}

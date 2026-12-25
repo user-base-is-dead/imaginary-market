@@ -1,0 +1,308 @@
+import {workspace} from './workspace.js'
+import { adminCategories } from './admin-categories.js'
+import { adminUsers } from './admin-users.js'
+import { adminPayments } from './admin-payments.js'
+import { adminCategoryRequests } from './category-requests.js'
+import { feesSchema } from '../lib/fees.js'
+import { setupSteps } from '../lib/setup.js'
+import { getFees, saveFees } from '../lib/market-settings.js'
+import { adminSupport } from './live-support.js'
+import { saveUpload, uploadLimit } from '../lib/uploads.js'
+import { dropPhoto, photoUrl, stillStored } from '../lib/photos.js'
+import { adminPhotos } from './admin-photos.js'
+import { DEFAULT_LAYOUT, getLayout, layoutSchema, saveLayout, withBanners } from '../lib/layout.js'
+import { insights, reviewPage } from '../lib/admin-insights.js'
+import { BUCKETS, bucketKeys, MAX_POINTS, series } from '../lib/admin-series.js'
+import { clientIp as ip } from '../lib/geo.js'
+import { getSettings, setSettings } from '../lib/rate-settings.js'
+import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm'
+import { Hono, type Context } from 'hono'
+import { z } from 'zod'
+import { db, schema } from '../db/client.js'
+import { endSession, limit, refuseSuspended, requireAdmin, startSession, toUser, verifyNothing, verifyPassword } from '../lib/auth.js'
+import { productsByIds } from '../lib/catalog.js'
+import { adminFeedbackPage } from '../lib/feedback.js'
+import { body, fail, type AppEnv } from '../lib/http.js'
+import { orderView } from '../lib/orders.js'
+import { adminUnreadTotal, lastOrderMessage } from '../lib/order-chats.js'
+import { addReviewMessage } from '../lib/store-review.js'
+import { mod } from './mod.js'
+
+const { stores: S, users: U, products: P, orders: O } = schema
+
+const uuidParam = (v: string) => {
+  const r = z.uuid().safeParse(v)
+  if (!r.success) fail(404, 'Not found')
+  return r.data
+}
+
+
+const offset = (c: Context) => z.coerce.number().int().min(0).max(2147483647).catch(0).parse(c.req.query('offset'))
+
+export const admin = new Hono<AppEnv>()
+  /* ------------------------- Admin panel sign-in -------------------------- */
+  // These three answer before the guard below; everything after it needs an admin session.
+  .get('/me', (c) => c.json({ admin: c.get('admin') }))
+
+  .post('/login', async (c) => {
+    const input = await body(c, z.object({ email: z.string().trim().toLowerCase().max(254), password: z.string().min(1).max(200) }))
+    limit(`admin-login:${ip(c)}`, 20, 15 * 60_000)
+    limit(`admin-login:${input.email}`, 6, 15 * 60_000)
+    const [row] = await db.select().from(U).where(eq(U.email, input.email))
+    const ok = row ? await verifyPassword(input.password, row.passwordHash) : await verifyNothing(input.password)
+    if (!row || !ok) fail(401, 'Email or password is wrong')
+    refuseSuspended(row)
+    if (row.role !== 'admin') fail(403, 'This account doesn’t have admin access')
+    await startSession(c, row.id, 'admin')
+    // One account: the admin is also signed in to the shop as themself (their own store, cart and orders).
+    if (c.get('user')?.id !== row.id) await startSession(c, row.id, 'shop')
+    return c.json({ admin: toUser(row) })
+  })
+
+  .post('/logout', async (c) => {
+    await endSession(c, 'admin')
+    return c.json({ ok: true })
+  })
+
+  .use(async (c, next) => {
+    requireAdmin(c)
+    await next()
+  })
+
+  .route('/',workspace)
+  .route('/categories', adminCategories)
+  .route('/category-requests', adminCategoryRequests)
+  .route('/users', adminUsers)
+  .route('/mod', mod)
+  .route('/photos', adminPhotos)
+  /** Marketplace and escrow percentages, split equally between buyer and seller. */
+  .get('/fees', async (c) => c.json(await getFees()))
+  .put('/fees', async (c) => c.json(await saveFees(await body(c, feesSchema))))
+  .route('/support', adminSupport)
+  .route('/payments', adminPayments)
+  /** The home page layout, built in Admin → Layout. */
+  .get('/layout', async (c) => c.json({ layout: await withBanners(await getLayout()), defaults: DEFAULT_LAYOUT }))
+  .put('/layout', async (c) => {
+    const next = await body(c, layoutSchema)
+    const old = await withBanners(await getLayout())
+    const before = [...(old.slides ?? []).map((s) => s.image), ...Object.values(old.banners)]
+    const images = (next.slides ?? []).map((s) => s.image)
+    for (const url of images) if (photoUrl.test(url) && !before.includes(url) && !(await stillStored(url))) fail(422, 'A banner image is no longer stored. Upload it again.')
+    const layout = await withBanners(await saveLayout(next))
+    for (const url of before) if (!images.includes(url)) await dropPhoto(url)
+    return c.json({ layout })
+  })
+  /** Banner images for the layout. */
+  .post('/uploads', uploadLimit, async (c) => c.json({ url: await saveUpload(c, 'banner', requireAdmin(c).id) }, 201))
+  .get('/insights', async (c) => c.json(await insights()))
+  /** Chart data for any window: ?from=ISO&to=ISO&bucket=5m|15m|hour|day */
+  .get('/series', async (c) => {
+    const q = z
+      .object({ from: z.coerce.date(), to: z.coerce.date(), bucket: z.enum(BUCKETS) })
+      .refine((v) => v.to > v.from, 'The end must be after the start')
+      .safeParse(c.req.query())
+    if (!q.success) fail(400, 'Pick a valid date range')
+    const { from, to, bucket } = q.data
+    if (bucketKeys(from, to, bucket).length > MAX_POINTS) fail(400, `That range has more than ${MAX_POINTS} points at this interval. Pick a shorter range or a longer interval.`)
+    c.header('Cache-Control', 'no-store')
+    return c.json(await series(from, to, bucket))
+  })
+  /** Cheap counters the admin panel polls to light up badges and refresh itself. */
+  .get('/live', async (c) => {
+    c.header('Cache-Control', 'no-store')
+    const { mailbox: M, orderItems: I, reviews: R } = schema
+    const result: unknown = await db.execute(sql`select
+      (select count(*)::int from ${U} where ${U.deletedAt} is null) as users,
+      (select count(*)::int from ${U} where ${U.emailVerifiedAt} is null and ${U.deletedAt} is null) as users_unconfirmed,
+      (select count(*)::int from ${S} where ${S.status} <> 'closed') as stores,
+      (select count(*)::int from ${schema.categoryRequests} where ${schema.categoryRequests.status} = 'pending') as category_requests,
+      (select count(*)::int from ${I} where ${I.escrow} = 'disputed') as escrow_disputes,
+      (select count(*)::int from ${S} where ${S.status} = 'pending') as store_applications,
+      (select count(*)::int from ${schema.supportThreads} where ${schema.supportThreads.adminUnread} > 0) as support_unread,
+      (select coalesce(max(${schema.supportMessages.id}), 0)::int from ${schema.supportMessages}) as support_last,
+      (select count(*)::int from ${P}) as listings,
+      (select count(*)::int from ${P} where ${P.status} = 'hidden') as listings_down,
+      (select count(*)::int from ${P} where ${P.status} = 'active') as listings_live,
+      (select count(*)::int from ${O}) as orders,
+      (select count(*)::int from ${O} where ${O.status} = 'paid') as orders_paid,
+      (select count(*)::int from ${O} where ${O.status} = 'pending_payment') as orders_pending,
+      (select count(*)::int from ${I} where ${I.status} = 'to_deliver') as to_deliver,
+      (select count(*)::int from ${schema.payouts} where state <> 'sent') + (select count(*)::int from ${schema.payments} where state = 'review') as payments_due,
+      (select count(*)::int from ${R}) as reviews,
+      (select count(*)::int from ${M} where not ${M.seen} and not ${M.sent} and ${M.deleted} is null and not ${M.archived}) as mail_unread,
+      (select count(*)::int from ${M}) as mail_total,
+      ${adminUnreadTotal(requireAdmin(c).id)} as order_chats,
+      ${lastOrderMessage} as order_chat_last,
+      (select count(*)::int from ${schema.visits}) as visits
+    `)
+    // PGlite answers { rows }, the postgres driver answers the array itself.
+    const rows = (Array.isArray(result) ? result : (result as { rows: unknown[] }).rows) as Record<string, unknown>[]
+    const row = rows[0]
+    return c.json(Object.fromEntries(Object.entries(row ?? {}).map(([k, v]) => [k, Number(v)])))
+  })
+  .get('/reviews', async (c) => {
+    const rows = await reviewPage(offset(c))
+    return c.json({ reviews: rows.slice(0, 50), more: rows.length > 50 })
+  })
+
+  /** Likes and dislikes between buyers and sellers, newest first. */
+  .get('/feedback', async (c) => c.json(await adminFeedbackPage(offset(c))))
+  .delete('/feedback/:id', async (c) => {
+    const [gone] = await db.delete(schema.feedback).where(eq(schema.feedback.id, uuidParam(c.req.param('id')))).returning({ id: schema.feedback.id })
+    if (!gone) fail(404, 'Not found')
+    return c.json({ ok: true })
+  })
+
+  .get('/exchange-rates', async (c) => c.json(await getSettings()))
+  .post('/exchange-rates', async (c) => {
+    const settings = await body(c, z.object({ paused: z.boolean(), message: z.string().trim().max(240) }))
+    await setSettings(settings)
+    return c.json(settings)
+  })
+
+  .get('/overview', async (c) => {
+    const weekAgo = new Date(Date.now() - 7 * 86_400_000)
+    const [[users], [stores], [products], [orders], recentUsers, recent, [traffic]] = await Promise.all([
+      db
+        .select({
+          n: sql<number>`count(*)::int`,
+          unverified: sql<number>`count(*) filter (where ${U.emailVerifiedAt} is null)::int`,
+          newThisWeek: sql<number>`count(*) filter (where ${U.createdAt} >= ${weekAgo})::int`,
+        })
+        .from(U).where(isNull(U.deletedAt)),
+      db.select({ n: sql<number>`count(*)::int`, suspended: sql<number>`count(*) filter (where ${S.status} = 'suspended')::int` }).from(S).where(ne(S.status, 'closed')),
+      db
+        .select({
+          n: sql<number>`count(*)::int`,
+          active: sql<number>`count(*) filter (where ${P.status} = 'active')::int`,
+          hidden: sql<number>`count(*) filter (where ${P.status} = 'hidden')::int`,
+        })
+        .from(P),
+      db
+        .select({
+          n: sql<number>`count(*)::int`,
+          paid: sql<number>`count(*) filter (where ${O.status} = 'paid')::int`,
+          pending: sql<number>`count(*) filter (where ${O.status} = 'pending_payment')::int`,
+          revenue: sql<number>`coalesce(sum(${O.total}) filter (where ${O.status} = 'paid'), 0)::int`,
+          revenueWeek: sql<number>`coalesce(sum(${O.total}) filter (where ${O.status} = 'paid' and ${O.paidAt} >= ${weekAgo}), 0)::int`,
+        })
+        .from(O),
+      db
+        .select({ id: U.id, name: U.name, avatar: U.avatar, email: U.email, role: U.role, emailVerifiedAt: U.emailVerifiedAt, createdAt: U.createdAt })
+        .from(U)
+        .where(isNull(U.deletedAt))
+        .orderBy(desc(U.createdAt))
+        .limit(6),
+      db.select({ id: O.id, buyer: U.email, code: O.code }).from(O).innerJoin(U, eq(U.id, O.buyerId)).orderBy(desc(O.createdAt)).limit(6),
+      db.select({ n: sql<number>`count(distinct ${schema.visits.visitor})::int` })
+        .from(schema.visits).where(sql`${schema.visits.hour} >= ${weekAgo.toISOString()}::timestamptz`),
+    ])
+    const buyerOf = new Map(recent.map((r) => [r.code, r.buyer]))
+    const recentOrders = (await orderView(recent.map((r) => r.id))).map((v) => ({ ...v, buyer: buyerOf.get(v.code) ?? '' }))
+    return c.json({
+      /** what still has to be set up before the shop works */
+      setup: await setupSteps(),
+      visitors: traffic.n,
+      users,
+      stores,
+      products,
+      orders,
+      recentOrders,
+      recentUsers: recentUsers.map(({ emailVerifiedAt, createdAt, ...u }) => ({ ...u, emailVerified: emailVerifiedAt !== null, createdAt: createdAt.toISOString() })),
+    })
+  })
+
+  .get('/users', async (c) => {
+    const rows = await db
+      .select({
+        id: U.id,
+        name: U.name,
+        username: U.username,
+        avatar: U.avatar,
+        email: U.email,
+        role: U.role,
+        emailVerifiedAt: U.emailVerifiedAt,
+        createdAt: U.createdAt,
+        muted: U.muted,
+        suspended: sql<boolean>`${U.suspendedAt} is not null`,
+        store: S.name,
+        storeId: S.id,
+        orders: sql<number>`(select count(*)::int from ${O} where ${O.buyerId} = ${U.id})`,
+        spent: sql<number>`(select coalesce(sum(${O.total}), 0)::int from ${O} where ${O.buyerId} = ${U.id} and ${O.status} = 'paid')`,
+      })
+      .from(U)
+      .leftJoin(S, sql`${S.id} = (select id from stores where owner_id = ${U.id} and status <> 'closed' order by (status = 'approved') desc, created_at, id limit 1)`)
+      .where(isNull(U.deletedAt))
+      .orderBy(desc(U.createdAt), U.id)
+      .limit(101).offset(offset(c))
+    return c.json({
+      more: rows.length > 100,
+      users: rows.slice(0, 100).map(({ emailVerifiedAt, createdAt, ...u }) => ({ ...u, emailVerified: emailVerifiedAt !== null, createdAt: createdAt.toISOString() })),
+    })
+  })
+
+  .get('/stores', async (c) => {
+    const rows = await db
+      .select({
+        id: S.id,
+        name: S.name,
+        slug: S.slug,
+        about: S.about,
+        country: S.country,
+        region: S.region,
+        city: S.city,
+        verified: S.verified,
+        badges: S.badges,
+        status: S.status,
+        application: S.application,
+        applicationMessages: S.applicationMessages,
+        reviewNote: S.reviewNote,
+        createdAt: S.createdAt,
+        owner: U.name,
+        ownerUsername: U.username,
+        ownerEmail: U.email,
+        listings: sql<number>`(select count(*)::int from ${P} where ${P.storeId} = ${S.id})`,
+        sold: sql<number>`(select coalesce(sum(${P.soldCount}), 0)::int from ${P} where ${P.storeId} = ${S.id})`,
+        followers: sql<number>`(select count(*)::int from ${schema.storeFollows} where ${schema.storeFollows.storeId} = ${S.id})`,
+      })
+      .from(S)
+      .innerJoin(U, eq(U.id, S.ownerId))
+      .where(ne(S.status, 'closed'))
+      .orderBy(sql`case ${S.status} when 'pending' then 0 when 'approved' then 1 else 2 end`, desc(S.createdAt))
+    return c.json({ stores: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })) })
+  })
+
+  .post('/stores/:id/question', (c) => addReviewMessage(c, 'admin'))
+
+  /** Approves a store application (the store opens) or turns it down with a reason the applicant sees. */
+  .post('/stores/:id/review', async (c) => {
+    const input = await body(
+      c,
+      z.object({ decision: z.enum(['approve', 'reject']), note: z.string().trim().max(500).default(''), version: z.number().int().min(0).optional() }),
+    )
+    if (input.decision === 'reject' && !input.note) fail(400, 'Say why, so the applicant knows what to change')
+    const [s] = await db
+      .update(S)
+      .set({ status: input.decision === 'approve' ? 'approved' : 'rejected', reviewNote: input.note, reviewedAt: new Date() })
+      .where(and(eq(S.id, uuidParam(c.req.param('id'))),eq(S.status,'pending'),
+        input.version === undefined ? undefined : sql`jsonb_array_length(${S.applicationMessages}) = ${input.version}`))
+      .returning({ id: S.id })
+    if (!s) fail(409, 'The application has changed. Refresh the list to review it.')
+    return c.json({ ok: true })
+  })
+
+  .get('/products', async (c) => {
+    const category = c.req.query('category')
+    const store = c.req.query('store')
+    const rows = await db.select({ id: P.id }).from(P)
+      .where(and(sql`exists (select 1 from ${S} where ${S.id} = ${P.storeId} and ${S.status} <> 'closed')`, category ? eq(P.category, category) : undefined, store ? eq(P.storeId, uuidParam(store)) : undefined))
+      .orderBy(desc(P.updatedAt), P.id).limit(101).offset(offset(c))
+    return c.json({ more: rows.length > 100, products: await productsByIds(rows.slice(0,100).map((r) => r.id)) })
+  })
+
+  .get('/orders', async (c) => {
+    const rows = await db.select({ id: O.id, code: O.code, buyer: U.email }).from(O).innerJoin(U, eq(U.id, O.buyerId)).orderBy(desc(O.createdAt), O.id).limit(101).offset(offset(c))
+    const buyerOf = new Map(rows.map((r) => [r.code, r.buyer]))
+    const views = await orderView(rows.slice(0,100).map((r) => r.id))
+    return c.json({ more: rows.length > 100, orders: views.map((v) => ({ ...v, buyer: buyerOf.get(v.code) ?? '' })) })
+  })

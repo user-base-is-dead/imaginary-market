@@ -1,0 +1,42 @@
+.spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    color: var(--chroma);
+    vertical-align: middle;
+    animation: spin 1.4s linear infinite !important;
+}
+
+.spinner circle {
+    stroke: currentColor;
+    stroke-dasharray: 1 150;
+    stroke-dashoffset: 0;
+    animation: arc 1.4s ease-in-out infinite !important;
+}
+
+:global(button) .spinner {
+    filter: drop-shadow(0 0 1px var(--on-accent));
+}
+
+.centered {
+    display: grid;
+    place-items: center;
+    padding: 32px 0;
+}
+
+@keyframes arc {
+    0% { stroke-dasharray: 1 150; stroke-dashoffset: 0; }
+    50% { stroke-dasharray: 90 150; stroke-dashoffset: -35; }
+    100% { stroke-dasharray: 90 150; stroke-dashoffset: -124; }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner, .spinner circle {
+        animation-duration: 2.8s !important;
+    }
+}
