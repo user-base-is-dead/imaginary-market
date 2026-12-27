@@ -33,11 +33,12 @@ chown -R imaginary:imaginary /srv/imaginary-market
 chmod 755 /srv/imaginary-market
 
 # nginx: thousands of open connections, each takes two
-sed -i 's/worker_connections .*/worker_connections 8192;/; /worker_rlimit_nofile/d; 1i worker_rlimit_nofile 32768;' /etc/nginx/nginx.conf
+sed -i 's/worker_connections .*/worker_connections 8192;/; /worker_rlimit_nofile/d; 1i worker_rlimit_nofile 32768;; s/^\s*#\?\s*server_tokens.*/\tserver_tokens off;/' /etc/nginx/nginx.conf
 rm -f /etc/nginx/sites-enabled/default
 sed "s#ROOT#$ROOT#g; s#DOMAIN#$DOMAIN#g" "$ROOT/deploy/nginx.conf" >/etc/nginx/sites-available/imaginary
 ln -sf ../sites-available/imaginary /etc/nginx/sites-enabled/imaginary
-nginx -t && systemctl reload-or-restart nginx
+nginx -t
+systemctl reload-or-restart nginx
 
 # PM2 starts with the computer
 env PM2_HOME=/srv/imaginary-market/.pm2 pm2 startup systemd -u imaginary --hp /srv/imaginary-market >/dev/null
