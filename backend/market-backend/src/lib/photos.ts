@@ -281,10 +281,6 @@ export async function setStorePhoto(id: string, kind: 'logo' | 'cover', url: str
   if (old !== url) await dropPhoto(old)
 }
 
-/** Where the built-in banner pictures are kept once `npm run banners` has stored them: { kiro: address }. */
-export const getBanners = () => getSetting<Record<string, string>>('banner-photos', {})
-export const saveBanners = (b: Record<string, string>) => setSetting('banner-photos', b)
-
 /* ------------------------------ For the admin ------------------------------ */
 
 /** Compares the list with what is really stored: adds pictures it doesn't know, forgets ones that are gone. */

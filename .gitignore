@@ -39,7 +39,7 @@ dist-wallet/
 # The app's versions that phones download: they belong on the server, not in the code
 /backend/cpp-backend/releases/
 
-# Pictures and videos stay out of the code: `npm run banners` stores the banner pictures where uploads go
+# Pictures and videos stay out of the code. Banner pictures are uploaded in Admin → Home layout
 *.png
 *.jpg
 *.jpeg

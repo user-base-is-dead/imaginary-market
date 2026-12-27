@@ -226,7 +226,7 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     assert.deepEqual(chats.heard.map((h) => h.path), [`/rooms/${group}/changed`]) // open chats show it at once
     const banner = (await call('boss', 'POST', '/admin/uploads', undefined, picture)).data.url
     const { layout } = (await call('boss', 'GET', '/admin/layout')).data
-    delete layout.banners
+    assert.deepEqual(layout.slides, []) // nothing built in
     const slide = { id: 'a', image: banner, title: '', body: '', cta: '', link: '/', tone: 'dark', focusX: 50, focusY: 50, zoom: 100, visible: true }
     assert.equal((await call('boss', 'PUT', '/admin/layout', { ...layout, slides: [slide] })).status, 200)
     assert.equal((await call('boss', 'DELETE', '/admin/photos/' + banner.slice(-37, -5))).status, 409)

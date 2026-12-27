@@ -10,7 +10,7 @@ import { adminSupport } from './live-support.js'
 import { saveUpload, uploadLimit } from '../lib/uploads.js'
 import { dropPhoto, photoUrl, stillStored } from '../lib/photos.js'
 import { adminPhotos } from './admin-photos.js'
-import { DEFAULT_LAYOUT, getLayout, layoutSchema, saveLayout, withBanners } from '../lib/layout.js'
+import { DEFAULT_LAYOUT, getLayout, layoutSchema, saveLayout } from '../lib/layout.js'
 import { insights, reviewPage } from '../lib/admin-insights.js'
 import { BUCKETS, bucketKeys, MAX_POINTS, series } from '../lib/admin-series.js'
 import { clientIp as ip } from '../lib/geo.js'
@@ -84,14 +84,13 @@ export const admin = new Hono<AppEnv>()
   .route('/support', adminSupport)
   .route('/payments', adminPayments)
   /** The home page layout, built in Admin → Layout. */
-  .get('/layout', async (c) => c.json({ layout: await withBanners(await getLayout()), defaults: DEFAULT_LAYOUT }))
+  .get('/layout', async (c) => c.json({ layout: await getLayout(), defaults: DEFAULT_LAYOUT }))
   .put('/layout', async (c) => {
     const next = await body(c, layoutSchema)
-    const old = await withBanners(await getLayout())
-    const before = [...(old.slides ?? []).map((s) => s.image), ...Object.values(old.banners)]
-    const images = (next.slides ?? []).map((s) => s.image)
-    for (const url of images) if (photoUrl.test(url) && !before.includes(url) && !(await stillStored(url))) fail(422, 'A banner image is no longer stored. Upload it again.')
-    const layout = await withBanners(await saveLayout(next))
+    const before = (await getLayout()).slides.map((s) => s.image)
+    const images = next.slides.map((s) => s.image)
+    for (const url of images) if (!before.includes(url) && !(await stillStored(url))) fail(422, 'A banner image is no longer stored. Upload it again.')
+    const layout = await saveLayout(next)
     for (const url of before) if (!images.includes(url)) await dropPhoto(url)
     return c.json({ layout })
   })

@@ -24,13 +24,13 @@ function position(c: Crop) {
 // Identical media queries run in the preview frame and on the storefront.
 export function ShopStyles({ layout }: { layout: HomeLayout | null }) {
   if (!layout) return null
-  const slides = layout.slides?.filter((s) => s.visible)
+  const slides = layout.slides.filter((s) => s.visible)
   const css = (Object.keys(media) as Device[])
     .map((device) => {
       const prefs = layout.devices?.[device]
       let rules = ''
       if (prefs?.height) rules += `.home .carousel{height:${prefs.height}px;min-height:0}`
-      slides?.forEach((slide, i) => {
+      slides.forEach((slide, i) => {
         const crop = slide.crops?.[device]
         if (crop) rules += `.home [data-slide="${i}"] .slide__fill{${position(crop)}}`
       })

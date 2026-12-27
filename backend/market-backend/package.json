@@ -8,7 +8,6 @@
     "typecheck": "tsc --noEmit",
     "backup": "node ../databases.mjs run src/scripts/backup.ts backup",
     "restore": "node ../databases.mjs run src/scripts/backup.ts restore",
-    "banners": "node ../databases.mjs run src/scripts/banners.ts",
     "make-admin": "node ../databases.mjs run src/scripts/make-admin.ts",
     "app-release": "node ../databases.mjs run src/scripts/app-release.ts"
   },

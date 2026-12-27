@@ -23,7 +23,7 @@
 }
 /* Shared grid cell keeps the controls still when switching offers. */
 .slide {
-  background: #13100a;
+  background: #18150f;
   grid-area: 1 / 1;
   position: relative;
   display: grid;
@@ -33,43 +33,10 @@
   visibility: hidden;
   transition: opacity 300ms ease, visibility 0s linear 300ms;
 }
-.slide--kiro {
-  background: #0c011d;
-  color: #fff;
-  --ad-text: #e5dff5;
-  --ad-button: #fff;
-  --ad-label: #210c38;
-}
-.slide.slide--claude {
-  background: #f8e5cf;
-  color: #372116;
-  --ad-text: #5b3e2b;
-  --ad-button: #43261a;
-  --ad-label: #fffaf3;
-}
-.slide.slide--chatgpt {
-  background: #eaf8f4;
-  color: #062f27;
-  --ad-text: #2e564d;
-  --ad-button: #073e32;
-  --ad-label: #fff;
-}
-.slide--sell {
-  background: #161413;
-}
 .slide.is-active {
   opacity: 1;
   visibility: visible;
   transition: opacity 300ms ease;
-}
-.slide__art {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 68%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% center;
-  mask-image: linear-gradient(to right, transparent, #000 34%);
 }
 .slide__copy {
   position: relative;
@@ -160,10 +127,6 @@
 }
 
 @container (max-width: 760px) {
-  .slide__art {
-    object-position: 62% center;
-    mask-image: linear-gradient(to right, transparent 34%, rgb(0 0 0 / 27%) 49%, #000 65%);
-  }
   .slide__copy {
     width: 51%;
   }
@@ -174,11 +137,6 @@
 }
 @container (max-width: 570px) {
   .slide { padding: 24px 18px 58px; }
-  .slide__art {
-    width: 74%;
-    object-position: 78% 50%;
-    mask-image: linear-gradient(to right, transparent 10%, #000 65%);
-  }
   .slide__copy { width: 56%; }
   .slide__title {
     font-size: clamp(22px, 7cqi, 28px);
@@ -215,9 +173,6 @@ html:lang(zh) .slide__title {
 .slide {
   overflow: hidden;
 }
-.slide--custom {
-  background: #18150f;
-}
 /* An admin's picture covers the whole frame, anchored at its focus point. */
 .slide__fill {
   position: absolute;
@@ -227,18 +182,18 @@ html:lang(zh) .slide__title {
   object-fit: cover;
 }
 /* Keeps words readable on any picture. */
-.slide--custom.slide--tone-dark::before,
-.slide--custom.slide--tone-light::before {
+.slide--tone-dark::before,
+.slide--tone-light::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   background: rgb(8 10 15 / 0.42);
 }
-.slide--custom.slide--tone-light::before {
+.slide--tone-light::before {
   background: rgb(255 255 255 / 0.55);
 }
-.slide--custom .slide__copy {
+.slide .slide__copy {
   z-index: 1;
 }
 .slide--tone-light {
@@ -247,10 +202,10 @@ html:lang(zh) .slide__title {
   --on-ink: #fff;
   color: var(--ink-1);
 }
-.slide--custom.slide--tone-light .slide__body {
+.slide--tone-light .slide__body {
   color: var(--ink-2);
 }
-.slide--custom.slide--tone-light .slide__btn {
+.slide--tone-light .slide__btn {
   background: var(--ink-1);
   color: var(--on-ink);
 }
@@ -264,80 +219,5 @@ html:lang(zh) .slide__title {
   .carousel {
     height: min(var(--banner-h, 340px), 62vw);
     min-height: 200px;
-  }
-}
-
-/* The product marks sit just right of centre in each 2.4:1 source image. */
-.slide--plan {
-  padding: 24px clamp(24px, 5cqi, 72px) 46px;
-}
-.slide--plan .slide__art {
-  width: min(76%, 240cqh);
-  object-position: 63% 50%;
-  mask-image: linear-gradient(to right, transparent, #000 37%);
-}
-.slide--plan .slide__title {
-  font-size: clamp(34px, min(5.4cqi, 19cqh), 66px);
-  line-height: 1.05;
-  font-weight: 635;
-  letter-spacing: -0.055em;
-}
-.slide.slide--claude .slide__title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 500;
-  font-size: clamp(38px, min(6.1cqi, 21cqh), 74px);
-}
-.slide--plan .slide__body {
-  font-size: clamp(15px, 1.4cqi, 18px);
-  color: var(--ad-text);
-  max-width: 46ch;
-}
-.slide--plan .slide__btn {
-  color: var(--ad-label);
-  background: var(--ad-button);
-}
-.slide--plan .slide__btn:hover {
-  filter: brightness(0.92);
-}
-@container (min-width: 571px) {
-  .carousel__slides:has(.slide--plan.is-active) + .carousel__controls {
-    left: clamp(24px, 5cqi, 72px);
-  }
-}
-@container (aspect-ratio < 2 / 1) {
-  .slide--plan .slide__art {
-    top: 50%;
-    transform: translateY(-50%);
-    height: 50cqi;
-    mask-image: linear-gradient(to right, transparent, #000 30%), linear-gradient(transparent, #000 14% 85%, transparent);
-    mask-composite: intersect;
-  }
-}
-@container (max-width: 570px) {
-  .slide--plan {
-    padding-inline: 18px;
-  }
-  .slide--plan .slide__title {
-    font-size: clamp(27px, 8.6cqi, 40px);
-  }
-  .slide--plan .slide__art {
-    top: 43%;
-    transform: translateY(-50%);
-    width: 63%;
-    height: min(100%, 45cqi);
-  }
-  .slide--plan .slide__btn {
-    min-height: 38px;
-    height: auto;
-    padding-block: 7px;
-    max-width: 46cqi;
-  }
-}
-@container (max-height: 250px) {
-  .slide--plan {
-    padding-block: 12px 44px;
-  }
-  .slide--plan .slide__body {
-    display: none;
   }
 }

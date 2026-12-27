@@ -28,7 +28,7 @@ import { seller } from './routes/seller.js'
 import { watchSupport } from './lib/support-live.js'
 import { supportChat, expireSupport } from './routes/live-support.js'
 import { internal } from './routes/internal.js'
-import { getLayout, withBanners } from './lib/layout.js'
+import { getLayout } from './lib/layout.js'
 import { watchChain } from './lib/usdt.js'
 import { cleanPhotos } from './lib/photos.js'
 
@@ -102,7 +102,7 @@ app.route('/api', analytics)
 app.route('/api', supportChat)
 app.get('/api/layout', async (c) => {
   c.header('Cache-Control', 'no-store')
-  return c.json({ layout: await withBanners(await getLayout()) })
+  return c.json({ layout: await getLayout() })
 })
 app.route('/api', catalog)
 app.route('/api', account)

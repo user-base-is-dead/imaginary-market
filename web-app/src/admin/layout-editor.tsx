@@ -4,10 +4,9 @@ import type { BannerSlide, HomeLayout, SectionId } from '../api/types'
 import { useInitial } from './seed'
 import type { Device, Crop } from '../api/types'
 import { Devices, Studio, sizes, labels } from './Studio'
-import { SlideArt, slidesFrom } from '../components/Hero'
+import { SlideArt } from '../components/Hero'
 import Icon from '../components/Icon'
 import { useTitle } from '../lib/useTitle'
-import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import { useAdmin } from './AdminApp'
 import { PageHead } from './Layout'
@@ -39,7 +38,6 @@ export function LayoutEditor() {
   useTitle('Admin · Home layout')
   const { handle } = useAdmin()
   const { toast } = useStore()
-  const { t } = useLocale()
   const initial = useInitial<{ layout: HomeLayout; defaults: HomeLayout }>()
   const [device, setDevice] = useState<Device>('desktop')
   const [saved, setSaved] = useState<HomeLayout | null>(initial?.layout ?? null)
@@ -47,6 +45,7 @@ export function LayoutEditor() {
   const [defaults, setDefaults] = useState<HomeLayout | null>(initial?.defaults ?? null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [dragging, setDragging] = useState<number | null>(null)
 
   const load = () =>
@@ -96,31 +95,28 @@ export function LayoutEditor() {
 
   const slides = draft.slides
   const setSlide = (i: number, patch: Partial<BannerSlide>) =>
-    set({ slides: slides!.map((s, k) => (k === i ? { ...s, ...patch } : s)) })
+    set({ slides: slides.map((s, k) => (k === i ? { ...s, ...patch } : s)) })
   const moveSlide = (from: number, to: number) => {
-    if (!slides || to < 0 || to >= slides.length) return
+    if (to < 0 || to >= slides.length) return
     const next = slides.slice()
     const [it] = next.splice(from, 1)
     next.splice(to, 0, it)
     set({ slides: next })
   }
-  // Start from the built-in slides, so there's something to edit right away.
-  const customize = () =>
-    set({
-      slides: slidesFrom({ ...draft, slides: null }, t).map((s) => ({
-        id: newId(),
-        image: s.src,
-        title: s.title,
-        body: s.body,
-        cta: s.cta,
-        link: s.link,
-        tone: s.tone,
-        focusX: 75,
-        focusY: 50,
-        zoom: 100,
-        visible: true,
-      })),
-    })
+  // A slide starts with its picture: nothing is built in.
+  const addSlide = async (file: File | undefined) => {
+    if (!file) return
+    setAdding(true)
+    try {
+      const { url } = await adminApi.upload(file)
+      const slide: BannerSlide = { id: newId(), image: url, title: '', body: '', cta: '', link: '/', tone: 'dark', focusX: 50, focusY: 50, zoom: 100, visible: true }
+      setDraft((d) => d && { ...d, slides: [...d.slides, slide] })
+    } catch (e) {
+      toast({ title: handle(e), tone: 'error' })
+    } finally {
+      setAdding(false)
+    }
+  }
 
   const save = async () => {
     setBusy(true)
@@ -287,66 +283,24 @@ export function LayoutEditor() {
       <section className="adm-card">
         <header className="adm-card__head">
           <h2>
-            Banner slides <small>{slides ? `${slides.filter((s) => s.visible).length} shown` : 'built-in'}</small>
+            Banner slides <small>{slides.filter((s) => s.visible).length} shown</small>
           </h2>
-          {slides ? (
-            <div className="le-head-tools">
-              <button
-                type="button"
-                className="adm-btn adm-btn--ghost adm-btn--sm"
-                onClick={async () => {
-                  if (
-                    await ask({
-                      title: 'Go back to the built-in slides?',
-                      body: 'Your own slides are removed when you save.',
-                      confirm: 'Use built-in',
-                    })
-                  )
-                    set({ slides: null })
-                }}
-              >
-                Use built-in slides
-              </button>
-              <button
-                type="button"
-                className="adm-btn adm-btn--primary adm-btn--sm"
-                disabled={slides.length >= 12}
-                onClick={() =>
-                  set({
-                    slides: [
-                      ...slides,
-                      {
-                        id: newId(),
-                        image: draft.banners?.sell ?? '/sell.webp',
-                        title: 'New slide',
-                        body: '',
-                        cta: 'Shop now',
-                        link: '/',
-                        tone: 'dark',
-                        focusX: 50,
-                        focusY: 50,
-                        zoom: 100,
-                        visible: true,
-                      },
-                    ],
-                  })
-                }
-              >
-                <Icon name="plus" size={15} /> Add slide
-              </button>
-            </div>
-          ) : null}
+          <label className={`adm-btn adm-btn--primary adm-btn--sm le-upload${adding || slides.length >= 12 ? ' is-off' : ''}`}>
+            <Icon name="plus" size={15} /> {adding ? 'Uploading…' : 'Add slide'}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={adding || slides.length >= 12}
+              onChange={(e) => {
+                void addSlide(e.target.files?.[0])
+                e.target.value = ''
+              }}
+              hidden
+            />
+          </label>
         </header>
-        {!slides ? (
-          <div className="le-builtin">
-            <p>
-              The shop shows its built-in slides (store owners also get one about running their store), translated into Hindi and Chinese. Make your own to upload images, crop them
-              and set the links.
-            </p>
-            <button type="button" className="adm-btn adm-btn--primary" onClick={customize}>
-              <Icon name="edit" size={15} /> Customize slides
-            </button>
-          </div>
+        {!slides.length ? (
+          <p className="le-none">No banner yet, so the shop shows none. Add a slide by choosing its picture.</p>
         ) : (
           <ol className="le-slides">
             {slides.map((s, i) => (

@@ -36,7 +36,7 @@ const sample: Product = {
   title: 'Digital gift card',
   brand: 'Sample',
   category: 'gift-cards',
-  image: '/sell.webp',
+  image: null,
   variantLabel: 'Edition',
   variants: [{ id: 'example', label: 'Standard', price: 499, mrp: 599, stock: 1 }],
   rating: 4.8,

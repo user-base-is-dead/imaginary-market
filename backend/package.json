@@ -10,7 +10,6 @@
     "setup": "npm --prefix market-backend install && npm run build",
     "backup": "npm --prefix market-backend run backup",
     "restore": "npm --prefix market-backend run restore --",
-    "banners": "npm --prefix market-backend run banners --",
     "make-admin": "npm --prefix market-backend run make-admin --",
     "app-release": "npm --prefix market-backend run app-release --"
   }

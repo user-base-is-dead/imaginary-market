@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { getBanners, photoUrl } from './photos.js'
+import { photoUrl } from './photos.js'
 import { getSetting, setSetting } from './settings.js'
 
 /*
@@ -52,7 +52,7 @@ const slide = z.object({
   image: z
     .string()
     .trim()
-    .refine((v) => /^\/[a-z0-9-]+\.webp$/.test(v) || photoUrl.test(v), 'Upload the banner image again'),
+    .regex(photoUrl, 'Upload the banner image again'),
   title: z.string().trim().max(80),
   body: z.string().trim().max(200),
   cta: z.string().trim().max(40),
@@ -75,8 +75,8 @@ export const layoutSchema = z.object({
   devices: z.partialRecord(z.enum(devices), viewport).optional(),
   /** the banner's height in pixels on a wide screen; it stays fixed whichever slide shows */
   bannerHeight: z.number().int().min(180).max(600),
-  /** null until the admin edits the slides: the shop then shows its built-in, translated slides */
-  slides: z.array(slide).max(12).nullable(),
+  /** empty until the admin adds one: the shop then has no banner */
+  slides: z.array(slide).max(12),
   sections: z
     .array(z.object({ id: z.enum(SECTION_IDS), visible: z.boolean(), title: z.string().trim().max(60).default('') }))
     .max(SECTION_IDS.length),
@@ -88,7 +88,7 @@ export type Layout = z.infer<typeof layoutSchema>
 
 export const DEFAULT_LAYOUT: Layout = {
   bannerHeight: 340,
-  slides: null,
+  slides: [],
   sections: SECTION_IDS.map((id) => ({ id, visible: true, title: '' })),
   shelfSize: 14,
 }
@@ -99,14 +99,7 @@ export async function getLayout(): Promise<Layout> {
   const have = new Set(saved.sections.map((s) => s.id))
   // settings removed since that save are left behind
   const known = Object.fromEntries(Object.entries(saved).filter(([key]) => key in layoutSchema.shape)) as Layout
-  return { ...known, sections: [...saved.sections, ...DEFAULT_LAYOUT.sections.filter((s) => !have.has(s.id))] }
-}
-
-/** Adds where the built-in banner pictures are, once they are stored outside the code. */
-export async function withBanners(layout: Layout) {
-  const banners = await getBanners()
-  const slides = layout.slides?.map((s) => ({ ...s, image: banners[/^\/([a-z0-9-]+)\.webp$/.exec(s.image)?.[1] ?? ''] ?? s.image })) ?? null
-  return { ...layout, slides, banners }
+  return { ...known, slides: known.slides ?? [], sections: [...saved.sections, ...DEFAULT_LAYOUT.sections.filter((s) => !have.has(s.id))] }
 }
 
 export const saveLayout = (l: Layout) => setSetting('home-layout', l)

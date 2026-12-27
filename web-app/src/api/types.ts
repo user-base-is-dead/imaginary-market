@@ -388,10 +388,8 @@ export interface BannerSlide {
 export interface HomeLayout {
   devices?: Partial<Record<Device,Viewport>>
   bannerHeight: number
-  /** null: the shop's built-in, translated slides */
-  slides: BannerSlide[] | null
-  /** where the built-in banner pictures are, by name, once they are stored outside the code */
-  banners?: Record<string, string>
+  /** empty: the shop has no banner */
+  slides: BannerSlide[]
   sections: { id: SectionId; visible: boolean; title: string }[]
   shelfSize: number
 }

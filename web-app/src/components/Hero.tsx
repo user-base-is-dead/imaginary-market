@@ -2,74 +2,12 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import type { HomeLayout } from '../api/types'
 import { choiceKeys } from '../lib/choiceKeys'
-import { useLocale, type Translate } from '../state/locale'
-import { useStore } from '../state/store'
+import { useLocale } from '../state/locale'
 import Icon from './Icon'
 import Photo from './Photo'
 import './Hero.css'
 
-interface Slide {
-  image: string
-  tone: 'dark' | 'light'
-  campaign: string
-  title: string
-  body: string
-  cta: [string, string]
-}
-
-// Search the marketplace by product name even when category names change.
-const featuredSlides = (t: Translate): Slide[] => [
-  {
-    image: 'kiro',
-    tone: 'dark',
-    campaign: 'Kiro',
-    title: 'Kiro',
-    body: t(
-      'Turn a feature idea into a plan, then build it with AI.',
-      'नए फ़ीचर का प्लान बनाएँ और AI की मदद से कोड लिखें।',
-      '把功能构想变成开发计划，再用 AI 编写代码。',
-    ),
-    cta: [t('Find Kiro plans', 'Kiro के प्लान देखें', '查找 Kiro 套餐'), '/search?q=Kiro&in=products'],
-  },
-  {
-    image: 'claude',
-    tone: 'light',
-    campaign: 'Claude',
-    title: 'Claude',
-    body: t(
-      'Shape rough notes into a clear first draft.',
-      'अपने नोट्स से एक साफ़ और व्यवस्थित ड्राफ़्ट तैयार करें।',
-      '把零散的笔记整理成清晰的初稿。',
-    ),
-    cta: [t('Find Claude plans', 'Claude के प्लान देखें', '查找 Claude 套餐'), '/search?q=Claude&in=products'],
-  },
-  {
-    image: 'chatgpt',
-    tone: 'light',
-    campaign: 'ChatGPT',
-    title: 'ChatGPT',
-    body: t(
-      'Explore ideas, analyze files and create images.',
-      'नए आइडिया खोजें, फ़ाइलें समझें और तस्वीरें बनाएँ।',
-      '探索创意、分析文件并生成图像。',
-    ),
-    cta: [t('Find ChatGPT plans', 'ChatGPT के प्लान देखें', '查找 ChatGPT 套餐'), '/search?q=ChatGPT&in=products'],
-  },
-  {
-    image: 'sell',
-    tone: 'dark',
-    campaign: t('For sellers', 'विक्रेताओं के लिए', '卖家专区'),
-    title: t('Run your store', 'अपना स्टोर चलाएँ', '管理您的店铺'),
-    body: t(
-      'Manage your products and orders from one dashboard.',
-      'एक ही डैशबोर्ड से अपने प्रोडक्ट और ऑर्डर संभालें।',
-      '在卖家中心统一管理商品和订单。',
-    ),
-    cta: [t('Open dashboard', 'डैशबोर्ड खोलें', '打开卖家中心'), '/sell'],
-  },
-]
-
-/** One banner slide as the carousel draws it: the admin's own, or a built-in one. */
+/** One banner slide as the carousel draws it: a picture that fills the frame with this crop. */
 interface Shown {
   key: string
   src: string
@@ -79,47 +17,26 @@ interface Shown {
   body: string
   cta: string
   link: string
-  /** admin slides fill the whole frame with this crop; built-in art sits on the right */
-  crop: { x: number; y: number; zoom: number } | null
-  builtIn?: string
+  crop: { x: number; y: number; zoom: number }
 }
 
-/** With `merchant`, the built-in set ends with the slide about running a store; everyone else sees only things to buy. */
-export function slidesFrom(layout: HomeLayout | null, t: Translate, merchant = false): Shown[] {
-  if (layout?.slides) {
-    return layout.slides
-      .filter((s) => s.visible)
-      .map((s) => ({
-        key: s.id,
-        src: s.image,
-        tone: s.tone,
-        label: s.title || s.cta || 'Slide',
-        title: s.title,
-        body: s.body,
-        cta: s.cta,
-        link: s.link,
-        crop: { x: s.focusX, y: s.focusY, zoom: s.zoom },
-      }))
-  }
-  return featuredSlides(t)
-    .filter((s) => merchant || s.image !== 'sell')
+const slidesFrom = (layout: HomeLayout | null): Shown[] =>
+  (layout?.slides ?? [])
+    .filter((s) => s.visible)
     .map((s) => ({
-    key: s.image,
-    src: layout?.banners?.[s.image] ?? `/${s.image}.webp`,
-    tone: s.tone,
-    label: s.campaign,
-    title: s.title,
-    body: s.body,
-    cta: s.cta[0],
-    link: s.cta[1],
-    crop: null,
-    builtIn: s.image,
-  }))
-}
+      key: s.id,
+      src: s.image,
+      tone: s.tone,
+      label: s.title || s.cta || 'Slide',
+      title: s.title,
+      body: s.body,
+      cta: s.cta,
+      link: s.link,
+      crop: { x: s.focusX, y: s.focusY, zoom: s.zoom },
+    }))
 
 /** The picture inside a fixed frame, placed by its focus point and zoom. Shared with the admin's crop preview. */
 export function SlideArt({ s, eager }: { s: Shown; eager?: boolean }) {
-  if (!s.crop) return <Photo className="slide__art" sources={[s.src]} fetchPriority={eager ? 'high' : 'low'} />
   return (
     <Photo
       className="slide__fill"
@@ -138,8 +55,7 @@ export function Carousel({ layout }: { layout: HomeLayout | null }) {
   const { t } = useLocale()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
-  const merchant = useStore().me?.stores?.some((s) => s.status === 'approved') ?? false
-  const slides = slidesFrom(layout, t, merchant)
+  const slides = slidesFrom(layout)
   const count = slides.length
   const safe = count ? index % count : 0
   const current = slides[safe]
@@ -177,7 +93,7 @@ export function Carousel({ layout }: { layout: HomeLayout | null }) {
           <div
             data-slide={i}
             key={s.key}
-            className={`slide slide--${s.builtIn ?? 'custom'} slide--tone-${s.tone}${s.builtIn && s.builtIn !== 'sell' ? ' slide--plan' : ''}${i === safe ? ' is-active' : ''}`}
+            className={`slide slide--tone-${s.tone}${i === safe ? ' is-active' : ''}`}
             role="group"
             aria-roledescription={t('slide', 'स्लाइड', '幻灯片')}
             aria-label={t(`${i + 1} of ${count}`, `${count} में से ${i + 1}`, `第 ${i + 1} 张，共 ${count} 张`)}
@@ -238,6 +154,7 @@ export function Carousel({ layout }: { layout: HomeLayout | null }) {
   )
 }
 export default function Hero({ layout }: { layout: HomeLayout | null }) {
+  if (!layout?.slides.some((s) => s.visible)) return null
   return (
     <div className="hero">
       <Carousel layout={layout} />

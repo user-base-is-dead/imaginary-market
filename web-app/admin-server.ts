@@ -19,7 +19,7 @@ export function adminServer(api: string): Plugin {
           }
           const [{ layout }, { categories }] = await Promise.all([read('layout'), read('categories')])
           const home = layout as HomeLayout
-          const first = home.slides === null ? (home.banners?.kiro ?? '/kiro.webp') : home.slides.find((s) => s.visible)?.image
+          const first = home.slides.find((s) => s.visible)?.image
           const preload =
             home.sections.some((s) => s.id === 'hero' && s.visible) && first && /^\/(?!\/)[a-z0-9_./-]+$/i.test(first)
               ? '<link rel="preload" as="image" fetchpriority="high" href="' + first + '">'

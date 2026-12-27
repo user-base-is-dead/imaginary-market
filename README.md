@@ -176,7 +176,7 @@ backend/market-backend/
    ├─ db/                schema and the database connection
    ├─ lib/               auth, catalog queries, orders, payments, photos, what the chat server is told
    ├─ routes/            auth, catalog, cart and wishlist, orders, seller, support, admin; internal: what the chat server asks
-   └─ scripts/           make-admin, backup, banners, app-release
+   └─ scripts/           make-admin, backup, app-release
 backend/cpp-backend/
 ├─ config/               networks and coins of the wallet, fixed settings
 ├─ relayer/              optional: pays network fees in USDT
@@ -209,7 +209,7 @@ Every upload is also written down in the table `photos`, with who sent it. **Man
 
 Photos sent to **Support** (20 an hour and 60 a day per person) are deleted from the storage 24 hours after they were sent, and the message then says that the photo has expired.
 
-**GitHub.** The root `.gitignore` keeps out the keys (`.env`, the app's signing key, Firebase files), the database, backups, uploads, built files and every picture except the logos and the small ones the wallet and the Android app are made with. The banner pictures in `web-app/public` therefore don't reach a server that is set up from GitHub: run `npm --prefix backend run banners -- <folder with them>` there once, and the site takes them from its own storage.
+**GitHub.** The root `.gitignore` keeps out the keys (`.env`, the app's signing key, Firebase files), the database, backups, uploads, built files and every picture except the logos and the small ones the wallet and the Android app are made with. A new site starts empty: no banner, category or product is built in, the admin adds them (banners in **Home layout**).
 
 **The three data folders.** They are next to the code, not in it, and each stands alone:
 
