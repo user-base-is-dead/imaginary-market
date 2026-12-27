@@ -1,0 +1,60 @@
+# Checks every change. The live server installs a commit on main only after this passed for it.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  market:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: backend/market-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/market-backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - if: matrix.shard == 1
+        run: npm run typecheck
+      - run: node --import tsx --test --test-shard=${{ matrix.shard }}/3 "src/**/*.test.ts"
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+  chat:
+    runs-on: ubuntu-24.04
+    # The same system as the server
+    container: debian:trixie
+    timeout-minutes: 30
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates git g++ cmake ninja-build libssl-dev libpq-dev libsodium-dev zlib1g-dev libjsoncpp-dev uuid-dev
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm --prefix backend run build
