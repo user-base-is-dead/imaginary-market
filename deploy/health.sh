@@ -14,4 +14,4 @@ if [ ${#silent[@]} -eq 0 ]; then rm -f "$count"; exit 0; fi
 n=$(($(cat "$count" 2>/dev/null || echo 0) + 1))
 echo "$n" >"$count"
 echo "$(date -Is) no answer from ${silent[*]} ($n)"
-if [ "$n" -ge 3 ]; then rm -f "$count"; pm2 restart "${silent[@]}"; fi
+if [ "$n" -ge 3 ]; then rm -f "$count"; pm2 restart "${silent[@]}" 9>&-; fi

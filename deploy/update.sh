@@ -31,8 +31,9 @@ for d in dist dist-server; do
 done
 rm -rf old new
 cd ..
-pm2 startOrRestart deploy/ecosystem.config.cjs --update-env
-pm2 save
+# Without the lock (9), which PM2 would otherwise keep for as long as it runs
+pm2 startOrRestart deploy/ecosystem.config.cjs --update-env 9>&-
+pm2 save 9>&-
 for _ in $(seq 60); do
   if curl -fsS -o /dev/null -m 5 http://127.0.0.1:8787/api/layout && curl -fsS -o /dev/null -m 5 http://127.0.0.1:5173/; then
     echo "The new version is on."

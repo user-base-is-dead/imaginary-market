@@ -18,7 +18,7 @@ install -d /etc/postgresql-common/createcluster.d
 echo "create_main_cluster = false" >/etc/postgresql-common/createcluster.d/no-main.conf
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends nodejs postgresql-17 nginx certbot python3-certbot-nginx logrotate cron git \
-  unattended-upgrades fail2ban ufw g++ cmake ninja-build libssl-dev libpq-dev libsodium-dev zlib1g-dev libjsoncpp-dev uuid-dev
+  sudo unattended-upgrades fail2ban ufw g++ cmake ninja-build libssl-dev libpq-dev libsodium-dev zlib1g-dev libjsoncpp-dev uuid-dev
 npm i -g pm2 --silent
 
 # Memory first, the swap file only when it has to be
@@ -33,7 +33,8 @@ chown -R imaginary:imaginary /srv/imaginary-market
 chmod 755 /srv/imaginary-market
 
 # nginx: thousands of open connections, each takes two
-sed -i 's/worker_connections .*/worker_connections 8192;/; /worker_rlimit_nofile/d; 1i worker_rlimit_nofile 32768;; s/^\s*#\?\s*server_tokens.*/\tserver_tokens off;/' /etc/nginx/nginx.conf
+sed -i '/worker_rlimit_nofile/d; s/worker_connections .*/worker_connections 8192;/; s/^\s*#\?\s*server_tokens.*/\tserver_tokens off;/' /etc/nginx/nginx.conf
+sed -i '1i worker_rlimit_nofile 32768;' /etc/nginx/nginx.conf
 rm -f /etc/nginx/sites-enabled/default
 sed "s#ROOT#$ROOT#g; s#DOMAIN#$DOMAIN#g" "$ROOT/deploy/nginx.conf" >/etc/nginx/sites-available/imaginary
 ln -sf ../sites-available/imaginary /etc/nginx/sites-enabled/imaginary
