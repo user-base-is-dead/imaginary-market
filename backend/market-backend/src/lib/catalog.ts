@@ -287,7 +287,7 @@ export async function searchStores(q: string, { page = 1, limit = SIDE_PAGE } = 
 export async function searchUsers(q: string, { page = 1, limit = SIDE_PAGE } = {}): Promise<{ items: UserHit[]; total: number; near: boolean }> {
   const ts = terms(q.replace(/^@/, ''))
   if (!ts.length) return { items: [], total: 0, near: false }
-  const where = and(like(U.username as unknown as SQL, ts), isNull(U.deletedAt))
+  const where = and(like(U.username as unknown as SQL, ts), isNull(U.deletedAt), sql`${U.id} not in (select user_id from guests)`)
   const find = (which: SQL | undefined, offset: number) =>
     db
       .select({ id: U.id, username: U.username, avatar: U.avatar, createdAt: U.createdAt, store: { name: S.name, slug: S.slug, verified: S.verified, badges: S.badges } })
@@ -300,7 +300,7 @@ export async function searchUsers(q: string, { page = 1, limit = SIDE_PAGE } = {
   let [rows, [{ n }]] = await Promise.all([find(where, (page - 1) * limit), db.select({ n: sql<number>`count(*)::int` }).from(U).where(where)])
   const near = !n
   if (near) {
-    const ids = await closeNames(q, sql`users`, sql`username`, sql`deleted_at is null`, limit)
+    const ids = await closeNames(q, sql`users`, sql`username`, sql`deleted_at is null and id not in (select user_id from guests)`, limit)
     rows = ids.length ? (await find(inArray(U.id, ids), 0)).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) : []
     n = rows.length
   }

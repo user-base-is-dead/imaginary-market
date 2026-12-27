@@ -548,6 +548,18 @@ export const payoutWallets = pgTable('payout_wallets', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+/** Someone who bought without an account (lib/guests.ts): how to reach them, and the hashes of the links we emailed. */
+export const guests = pgTable('guests', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  email: text('email').notNull(),
+  /** their WhatsApp number, with + and the country code */
+  phone: text('phone').notNull(),
+  keys: text('keys').array().notNull().default([]),
+  createdAt: createdAt(),
+})
+
 /* ------------------------------ The site's own wallet ----------------------------- */
 
 /**

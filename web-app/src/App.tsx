@@ -9,7 +9,7 @@ import Connection from './components/Connection'
 import BackRow from './components/Back'
 import { inApp } from './lib/host'
 import { signedOutElsewhere } from './lib/leaving'
-import { sectionOf } from './lib/sections'
+import { headedFor, sectionOf } from './lib/sections'
 import { useTrail } from './lib/trail'
 import Header, { CategoryNav } from './components/Header'
 import RequireUser from './components/RequireUser'
@@ -38,6 +38,7 @@ import Profile, { ProfileAppearance, ProfileDetails, ProfileFeedback, ProfilePri
 import Verify from './pages/Verify'
 import SupportChat from './components/SupportChat'
 const SellCategories = lazy(() => import('./pages/SellCategories'))
+const GuestLink = lazy(() => import('./pages/GuestLink'))
 const Security = lazy(() => import('./pages/Security'))
 const loadChats = () => import('./pages/Chats')
 const loadWallet = () => import('./pages/Wallet')
@@ -177,10 +178,10 @@ function ScrollPosition() {
 
 /** Buy & Sell: the category bar and every page of the shop. */
 function Shop() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   return (
     <>
-      <CategoryNav />
+      {headedFor(pathname, search) === 'shop' && <CategoryNav />}
       <ShopLayout>
         {pathname !== '/' && <BackRow />}
         <Suspense fallback={<main id="main" className="container"><Loading /></main>}>
@@ -203,6 +204,7 @@ function Shop() {
             <Route path="/p/:slug" element={<ProductPage />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/login" element={<Auth mode="login" />} />
+            <Route path="/guest/:code" element={<GuestLink />} />
             <Route path="/register" element={<Auth mode="register" />} />
             <Route
               path="/verify"
@@ -271,7 +273,7 @@ function Shop() {
             <Route
               path="/account"
               element={
-                <RequireUser>
+                <RequireUser guest>
                   <AccountPage />
                 </RequireUser>
               }
@@ -279,7 +281,7 @@ function Shop() {
             <Route
               path="/orders/:code"
               element={
-                <RequireUser>
+                <RequireUser guest>
                   <OrderPage />
                 </RequireUser>
               }
@@ -287,7 +289,7 @@ function Shop() {
             <Route
               path="/wishlist"
               element={
-                <RequireUser>
+                <RequireUser guest>
                   <WishlistPage />
                 </RequireUser>
               }
@@ -366,6 +368,7 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
   // the address chats had before
   const oldChat = /^\/chat\/*$/.test(pathname)
   const asked = sectionOf(pathname)
+  const headed = headedFor(pathname, location.search)
   // The Android app shows Chats and Wallet itself, so there this page stays the shop.
   const section = inApp ? 'shop' : asked
   useTrail()
@@ -423,7 +426,7 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
       <AdminTools />
       <ScrollIndicator />
       {/* The header stays; what is under it is one of the three parts. */}
-      <Header section={section} />
+      <Header section={section === 'shop' && asked === 'shop' ? headed : section} signingIn={asked === 'shop' && headed !== 'shop'} />
       <Connection />
       {section === 'shop' && <ShopRefresh />}
       {parts.shop && (
@@ -433,7 +436,7 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
           </Routes>
         </Activity>
       )}
-      {parts.chats && <Stage load={loadChats} label={t('Chats', 'चैट', '聊天')} shown={section === 'chats'} />}
+      {parts.chats && <Stage guest load={loadChats} label={t('Chats', 'चैट', '聊天')} shown={section === 'chats'} />}
       {section === 'wallet' && <Stage load={loadWallet} label={t('Wallet', 'वॉलेट', '钱包')} />}
       <SupportChat />
       <Toasts />

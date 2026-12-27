@@ -86,6 +86,31 @@ imaginary`
   return { subject, text, html }
 }
 
+/** A guest has no account to look in, so their order comes to them: whoever has this link can open it. */
+export function orderEmail({ code, link }: { code: string; link: string }) {
+  const intro = 'Pay for it, follow it, chat with the seller and see what they deliver on your order page. Open it with this link on any phone or computer.'
+  const advice = 'Keep this link private: anyone who has it can open your order. If you didn’t order anything, you can ignore this email.'
+  const text = `Your order ${code}\n\n${intro}\n\n${link}\n\n${advice}\n\nimaginary`
+  const html = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Your order ${escapeHtml(code)}</title></head>
+<body style="margin:0;padding:0;background-color:#f5f4f0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f4f0"><tr><td align="center" style="padding:36px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:536px;">
+      <tr><td bgcolor="#1e1d1a" style="padding:22px 28px;border-radius:12px 12px 0 0;font-family:${font};font-size:24px;line-height:28px;font-weight:800;letter-spacing:-1px;color:#ffffff;"><span style="color:#ff692e;font-style:italic;">im</span>aginary</td></tr>
+      <tr><td bgcolor="#ffffff" style="padding:28px;border:1px solid #e4e1da;border-top:0;border-radius:0 0 12px 12px;font-family:${font};font-size:15px;line-height:23px;color:#3a3833;">
+        <h1 style="margin:0 0 14px;font-size:23px;line-height:30px;font-weight:700;color:#1e1d1a;">Your order ${escapeHtml(code)}</h1>
+        <p style="margin:0 0 20px;">${intro}</p>
+        <a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 20px;border-radius:9px;background-color:#bf4f20;color:#ffffff;font-weight:700;text-decoration:none;">Open your order</a>
+        <p style="margin:20px 0 0;font-size:13px;line-height:20px;color:#78736a;">${advice}</p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body>
+</html>`
+  return { subject: `Your order ${code} · imaginary`, text, html }
+}
+
 /** Tells the account's owner that something about its security changed. */
 export function securityEmail({ name, title, intro, facts = [], at, link }: { name: string; title: string; intro: string; facts?: [string, string][]; at: Date; link: string }) {
   const first = name.trim().split(/\s+/)[0]

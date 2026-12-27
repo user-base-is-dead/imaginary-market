@@ -11,6 +11,7 @@ import { env } from './env.js'
 import { loadAdmin, loadUser, pruneSessions, stillSignedIn } from './lib/auth.js'
 import { watchSignIns } from './lib/sign-ins.js'
 import { security } from './routes/security.js'
+import { pruneGuests } from './lib/guests.js'
 import { pruneCodes } from './lib/email-codes.js'
 import { checkMail } from './lib/mail.js'
 import { streamSSE } from 'hono/streaming'
@@ -152,6 +153,7 @@ const housekeeping = setInterval(() => {
   expireUnpaid().catch((e) => console.error('expireUnpaid failed', e))
   releaseDue().catch((e) => console.error('releaseDue failed', e))
   pruneSessions().catch((e) => console.error('pruneSessions failed', e))
+  if (minutes % 60 === 0) pruneGuests().catch((e) => console.error('pruneGuests failed', e))
   pruneCodes().catch((e) => console.error('pruneCodes failed', e))
 }, 60_000)
 

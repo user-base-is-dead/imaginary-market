@@ -44,7 +44,7 @@ export async function namesLike(start: string) {
     db
       .select({ name: U.username, photo: U.avatar })
       .from(U)
-      .where(and(sql`${U.username} like ${like}`, isNull(U.deletedAt), isNull(U.suspendedAt)))
+      .where(and(sql`${U.username} like ${like}`, isNull(U.deletedAt), isNull(U.suspendedAt), sql`${U.id} not in (select user_id from guests)`))
       .orderBy(sql`length(${U.username})`, U.username)
       .limit(6),
     db

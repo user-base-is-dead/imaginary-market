@@ -66,7 +66,7 @@ test('store places and badges, and what an admin can do from the main site', asy
 
   await t.test('signing in never sends the password hash back', async () => {
     const r = await login('anna')
-    assert.deepEqual(Object.keys(r.data.user).sort(), ['avatar', 'cover', 'email', 'emailVerified', 'id', 'muted', 'name', 'role', 'username'])
+    assert.deepEqual(Object.keys(r.data.user).sort(), ['avatar', 'cover', 'email', 'emailVerified', 'guest', 'id', 'muted', 'name', 'role', 'username'])
   })
 
   const apply = { name: 'Sam Games', handle: 'samgames', application: 'Game keys, sold for five years.', country: 'IN', region: 'Maharashtra', city: 'Mumbai' }

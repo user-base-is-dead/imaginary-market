@@ -197,7 +197,7 @@ export const admin = new Hono<AppEnv>()
       countUnverified(),
     ])
     const mail = await emailsOf([...recent.map((r) => r.buyer), ...recentUsers.map((u) => u.id)])
-    const buyerOf = new Map(recent.map((r) => [r.code, mail.email(r.buyer)]))
+    const buyerOf = new Map(recent.map((r) => [r.code, mail.contact(r.buyer)]))
     const recentOrders = (await orderView(recent.map((r) => r.id))).map((v) => ({ ...v, buyer: buyerOf.get(v.code) ?? '' }))
     return c.json({
       /** what still has to be set up before the shop works */
@@ -313,7 +313,7 @@ export const admin = new Hono<AppEnv>()
   .get('/orders', async (c) => {
     const rows = await db.select({ id: O.id, code: O.code, buyer: O.buyerId }).from(O).orderBy(desc(O.createdAt), O.id).limit(101).offset(offset(c))
     const mail = await emailsOf(rows.map((r) => r.buyer))
-    const buyerOf = new Map(rows.map((r) => [r.code, mail.email(r.buyer)]))
+    const buyerOf = new Map(rows.map((r) => [r.code, mail.contact(r.buyer)]))
     const views = await orderView(rows.slice(0,100).map((r) => r.id))
     return c.json({ more: rows.length > 100, orders: views.map((v) => ({ ...v, buyer: buyerOf.get(v.code) ?? '' })) })
   })

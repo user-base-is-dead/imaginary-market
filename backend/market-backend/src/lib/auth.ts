@@ -7,7 +7,7 @@ import type { Context, MiddlewareHandler } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { db, logins, loginSchema, schema } from '../db/client.js'
 import { env } from '../env.js'
-import { loginOf } from './accounts.js'
+import { isGuestLogin, loginOf } from './accounts.js'
 import { fail, type AppEnv } from './http.js'
 
 const scryptAsync = promisify(scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>
@@ -24,7 +24,7 @@ const SESSIONS = {
 } as const
 type SessionKind = keyof typeof SESSIONS
 
-export type User = Pick<typeof schema.users.$inferSelect, 'id' | 'name' | 'username' | 'role' | 'muted'> & { email: string; emailVerified: boolean; avatar?: string | null; cover?: string | null }
+export type User = Pick<typeof schema.users.$inferSelect, 'id' | 'name' | 'username' | 'role' | 'muted'> & { email: string; emailVerified: boolean; /** bought without an account: see lib/guests.ts */ guest: boolean; avatar?: string | null; cover?: string | null }
 
 const { sessions: S, accounts: A } = loginSchema
 const U = schema.users
@@ -37,6 +37,7 @@ export const toUser = (u: { id: string; email: string; name: string; username: s
   username: u.username,
   role: u.role,
   emailVerified: u.emailVerifiedAt !== null,
+  guest: isGuestLogin(u.email),
   muted: u.muted,
   avatar: u.avatar ?? null,
   cover: u.cover ?? null,
@@ -145,7 +146,12 @@ async function sessionUser(c: Context, kind: SessionKind): Promise<User | null> 
     return null
   }
   await noteUse(c, { id: digest(token), userId: row.user.id, kind }).catch((e) => console.error('Could not note a sign-in', e))
-  return toUser(row.user)
+  const user = toUser(row.user)
+  if (user.guest) {
+    const [contact] = await db.select({ email: schema.guests.email }).from(schema.guests).where(eq(schema.guests.userId, user.id))
+    user.email = contact?.email ?? ''
+  }
+  return user
 }
 
 /** Who is behind a request the chat server got, as the numbers chats know people and devices by. */
@@ -179,11 +185,16 @@ export function refuseSuspended(u: { suspendedAt: Date | null; suspendReason: st
   if (u.suspendedAt) fail(403, `This account is suspended: ${u.suspendReason} If you think this is a mistake, write to Support.`)
 }
 
-/** For actions that need a confirmed email address: placing orders, opening a store. */
+/** For actions that need a confirmed email address, such as opening a store. */
 export function requireVerified(c: Context<AppEnv>): User {
   const user = requireUser(c)
   if (!user.emailVerified) fail(403, 'Verify your email address first')
   return user
+}
+
+/** For buying: a confirmed account, or a guest who gave their contact and refund wallet. */
+export function requireBuyer(c: Context<AppEnv>): User {
+  return c.get('user')?.guest ? requireUser(c) : requireVerified(c)
 }
 
 /** Admin API calls need the admin panel's session, not the shop's. */

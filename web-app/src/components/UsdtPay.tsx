@@ -7,6 +7,7 @@ import { useReconnects } from '../lib/connection'
 import { isRejected, prepare, sendCall, transferData, trustLink, txLink, useWallet } from '../lib/wallet'
 import { rupees } from '../lib/format'
 import { useLocale } from '../state/locale'
+import { useStore } from '../state/store'
 import Icon from './Icon'
 import { CopyRow, Qr } from './PayParts'
 import './UsdtPay.css'
@@ -250,19 +251,28 @@ export function PaidTwice({ code }: { code: string }) {
     <section className="panel pay" role="status">
       <h2>{t('You paid more than once', 'आपने एक से ज़्यादा बार भुगतान किया', '你重复付款了')}</h2>
       <p>
-        {t('One payment covers this order. The rest goes back to the USDT wallet in your profile, minus the network fee.', 'एक भुगतान इस ऑर्डर के लिए काफ़ी है। बाकी पैसा नेटवर्क फ़ीस काटकर आपकी प्रोफ़ाइल में दिए USDT वॉलेट पर लौटाया जाएगा।', '一笔付款已足够支付此订单。其余款项扣除网络费后，将退回你资料中的 USDT 钱包。')}
+        {t('One payment covers this order. The rest goes back to your saved USDT wallet, minus the network fee.', 'एक भुगतान इस ऑर्डर के लिए काफ़ी है। बाकी पैसा नेटवर्क फ़ीस काटकर आपके सेव किए USDT वॉलेट पर लौटाया जाएगा।', '一笔付款已足够支付此订单。其余款项扣除网络费后，将退回你保存的 USDT 钱包。')}
       </p>
       {payment.extras.map((x, i) => (
         <p key={i}>
           {x.txHash ? t(`₮${x.amount} refunded to your wallet`, `₮${x.amount} आपके वॉलेट में लौटाए गए`, `₮${x.amount} 已退回你的钱包`) : t(`₮${x.amount} goes back to you`, `₮${x.amount} आपको वापस मिलेंगे`, `₮${x.amount} 将退还给你`)} <TxLink hash={x.txHash} />
         </p>
       ))}
-      <p>
-        <Link className="pay__tx" to="/profile/wallet">
-          {t('Check my wallet address', 'मेरा वॉलेट पता देखें', '查看我的钱包地址')} <Icon name="chevronRight" size={14} />
-        </Link>
-      </p>
+      <WalletLink />
     </section>
+  )
+}
+
+/** Guests have no profile: their wallet shows on the order itself. */
+function WalletLink() {
+  const { t } = useLocale()
+  if (useStore().me?.user?.guest) return null
+  return (
+    <p>
+      <Link className="pay__tx" to="/profile/wallet">
+        {t('Check my wallet address', 'मेरा वॉलेट पता देखें', '查看我的钱包地址')} <Icon name="chevronRight" size={14} />
+      </Link>
+    </p>
   )
 }
 
@@ -309,13 +319,9 @@ export function LatePayment({ code, onPaid }: { code: string; onPaid: () => void
     <section className="panel pay" role="status">
       <h2>{t(`₮${payment.received} goes back to you`, `₮${payment.received} आपको वापस मिलेंगे`, `₮${payment.received} 将退还给你`)}</h2>
       <p>
-        {t('Your payment arrived, but this order is canceled. We send the money back to the USDT wallet in your profile, minus the network fee.', 'आपका भुगतान मिला, पर यह ऑर्डर रद्द है। नेटवर्क फ़ीस काटकर पैसा आपकी प्रोफ़ाइल में दिए USDT वॉलेट पर लौटाया जाएगा।', '款项已到账，但此订单已取消。扣除网络费后，我们会退回到你资料中的 USDT 钱包。')}
+        {t('Your payment arrived, but this order is canceled. We send the money back to your saved USDT wallet, minus the network fee.', 'आपका भुगतान मिला, पर यह ऑर्डर रद्द है। नेटवर्क फ़ीस काटकर पैसा आपके सेव किए USDT वॉलेट पर लौटाया जाएगा।', '款项已到账，但此订单已取消。扣除网络费后，我们会退回到你保存的 USDT 钱包。')}
       </p>
-      <p>
-        <Link className="pay__tx" to="/profile/wallet">
-          {t('Check my wallet address', 'मेरा वॉलेट पता देखें', '查看我的钱包地址')} <Icon name="chevronRight" size={14} />
-        </Link>
-      </p>
+      <WalletLink />
       <TxLink hash={payment.txHash} />
     </section>
   )

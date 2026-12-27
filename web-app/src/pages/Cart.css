@@ -402,3 +402,10 @@
     min-width: 46%;
   }
 }
+.summary .summary__signin {
+  margin-top: 10px;
+}
+.summary__note a {
+  font-weight: 600;
+  color: var(--ember-ink);
+}

@@ -13,10 +13,24 @@ export function useProfileMenu(openHere?: (view: OwnView) => void): MenuGroup[] 
   const { me, signOut } = useStore()
   const [wallet] = useMyWallet()
   const stores = me?.stores ?? []
+  const guest = Boolean(me?.user?.guest)
   const main = stores.find((s) => s.status === 'approved') ?? stores[0]
   const inPhone = (view: string) => () => tellApp({ event: 'open', path: '/chats?settings=' + view })
   // Chats opens these two in its own panel, the app on its own screens
   const own = (view: OwnView) => (openHere ? { act: () => openHere(view), opens: true } : { to: '/profile/' + view })
+  const orders: MenuRow = { icon: 'bag', name: t('My orders', 'मेरे ऑर्डर', '我的订单'), to: '/account' }
+  // Someone who bought without an account has their orders and nothing to set up.
+  if (guest)
+    return [
+      { title: t('Guest', 'गेस्ट', '访客'), rows: [orders, { icon: 'headset', name: t('Customer support', 'कस्टमर सपोर्ट', '客服'), act: openSupport }] },
+      {
+        title: t('Account', 'खाता', '账户'),
+        rows: [
+          { icon: 'user', name: t('Sign in', 'साइन इन करें', '登录'), to: '/login' },
+          { icon: 'signOut', name: t('Leave guest orders', 'गेस्ट ऑर्डर से बाहर निकलें', '退出访客订单'), act: () => void signOut(), danger: true },
+        ],
+      },
+    ]
   return [
     {
       title: t('Profile', 'प्रोफ़ाइल', '资料'),
@@ -29,7 +43,7 @@ export function useProfileMenu(openHere?: (view: OwnView) => void): MenuGroup[] 
     {
       title: t('Buy & Sell', 'ख़रीदें और बेचें', '买卖'),
       rows: [
-        { icon: 'bag', name: t('My orders', 'मेरे ऑर्डर', '我的订单'), to: '/account' },
+        orders,
         main
           ? { icon: 'store', name: t('My store', 'मेरा स्टोर', '我的店铺'), to: `/sell?store=${main.id}`, value: main.status === 'pending' ? t('Pending', 'समीक्षा जारी', '审核中') : main.status === 'rejected' ? t('Declined', 'अस्वीकृत', '未通过') : undefined }
           : { icon: 'store', name: t('Start selling', 'बेचना शुरू करें', '开始出售'), to: '/sell?store=new' },

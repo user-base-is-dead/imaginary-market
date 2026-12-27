@@ -7,8 +7,7 @@
 }
 
 /* ------------------------------ Sidebar ------------------------------ */
-/* The filters scroll with the page, like the big marketplaces: no inner scroll box that
-   swallows the mouse wheel or hides its bottom under the edge of the screen. */
+/* On a wide screen the filters stay beside the products and scroll on their own. */
 .lside {
   position: relative;
   background: var(--surface);
@@ -701,6 +700,20 @@
   }
 }
 @media (min-width: 961px) {
+  .listing > .lside {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+    max-height: calc(100vh - var(--header-h) - 32px);
+    max-height: calc(100dvh - var(--header-h) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .listing > .lside .lside__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
   .lbar__mobile .btn {
     display: none;
   }
@@ -734,28 +747,6 @@
     flex-wrap: wrap;
   }
   .lbar__mobile {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-  }
-}
-/* With the support chat open, wide screens make room beside it, so it never covers the
-   sort bar or the products. The numbers mirror .schat: 398px wide, 52px from the side. */
-@media (min-width: 1100px) {
-  html:has(.schat:not([hidden])) .listing {
-    padding-right: max(var(--gutter), calc(398px + 52px + 16px - max(0px, (100vw - var(--container)) / 2)));
-  }
-}
-@media (min-width: 1100px) and (max-width: 1760px) {
-  html:has(.schat:not([hidden])) .lbar__sort {
-    display: none;
-  }
-  html:has(.schat:not([hidden])) .lbar {
-    padding: 8px 8px 8px 14px;
-    flex-wrap: wrap;
-  }
-  html:has(.schat:not([hidden])) .lbar__mobile {
     display: flex;
     align-items: center;
     gap: 8px;

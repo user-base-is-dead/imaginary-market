@@ -3,12 +3,13 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
 import { env } from '../env.js'
-import { limit, requireUser, requireVerified } from '../lib/auth.js'
+import { limit, requireBuyer, requireUser } from '../lib/auth.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 import { cancelUnpaid, inStockOrder, markPaid, MAX_UNPAID, orderCode, orderView, settle } from '../lib/orders.js'
 import { isRatable } from '../lib/feedback.js'
 import { feesFor } from '../lib/fees.js'
 import { orderChat, orderOfChat, writeAsBuyer } from '../lib/order-chats.js'
+import { mailGuestOrder } from '../lib/guests.js'
 import { getFees } from '../lib/market-settings.js'
 import { claimPayment, getPay, getPayment, isPaymentBusy, openPayment, paymentView } from '../lib/usdt.js'
 import { cartLine } from './account.js'
@@ -55,7 +56,10 @@ export const orders = new Hono<AppEnv>()
 
   /** Places an order from cart lines. Stock is reserved now and released if it isn't paid in time. */
   .post('/orders', async (c) => {
-    const user = requireVerified(c)
+    const user = requireBuyer(c)
+    if (user.guest) limit('guest-order:' + user.id, 15, 60 * 60_000)
+    /** Anyone can be a guest, so they may hold less stock without paying. */
+    const mayWait = user.guest ? 2 : MAX_UNPAID
     const { lines, currency, mode, checkNote, key, expect } = await body(
       c,
       z.object({
@@ -75,6 +79,7 @@ export const orders = new Hono<AppEnv>()
     const ids = [...new Set(lines.map((l) => l.variantId))]
     const fees = await getFees()
     let orderId: string
+    let made = false
     try {
       orderId = await db.transaction(async (tx) => {
         // One checkout at a time for each person, so two tabs can't both slip through the checks below.
@@ -84,7 +89,7 @@ export const orders = new Hono<AppEnv>()
           if (same) return same.id
         }
         const [{ unpaid }] = await tx.select({ unpaid: sql<number>`count(*)::int` }).from(O).where(and(eq(O.buyerId, user.id), eq(O.status, 'pending_payment')))
-        if (unpaid >= MAX_UNPAID) throw new CheckoutError(`You have ${MAX_UNPAID} unpaid orders. Pay or cancel one of them first.`)
+        if (unpaid >= mayWait) throw new CheckoutError(`You have ${mayWait} unpaid orders. Pay or cancel one of them first.`)
         const rows = await tx
           .select({ v: V, p: P, ownerId: S.ownerId, storeStatus: S.status })
           .from(V)
@@ -133,6 +138,7 @@ export const orders = new Hono<AppEnv>()
           })
         }
         await tx.delete(C).where(eq(C.userId, user.id))
+        made = true
         return order.id
       })
     } catch (e) {
@@ -140,6 +146,8 @@ export const orders = new Hono<AppEnv>()
       throw e
     }
     const [order] = await orderView([orderId])
+    // Nobody waits for the mail server.
+    if (user.guest && made) void mailGuestOrder(user.id, order.code).catch((e) => console.error('Could not email a guest their order', e))
     return c.json({ order }, 201)
   })
 

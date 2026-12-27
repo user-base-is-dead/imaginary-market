@@ -148,6 +148,8 @@ export interface User {
   /** the public handle that tells accounts apart */
   username: string
   role: 'buyer' | 'admin'
+  /** bought without an account: `email` is the contact they gave */
+  guest: boolean
   /** false until the owner types the code emailed at sign-up */
   emailVerified: boolean
   /** an admin turned off chat for this account */

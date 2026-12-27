@@ -59,7 +59,7 @@ export default function ProfileCard({ edit = false }: { edit?: boolean }) {
   return edit ? (
     <section className="panel profile__card">{inside}</section>
   ) : (
-    <Link className="panel profile__card" to="/profile/details">
+    <Link className="panel profile__card" to={user.guest ? '/account' : '/profile/details'}>
       {inside}
     </Link>
   )

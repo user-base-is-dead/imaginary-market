@@ -1,0 +1,83 @@
+.guest {
+  display: grid;
+  gap: 16px;
+  padding: 20px 22px;
+}
+.guest h2 {
+  font-size: var(--fs-16);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.guest p {
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+}
+.guest__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.guest__saved {
+  display: grid;
+  gap: 10px;
+  font-size: var(--fs-14);
+}
+.guest__saved dt {
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+}
+.guest__saved dd {
+  overflow-wrap: anywhere;
+}
+.guest .btn {
+  justify-self: start;
+}
+@media (max-width: 760px) {
+  .guest {
+    padding: 16px 14px;
+  }
+  .guest__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The phone field takes its input's look from the form around it. */
+.guest .phone {
+  align-content: start;
+}
+.guest .phone > label {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.guest .phone input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.guest .phone input:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px var(--surface-4);
+}
+/* On a phone the menu with these two is on another page. */
+.guest__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+}
+.guest__bar span {
+  margin-right: auto;
+}
+.guest__bar :is(a, button) {
+  color: var(--ember-ink);
+  font-weight: 600;
+}
+@media (min-width: 960px) {
+  .guest__bar {
+    display: none;
+  }
+}

@@ -42,7 +42,8 @@ const SCOPE_ICON: Record<SearchScope, 'grid' | 'tag' | 'store' | 'user'> = { all
  * What the search looks through. A fixed-width button with its own menu, so
  * choosing a scope never changes the width of the search box.
  */
-function ScopeMenu({ value, onChange }: { value: SearchScope; onChange: (s: SearchScope) => void }) {
+/** `onOpen`: the suggestions under the search box make way, as both would lie in the same spot. */
+function ScopeMenu({ value, onChange, onOpen }: { value: SearchScope; onChange: (s: SearchScope) => void; onOpen: () => void }) {
   const { t } = useLocale()
   const labels = useScopeLabels()
   const [open, setOpen] = useState(false)
@@ -71,7 +72,13 @@ function ScopeMenu({ value, onChange }: { value: SearchScope; onChange: (s: Sear
   }
 
   return (
-    <div className="scope" ref={box}>
+    <div
+      className="scope"
+      ref={box}
+      onBlur={(e) => {
+        if (!box.current?.contains(e.relatedTarget)) setOpen(false)
+      }}
+    >
       <button
         ref={button}
         type="button"
@@ -81,13 +88,15 @@ function ScopeMenu({ value, onChange }: { value: SearchScope; onChange: (s: Sear
         aria-label={`${t('Search in', 'इसमें खोजें', '搜索范围')}: ${labels[value]}`}
         onClick={() => {
           setHi(SCOPES.indexOf(value))
-          setOpen((o) => !o)
+          if (!open) onOpen()
+          setOpen(!open)
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault()
             if (!open) {
               setHi(SCOPES.indexOf(value))
+              onOpen()
               setOpen(true)
               return
             }
@@ -364,6 +373,7 @@ function SearchBox() {
     >
       <ScopeMenu
         value={scope}
+        onOpen={dismiss}
         onChange={(s) => {
           setScope(s)
           setActive(-1)
@@ -605,7 +615,7 @@ export function CategoryNav() {
 
   // Picked chips, then Following (signed-in shoppers only), Most purchased, and the categories not picked yet.
   const special: { id: RailId; label: string; to: string; icon: 'store' | 'bolt' }[] = [
-    ...(me?.user ? [{ id: 'following' as RailId, label: t('Following', 'फ़ॉलो किए', '关注'), to: '/following', icon: 'store' as const }] : []),
+    ...(me?.user && !me.user.guest ? [{ id: 'following' as RailId, label: t('Following', 'फ़ॉलो किए', '关注'), to: '/following', icon: 'store' as const }] : []),
     { id: 'popular', label: t('Most purchased', 'सबसे ज़्यादा ख़रीदे', '热销'), to: '/popular', icon: 'bolt' },
   ]
   const needle = filter.trim().toLowerCase()
@@ -709,13 +719,14 @@ export function CategoryNav() {
     </nav>
   )
 }
-export default function Header({ section = 'shop' }: { section?: Section }) {
+/** `signingIn`: the part isn't open yet, so its tools stay away. */
+export default function Header({ section = 'shop', signingIn = false }: { section?: Section; signingIn?: boolean }) {
   // Chats and Wallet have a slim header of their own: no search, no cart.
   const app = section !== 'shop'
   const { t } = useLocale()
   const { cartCount, wishlist, me } = useStore()
   const user = me?.user
-  const signedInAs = user && (user.name.trim() || `@${user.username}`)
+  const signedInAs = user && (user.guest ? t('Your orders', 'आपके ऑर्डर', '我的订单') : user.name.trim() || `@${user.username}`)
   const accountLabel = me ? t('Sign in', 'साइन इन', '登录') : t('Account', 'खाता', '账户')
   return (
     <>
@@ -731,12 +742,12 @@ export default function Header({ section = 'shop' }: { section?: Section }) {
           </div>
           {!app && <SearchBox />}
           <nav className="hdr__actions" aria-label={t('Account', 'खाता', '账户')}>
-            {app ? (
+            {app && !signingIn ? (
               <Suspense fallback={null}>
                 <AppTools section={section} />
               </Suspense>
             ) : (
-              <Preferences />
+              !app && <Preferences />
             )}
             {!app && (
               <Link to="/sell" className="hdr__action hdr__action--sell" title={me?.store ? undefined : t('Sell on Imaginary Market', 'Imaginary Market पर बेचें', '在 Imaginary Market 出售')} aria-label={me?.store ? t('My store: Seller Center', 'मेरा स्टोर: सेलर सेंटर', '我的店铺：卖家中心') : t('Sell', 'बेचें', '出售')}>
@@ -745,7 +756,7 @@ export default function Header({ section = 'shop' }: { section?: Section }) {
               </Link>
             )}
             {/* While the session is still being checked it says neither a name nor "Sign in". */}
-            <Link to={me && !user ? '/login' : '/profile'} className="hdr__action hdr__action--me" title={signedInAs || accountLabel} aria-label={user ? `${t('Your profile', 'आपकी प्रोफ़ाइल', '我的资料')}, ${signedInAs}` : accountLabel}>
+            <Link to={me && !user ? '/login' : user?.guest ? '/account' : '/profile'} className="hdr__action hdr__action--me" title={signedInAs || accountLabel} aria-label={user?.guest ? signedInAs! : user ? `${t('Your profile', 'आपकी प्रोफ़ाइल', '我的资料')}, ${signedInAs}` : accountLabel}>
               <Icon name="user" />
               {(app || !user) && <span className="hdr__label">{signedInAs || accountLabel}</span>}
             </Link>

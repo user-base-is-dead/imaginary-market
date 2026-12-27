@@ -4,14 +4,15 @@ import { useLocale } from '../state/locale'
 import Select from './Select'
 import './PhoneField.css'
 
-/** A phone number with its country code: the visitor's own country is picked at first, and any other can be. */
-export default function PhoneField({ label, name }: { label: string; name: string }) {
+/** A phone number with its country code: the visitor's own country is picked at first, and any other can be. `initial`: a full number, with "+". */
+export default function PhoneField({ label, name, initial = '' }: { label: string; name: string; initial?: string }) {
   const { t, language } = useLocale()
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
-  const [picked, setPicked] = useState('')
+  const [first] = useState(() => splitPhone(initial, ''))
+  const [picked, setPicked] = useState(first?.country ?? '')
   const [found, setFound] = useState('')
-  const [number, setNumber] = useState('')
+  const [number, setNumber] = useState(first?.rest ?? '')
   const country = phoneCountry(picked || found)
   useEffect(() => {
     let on = true

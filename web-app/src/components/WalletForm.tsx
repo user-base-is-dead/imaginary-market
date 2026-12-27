@@ -107,6 +107,7 @@ export default function WalletForm({ buying = false }: { buying?: boolean }) {
 /** One item's money: still to be sent to me, on its way, or arrived. */
 export function PayoutNote({ transfer: p }: { transfer: Transfer | null }) {
   const { t } = useLocale()
+  const guest = useStore().me?.user?.guest
   if (!p) return null
   const refund = p.kind === 'refund'
   return (
@@ -126,9 +127,11 @@ export function PayoutNote({ transfer: p }: { transfer: Transfer | null }) {
       ) : (
         <>
           <span>{refund ? t(`₮${p.amount} will be refunded to your wallet, minus the network fee`, `₮${p.amount} में से नेटवर्क फ़ीस काटकर आपके वॉलेट में लौटाए जाएँगे`, `₮${p.amount} 扣除网络费后将退回你的钱包`) : t(`₮${p.amount} will be sent to your wallet, minus the network fee`, `₮${p.amount} में से नेटवर्क फ़ीस काटकर आपके वॉलेट में भेजे जाएँगे`, `₮${p.amount} 扣除网络费后将发送到你的钱包`)}</span>
-          <Link className="pay__tx" to="/profile/wallet">
-            {t('My wallet', 'मेरा वॉलेट', '我的钱包')} <Icon name="chevronRight" size={14} />
-          </Link>
+          {!guest && (
+            <Link className="pay__tx" to="/profile/wallet">
+              {t('My wallet', 'मेरा वॉलेट', '我的钱包')} <Icon name="chevronRight" size={14} />
+            </Link>
+          )}
         </>
       )}
     </p>

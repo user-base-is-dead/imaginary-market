@@ -11,6 +11,7 @@ import { usePoll } from '../lib/usePoll'
 import { useTitle } from '../lib/useTitle'
 import Icon from '../components/Icon'
 import EscrowNote from '../components/EscrowNote'
+import GuestPanel from '../components/GuestDetails'
 import WalletForm from '../components/WalletForm'
 import UsdtPay, { LatePayment, PaidTwice } from '../components/UsdtPay'
 import { PayoutNote } from '../components/WalletForm'
@@ -225,6 +226,7 @@ const urgency: readonly BuyerBucket[] = ['unpaid', 'disputed', 'active', 'comple
 
 export function AccountPage() {
   const { t } = useLocale()
+  const { me, signOut } = useStore()
   const title = t('Your orders', 'आपके ऑर्डर', '我的订单')
   const [orders, setOrders] = useState<Order[] | null>(null)
   const reconnects = useReconnects()
@@ -279,6 +281,15 @@ export function AccountPage() {
 
   return (
     <ProfileShell title={title}>
+      {me?.user?.guest && (
+        <p className="guest__bar">
+          <span>{t('You’re shopping as a guest.', 'आप गेस्ट के रूप में ख़रीद रहे हैं।', '你正以访客身份购物。')}</span>
+          <Link to="/login">{t('Sign in', 'साइन इन करें', '登录')}</Link>
+          <button type="button" className="linkbtn" onClick={() => void signOut()}>
+            {t('Leave', 'बाहर निकलें', '退出')}
+          </button>
+        </p>
+      )}
       {error ? (
         <p className="form-error" role="alert">
           {error}
@@ -322,7 +333,7 @@ export function AccountPage() {
 export function OrderPage() {
   const { t, money, date, currency } = useLocale()
   const { code = '' } = useParams()
-  const { toast } = useStore()
+  const { toast, me } = useStore()
   const [order, setOrder] = useState<Order | null>(null)
   const [paymentMode, setPaymentMode] = useState<'usdt' | 'test' | 'off' | null>(null)
   const [busy, setBusy] = useState(false)
@@ -411,7 +422,7 @@ export function OrderPage() {
               <UsdtPay code={order.code} total={order.total} due={due} onPaid={refresh}>
                 {cancelButton}
               </UsdtPay>
-              <WalletForm buying />
+              {!me?.user?.guest && <WalletForm buying />}
             </>
           ) : order.status === 'pending_payment' && paymentMode ? (
             <section className="panel pay">
@@ -453,6 +464,7 @@ export function OrderPage() {
               )}
             </section>
           ) : null}
+          {me?.user?.guest && <GuestPanel />}
           <OrderCard order={order} onChange={setOrder} onRated={(id, f) => setOrder((o) => o && rated(o, id, f))} />
         </>
       )}

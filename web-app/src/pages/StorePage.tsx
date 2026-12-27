@@ -111,7 +111,7 @@ function StoreView({ slug }: { slug: string }) {
   const stats = info?.stats
   const mine = me?.stores?.some((s) => s.slug === slug) ?? me?.store?.slug === slug
   const toggleFollow = async () => {
-    if (!me?.user) return navigate(`/login?next=${encodeURIComponent(`/store/${slug}`)}`)
+    if (!me?.user || me.user.guest) return navigate(`/login?next=${encodeURIComponent(`/store/${slug}`)}`)
     if (!info) return
     setFollowBusy(true)
     try {

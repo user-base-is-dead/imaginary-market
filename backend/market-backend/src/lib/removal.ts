@@ -102,6 +102,7 @@ export async function removeAccount(id: string) {
     await tx.delete(W).where(eq(W.userId, id))
     await tx.delete(schema.storeFollows).where(eq(schema.storeFollows.userId, id))
     await tx.delete(schema.supportThreads).where(eq(schema.supportThreads.userId, id))
+    await tx.delete(schema.guests).where(eq(schema.guests.userId, id))
     await tx.delete(schema.payoutWallets).where(eq(schema.payoutWallets.userId, id))
     await tx
       .update(U)

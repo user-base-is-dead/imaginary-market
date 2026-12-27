@@ -1,8 +1,8 @@
 import Loading from '../components/Loading'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { lookupVariants, ordersApi } from '../api'
-import type { LookupItem } from '../api/types'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { auth, lookupVariants, ordersApi } from '../api'
+import type { LookupItem, Me } from '../api/types'
 import { useLocale } from '../state/locale'
 import { offPct, rupees } from '../lib/format'
 import { useReconnects } from '../lib/connection'
@@ -13,6 +13,7 @@ import { deliveryText } from '../components/ProductCard'
 import ProductImage, { stageTint } from '../components/ProductImage'
 import { useStore } from '../state/store'
 import BuyModeChoice, { costOf, useBuyMode, useMarket } from '../components/BuyMode'
+import { GuestFields, guestContact, useGuestDetails } from '../components/GuestDetails'
 import WalletForm from '../components/WalletForm'
 import Dashed from '../components/art/Dashed'
 import './Cart.css'
@@ -43,11 +44,23 @@ function EmptyCart() {
 
 export default function Cart() {
   const { t, money, currency, language } = useLocale()
-  const { cart, addToCart, setQty, removeLine, clearCart, wishlist, toggleWish, toast, me } = useStore()
+  const { cart, addToCart, setQty, removeLine, clearCart, wishlist, toggleWish, toast, me, setMe } = useStore()
   const navigate = useNavigate()
   const [info, setInfo] = useState<Map<string, LookupItem> | null>(null)
   const [placing, setPlacing] = useState(false)
   const reconnects = useReconnects()
+  const [params, setParams] = useSearchParams()
+  const guest = Boolean(me?.user?.guest) || (me?.user === null && params.has('guest'))
+  const [details] = useGuestDetails(Boolean(me?.user?.guest))
+  const guestForm = useRef<HTMLFormElement>(null)
+  /** "Continue as guest" was pressed: the form it opens is brought to them. */
+  const toForm = useRef(false)
+  useEffect(() => {
+    if (!guest || !toForm.current) return
+    toForm.current = false
+    guestForm.current?.scrollIntoView({ block: 'center' })
+    guestForm.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [guest])
   const [error, setError] = useState('')
   const [mode, setMode] = useBuyMode()
   const [checkNote, setCheckNote] = useState('')
@@ -105,27 +118,33 @@ export default function Cart() {
   const cost = fees && costOf(ok.map((l) => l.it!.variant!.price * l.qty), mode, fees)
   const due = cost?.total ?? total
 
-  const placeOrder = async () => {
-    if (!me?.user) {
-      navigate('/login?next=/cart')
-      return
-    }
-    if (!me.user.emailVerified) {
+  const buyAsGuest = () => {
+    toForm.current = true
+    setParams({ guest: '1' }, { replace: true })
+  }
+
+  /** `form`: a guest's contact and wallet, saved first. */
+  const placeOrder = async (form?: HTMLFormElement) => {
+    if (!form && me?.user && !me.user.emailVerified) {
       navigate('/verify?next=/cart')
       return
     }
     setPlacing(true)
     setError('')
+    let asGuest: Me | undefined
     try {
+      if (form) asGuest = await auth.guest(guestContact(form))
       const what = { lines: cart, currency, mode, checkNote: mode === 'escrow' ? checkNote.trim() : '', expect: due }
       const of = JSON.stringify(what)
       if (attempt.current.of !== of) attempt.current = { of, key: crypto.randomUUID?.() }
       const { order } = await ordersApi.place({ ...what, key: attempt.current.key })
       attempt.current = { of: '', key: undefined }
       clearCart()
+      if (asGuest) setMe(asGuest)
       navigate(`/orders/${order.code}`, { replace: true })
     } catch (e) {
       setError((e as Error).message)
+      if (asGuest) setMe(asGuest)
       // Someone may have bought it, or a price changed: show how things are now.
       await lookupVariants(ids.split(',')).then((r) => setInfo(new Map(r.items.map((it) => [it.variantId, it]))), () => undefined)
     } finally {
@@ -286,7 +305,24 @@ export default function Cart() {
               )}
             </section>
           )}
-          {count > 0 && me?.user && <WalletForm buying />}
+          {count > 0 && me?.user && !guest && <WalletForm buying />}
+          {count > 0 && guest && (
+            <form
+              ref={guestForm}
+              id="guest-form"
+              className="panel guest"
+              onSubmit={(e: FormEvent<HTMLFormElement>) => {
+                e.preventDefault()
+                void placeOrder(e.currentTarget)
+              }}
+            >
+              <div>
+                <h2>{t('Your details', 'आपकी जानकारी', '你的信息')}</h2>
+                <p>{t('For your order and refunds only.', 'सिर्फ़ आपके ऑर्डर और रिफ़ंड के लिए।', '仅用于订单和退款。')}</p>
+              </div>
+              {me?.user && details === undefined ? <Loading /> : <GuestFields details={details ?? null} />}
+            </form>
+          )}
         </div>
 
         <aside className="cart__side">
@@ -332,15 +368,37 @@ export default function Cart() {
                 {error}
               </p>
             ) : null}
-            <button ref={setPayButton} type="button" className="btn btn--primary btn--lg btn--block" onClick={placeOrder} disabled={placing || blocked || !count || !fees}>
-              {placing
-                ? t('Placing order…', 'ऑर्डर किया जा रहा है…', '正在提交订单…')
-                : me?.user && !me.user.emailVerified
-                  ? t('Verify your email to check out', 'चेकआउट के लिए ईमेल सत्यापित करें', '验证邮箱后结算')
-                  : me?.user
-                  ? `${t('Place order', 'ऑर्डर करें', '提交订单')} · ${money(due)}`
-                  : t('Sign in to check out', 'चेकआउट के लिए साइन इन करें', '登录后结算')}
-            </button>
+            {me?.user === null && !guest ? (
+              <>
+                <button ref={setPayButton} type="button" className="btn btn--primary btn--lg btn--block" onClick={buyAsGuest} disabled={blocked || !count || !fees}>
+                  {t('Continue as guest', 'गेस्ट के रूप में जारी रखें', '以访客身份继续')}
+                </button>
+                <Link className="btn btn--ghost btn--lg btn--block summary__signin" to="/login?next=/cart">
+                  {t('Sign in', 'साइन इन करें', '登录')}
+                </Link>
+              </>
+            ) : (
+              <button
+                key="place"
+                ref={setPayButton}
+                type={guest ? 'submit' : 'button'}
+                form={guest ? 'guest-form' : undefined}
+                className="btn btn--primary btn--lg btn--block"
+                onClick={guest ? undefined : () => void placeOrder()}
+                disabled={!me || placing || blocked || !count || !fees}
+              >
+                {placing
+                  ? t('Placing order…', 'ऑर्डर किया जा रहा है…', '正在提交订单…')
+                  : me?.user && !guest && !me.user.emailVerified
+                    ? t('Verify your email to check out', 'चेकआउट के लिए ईमेल सत्यापित करें', '验证邮箱后结算')
+                    : `${t('Place order', 'ऑर्डर करें', '提交订单')} · ${money(due)}`}
+              </button>
+            )}
+            {me?.user === null && guest && (
+              <p className="summary__note">
+                {t('Have an account?', 'पहले से खाता है?', '已有账号？')} <Link to="/login?next=/cart">{t('Sign in', 'साइन इन करें', '登录')}</Link>
+              </p>
+            )}
             {blocked ? <p className="summary__note">{t('Fix the items marked above to continue.', 'आगे बढ़ने के लिए ऊपर चिह्नित आइटम जाँचें।', '请先处理上方标记的商品。')}</p> : null}
           </section>
         </aside>

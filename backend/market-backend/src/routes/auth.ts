@@ -4,10 +4,12 @@ import { HTTPException } from 'hono/http-exception'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
 import { endSession, hashPassword, limit, refuseWeak, requireUser, startSession, refuseSuspended, toUser, verifyNothing, verifyPassword, type User } from '../lib/auth.js'
-import { accountByEmail, addAccount, takenBy } from '../lib/accounts.js'
+import { accountByEmail, addAccount, isGuestLogin, takenBy } from '../lib/accounts.js'
 import { checkCode, RESEND_SECONDS, sendCode } from '../lib/email-codes.js'
 import { clientIp as ip } from '../lib/geo.js'
 import { username } from '../lib/username.js'
+import { addGuest, changeGuest, guestByKey, guestDetails } from '../lib/guests.js'
+import { parseAddress } from '../lib/bsc.js'
 import { handleTaken } from '../lib/handles.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 
@@ -17,6 +19,15 @@ const email = z
   .toLowerCase()
   .max(254)
   .pipe(z.email({ message: 'Enter a valid email address' }))
+  .refine((v) => !isGuestLogin(v), 'Enter a valid email address')
+const contact = z.object({
+  email,
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\+[1-9]\d{6,14}$/, 'Enter your WhatsApp number with its country code'),
+  address: z.string().max(100),
+})
 const password = z.string().min(8, 'Password must be at least 8 characters').max(200, 'Password is too long')
 
 /** The first approved store remains the default for existing single-store links. */
@@ -97,6 +108,42 @@ export const auth = new Hono<AppEnv>()
       await checkCode(user, input.code)
     }
     return c.json(await me({ ...user, emailVerified: true }))
+  })
+
+  /** Buying without an account. Called again, it changes what the guest gave before. */
+  .get('/guest', async (c) => {
+    const user = c.get('user')
+    return c.json({ guest: user?.guest ? await guestDetails(user.id) : null })
+  })
+  .post('/guest', async (c) => {
+    const input = await body(c, contact)
+    const address = parseAddress(input.address)
+    if (!address) fail(422, 'That wallet address isn’t right. Copy it again from your wallet: it starts with 0x and has 42 characters.')
+    const user = c.get('user')
+    if (user && !user.guest) fail(409, 'You’re signed in already. Load the page again.')
+    limit(`guest-mail:${input.email}`, 15, 60 * 60_000)
+    if (user) {
+      limit(`guest:${user.id}`, 20, 60 * 60_000)
+      await changeGuest(user.id, { ...input, address })
+      return c.json(await me({ ...user, email: input.email }))
+    }
+    limit(`guest-new:${ip(c)}`, 20, 60 * 60_000)
+    const row = await addGuest({ ...input, address })
+    await startSession(c, row.id)
+    return c.json(await me({ ...toUser(row), email: input.email }), 201)
+  })
+  /** The private link from the email. */
+  .post('/guest/open', async (c) => {
+    limit(`guest-open:${ip(c)}`, 30, 15 * 60_000)
+    const { key } = await body(c, z.object({ key: z.string().min(20).max(100) }))
+    const person = await guestByKey(key)
+    if (!person) fail(404, 'This link doesn’t work. Open it again from the newest email, or write to Support.')
+    refuseSuspended(person)
+    if (c.get('user')?.id !== person.id) {
+      await endSession(c)
+      await startSession(c, person.id)
+    }
+    return c.json({ ok: true })
   })
 
   .post('/logout', async (c) => {

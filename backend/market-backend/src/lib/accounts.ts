@@ -13,6 +13,9 @@ type Person = Omit<typeof U.$inferInsert, 'id' | 'uid'>
 type Login = Pick<typeof A.$inferInsert, 'email' | 'passwordHash' | 'emailVerifiedAt'>
 export type Account = typeof U.$inferSelect & Pick<typeof A.$inferSelect, 'email' | 'passwordHash' | 'emailVerifiedAt'>
 
+/** A guest's login has a made-up address that no mail can reach; the real one is in "guests". */
+export const isGuestLogin = (email: string) => email.endsWith('@guest.invalid')
+
 /** Which rule of the database refused something: "users_username_unique" and the like. */
 export function takenBy(e: unknown) {
   const cause = ((e as { cause?: unknown }).cause ?? e) as { code?: string; constraint?: string; constraint_name?: string }
@@ -55,13 +58,18 @@ export async function emailsOf(ids: (string | null)[]) {
   const wanted = [...new Set(ids.filter((id) => id !== null))]
   const rows = wanted.length ? await logins.select({ id: A.id, email: A.email, emailVerifiedAt: A.emailVerifiedAt }).from(A).where(inArray(A.id, wanted)) : []
   const known = new Map(rows.map((r) => [r.id, r]))
+  const guests = rows.filter((r) => isGuestLogin(r.email)).map((r) => r.id)
+  const reach = new Map(guests.length ? (await db.select().from(schema.guests).where(inArray(schema.guests.userId, guests))).map((g) => [g.userId, g]) : [])
+  const email = (id: string | null) => (id && (reach.get(id)?.email ?? known.get(id)?.email)) || 'deleted account'
   return {
-    email: (id: string | null) => (id && known.get(id)?.email) || 'deleted account',
+    email,
+    /** the email, and for a guest the WhatsApp number too */
+    contact: (id: string) => [email(id), reach.get(id)?.phone].filter(Boolean).join(' · '),
     verified: (id: string) => Boolean(known.get(id)?.emailVerifiedAt),
   }
 }
 
 export async function countUnverified() {
-  const [{ n }] = await logins.select({ n: sql<number>`count(*) filter (where ${A.emailVerifiedAt} is null)::int` }).from(A)
+  const [{ n }] = await logins.select({ n: sql<number>`count(*) filter (where ${A.emailVerifiedAt} is null and ${A.email} not like '%@guest.invalid')::int` }).from(A)
   return n
 }

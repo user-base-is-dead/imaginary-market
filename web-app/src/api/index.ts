@@ -217,7 +217,20 @@ export const auth = {
   sendCode: () => post<{ ok: true; resendIn?: number; alreadyVerified?: boolean }>('/auth/verify/send'),
   verify: (code: string) => post<Me>('/auth/verify', { code }),
   logout: () => post<{ ok: true }>('/auth/logout'),
+  /** what a guest gave before; `locked`: they paid, so the refund wallet stays */
+  guestDetails: () => get<{ guest: GuestDetails | null }>('/auth/guest'),
+  /** buying without an account: makes the guest, or changes their contact */
+  guest: (r: GuestContact) => post<Me>('/auth/guest', r),
+  /** the private link from a guest's email */
+  openGuest: (key: string) => post<{ ok: true }>('/auth/guest/open', { key }),
 }
+
+export interface GuestContact {
+  email: string
+  phone: string
+  address: string
+}
+export type GuestDetails = GuestContact & { locked: boolean }
 
 export interface SignInPlace {
   id: string

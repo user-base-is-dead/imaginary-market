@@ -73,7 +73,7 @@ export default function AppHost() {
   const elsewhere = sectionOf(pathname) !== 'shop' && me !== undefined
   useEffect(() => {
     if (!elsewhere) return
-    if (!user) {
+    if (!user || (user.guest && sectionOf(pathname) === 'wallet')) {
       void navigate('/login?next=' + encodeURIComponent(pathname + search), { replace: true })
       return
     }

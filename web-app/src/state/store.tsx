@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from 'react-router'
 import { ApiError, auth, cartApi, securityApi, wishlistApi } from '../api'
 import type { CartLine, Me } from '../api/types'
-import { askEither } from '../components/confirm'
+import { ask, askEither } from '../components/confirm'
 import { useReconnects } from '../lib/connection'
 import { goodbye, leave, ME_CHANGED, SESSION_CHANGED, stay } from '../lib/leaving'
 import { useLocale } from './locale'
@@ -29,7 +29,7 @@ interface Store {
   removeLine: (variantId: string, playerId: string) => void
   clearCart: () => void
   wishlist: string[]
-  /** Saves or unsaves a product. Sends guests to sign in and returns null. */
+  /** Saves or unsaves a product. Offers sign-in to someone signed out and returns null. */
   toggleWish: (productId: string) => Promise<boolean | null>
   toasts: Toast[]
   toast: (t: Omit<Toast, 'id'>) => void
@@ -91,6 +91,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const wishing = useRef(0)
   const known = useRef<string | undefined>(undefined)
   known.current = me?.user?.id
+  const buyingAsGuest = useRef(false)
+  buyingAsGuest.current = Boolean(me?.user?.guest)
   const guest = useRef(false)
   guest.current = me?.user === null
   const here = useRef(cart)
@@ -113,6 +115,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // The same person with a new name or photo: their cart stays as it is here.
       if (synced.current && next.user && next.user.id === known.current) return
       const mine = ++turn.current
+      // A guest who signs in brings their cart along.
+      if (synced.current && buyingAsGuest.current && next.user) early.current.push(...here.current)
       synced.current = false
       if (!next.user) {
         early.current = []
@@ -222,8 +226,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t)
   }, [cart, signedIn, account, toast, reconnects])
 
+  const asGuest = Boolean(me?.user?.guest)
   const signOut = useCallback(async () => {
-    const answer = await askEither({
+    const answer = asGuest
+      ? await ask({
+          title: t('Leave your guest orders?', 'गेस्ट ऑर्डर से बाहर निकलें?', '退出访客订单？'),
+          body: t('To see them again, open the link we emailed you when you ordered.', 'इन्हें फिर देखने के लिए वह लिंक खोलें जो ऑर्डर करते समय आपको ईमेल किया था।', '想再次查看，请打开下单时发送到你邮箱的链接。'),
+          confirm: t('Leave', 'बाहर निकलें', '退出'),
+          cancel: t('Cancel', 'रद्द करें', '取消'),
+        })
+      : await askEither({
       title: t('Sign out?', 'साइन आउट करें?', '退出登录？'),
       body: t('You can sign out here only, or on every phone and computer at once.', 'सिर्फ़ यहाँ से, या हर फ़ोन और कंप्यूटर से एक साथ साइन आउट कर सकते हैं।', '可以只退出这台设备，也可以一次退出所有手机和电脑。'),
       confirm: t('Sign out of this device', 'इस डिवाइस से साइन आउट', '退出此设备'),
@@ -243,7 +255,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }
     goodbye()
-  }, [t, toast])
+  }, [t, toast, asGuest])
 
   const addToCart = useCallback<Store['addToCart']>(({ variantId, qty = 1, playerId = '' }) => {
     if (!synced.current && !guest.current) early.current.push({ variantId, qty, playerId })
@@ -255,12 +267,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const removeLine = useCallback((variantId: string, playerId: string) => setCart((c) => c.filter((l) => !same(l, variantId, playerId))), [])
-  const clearCart = useCallback(() => setCart([]), [])
+  const clearCart = useCallback(() => {
+    localStorage.removeItem(GUEST_CART)
+    setCart([])
+  }, [])
 
   const toggleWish = useCallback(
     async (id: string) => {
       if (!signedIn) {
-        navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`)
+        toast({
+          title: t('Sign in to save products', 'प्रोडक्ट सेव करने के लिए साइन इन करें', '登录后可收藏商品'),
+          action: { label: t('Sign in', 'साइन इन', '登录'), run: () => void navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`) },
+        })
         return null
       }
       const on = !wishlist.includes(id)
@@ -277,7 +295,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       return on
     },
-    [signedIn, wishlist, navigate, location, toast],
+    [signedIn, wishlist, navigate, location, toast, t],
   )
 
   const value = useMemo<Store>(

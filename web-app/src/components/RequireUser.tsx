@@ -4,8 +4,8 @@ import { Navigate, useLocation } from 'react-router'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 
-/** Shows its children to signed-in users (admins only, with `admin`); sends everyone else to sign in. */
-export default function RequireUser({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
+/** Shows its children to signed-in users (admins only with `admin`, also people who bought as a guest with `guest`); sends everyone else to sign in. */
+export default function RequireUser({ children, admin = false, guest = false }: { children: ReactNode; admin?: boolean; guest?: boolean }) {
   const { t } = useLocale()
   const { me } = useStore()
   const location = useLocation()
@@ -15,7 +15,7 @@ export default function RequireUser({ children, admin = false }: { children: Rea
         <Loading />
       </main>
     )
-  if (!me.user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+  if (!me.user || (me.user.guest && !guest)) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
   if (admin && me.user.role !== 'admin')
     return (
       <main id="main" className="container page">

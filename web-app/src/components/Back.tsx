@@ -45,7 +45,8 @@ export function useBack() {
       return far ? navigate(far) : navigate('/', { replace: true })
     }
     if (steps) return navigate(steps)
-    const to = parentOf(pathname)
+    // a guest's orders are the only page of theirs
+    const to = me?.user?.guest && pathname === '/account' ? '/' : parentOf(pathname)
     // a seller with several stores stays in the same one
     const store = new URLSearchParams(search).get('store')
     navigate(store && to.startsWith('/sell') ? `${to}?store=${encodeURIComponent(store)}` : to, { replace: true })

@@ -2,7 +2,7 @@ import { useEffect, type MouseEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useUnread } from '../chats/api/unread.js'
 import { inApp, tellApp } from '../lib/host'
-import { sectionOf, type Section } from '../lib/sections'
+import { headedFor, sectionOf, type Section } from '../lib/sections'
 import { passOver } from '../lib/trail'
 import { useLocale, type Translate } from '../state/locale'
 import { useStore } from '../state/store'
@@ -19,8 +19,9 @@ export default function ModeSwitch() {
   const { t } = useLocale()
   const { me } = useStore()
   const { pathname, search } = useLocation()
-  // The Android app shows Chats and Wallet itself: this page is always the shop.
-  const section = inApp ? 'shop' : sectionOf(pathname)
+  // The Android app shows Chats and Wallet itself: only signing in to them happens here.
+  const here = headedFor(pathname, search)
+  const section = inApp && sectionOf(pathname) !== 'shop' ? 'shop' : here
   const unread = useUnread()
   useEffect(() => {
     if (section === 'shop' && !['/login', '/register', '/verify'].includes(pathname)) left = pathname + search
@@ -37,7 +38,7 @@ export default function ModeSwitch() {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return
     if (id === 'shop') {
       if (section !== 'shop') passOver()
-    } else if (inApp && me?.user) {
+    } else if (inApp && me?.user && !(me.user.guest && id === 'wallet')) {
       e.preventDefault()
       tellApp({ event: 'open', path: '/' + id })
     } else if (id === section) e.preventDefault()

@@ -29,8 +29,8 @@ export function StageWait({ error, retry }: { error?: string; retry?: () => void
   )
 }
 
-/** The whole screen under the header, for Chats and Wallet. Both need an account. */
-export default function Stage({ load, label, shown = true }: { load: Load; label: string; shown?: boolean }) {
+/** The whole screen under the header, for Chats and Wallet. Both need an account; `guest`: someone who bought without one may come in too. */
+export default function Stage({ load, label, shown = true, guest = false }: { load: Load; label: string; shown?: boolean; guest?: boolean }) {
   const { me } = useStore()
   const { pathname, search } = useLocation()
   const [Page, setPage] = useState<Page | undefined>(() => fetched.get(load))
@@ -55,7 +55,7 @@ export default function Stage({ load, label, shown = true }: { load: Load; label
     if (!(e.target as Element).closest('input, textarea, [contenteditable="true"]')) e.preventDefault()
   }, [])
 
-  if (me && !me.user) return shown ? <Navigate to={'/login?next=' + encodeURIComponent(pathname + search)} replace /> : null
+  if (me && (!me.user || (me.user.guest && !guest))) return shown ? <Navigate to={'/login?next=' + encodeURIComponent(pathname + search)} replace /> : null
   return (
     <main id={shown ? 'stage' : undefined} className="capp stage" hidden={!shown} tabIndex={-1} aria-label={label} onContextMenu={noMenu}>
       <UpdateGate>

@@ -48,7 +48,8 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   useTitle(mode === 'login' ? signIn : create)
 
   // Signed in: new and unconfirmed accounts go type their code first, then on to `next`.
-  if (me?.user)
+  // Someone who bought as a guest may still sign in or make an account.
+  if (me?.user && !me.user.guest)
     return me.user.emailVerified ? <Navigate to={next} replace /> : <Navigate to={verifyPath(next)} state={{ codeSent }} replace />
 
   const submit = async (e: FormEvent) => {
@@ -69,12 +70,14 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
     }
   }
 
+  const buying = next === '/cart'
   const other = `${mode === 'login' ? '/register' : '/login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`
 
   return (
     <main id="main" className="container auth">
       <form className="panel auth__card" onSubmit={submit}>
-        <h1>{mode === 'login' ? signIn : create}</h1>
+        <h1>{mode === 'login' ? t('Welcome back', 'फिर से स्वागत है', '欢迎回来') : create}</h1>
+        {mode === 'login' ? <p className="auth__lead">{t('Sign in to your orders, chats and wallet.', 'अपने ऑर्डर, चैट और वॉलेट के लिए साइन इन करें।', '登录后即可查看订单、聊天和钱包。')}</p> : null}
         {mode === 'register' ? (
           <>
             <p className="auth__lead">{t('It takes a minute. We’ll email you a code to confirm.', 'बस एक मिनट लगेगा। पक्का करने के लिए हम आपको ईमेल पर एक कोड भेजेंगे।', '只需一分钟。我们会发邮件给你一个验证码。')}</p>
@@ -133,6 +136,9 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
         <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={busy}>
           {busy ? t('Please wait…', 'कृपया इंतज़ार करें…', '请稍候…') : mode === 'login' ? signIn : create}
         </button>
+        <Link className="btn btn--ghost btn--lg btn--block" to={buying ? '/cart?guest=1' : me?.user ? '/account' : '/'}>
+          {buying ? t('Continue as guest', 'गेस्ट के रूप में जारी रखें', '以访客身份继续') : me?.user ? t('Back to my guest orders', 'मेरे गेस्ट ऑर्डर पर वापस', '返回我的访客订单') : t('Look around without an account', 'बिना खाते के स्टोर देखें', '不登录，先逛逛')}
+        </Link>
         <p className="auth__switch">
           {mode === 'login' ? t('New here?', 'पहली बार आए हैं?', '还没有账号？') : t('Already have an account?', 'पहले से खाता है?', '已有账号？')} <Link to={other}>{mode === 'login' ? create : signIn}</Link>
         </p>

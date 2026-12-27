@@ -29,7 +29,7 @@ test('uploaded photos are made small and kept in the media folder, and backups c
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys' })
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {
-    c.set('user', { id: user.id, email: user.email, name: user.name, username: 'sam', role: 'buyer', emailVerified: true, muted: false })
+    c.set('user', { id: user.id, email: user.email, name: user.name, username: 'sam', role: 'buyer', emailVerified: true, guest: false, muted: false })
     await next()
   })
   site.route('/', seller)
@@ -152,7 +152,7 @@ test('uploaded photos are made small and kept in the media folder, and backups c
     const { mod } = await import('../routes/mod.js')
     const panel = new Hono<AppEnv>()
     panel.use('*', async (c, go) => {
-      c.set('user', { id: user.id, email: 'x', name: 'x', username: 'x', role: 'admin', emailVerified: true, muted: false })
+      c.set('user', { id: user.id, email: 'x', name: 'x', username: 'x', role: 'admin', emailVerified: true, guest: false, muted: false })
       await go()
     })
     panel.route('/', mod)
