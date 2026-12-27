@@ -2,6 +2,7 @@ package com.imaginarymarket.app
 
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,6 +23,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
@@ -32,9 +34,11 @@ import com.imaginarymarket.app.ui.main.PageSizes
 import com.imaginarymarket.app.ui.main.Route
 import com.imaginarymarket.app.ui.main.Section
 import com.imaginarymarket.app.ui.main.Shop
+import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.DragOnlyOverscroll
 import com.imaginarymarket.app.ui.theme.MarketTheme
 import com.imaginarymarket.app.ui.theme.Canvas
+import com.imaginarymarket.app.ui.theme.canvasOf
 import com.imaginarymarket.app.update.AppUpdate
 import com.imaginarymarket.app.update.UpdateAnnouncement
 import com.imaginarymarket.app.update.UpdateRequiredScreen
@@ -42,7 +46,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-private const val LOGO_LIMIT = 10_000L
+/** After this the shape of the page takes over from the logo, so that a slow connection looks like loading. */
+private const val LOGO_LIMIT = 1_800L
 
 class MainActivity : ComponentActivity() {
     override fun onStart() {
@@ -76,7 +81,8 @@ class MainActivity : ComponentActivity() {
         AppUpdate.attach(this)
         Shop.load(this)
         if (savedInstanceState != null) Route.restore(savedInstanceState) else routeFrom(intent)
-        val clearBar = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        window.setBackgroundDrawable(ColorDrawable(canvasOf(Appearance.dark).toArgb()))
+        val clearBar = if (Appearance.dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = clearBar, navigationBarStyle = clearBar)
         setContent {
             MarketTheme {

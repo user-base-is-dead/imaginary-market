@@ -32,11 +32,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +57,11 @@ import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
 import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.SkeletonShop
 import com.imaginarymarket.app.ui.theme.pressClickable
+import kotlinx.coroutines.delay
+
+private const val LOADING_AFTER = 500L
 
 private class Picking {
     private var chosen: ValueCallback<Array<Uri>>? = null
@@ -104,6 +112,13 @@ fun ShopLayer(shown: Boolean) {
         onStopOrDispose { Shop.sleep() }
     }
 
+    var loadingShown by remember { mutableStateOf(!Shop.painted) }
+    LaunchedEffect(Shop.pending) {
+        // A page that comes right away needs no sign of it.
+        if (Shop.pending && Shop.painted) delay(LOADING_AFTER)
+        loadingShown = Shop.pending
+    }
+
     val paper = if (Shop.supportOver) Color.Transparent else Canvas
     val bar = if (Shop.supportOver) Color.Transparent else Panel
     val sides = WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
@@ -118,6 +133,7 @@ fun ShopLayer(shown: Boolean) {
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            if (loadingShown && !Shop.failed) Box(Modifier.fillMaxSize().background(Canvas).clipToBounds()) { SkeletonShop() }
             if (Shop.failed) CannotOpen(Shop.retrying, Canvas, Ink, InkMuted, Chroma, Shop::retry)
         }
         Box(Modifier.fillMaxWidth().windowInsetsBottomHeight(foot))

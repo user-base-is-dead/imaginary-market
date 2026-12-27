@@ -1,8 +1,11 @@
 package com.imaginarymarket.app.ui.theme
 
 import android.app.Activity
+import android.app.UiModeManager
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -12,12 +15,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -92,11 +97,25 @@ object Appearance {
         systemDark = nightMask == Configuration.UI_MODE_NIGHT_YES
         theme = ThemeChoice.entries.firstOrNull { it.name == prefs.getString(THEME, null) } ?: ThemeChoice.Light
         darkMix = if (dark) 1f else 0f
+        tellPhone(context)
+    }
+
+    /** The phone draws the launch screen before the app runs, so it has to know the choice from the time before. */
+    private fun tellPhone(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        context.getSystemService(UiModeManager::class.java).setApplicationNightMode(
+            when (theme) {
+                ThemeChoice.System -> UiModeManager.MODE_NIGHT_AUTO
+                ThemeChoice.Light -> UiModeManager.MODE_NIGHT_NO
+                ThemeChoice.Dark -> UiModeManager.MODE_NIGHT_YES
+            },
+        )
     }
 
     fun chooseTheme(context: Context, choice: ThemeChoice) {
         theme = choice
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(THEME, choice.name).apply()
+        tellPhone(context)
     }
 
     fun followSystem(isDark: Boolean) {
@@ -110,7 +129,8 @@ private const val APP_SIZE_SCALE = 1.08f
 val Int.pageDp: Dp get() = (this / APP_SIZE_SCALE).dp
 
 val Chroma: Color get() = tone(Color(0xFFBF5021), Color(0xFFD9622B))
-val Canvas: Color get() = tone(Color(0xFFF6F4F0), Color(0xFF1E1D1B))
+fun canvasOf(dark: Boolean) = if (dark) Color(0xFF1E1D1B) else Color(0xFFF6F4F0)
+val Canvas: Color get() = tone(canvasOf(false), canvasOf(true))
 val Panel: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF282725))
 val Card: Color get() = Panel
 val Surface: Color get() = tone(Color(0xFFF4F1EC), Color(0xFF333230))
@@ -161,6 +181,7 @@ fun MarketTheme(content: @Composable () -> Unit) {
     val overCover = Appearance.coverShown && !Appearance.shopShown
     val darkAbove = if (Appearance.shopOffline) !dark else darkIcons && !overCover
 
+    LaunchedEffect(dark) { (view.context as Activity).window.setBackgroundDrawable(ColorDrawable(canvasOf(dark).toArgb())) }
     SideEffect {
         Appearance.followSystem(systemDark)
         Appearance.darkMix = darkMix

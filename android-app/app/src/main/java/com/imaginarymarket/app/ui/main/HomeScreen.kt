@@ -177,6 +177,11 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
         session.restore()
     }
 
+    Reconnect(Shop.failed || state is SessionState.Offline) {
+        if (Shop.failed) Shop.tryAgain()
+        if (state is SessionState.Offline) session.restore(quiet = true)
+    }
+
     BackHandler {
         when {
             Shop.supportOver -> Shop.back(Shop::closeSupport)

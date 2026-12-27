@@ -40,7 +40,8 @@ private const val LABELS = "labels"
 private const val SERVER_ERROR = 500
 private const val ARRIVAL_LIMIT = 900L
 private const val DRAWN_LIMIT = 300L
-private const val SHOWN_LIMIT = 4_000L
+private const val LOOK_EVERY = 400L
+private const val SILENCE_LIMIT = 12_000L
 private const val HIDDEN_AFTER = 120L
 private const val REST_AFTER = 500L
 private val outside = setOf("http", "https", "mailto", "tel")
@@ -51,10 +52,29 @@ object Shop {
     private val accounts = MutableSharedFlow<String?>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private var view: WebView? = null
     private var loading = false
-    private var broken = false
     private var unread = 0
     private var arrival: Runnable? = null
     private val rest = Runnable { view?.onPause() }
+
+    /** Nothing has come for a while: a server that is off often doesn't even refuse, and the phone would wait for minutes. */
+    private val silence = Runnable {
+        val page = view ?: return@Runnable
+        if (!pending) return@Runnable
+        page.stopLoading()
+        fail()
+    }
+
+    /** Pages that don't speak to the app (the admin panel) are there once something is drawn in them. */
+    private val look = object : Runnable {
+        override fun run() {
+            val page = view ?: return
+            if (!pending) return
+            page.evaluateJavascript("!!document.querySelector('#main')") { there ->
+                if (!pending || view !== page) return@evaluateJavascript
+                if (there == "true") whenDrawn(page) { arrive() } else page.postDelayed(this, LOOK_EVERY)
+            }
+        }
+    }
 
     var address = "/"
     val account: SharedFlow<String?> = accounts
@@ -65,6 +85,10 @@ object Shop {
     var painted by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
+        private set
+
+    /** A page was asked for and isn't there yet. */
+    var pending by mutableStateOf(true)
         private set
     var retrying by mutableStateOf(false)
         private set
@@ -143,8 +167,30 @@ object Shop {
 
     fun retry() {
         retrying = true
+        tryAgain()
+    }
+
+    /** Without a sign of it: the message stays until the page is there. */
+    fun tryAgain() {
+        if (pending) return
+        load(view ?: return, address)
+    }
+
+    private fun load(page: WebView, path: String) {
         loading = true
-        view?.loadUrl(BuildConfig.SITE_URL + address)
+        begin(page)
+        page.loadUrl(BuildConfig.SITE_URL + path)
+    }
+
+    private fun begin(page: WebView) {
+        pending = true
+        listen(page)
+    }
+
+    /** Every sign of life gives it the whole time again. */
+    private fun listen(page: WebView) {
+        page.removeCallbacks(silence)
+        if (pending) page.postDelayed(silence, SILENCE_LIMIT)
     }
 
     fun wake() {
@@ -207,7 +253,7 @@ object Shop {
 
     private fun tell(command: String, path: String) = call(command) { heard ->
         if (heard) return@call
-        if (loading) waiting += command else view?.loadUrl(BuildConfig.SITE_URL + path)
+        if (loading) waiting += command else view?.let { load(it, path) }
         arrival?.run()
     }
 
@@ -222,9 +268,7 @@ object Shop {
         when (message.optString("event")) {
             "ready" -> {
                 loading = false
-                broken = false
-                failed = false
-                retrying = false
+                view?.let(::listen)
                 showTheme()
                 showUnread(unread)
                 waiting.toList().also { waiting.clear() }.forEach { call(it) }
@@ -258,13 +302,17 @@ object Shop {
     }
 
     private fun arrive() {
+        view?.removeCallbacks(silence)
+        pending = false
         painted = true
         failed = false
         retrying = false
     }
 
     private fun fail() {
-        broken = true
+        view?.removeCallbacks(silence)
+        loading = false
+        pending = false
         failed = true
         retrying = false
     }
@@ -289,6 +337,8 @@ object Shop {
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, _ -> WindowInsetsCompat.CONSUMED }
             webViewClient = Client
             webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(page: WebView, progress: Int) = listen(page)
+
                 override fun onShowFileChooser(page: WebView, chosen: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                     onPick(chosen, params)
                     return true
@@ -302,14 +352,15 @@ object Shop {
             view = this
             painted = false
             failed = false
-            broken = false
-            loading = true
+            retrying = false
             supportOver = false
-            loadUrl(BuildConfig.SITE_URL + address)
+            load(this, address)
         }
 
     fun release(page: WebView) {
         page.removeCallbacks(rest)
+        page.removeCallbacks(silence)
+        page.removeCallbacks(look)
         if (view === page) view = null
         page.destroy()
     }
@@ -327,17 +378,13 @@ object Shop {
 
         override fun onPageStarted(page: WebView, url: String, favicon: Bitmap?) {
             loading = true
+            begin(page)
         }
 
         override fun onPageFinished(page: WebView, url: String) {
             loading = false
-            if (broken) {
-                broken = false
-                return
-            }
-            failed = false
-            retrying = false
-            page.postDelayed({ if (view === page && !failed) painted = true }, SHOWN_LIMIT)
+            page.removeCallbacks(look)
+            look.run()
         }
 
         override fun doUpdateVisitedHistory(page: WebView, url: String, isReload: Boolean) {

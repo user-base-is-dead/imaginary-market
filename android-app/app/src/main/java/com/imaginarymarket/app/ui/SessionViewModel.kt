@@ -55,13 +55,14 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         restore()
     }
 
-    fun restore() {
+    /** `quiet`: asked again by itself, so the message stays until there is an answer. */
+    fun restore(quiet: Boolean = false) {
         check?.cancel()
         if (!auth.hasSession) {
             signedOut()
             return
         }
-        if (current.value !is SessionState.LoggedIn) current.value = SessionState.Loading
+        if (!quiet && current.value !is SessionState.LoggedIn) current.value = SessionState.Loading
         check = viewModelScope.launch {
             try {
                 signedIn(auth.currentUser())

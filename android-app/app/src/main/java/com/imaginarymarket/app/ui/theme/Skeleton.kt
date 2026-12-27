@@ -96,6 +96,31 @@ fun SkeletonTalk(modifier: Modifier = Modifier) {
     }
 }
 
+/** The shop on its way: its header, the wide picture, then two columns of products. */
+@Composable
+fun SkeletonShop(modifier: Modifier = Modifier) {
+    val light = rememberLight()
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = "Loading" },
+    ) {
+        Line(light, 0.46f, 24.dp)
+        Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(12.dp)).lit(light))
+        Box(Modifier.fillMaxWidth().height(168.dp).clip(RoundedCornerShape(14.dp)).lit(light))
+        repeat(3) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(2) {
+                    Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.weight(1f)) {
+                        Box(Modifier.fillMaxWidth().height(124.dp).clip(RoundedCornerShape(12.dp)).lit(light))
+                        Line(light, 0.82f)
+                        Line(light, 0.44f, 11.dp)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** The wallet on its way: the balance, then the coins. */
 @Composable
 fun SkeletonWallet(modifier: Modifier = Modifier) {
