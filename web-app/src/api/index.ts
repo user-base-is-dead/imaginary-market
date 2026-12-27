@@ -5,6 +5,7 @@
  */
 import { isDown, reportDown, reportUp, track } from '../lib/connection'
 import { localizedMessage } from '../lib/messages'
+import { shrink } from '../lib/shrink'
 import type { ModGroup, Moderation, StoreBadge } from './types'
 import type {
   AdminCategories,
@@ -248,15 +249,15 @@ export const securityApi = {
   password: (current: string, next: string) => post<{ ok: true }>('/security/password', { current, next }),
 }
 
-/** One picture on its way to the server, which makes it small. */
-const photoForm = (file: File) => {
+/** One picture on its way to the server, made small first. */
+const photoForm = async (file: File, kind: Parameters<typeof shrink>[1]) => {
   const form = new FormData()
-  form.append('file', file)
+  form.append('file', await shrink(file, kind))
   return form
 }
 
 export const profileApi = {
-  savePhoto: (kind: 'avatar' | 'cover', file: File) => put<{ url: string }>('/profile/photos/' + kind, photoForm(file)),
+  savePhoto: async (kind: 'avatar' | 'cover', file: File) => put<{ url: string }>('/profile/photos/' + kind, await photoForm(file, kind)),
   removePhoto: (kind: 'avatar' | 'cover') => call<{ url: null }>('DELETE', '/profile/photos/' + kind),
   save: (r: { username: string; name: string }) => call<{ user: User }>('PATCH', '/profile', r),
   remove: (password: string) => call<{ ok: true }>('DELETE', '/profile', { password }),
@@ -318,8 +319,8 @@ export function sellerFor(storeId?: string) {
     update: (id: string, p: ProductInput) => put<{ product: Product }>(path(`products/${id}`), p),
     setStatus: (id: string, status: 'draft' | 'active') => post<{ product: Product }>(path(`products/${id}/status`), { status }),
     remove: (id: string) => call<{ ok: true }>('DELETE', path(`products/${id}`)),
-    upload: (file: File) => post<{ url: string }>(path('uploads'), photoForm(file)),
-    savePhoto: (kind: 'logo' | 'cover', file: File) => put<{ url: string }>(path('photos/' + kind), photoForm(file)),
+    upload: async (file: File) => post<{ url: string }>(path('uploads'), await photoForm(file, 'product')),
+    savePhoto: async (kind: 'logo' | 'cover', file: File) => put<{ url: string }>(path('photos/' + kind), await photoForm(file, kind === 'logo' ? 'avatar' : 'cover')),
     removePhoto: (kind: 'logo' | 'cover') => call<{ url: null }>('DELETE', path('photos/' + kind)),
     orders: () => get<{ items: SellerOrderItem[] }>(path('orders')),
     deliver: (itemId: string, note: string) => post<{ ok: true }>(path(`orders/items/${itemId}/deliver`), { note }),
@@ -415,11 +416,7 @@ export const adminApi = {
   askStore: (id:string,message:string,version:number) => post<{ok:true}>(`/admin/stores/${id}/question`, {message,version}),
   layout: () => get<{ layout: HomeLayout; defaults: HomeLayout }>('/admin/layout'),
   saveLayout: (l: HomeLayout) => put<{ layout: HomeLayout }>('/admin/layout', l),
-  upload: (file: File) => {
-    const form = new FormData()
-    form.append('file', file)
-    return post<{ url: string }>('/admin/uploads', form)
-  },
+  upload: async (file: File) => post<{ url: string }>('/admin/uploads', await photoForm(file, 'banner')),
   products: (offset = 0, category = '', store = '') =>
     get<{ products: Product[]; more: boolean }>(`/admin/products?${new URLSearchParams({ offset: String(offset), category, store })}`),
   hide: (id: string, hidden: boolean) => post<{ ok: true }>(`/admin/mod/products/${id}/hide`, { hidden }),

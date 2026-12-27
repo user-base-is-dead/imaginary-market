@@ -2,7 +2,7 @@
  * Stores the built-in banner pictures (web-app/public/*.webp) where uploads go, so they don't
  * have to be in the code or on GitHub:
  *   npm run banners
- * Run it again after changing one. With the built-in database (PGlite), stop the API first.
+ * Run it again after changing one.
  */
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'

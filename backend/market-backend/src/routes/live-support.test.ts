@@ -6,12 +6,13 @@ import test from 'node:test'
 import { Hono } from 'hono'
 import { eq } from 'drizzle-orm'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 // Run via node --import tsx --test src/routes/live-support.test.ts. The module
 // opening the DB must be imported only after the isolated directory is set.
 test('support chats belong to one shopper, open on the first reply, and only staff can reopen them', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-support-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir })
   const { db, schema, closeDb } = await import('../db/client.js')
   t.after(async () => {
     await closeDb()
@@ -19,18 +20,13 @@ test('support chats belong to one shopper, open on the first reply, and only sta
   })
   const { supportChat, adminSupport, expireSupport } = await import('./live-support.js')
   const { toUser } = await import('../lib/auth.js')
-  const [buyer, other, staff] = await db
-    .insert(schema.users)
-    .values(
-      ['buyer', 'other', 'admin'].map((name) => ({
+  const [buyer, other, staff] = await addAccounts(['buyer', 'other', 'admin'].map((name) => ({
         username: name,
         name,
         email: name + '@example.test',
         passwordHash: 'test',
         role: name === 'admin' ? ('admin' as const) : ('buyer' as const),
-      })),
-    )
-    .returning()
+      })))
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {
     c.set('user', toUser(c.req.header('other') ? other : buyer))

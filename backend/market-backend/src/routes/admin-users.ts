@@ -1,8 +1,9 @@
-import { and, eq, ne, or, sql } from 'drizzle-orm'
+import { and, eq, ne, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { db, schema } from '../db/client.js'
-import { hashPassword, requireAdmin, toUser, userColumns } from '../lib/auth.js'
+import { db, logins, loginSchema, schema } from '../db/client.js'
+import { hashPassword, requireAdmin, toUser } from '../lib/auth.js'
+import { accountByEmail, addAccount, loginOf, takenBy } from '../lib/accounts.js'
 import { userChanged } from '../lib/chat-server.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 
@@ -14,7 +15,8 @@ import { body, fail, type AppEnv } from '../lib/http.js'
 
 import { endSessions } from '../lib/sign-ins.js'
 
-const { users: U, sessions: Sess } = schema
+const { users: U } = schema
+const { accounts: A, sessions: Sess } = loginSchema
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email({ message: 'Enter a valid email address' }))
 const password = z.string().min(8, 'Password must be at least 8 characters').max(200, 'Password is too long')
@@ -27,8 +29,7 @@ const handle = z
 const role = z.enum(['buyer', 'admin'])
 
 const uniqueError = (e: unknown) => {
-  const code = (e as { code?: string; cause?: { code?: string } }).code ?? (e as { cause?: { code?: string } }).cause?.code
-  if (code === '23505') fail(409, 'That email or username is already used by another account')
+  if (takenBy(e)) fail(409, 'That email or username is already used by another account')
   throw e
 }
 
@@ -56,23 +57,16 @@ export const adminUsers = new Hono<AppEnv>()
         confirmed: z.boolean().default(true),
       }),
     )
-    const [taken] = await db
-      .select({ email: U.email, username: U.username })
-      .from(U)
-      .where(or(eq(U.email, input.email), eq(U.username, input.username)))
-    if (taken) fail(409, taken.email === input.email ? 'An account with this email already exists' : 'That username is taken')
-    const [row] = await db
-      .insert(U)
-      .values({
-        name: input.name,
-        username: input.username,
-        email: input.email,
-        passwordHash: await hashPassword(input.password),
-        role: input.role,
-        emailVerifiedAt: input.confirmed ? new Date() : null,
-      })
-      .returning(userColumns)
-      .catch(uniqueError)
+    if (await accountByEmail(input.email)) fail(409, 'An account with this email already exists')
+    if ((await db.select({ id: U.id }).from(U).where(eq(U.username, input.username))).length) fail(409, 'That username is taken')
+    const row = await addAccount({
+      name: input.name,
+      username: input.username,
+      email: input.email,
+      passwordHash: await hashPassword(input.password),
+      role: input.role,
+      emailVerifiedAt: input.confirmed ? new Date() : null,
+    }).catch(uniqueError)
     return c.json({ user: toUser(row) }, 201)
   })
 
@@ -92,24 +86,29 @@ export const adminUsers = new Hono<AppEnv>()
         confirmed: z.boolean().optional(),
       }),
     )
-    const [old] = await db.select(userColumns).from(U).where(eq(U.id, id.data))
-    if (!old || (await db.select({ at: U.deletedAt }).from(U).where(eq(U.id, id.data)))[0]?.at) fail(404, 'Account not found')
+    const [old] = await db.select().from(U).where(eq(U.id, id.data))
+    const login = await loginOf(id.data)
+    if (!old || !login || old.deletedAt) fail(404, 'Account not found')
     if (input.role === 'buyer' && old.role === 'admin') {
       if (old.id === me.id) fail(409, 'You can’t remove your own admin access. Ask another admin.')
       if (!(await otherAdmins(old.id))) fail(409, 'This is the last admin. Make someone else an admin first.')
     }
-    const [row] = await db
-      .update(U)
-      .set({
-        ...(input.name !== undefined && { name: input.name }),
-        ...(input.username !== undefined && { username: input.username }),
-        ...(input.email !== undefined && { email: input.email }),
-        ...(input.role !== undefined && { role: input.role }),
-        ...(input.confirmed !== undefined && { emailVerifiedAt: input.confirmed ? (old.emailVerifiedAt ?? new Date()) : null }),
-        ...(input.password !== undefined && { passwordHash: await hashPassword(input.password) }),
+    const signs = {
+      email: input.email ?? login.email,
+      emailVerifiedAt: input.confirmed === undefined ? login.emailVerifiedAt : input.confirmed ? (login.emailVerifiedAt ?? new Date()) : null,
+      ...(input.password !== undefined && { passwordHash: await hashPassword(input.password) }),
+    }
+    const row = await db
+      .transaction(async (tx) => {
+        const [person] = await tx
+          .update(U)
+          .set({ name: input.name ?? old.name, username: input.username ?? old.username, role: input.role ?? old.role })
+          .where(eq(U.id, old.id))
+          .returning()
+        // Last, so that a taken email leaves the name and the role as they were too.
+        await logins.update(A).set(signs).where(eq(A.id, old.id))
+        return { ...person, ...signs }
       })
-      .where(eq(U.id, old.id))
-      .returning(userColumns)
       .catch(uniqueError)
     // A new password ends every session, so whoever had the old one is out. Your own current admin session stays.
     if (input.password !== undefined) await endSessions(and(eq(Sess.userId, old.id), old.id === me.id ? eq(Sess.kind, 'shop') : undefined))

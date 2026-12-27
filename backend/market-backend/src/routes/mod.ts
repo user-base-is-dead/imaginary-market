@@ -1,7 +1,7 @@
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
-import { db, schema } from '../db/client.js'
+import { db, loginSchema, schema } from '../db/client.js'
 import { BADGES } from '../db/schema.js'
 import type { User } from '../lib/auth.js'
 import { adminRoomList, closeRoom } from '../lib/chat-rooms.js'
@@ -156,7 +156,7 @@ export const mod = new Hono<AppEnv>()
         await tx.update(U).set({ suspendedAt: null, suspendReason: '' }).where(eq(U.id, id))
       }
     })
-    if (suspended) await endSessions(eq(schema.sessions.userId, id))
+    if (suspended) await endSessions(eq(loginSchema.sessions.userId, id))
     await userChanged(id)
     return c.json({ ok: true })
   })

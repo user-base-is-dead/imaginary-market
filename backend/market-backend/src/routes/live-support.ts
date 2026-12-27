@@ -6,6 +6,7 @@ import { getCookie, setCookie } from 'hono/cookie'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
+import { emailsOf } from '../lib/accounts.js'
 import { env } from '../env.js'
 import { limit, requireAdmin } from '../lib/auth.js'
 import { namesLike, withTags } from '../lib/handles.js'
@@ -410,12 +411,13 @@ export const adminSupport = new Hono<AppEnv>()
   .get('/:id/contact', async (c) => {
     c.header('Cache-Control', 'private, no-store')
     const [record] = await db
-      .select({ phone: T.phone, contactEmail: T.contactEmail, name: U.name, username: U.username, email: U.email })
+      .select({ phone: T.phone, contactEmail: T.contactEmail, name: U.name, username: U.username, userId: T.userId })
       .from(T)
       .leftJoin(U, eq(U.id, T.userId))
       .where(eq(T.id, uuid(c.req.param('id'))))
     if (!record) fail(404, 'Chat not found')
-    return c.json(record)
+    const { userId, ...contact } = record
+    return c.json({ ...contact, email: userId && (await emailsOf([userId])).email(userId) })
   })
   .get('/:id', async (c) => {
     c.header('Cache-Control', 'private, no-store')

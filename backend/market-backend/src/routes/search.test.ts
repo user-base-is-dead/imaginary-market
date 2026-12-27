@@ -6,11 +6,12 @@ import test from 'node:test'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 // Forgiving search: slips, run-together words, nicknames, what is only similar, and what is recommended.
 test('search', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-market-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
   const { db, schema: s, closeDb } = await import('../db/client.js')
   t.after(async () => {
     await closeDb()
@@ -20,10 +21,7 @@ test('search', async (t) => {
   const { catalog } = await import('./catalog.js')
   const { forgetWords, slips } = await import('../lib/search.js')
 
-  const people = await db
-    .insert(s.users)
-    .values(['anna', 'sam', 'gamerkabir'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash: 'x' })))
-    .returning()
+  const people = await addAccounts(['anna', 'sam', 'gamerkabir'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash: 'x' })))
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {
     const as = people.find((p) => p.username === c.req.header('as'))

@@ -1,9 +1,9 @@
 /*
- * The whole database in one locked file, and back. Run in the "backend" folder, where the names of files start too:
- *   npm run backup                   -> data/backups/<date>.imbackup
- *   npm run restore -- <file>        only into a database without accounts
+ * Both databases in one locked file, and back. Run in the "backend" folder, where the names of files start too:
+ *   npm run backup                   -> ../backups/<date>.imbackup
+ *   npm run restore -- <file>        only into databases without accounts
  * BACKUP_PASSWORD in .env locks the file. Without it nobody can open the file, you included.
- * With the built-in database (PGlite), stop the API first.
+ * Uploaded files are not in it: copy the folder media-storage as it is.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -22,7 +22,7 @@ try {
     await restoreBackup(data)
     console.log('Restored ' + data.length + ' tables.')
   } else {
-    const folder = join(home, 'data/backups')
+    const folder = join(home, '../backups')
     const backup = await makeBackup(password)
     openBackup(backup, password) // a backup that can't be opened is worse than none
     await mkdir(folder, { recursive: true })

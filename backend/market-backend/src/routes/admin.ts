@@ -19,7 +19,9 @@ import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
+import { rowsOf } from '../db/raw.js'
 import { endSession, limit, refuseSuspended, requireAdmin, startSession, toUser, verifyNothing, verifyPassword } from '../lib/auth.js'
+import { accountByEmail, countUnverified, emailsOf } from '../lib/accounts.js'
 import { productsByIds } from '../lib/catalog.js'
 import { adminFeedbackPage } from '../lib/feedback.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
@@ -49,7 +51,7 @@ export const admin = new Hono<AppEnv>()
     const input = await body(c, z.object({ email: z.string().trim().toLowerCase().max(254), password: z.string().min(1).max(200) }))
     limit(`admin-login:${ip(c)}`, 20, 15 * 60_000)
     limit(`admin-login:${input.email}`, 6, 15 * 60_000)
-    const [row] = await db.select().from(U).where(eq(U.email, input.email))
+    const row = await accountByEmail(input.email)
     const ok = row ? await verifyPassword(input.password, row.passwordHash) : await verifyNothing(input.password)
     if (!row || !ok) fail(401, 'Email or password is wrong')
     refuseSuspended(row)
@@ -112,9 +114,8 @@ export const admin = new Hono<AppEnv>()
   .get('/live', async (c) => {
     c.header('Cache-Control', 'no-store')
     const { mailbox: M, orderItems: I, reviews: R } = schema
-    const result: unknown = await db.execute(sql`select
+    const [unconfirmed, result] = await Promise.all([countUnverified(), db.execute(sql`select
       (select count(*)::int from ${U} where ${U.deletedAt} is null) as users,
-      (select count(*)::int from ${U} where ${U.emailVerifiedAt} is null and ${U.deletedAt} is null) as users_unconfirmed,
       (select count(*)::int from ${S} where ${S.status} <> 'closed') as stores,
       (select count(*)::int from ${schema.categoryRequests} where ${schema.categoryRequests.status} = 'pending') as category_requests,
       (select count(*)::int from ${I} where ${I.escrow} = 'disputed') as escrow_disputes,
@@ -135,11 +136,9 @@ export const admin = new Hono<AppEnv>()
       ${adminUnreadTotal(requireAdmin(c).id)} as order_chats,
       ${lastOrderMessage} as order_chat_last,
       (select count(*)::int from ${schema.visits}) as visits
-    `)
-    // PGlite answers { rows }, the postgres driver answers the array itself.
-    const rows = (Array.isArray(result) ? result : (result as { rows: unknown[] }).rows) as Record<string, unknown>[]
-    const row = rows[0]
-    return c.json(Object.fromEntries(Object.entries(row ?? {}).map(([k, v]) => [k, Number(v)])))
+    `)])
+    const [row] = rowsOf<Record<string, unknown>>(result)
+    return c.json({ ...Object.fromEntries(Object.entries(row).map(([k, v]) => [k, Number(v)])), users_unconfirmed: unconfirmed })
   })
   .get('/reviews', async (c) => {
     const rows = await reviewPage(offset(c))
@@ -163,11 +162,10 @@ export const admin = new Hono<AppEnv>()
 
   .get('/overview', async (c) => {
     const weekAgo = new Date(Date.now() - 7 * 86_400_000)
-    const [[users], [stores], [products], [orders], recentUsers, recent, [traffic]] = await Promise.all([
+    const [[users], [stores], [products], [orders], recentUsers, recent, [traffic], unverified] = await Promise.all([
       db
         .select({
           n: sql<number>`count(*)::int`,
-          unverified: sql<number>`count(*) filter (where ${U.emailVerifiedAt} is null)::int`,
           newThisWeek: sql<number>`count(*) filter (where ${U.createdAt} >= ${weekAgo})::int`,
         })
         .from(U).where(isNull(U.deletedAt)),
@@ -189,27 +187,29 @@ export const admin = new Hono<AppEnv>()
         })
         .from(O),
       db
-        .select({ id: U.id, name: U.name, avatar: U.avatar, email: U.email, role: U.role, emailVerifiedAt: U.emailVerifiedAt, createdAt: U.createdAt })
+        .select({ id: U.id, name: U.name, avatar: U.avatar, role: U.role, createdAt: U.createdAt })
         .from(U)
         .where(isNull(U.deletedAt))
         .orderBy(desc(U.createdAt))
         .limit(6),
-      db.select({ id: O.id, buyer: U.email, code: O.code }).from(O).innerJoin(U, eq(U.id, O.buyerId)).orderBy(desc(O.createdAt)).limit(6),
+      db.select({ id: O.id, buyer: O.buyerId, code: O.code }).from(O).orderBy(desc(O.createdAt)).limit(6),
       db.select({ n: sql<number>`count(distinct ${schema.visits.visitor})::int` })
         .from(schema.visits).where(sql`${schema.visits.hour} >= ${weekAgo.toISOString()}::timestamptz`),
+      countUnverified(),
     ])
-    const buyerOf = new Map(recent.map((r) => [r.code, r.buyer]))
+    const mail = await emailsOf([...recent.map((r) => r.buyer), ...recentUsers.map((u) => u.id)])
+    const buyerOf = new Map(recent.map((r) => [r.code, mail.email(r.buyer)]))
     const recentOrders = (await orderView(recent.map((r) => r.id))).map((v) => ({ ...v, buyer: buyerOf.get(v.code) ?? '' }))
     return c.json({
       /** what still has to be set up before the shop works */
       setup: await setupSteps(),
       visitors: traffic.n,
-      users,
+      users: { ...users, unverified },
       stores,
       products,
       orders,
       recentOrders,
-      recentUsers: recentUsers.map(({ emailVerifiedAt, createdAt, ...u }) => ({ ...u, emailVerified: emailVerifiedAt !== null, createdAt: createdAt.toISOString() })),
+      recentUsers: recentUsers.map(({ createdAt, ...u }) => ({ ...u, email: mail.email(u.id), emailVerified: mail.verified(u.id), createdAt: createdAt.toISOString() })),
     })
   })
 
@@ -220,9 +220,7 @@ export const admin = new Hono<AppEnv>()
         name: U.name,
         username: U.username,
         avatar: U.avatar,
-        email: U.email,
         role: U.role,
-        emailVerifiedAt: U.emailVerifiedAt,
         createdAt: U.createdAt,
         muted: U.muted,
         suspended: sql<boolean>`${U.suspendedAt} is not null`,
@@ -236,9 +234,10 @@ export const admin = new Hono<AppEnv>()
       .where(isNull(U.deletedAt))
       .orderBy(desc(U.createdAt), U.id)
       .limit(101).offset(offset(c))
+    const mail = await emailsOf(rows.map((r) => r.id))
     return c.json({
       more: rows.length > 100,
-      users: rows.slice(0, 100).map(({ emailVerifiedAt, createdAt, ...u }) => ({ ...u, emailVerified: emailVerifiedAt !== null, createdAt: createdAt.toISOString() })),
+      users: rows.slice(0, 100).map(({ createdAt, ...u }) => ({ ...u, email: mail.email(u.id), emailVerified: mail.verified(u.id), createdAt: createdAt.toISOString() })),
     })
   })
 
@@ -261,7 +260,7 @@ export const admin = new Hono<AppEnv>()
         createdAt: S.createdAt,
         owner: U.name,
         ownerUsername: U.username,
-        ownerEmail: U.email,
+        ownerId: S.ownerId,
         listings: sql<number>`(select count(*)::int from ${P} where ${P.storeId} = ${S.id})`,
         sold: sql<number>`(select coalesce(sum(${P.soldCount}), 0)::int from ${P} where ${P.storeId} = ${S.id})`,
         followers: sql<number>`(select count(*)::int from ${schema.storeFollows} where ${schema.storeFollows.storeId} = ${S.id})`,
@@ -270,7 +269,8 @@ export const admin = new Hono<AppEnv>()
       .innerJoin(U, eq(U.id, S.ownerId))
       .where(ne(S.status, 'closed'))
       .orderBy(sql`case ${S.status} when 'pending' then 0 when 'approved' then 1 else 2 end`, desc(S.createdAt))
-    return c.json({ stores: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })) })
+    const mail = await emailsOf(rows.map((r) => r.ownerId))
+    return c.json({ stores: rows.map(({ ownerId, ...r }) => ({ ...r, ownerEmail: mail.email(ownerId), createdAt: r.createdAt.toISOString() })) })
   })
 
   .post('/stores/:id/question', (c) => addReviewMessage(c, 'admin'))
@@ -312,8 +312,9 @@ export const admin = new Hono<AppEnv>()
   })
 
   .get('/orders', async (c) => {
-    const rows = await db.select({ id: O.id, code: O.code, buyer: U.email }).from(O).innerJoin(U, eq(U.id, O.buyerId)).orderBy(desc(O.createdAt), O.id).limit(101).offset(offset(c))
-    const buyerOf = new Map(rows.map((r) => [r.code, r.buyer]))
+    const rows = await db.select({ id: O.id, code: O.code, buyer: O.buyerId }).from(O).orderBy(desc(O.createdAt), O.id).limit(101).offset(offset(c))
+    const mail = await emailsOf(rows.map((r) => r.buyer))
+    const buyerOf = new Map(rows.map((r) => [r.code, mail.email(r.buyer)]))
     const views = await orderView(rows.slice(0,100).map((r) => r.id))
     return c.json({ more: rows.length > 100, orders: views.map((v) => ({ ...v, buyer: buyerOf.get(v.code) ?? '' })) })
   })

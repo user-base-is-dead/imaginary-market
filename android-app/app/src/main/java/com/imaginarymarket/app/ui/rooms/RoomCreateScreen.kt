@@ -65,6 +65,7 @@ import com.imaginarymarket.app.data.Chat
 import com.imaginarymarket.app.data.Person
 import com.imaginarymarket.app.data.RoomRepository
 import com.imaginarymarket.app.data.roomLabel
+import com.imaginarymarket.app.data.smallPhoto
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFootOverButton
 import com.imaginarymarket.app.ui.theme.BorderStrong
@@ -230,9 +231,11 @@ fun RoomForm(kind: String, draft: RoomDraft, rooms: RoomRepository, onChange: (R
             uploading = true
             photoError = ""
             try {
-                val type = context.contentResolver.getType(uri) ?: "image/jpeg"
-                val bytes = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                val resolver = context.contentResolver
+                val small = withContext(Dispatchers.Default) { smallPhoto(resolver, uri) }
+                val type = if (small != null) "image/webp" else resolver.getType(uri) ?: "image/jpeg"
+                val bytes = small ?: withContext(Dispatchers.IO) {
+                    resolver.openInputStream(uri)?.use { it.readBytes() }
                 } ?: throw IOException()
                 if (bytes.size > MAX_PHOTO) {
                     photoError = "Photo must be under 5 MB"

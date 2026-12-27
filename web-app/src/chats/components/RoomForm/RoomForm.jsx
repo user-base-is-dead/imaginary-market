@@ -4,6 +4,7 @@ import Avatar from '../Avatar/Avatar'
 import CameraIcon from '../Icons/CameraIcon'
 import Spinner from '../Spinner/Spinner'
 import { uploadPhoto } from '../../api/rooms'
+import { shrink } from '../../../lib/shrink'
 
 const MAX_PHOTO = 5 * 1024 * 1024
 
@@ -18,14 +19,12 @@ function RoomForm({ kind, value, onChange }) {
         const file = e.target.files[0]
         e.target.value = ''
         if (!file) return
-        if (file.size > MAX_PHOTO) {
-            setPhotoError('Photo must be under 5 MB')
-            return
-        }
         setPhotoError('')
         setUploading(true)
         try {
-            const photo = await uploadPhoto(file)
+            const small = await shrink(file, 'avatar')
+            if (small.size > MAX_PHOTO) throw new Error('Photo must be under 5 MB')
+            const photo = await uploadPhoto(small)
             change({ photoId: photo.id, photo: photo.url })
         } catch (error) {
             setPhotoError(error.message)

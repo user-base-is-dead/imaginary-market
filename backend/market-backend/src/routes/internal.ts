@@ -6,6 +6,7 @@ import { chatSession, limit } from '../lib/auth.js'
 import { handleTaken } from '../lib/handles.js'
 import { fail, type AppEnv } from '../lib/http.js'
 import { saveRoomPhoto } from '../lib/photos.js'
+import { roomForUpload } from '../lib/uploads.js'
 import { RESERVED } from '../lib/username.js'
 
 /*
@@ -34,7 +35,7 @@ export const internal = new Hono<AppEnv>()
     return c.json({ free: name !== '' && !RESERVED.has(name) && !(await handleTaken(name)) })
   })
 
-  .post('/photo', bodyLimit({ maxSize: 6 * 1024 * 1024, onError: () => fail(413, 'Photo must be under 5 MB') }), async (c) => {
+  .post('/photo', bodyLimit({ maxSize: 6 * 1024 * 1024, onError: () => fail(413, 'Photo must be under 5 MB') }), roomForUpload, async (c) => {
     const uid = Number(c.req.query('user'))
     if (!Number.isSafeInteger(uid)) fail(400, 'Unknown user')
     limit('room-photo:' + uid, 60, 60 * 60_000)

@@ -1,5 +1,6 @@
-import { createHash, randomBytes } from 'node:crypto'
-import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { randomBytes } from 'node:crypto'
+import { mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
 import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 import sharp from 'sharp'
@@ -8,13 +9,15 @@ import { iso, rowsOf } from '../db/raw.js'
 import { env } from '../env.js'
 import { roomChanged, userChanged } from './chat-server.js'
 import { fail } from './http.js'
+import { queue } from './queue.js'
 import { getSetting, setSetting } from './settings.js'
 
 /*
- * Every uploaded picture is made small here first (with sharp, which is open source), then kept
- * in Cloudinary (with CLOUDINARY_URL) or in UPLOAD_DIR on this computer. The database only holds
- * its address. Cloudinary's own resizing is never used, because every size it makes costs credits:
- * a product photo is stored together with a small copy that we make ourselves.
+ * Every uploaded picture is made small here first (with sharp, which is open source), then kept in
+ * media-storage/photos on this computer. The original is never written down, and the database only
+ * holds the address. This is the only way in: the shop, the chats, the web app and the Android app
+ * all send their pictures through compress(). They make them small themselves first where they can (web-app/src/lib/shrink.ts,
+ * SmallPhoto.kt), and such a picture is only checked here, which takes a tenth of the work. A product photo is stored with a smaller copy.
  *
  * The table "photos" lists everything stored. A picture leaves the storage the moment it is replaced;
  * if that fails it is tried again, and cleanPhotos() also takes out uploads that were never used.
@@ -41,19 +44,62 @@ export type PhotoKind = Exclude<keyof typeof KINDS, 'small'>
 /** High enough that text and faces stay clean; below 66 WebP starts to look bad. */
 const QUALITY = [84, 78, 72, 66]
 
-const FOLDER = 'imaginary'
-const cloud = env.cloudinary
+/** One picture for each processor at a time, on one thread each: more would not be faster, only take more memory. */
+sharp.concurrency(1)
+sharp.cache(false)
+const inTurn = queue(Math.min(availableParallelism(), 8))
 
 /** The address of a picture stored by this site. Pictures from anywhere else are refused. */
-export const photoUrl = new RegExp(
-  '^(/uploads/[a-f0-9]{32}\\.(png|jpg|webp)' + (cloud ? `|https://res\\.cloudinary\\.com/${cloud.name}/image/upload/v\\d+/${FOLDER}/[a-f0-9]{32}\\.webp` : '') + ')$',
-)
+export const photoUrl = /^\/uploads\/[a-f0-9]{32}\.webp$/
 
 /**
  * Shrinks a picture to the size of its kind and saves it as WebP. Nothing but the picture
  * itself stays: the place and camera a phone writes into its photos are left out.
  */
 export async function compress(input: Buffer, kind: keyof typeof KINDS) {
+  return (await inTurn(() => ready(input, kind), { quick: true })) ?? inTurn(() => shrink(input, kind))
+}
+
+/**
+ * The picture alone out of a WebP file. Browsers add the colour profile sRGB, which is what everybody takes a picture for
+ * without one. Null for a file with anything else in it, such as another profile, a place or an animation.
+ */
+function bare(file: Buffer) {
+  if (file.length < 20 || file.toString('latin1', 0, 4) !== 'RIFF' || file.toString('latin1', 8, 12) !== 'WEBP') return null
+  const parts: Buffer[] = []
+  for (let at = 12; at + 8 <= file.length; ) {
+    const name = file.toString('latin1', at, at + 4)
+    const size = file.readUInt32LE(at + 4)
+    const part = Buffer.from(file.subarray(at, at + 8 + size + (size % 2)))
+    if (name === 'VP8X' && size === 10) part[8] &= 0x10 // of what it announces, only see-through stays
+    if (name === 'ICCP') {
+      if (!part.toString('latin1').replaceAll('\0', '').includes('sRGB')) return null
+    } else if (['VP8X', 'ALPH', 'VP8 ', 'VP8L'].includes(name)) parts.push(part)
+    else return null
+    at += part.length
+  }
+  const head = Buffer.from('RIFF....WEBP', 'latin1')
+  head.writeUInt32LE(4 + parts.reduce((sum, p) => sum + p.length, 0), 4)
+  return Buffer.concat([head, ...parts])
+}
+
+/** The picture as it came, if that is already the way we keep it: a whole WebP of the right size. */
+async function ready(input: Buffer, kind: keyof typeof KINDS) {
+  const { width, height, crop, kb } = KINDS[kind]
+  const photo = bare(input)
+  if (!photo || photo.length > kb * 1024) return null
+  try {
+    const m = await sharp(photo).metadata()
+    if (crop ? m.width !== width || m.height !== height : m.width > width || m.height > height) return null
+    // Reads all of it, to be sure it is a whole picture, but keeps next to nothing of it in memory.
+    await sharp(photo, { failOn: 'warning' }).resize(8, 8, { fit: 'fill', kernel: 'nearest' }).raw().toBuffer()
+    return photo
+  } catch {
+    return null
+  }
+}
+
+async function shrink(input: Buffer, kind: keyof typeof KINDS) {
   const { width, height, crop, kb } = KINDS[kind]
   try {
     const image = sharp(input, { limitInputPixels: 60_000_000 })
@@ -69,38 +115,13 @@ export async function compress(input: Buffer, kind: keyof typeof KINDS) {
     let step = 0
     do {
       photo = await sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
-        .webp({ quality: QUALITY[step], effort: 5, smartSubsample: true })
+        .webp({ quality: QUALITY[step], effort: 4, smartSubsample: true })
         .toBuffer()
     } while (photo.length > kb * 1024 && ++step < QUALITY.length)
     return photo
   } catch {
     return fail(415, 'Use a PNG, JPG or WebP image')
   }
-}
-
-/** Cloudinary's signed calls: the secret signs the fields and never leaves this server. */
-async function cloudinary(action: 'upload' | 'destroy', fields: Record<string, string>, file?: Buffer) {
-  const signed: Record<string, string> = { ...fields, timestamp: String(Math.floor(Date.now() / 1000)) }
-  const text = Object.keys(signed).sort().map((k) => `${k}=${signed[k]}`).join('&')
-  const form = new FormData()
-  for (const [k, v] of Object.entries(signed)) form.set(k, v)
-  form.set('api_key', cloud!.key)
-  form.set('signature', createHash('sha1').update(text + cloud!.secret).digest('hex'))
-  if (file) form.set('file', new Blob([new Uint8Array(file)], { type: 'image/webp' }), 'photo.webp')
-  const r = await fetch(`${env.cloudinaryApi}/v1_1/${cloud!.name}/image/${action}`, { method: 'POST', body: form, signal: AbortSignal.timeout(25_000) })
-  const result = (await r.json().catch(() => null)) as { version?: number; error?: { message?: string } } | null
-  if (!r.ok || !result) throw Error(`Cloudinary ${action} failed (${r.status}): ${result?.error?.message ?? 'no answer'}`)
-  return result
-}
-
-/** Cloudinary's own list of what is stored. Asked rarely: it allows 500 questions an hour. */
-async function cloudAsk<T>(path: string) {
-  const r = await fetch(`${env.cloudinaryApi}/v1_1/${cloud!.name}/${path}`, {
-    headers: { authorization: 'Basic ' + Buffer.from(`${cloud!.key}:${cloud!.secret}`).toString('base64') },
-    signal: AbortSignal.timeout(25_000),
-  })
-  if (!r.ok) throw Error(`Cloudinary did not answer (${r.status})`)
-  return (await r.json()) as T
 }
 
 const { products: P, stores: S, users: U, photos: F, supportMessages: HM } = schema
@@ -118,23 +139,25 @@ export async function saveRoomPhoto(input: Buffer, uid: number) {
   await db.insert(F).values({ name: nameOf(url)!, url, kind: 'avatar', bytes, userId: user?.id ?? null })
   return { url, bytes }
 }
+/** Under its real name only once all of it is there, so a full disk or a crash leaves no half picture. */
+async function write(file: string, data: Buffer) {
+  const path = join(env.photoDir, file)
+  await writeFile(path + '.part', data)
+  await rename(path + '.part', path)
+}
 async function store(input: Buffer, kind: PhotoKind) {
   const photo = await compress(input, kind)
-  const copy = kind === 'product' ? await compress(input, 'small') : null
+  const copy = kind === 'product' ? await compress(photo, 'small') : null
   const name = randomBytes(16).toString('hex')
   const bytes = photo.length + (copy?.length ?? 0)
-  if (!cloud) {
-    await mkdir(env.uploadDir, { recursive: true })
-    await writeFile(join(env.uploadDir, name + '.webp'), photo)
-    if (copy) await writeFile(join(env.uploadDir, name + '-s.webp'), copy)
-    return { url: `/uploads/${name}.webp`, bytes }
-  }
   try {
-    if (copy) await cloudinary('upload', { public_id: `${FOLDER}/${name}-s` }, copy)
-    const { version } = await cloudinary('upload', { public_id: `${FOLDER}/${name}` }, photo)
-    return { url: `https://res.cloudinary.com/${cloud.name}/image/upload/v${version}/${FOLDER}/${name}.webp`, bytes }
+    await mkdir(env.photoDir, { recursive: true })
+    if (copy) await write(name + '-s.webp', copy)
+    await write(name + '.webp', photo)
+    return { url: `/uploads/${name}.webp`, bytes }
   } catch (e) {
-    console.error((e as Error).message)
+    console.error('Photo not saved:', (e as Error).message)
+    for (const file of [name, name + '-s']) await rm(join(env.photoDir, file + '.webp'), { force: true }).catch(() => undefined)
     return fail(503, 'The photo could not be saved. Try again in a moment.')
   }
 }
@@ -165,10 +188,7 @@ const RETRY = 10 * 60_000
 async function erase({ name, url, kind }: Stored) {
   try {
     // Only product photos have a small copy; for a picture that was only found, look for one too.
-    for (const file of kind === 'product' || !kind ? [name, name + '-s'] : [name]) {
-      if (!url.startsWith('/')) await cloudinary('destroy', { public_id: `${FOLDER}/${file}`, invalidate: 'true' })
-      else for (const type of ['.webp', '.png', '.jpg']) await rm(join(env.uploadDir, file + type), { force: true })
-    }
+    for (const file of kind === 'product' || !kind ? [name, name + '-s'] : [name]) await rm(join(env.photoDir, file + '.webp'), { force: true })
     await db.delete(F).where(eq(F.name, name))
     return true
   } catch (e) {
@@ -277,37 +297,26 @@ export async function checkStorage() {
     const old = found.get(name)
     found.set(name, { url: small ? (old?.url ?? url.replace('-s.', '.')) : url, bytes: bytes + (old?.bytes ?? 0), at })
   }
-  if (cloud) {
-    let next = ''
-    do {
-      const page = await cloudAsk<{ resources: { public_id: string; secure_url: string; bytes: number; created_at: string }[]; next_cursor?: string }>(
-        `resources/image/upload?prefix=${FOLDER}/&max_results=500` + (next && '&next_cursor=' + encodeURIComponent(next)),
-      )
-      for (const r of page.resources) add(r.public_id, r.secure_url, r.bytes, new Date(r.created_at))
-      next = page.next_cursor ?? ''
-    } while (next)
-  } else {
-    for (const file of await readdir(env.uploadDir).catch(() => [])) {
-      const info = await stat(join(env.uploadDir, file)).catch(() => null)
-      if (info && /\.(webp|png|jpg)$/.test(file)) add(file.replace(/\.\w+$/, ''), '/uploads/' + file, info.size, info.mtime)
-    }
-  }
   const known = await db.select({ name: F.name, url: F.url, createdAt: F.createdAt }).from(F)
+  // A folder that can't be read is a problem, not an empty storage: nothing may be forgotten because of it.
+  const files = await readdir(env.photoDir).catch((e) => {
+    if (known.length) throw e
+    return []
+  })
+  for (const file of files) {
+    const info = await stat(join(env.photoDir, file)).catch(() => null)
+    if (info && file.endsWith('.webp')) add(file.slice(0, -5), '/uploads/' + file, info.size, info.mtime)
+  }
   const names = new Set(known.map((k) => k.name))
   const fresh = [...found].filter(([name]) => !names.has(name)).map(([name, f]) => ({ name, url: f.url, bytes: f.bytes, createdAt: f.at }))
   for (let i = 0; i < fresh.length; i += 500) await db.insert(F).values(fresh.slice(i, i + 500)).onConflictDoNothing()
   // Only what this storage should hold, and not what was uploaded just now: it may not be listed yet.
-  const gone = known.filter((k) => !found.has(k.name) && k.url.startsWith('/') === !cloud && k.createdAt.getTime() < started - 3_600_000).map((k) => k.name)
+  const gone = known.filter((k) => !found.has(k.name) && k.createdAt.getTime() < started - 3_600_000).map((k) => k.name)
   for (let i = 0; i < gone.length; i += 500) await db.delete(F).where(inArray(F.name, gone.slice(i, i + 500)))
-  checked = { at: new Date().toISOString(), plan: cloud ? await planUse() : null }
+  checkedAt = new Date().toISOString()
 }
-let checked: { at: string; plan: { used: number; limit: number } | null } | null = null
+let checkedAt: string | null = null
 
-/** How much of Cloudinary's monthly credits is used up. */
-async function planUse() {
-  const u = await cloudAsk<{ credits?: { usage?: number; limit?: number } }>('usage').catch(() => null)
-  return u?.credits?.limit ? { used: u.credits.usage ?? 0, limit: u.credits.limit } : null
-}
 
 export const PHOTO_GROUPS = ['all', 'unused', 'chat', 'product', 'people', 'home'] as const
 type Group = (typeof PHOTO_GROUPS)[number]
@@ -366,8 +375,8 @@ export async function photoPage(group: Group, q: string, offset: number) {
     }),
     more: rows.length > PAGE,
     totals: Object.fromEntries(PHOTO_GROUPS.map((g) => [g, { n: Number(total[g + '_n']), bytes: Number(total[g + '_b']) }])) as Record<Group, { n: number; bytes: number }>,
-    storage: { cloud: Boolean(cloud), checkedAt: checked?.at ?? null, plan: checked?.plan ?? null },
-    database: { bytes: Number(size.bytes), limit: /\.aivencloud\.com$/.test(env.databaseUrl ? new URL(env.databaseUrl).hostname : '') ? 1024 ** 3 : null },
+    storage: { checkedAt },
+    database: { bytes: Number(size.bytes) },
   }
 }
 

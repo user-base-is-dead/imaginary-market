@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
-import { mkdtemp, rm } from 'node:fs/promises'
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
+import { mkdtemp, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -10,42 +8,20 @@ import { eq, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import sharp from 'sharp'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
+import { photoFiles } from '../test/photo-files.js'
 import { pretendChatServer } from '../test/chat-server.js'
 
 test('photos in support chats end after a day, groups keep theirs, and the admin sees and cleans what is stored', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-chat-photos-'))
-  const stored = new Map<string, number>()
-  let broken = false
-  const cloud = createServer(async (req, res) => {
-    const say = (status: number, data: unknown) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(data))
-    if (broken) return say(500, { error: { message: 'down' } })
-    if (req.method === 'GET') {
-      if (req.headers.authorization !== 'Basic ' + Buffer.from('123456:test-secret').toString('base64')) return say(401, {})
-      if (req.url!.endsWith('/usage')) return say(200, { credits: { usage: 0.5, limit: 25 } })
-      // two to a page, to see that every page is read
-      const at = Number(new URL('http://x' + req.url).searchParams.get('next_cursor') ?? 0)
-      const all = [...stored].sort()
-      return say(200, {
-        resources: all.slice(at, at + 2).map(([id, bytes]) => ({ public_id: id, bytes, created_at: '2026-01-01T00:00:00Z', secure_url: `https://res.cloudinary.com/testcloud/image/upload/v42/${id}.webp` })),
-        next_cursor: at + 2 < all.length ? String(at + 2) : undefined,
-      })
-    }
-    const form = await new Request('http://x', { method: 'POST', headers: { 'content-type': req.headers['content-type']! }, body: req as never, duplex: 'half' } as RequestInit).formData()
-    const id = String(form.get('public_id'))
-    if (req.url!.endsWith('/upload')) stored.set(id, (form.get('file') as File).size)
-    else stored.delete(id)
-    say(200, { version: 42 })
-  })
-  await new Promise<void>((done) => cloud.listen(0, '127.0.0.1', done))
+  const stored = photoFiles(join(dir, 'media', 'photos'))
   Object.assign(process.env, {
-    NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: join(dir, 'db'), UPLOAD_DIR: join(dir, 'up'), PAYMENT_MODE: 'test', SMTP_HOST: '',
-    CLOUDINARY_URL: 'cloudinary://123456:test-secret@testcloud', CLOUDINARY_API: `http://127.0.0.1:${(cloud.address() as AddressInfo).port}`,
+    NODE_ENV: 'test', PGLITE_DIR: join(dir, 'db'), MEDIA_DIR: join(dir, 'media'), PAYMENT_MODE: 'test', SMTP_HOST: '',
   })
   const chats = await pretendChatServer()
   const { db, schema: s, closeDb } = await import('../db/client.js')
   t.after(async () => {
     chats.close()
-    cloud.close()
     await closeDb()
     await rm(dir, { recursive: true, force: true })
   })
@@ -56,10 +32,7 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
   const { seller } = await import('./seller.js')
   const { account } = await import('./account.js')
   const { supportChat } = await import('./live-support.js')
-  const people = await db
-    .insert(s.users)
-    .values(['anna', 'sam', 'mei', 'boss'].map((u) => ({ username: u, name: u, email: `${u}@example.test`, passwordHash: 'x', emailVerifiedAt: new Date(), role: u === 'boss' ? ('admin' as const) : ('buyer' as const) })))
-    .returning()
+  const people = await addAccounts(['anna', 'sam', 'mei', 'boss'].map((u) => ({ username: u, name: u, email: `${u}@example.test`, passwordHash: 'x', emailVerifiedAt: new Date(), role: u === 'boss' ? ('admin' as const) : ('buyer' as const) })))
   const user = Object.fromEntries(people.map((p) => [p.username, p]))
   const [shop] = await db.insert(s.stores).values({ ownerId: user.sam.id, name: 'Key Shop', slug: 'key-shop', status: 'approved', allowContact: true }).returning()
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys' })
@@ -104,7 +77,7 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     assert.equal((await call('boss', 'POST', '/admin/support/' + thread, { body: 'See @key-shop or @Sam, not mail@sam.test' }, picture)).status, 201)
     const rows = await read()
     assert.deepEqual(rows.map((m) => Boolean(m.image?.url)), [false, true, true])
-    assert.match(rows[1].image.url, /^https:\/\/res\.cloudinary\.com\/testcloud\/image\/upload\/v42\/imaginary\/[a-f0-9]{32}\.webp$/)
+    assert.match(rows[1].image.url, /^\/uploads\/[a-f0-9]{32}\.webp$/)
     assert.ok(Math.abs(Date.parse(rows[1].image.until) - Date.now() - 86_400_000) < 60_000)
     assert.deepEqual(rows[2].tags, { 'key-shop': 'store', sam: 'user' })
     assert.equal((await call('mei', 'POST', '/support/chat', { body: '', threadId: thread }, picture)).status, 409)
@@ -126,7 +99,7 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     const made = await roomPhoto('anna', picture)
     assert.equal(made.status, 200)
     groupPhoto = made.data.url
-    assert.ok(made.data.bytes > 0 && made.data.bytes === stored.get('imaginary/' + groupPhoto.slice(-37, -5)))
+    assert.ok(made.data.bytes > 0 && made.data.bytes === stored.bytes(groupPhoto.slice(-37, -5)))
     assert.equal(stored.size, 3)
     assert.equal((await roomPhoto('anna', picture, 'wrong')).status, 404)
     assert.equal((await roomPhoto('anna', Buffer.from('not a picture'))).status, 415)
@@ -152,12 +125,13 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     const first = (await read())[1]
     await older(48)
     await db.update(s.photos).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(s.photos.url, first.image.url))
-    broken = true
+    const name = first.image.url.slice(-37, -5)
+    stored.jam(name)
     await cleanPhotos()
     assert.equal(stored.size, 3)
     const image = async () => (await read()).find((m) => m.id === first.id).image
     assert.equal((await image()).url, null) // nobody sees it, even while the storage is down
-    broken = false
+    stored.free(name)
     await cleanPhotos()
     assert.equal(stored.size, 3) // not asked again right away
     await db.update(s.photos).set({ retryAt: new Date(0) }).where(eq(s.photos.url, first.image.url))
@@ -165,7 +139,7 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     assert.equal(stored.size, 2)
     assert.ok((await image()).until)
     assert.equal((await db.select().from(s.photos).where(eq(s.photos.url, first.image.url))).length, 0)
-    assert.ok(stored.has('imaginary/' + groupPhoto.slice(-37, -5)))
+    assert.ok(stored.has(groupPhoto.slice(-37, -5)))
   })
 
   await t.test('a picture chosen for a group that was never made goes after a day', async () => {
@@ -173,11 +147,11 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     const name = url.slice(-37, -5)
     await db.execute(sql`insert into chat.media (id, owner_id, storage_key, size) values (5, ${user.mei.uid}, ${url}, 1)`)
     await cleanPhotos()
-    assert.ok(stored.has('imaginary/' + name)) // still being chosen
+    assert.ok(stored.has(name)) // still being chosen
     await db.execute(sql`update chat.media set created_at = now() - interval '25 hours' where id = 5`)
     await older(25, name)
     await cleanPhotos()
-    assert.equal(stored.has('imaginary/' + name), false)
+    assert.equal(stored.has(name), false)
     assert.equal(stored.size, 2)
   })
 
@@ -211,26 +185,26 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
 
   await t.test('the storage check finds unknown files, forgets missing ones, and only the admin removes found ones', async () => {
     const ghost = randomBytes(16).toString('hex')
-    stored.set('imaginary/' + ghost, 700)
-    stored.set('imaginary/' + ghost + '-s', 300)
-    stored.set('imaginary/not-ours', 5)
+    stored.set(ghost, 700)
+    stored.set(ghost + '-s', 300)
+    stored.set('not-ours', 5)
     const [gone] = (await photos('?show=product')).photos
-    stored.delete('imaginary/' + gone.name)
-    stored.delete('imaginary/' + gone.name + '-s')
+    stored.delete(gone.name)
+    stored.delete(gone.name + '-s')
     const n = (await photos()).totals.all.n
     assert.equal((await call('boss', 'POST', '/admin/photos/check')).status, 200)
     const now = await photos('?show=unused')
     assert.deepEqual(now.photos.map((p: any) => [p.name, p.bytes, p.kind, p.by]), [[ghost, 1000, '', null]])
     assert.equal(now.totals.all.n, n) // one came, one went
-    assert.deepEqual(now.storage.plan, { used: 0.5, limit: 25 })
     await cleanPhotos()
-    assert.ok(stored.has('imaginary/' + ghost))
+    assert.ok(stored.has(ghost))
     assert.deepEqual((await call('boss', 'POST', '/admin/photos/clean')).data, { removed: 1, failed: 0, more: false })
-    assert.equal(stored.has('imaginary/' + ghost) || stored.has('imaginary/' + ghost + '-s'), false)
-    assert.ok(stored.has('imaginary/not-ours'))
-    broken = true
+    assert.equal(stored.has(ghost) || stored.has(ghost + '-s'), false)
+    assert.ok(stored.has('not-ours'))
+    const folder = join(dir, 'media', 'photos')
+    await rename(folder, folder + '-away')
     assert.equal((await call('boss', 'POST', '/admin/photos/check')).status, 503)
-    broken = false
+    await rename(folder + '-away', folder)
     assert.ok((await photos()).totals.all.n >= n - 1) // nothing was forgotten because the storage was down
   })
 
@@ -240,7 +214,7 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     const name = url.slice(-37, -5)
     assert.deepEqual((await call('boss', 'DELETE', '/admin/photos/' + name)).data, { gone: true })
     assert.equal((await db.select().from(s.products).where(eq(s.products.id, product.id)))[0].image, null)
-    assert.equal(stored.has('imaginary/' + name), false)
+    assert.equal(stored.has(name), false)
     assert.equal((await call('boss', 'DELETE', '/admin/photos/' + name)).status, 404)
     const inChats = (await photos('?show=chat')).photos
     assert.deepEqual(inChats.map((p: any) => p.uses[0].place).sort(), ['room', 'support'])
@@ -258,7 +232,7 @@ test('photos in support chats end after a day, groups keep theirs, and the admin
     assert.equal((await call('boss', 'DELETE', '/admin/photos/' + banner.slice(-37, -5))).status, 409)
     assert.equal((await photos('?show=home')).photos[0].uses[0].place, 'home')
     assert.equal((await call('boss', 'PUT', '/admin/layout', { ...layout, slides: [] })).status, 200)
-    assert.equal(stored.has('imaginary/' + banner.slice(-37, -5)), false)
+    assert.equal(stored.has(banner.slice(-37, -5)), false)
     assert.equal((await call('boss', 'PUT', '/admin/layout', { ...layout, slides: [slide] })).status, 422)
   })
 })

@@ -5,11 +5,12 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 /** Opens every admin page once. Run it on a real Postgres server too: that driver is stricter than PGlite. */
 test('every admin page opens', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-pages-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, UPLOAD_DIR: join(dir, 'up'), SMTP_HOST: '', IMAP_HOST: '', CLOUDINARY_URL: '' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, MEDIA_DIR: join(dir, 'media'), SMTP_HOST: '', IMAP_HOST: '', CLOUDINARY_URL: '' })
   t.mock.method(globalThis, 'fetch', async () => {
     throw new Error('no network in tests')
   })
@@ -22,13 +23,10 @@ test('every admin page opens', async (t) => {
   const { admin } = await import('./admin.js')
   const now = new Date()
   const old = new Date(now.getTime() - 30 * 86_400_000)
-  const [boss, buyer] = await db
-    .insert(s.users)
-    .values([
+  const [boss, buyer] = await addAccounts([
       { username: 'boss', name: 'Boss', email: 'boss@example.test', passwordHash: 'x', role: 'admin' as const, emailVerifiedAt: now },
       { username: 'buyer', name: 'Buyer', email: 'buyer@example.test', passwordHash: 'x', emailVerifiedAt: now, createdAt: old },
     ])
-    .returning()
   await db.insert(s.orders).values([
     { code: 'IM-NEW', buyerId: buyer.id, total: 500, currency: 'INR', mode: 'direct', status: 'paid', paidAt: now },
     { code: 'IM-OLD', buyerId: buyer.id, total: 900, currency: 'INR', mode: 'direct', status: 'paid', paidAt: old },

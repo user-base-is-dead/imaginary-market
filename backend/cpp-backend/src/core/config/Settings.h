@@ -10,6 +10,7 @@ struct Settings
     std::string host;
     int port = 8788;
     std::string databaseUrl;
+    std::string credentialsDatabaseUrl;
     int databaseConnections = 6;
     std::string marketUrl;
     std::string internalKey;

@@ -1,17 +1,19 @@
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { sql } from 'drizzle-orm'
-import { db } from '../db/client.js'
+import { db, logins } from '../db/client.js'
 import { rowsOf } from '../db/raw.js'
 
 /*
- * The whole database in one locked file (AES-256-GCM, key from BACKUP_PASSWORD): the shop, the chats and the wallets. It can
- * be put back into an empty database of either kind, which is also how to move from the built-in one to a Postgres server.
+ * Both databases in one locked file (AES-256-GCM, key from BACKUP_PASSWORD): the shop, the chats, the wallets and the logins.
+ * It can be put back into empty databases on any computer and any newer PostgreSQL, which is how to move to another server.
  */
 
 const MAGIC = Buffer.from('IMBACKUP1')
 /** Tables of the chats and wallets are called "chat.messages", those of the shop just by their name. */
-type Table = { name: string; columns: string[]; rows: string }
+type Table = { in: Place; name: string; columns: string[]; rows: string }
+type Place = 'main' | 'credentials'
+const places: [Place, typeof db][] = [['main', db], ['credentials', logins as unknown as typeof db]]
 
 const key = (password: string, salt: Buffer) => scryptSync(password, salt, 32, { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 })
 const parts = (name: string) => (name.includes('.') ? name.split('.') : ['public', name])
@@ -35,8 +37,8 @@ async function tables(tx: Pick<typeof db, 'execute'>) {
   return sorted
 }
 
-export async function makeBackup(password: string) {
-  const data: Table[] = await db.transaction(
+async function read(place: Place, from: typeof db) {
+  return from.transaction(
     async (tx) => {
       const out: Table[] = []
       for (const name of await tables(tx)) {
@@ -45,12 +47,16 @@ export async function makeBackup(password: string) {
           await tx.execute(sql`select column_name as c from information_schema.columns where table_schema = ${schema} and table_name = ${plain} and is_generated = 'NEVER' order by ordinal_position`),
         ).map((r) => r.c)
         const [{ rows }] = rowsOf<{ rows: string }>(await tx.execute(sql`select coalesce(json_agg(t), '[]')::text as rows from ${table(name)} t`))
-        out.push({ name, columns, rows })
+        out.push({ in: place, name, columns, rows })
       }
       return out
     },
     { isolationLevel: 'repeatable read', accessMode: 'read only' },
   )
+}
+
+export async function makeBackup(password: string) {
+  const data = (await Promise.all(places.map(([place, from]) => read(place, from)))).flat()
   const salt = randomBytes(16)
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', key(password, salt), iv)
@@ -70,27 +76,37 @@ export function openBackup(file: Buffer, password: string): Table[] {
   }
 }
 
-/** Fills an empty database. One with accounts in it is never touched. */
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
+/** Fills two empty databases. With accounts in either of them, nothing is touched. */
 export async function restoreBackup(data: Table[]) {
-  await db.transaction(async (tx) => {
-    const [{ n }] = rowsOf<{ n: number }>(await tx.execute(sql`select count(*)::int as n from users`))
-    if (n) throw Error('This database already has accounts in it. Restore only into an empty one.')
-    const known = await tables(tx)
-    const unknown = data.filter((t) => !known.includes(t.name))
-    if (unknown.length) throw Error('This backup is from a newer version of the site. Update the code first.')
-    // Only what the migrations themselves put into a new database.
-    await tx.execute(sql`truncate ${sql.join(known.map(table), sql`, `)} restart identity`)
-    for (const name of known) {
-      const t = data.find((d) => d.name === name)
-      if (!t || t.rows === '[]') continue
-      const cols = sql.join(t.columns.map((c) => sql.identifier(c)), sql`, `)
-      await tx.execute(sql`insert into ${table(name)} (${cols}) select ${cols} from json_populate_recordset(null::${table(name)}, ${t.rows}::text::json)`)
-    }
-    // Counters go on after the highest number in use.
-    const serials = rowsOf<{ t: string; c: string; s: string }>(
-      await tx.execute(sql`select table_name as t, column_name as c, pg_get_serial_sequence(quote_ident(table_name), column_name) as s from information_schema.columns where table_schema = 'public' and pg_get_serial_sequence(quote_ident(table_name), column_name) is not null`),
-    )
-    for (const { t, c, s } of serials)
-      await tx.execute(sql`select setval(${s}::text::regclass, coalesce((select max(${sql.identifier(c)}) from ${sql.identifier(t)}), 0) + 1, false)`)
-  })
+  if (!data.every((t) => t.in)) throw Error('This backup is from an older version of the site, before the logins had their own database.')
+  const [[, main], [, credentials]] = places
+  await main.transaction((tx) =>
+    credentials.transaction(async (other) => {
+      for (const [t, name] of [[tx, 'users'], [other, 'accounts']] as const)
+        if (rowsOf(await t.execute(sql`select 1 from ${sql.identifier(name)} limit 1`)).length) throw Error('This database already has accounts in it. Restore only into an empty one.')
+      await fill(tx, data.filter((t) => t.in === 'main'))
+      await fill(other, data.filter((t) => t.in === 'credentials'))
+    }),
+  )
+}
+
+async function fill(tx: Tx, data: Table[]) {
+  const known = await tables(tx)
+  const unknown = data.filter((t) => !known.includes(t.name))
+  if (unknown.length) throw Error('This backup is from a newer version of the site. Update the code first.')
+  // Only what the migrations themselves put into a new database.
+  await tx.execute(sql`truncate ${sql.join(known.map(table), sql`, `)} restart identity`)
+  for (const name of known) {
+    const t = data.find((d) => d.name === name)
+    if (!t || t.rows === '[]') continue
+    const cols = sql.join(t.columns.map((c) => sql.identifier(c)), sql`, `)
+    await tx.execute(sql`insert into ${table(name)} (${cols}) select ${cols} from json_populate_recordset(null::${table(name)}, ${t.rows}::text::json)`)
+  }
+  // Counters go on after the highest number in use.
+  const serials = rowsOf<{ t: string; c: string; s: string }>(
+    await tx.execute(sql`select table_name as t, column_name as c, pg_get_serial_sequence(quote_ident(table_name), column_name) as s from information_schema.columns where table_schema = 'public' and pg_get_serial_sequence(quote_ident(table_name), column_name) is not null`),
+  )
+  for (const { t, c, s } of serials)
+    await tx.execute(sql`select setval(${s}::text::regclass, coalesce((select max(${sql.identifier(c)}) from ${sql.identifier(t)}), 0) + 1, false)`)
 }

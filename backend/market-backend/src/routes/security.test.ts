@@ -6,6 +6,7 @@ import test from 'node:test'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 // Run via node --import tsx --test src/routes/security.test.ts. The database opens in its own temporary folder.
 const JIO = '49.36.1.1' // Karnataka, India
@@ -16,11 +17,11 @@ const PHONE = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, lik
 
 test('devices, places, signing out and passwords', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-security-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
   const mails: string[] = []
   const log = console.log
   console.log = (...a: unknown[]) => (String(a[0]).includes('Subject:') ? void mails.push(String(a[0])) : log(...a))
-  const { db, schema, closeDb } = await import('../db/client.js')
+  const { closeDb, logins, loginSchema } = await import('../db/client.js')
   t.after(async () => {
     console.log = log
     await closeDb()
@@ -33,13 +34,10 @@ test('devices, places, signing out and passwords', async (t) => {
   const { admin } = await import('./admin.js')
   const { security } = await import('./security.js')
   const passwordHash = await hashPassword('first-password-1')
-  const [asha, boss] = await db
-    .insert(schema.users)
-    .values([
+  const [asha, boss] = await addAccounts([
       { username: 'asha', name: 'Asha', email: 'asha@example.test', passwordHash, emailVerifiedAt: new Date() },
       { username: 'boss', name: 'Boss', email: 'boss@example.test', passwordHash, emailVerifiedAt: new Date(), role: 'admin' as const },
     ])
-    .returning()
   const site = new Hono<AppEnv>()
   site.use('/api/*', loadUser)
   site.use('/api/admin/*', loadAdmin)
@@ -171,8 +169,8 @@ test('devices, places, signing out and passwords', async (t) => {
     await phone.login()
     await laptop.go('POST', '/security/sign-out', { scope: 'all' })
     assert.deepEqual([await phone.signedIn(), await laptop.signedIn()], [false, false])
-    assert.equal((await db.select().from(schema.sessions).where(eq(schema.sessions.userId, asha.id))).length, 0)
-    assert.ok((await db.select().from(schema.sessions).where(eq(schema.sessions.userId, boss.id))).length > 0, 'nobody else is touched')
+    assert.equal((await logins.select().from(loginSchema.sessions).where(eq(loginSchema.sessions.userId, asha.id))).length, 0)
+    assert.ok((await logins.select().from(loginSchema.sessions).where(eq(loginSchema.sessions.userId, boss.id))).length > 0, 'nobody else is touched')
   })
 
   await t.test('a new password signs the others out and is not a weak one', async () => {
@@ -183,7 +181,7 @@ test('devices, places, signing out and passwords', async (t) => {
     for (const weak of ['password123', '12345678', 'aaaaaaaa', 'first-password-1']) assert.equal((await set('first-password-1', weak)).status, 422, weak)
     assert.equal((await set('first-password-1', 'second-password-2')).status, 200)
     assert.deepEqual([await phone.signedIn(), await laptop.signedIn()], [false, true])
-    const [{ hash }] = await db.select({ hash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, asha.id))
+    const [{ hash }] = await logins.select({ hash: loginSchema.accounts.passwordHash }).from(loginSchema.accounts).where(eq(loginSchema.accounts.id, asha.id))
     assert.deepEqual([await verifyPassword('first-password-1', hash), await verifyPassword('second-password-2', hash)], [false, true])
     assert.ok(mails.some((m) => /Your password was changed/.test(m)))
   })

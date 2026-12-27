@@ -1,8 +1,7 @@
 /*
  * Gives an existing account admin rights:
  *   npm run make-admin -- you@example.com
- * Sign up on the site first. With the built-in database (PGlite), stop the API
- * server before running this: only one process can open that database at a time.
+ * Sign up on the site first.
  */
 import { eq } from 'drizzle-orm'
 
@@ -20,7 +19,9 @@ try {
   process.exit(1)
 }
 const { db, schema, closeDb } = client
-const [user] = await db.update(schema.users).set({ role: 'admin' }).where(eq(schema.users.email, email)).returning({ email: schema.users.email })
+const { accountByEmail } = await import('../lib/accounts.js')
+const user = await accountByEmail(email)
+if (user) await db.update(schema.users).set({ role: 'admin' }).where(eq(schema.users.id, user.id))
 await closeDb()
 if (!user) {
   console.error(`No account with the email ${email}. Sign up on the site first.`)

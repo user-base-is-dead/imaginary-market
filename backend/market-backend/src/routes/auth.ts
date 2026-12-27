@@ -3,7 +3,8 @@ import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
-import { endSession, hashPassword, limit, refuseWeak, requireUser, startSession, refuseSuspended, toUser, userColumns, verifyNothing, verifyPassword, type User } from '../lib/auth.js'
+import { endSession, hashPassword, limit, refuseWeak, requireUser, startSession, refuseSuspended, toUser, verifyNothing, verifyPassword, type User } from '../lib/auth.js'
+import { accountByEmail, addAccount, takenBy } from '../lib/accounts.js'
 import { checkCode, RESEND_SECONDS, sendCode } from '../lib/email-codes.js'
 import { clientIp as ip } from '../lib/geo.js'
 import { username } from '../lib/username.js'
@@ -40,18 +41,13 @@ export const auth = new Hono<AppEnv>()
     if (await handleTaken(input.username)) fail(409, 'That username is taken. Pick another')
     refuseWeak(input.password, input)
     const passwordHash = await hashPassword(input.password)
-    const [row] = await db
-      .insert(schema.users)
-      .values({ name: input.name, username: input.username, email: input.email, passwordHash })
-      .onConflictDoNothing({ target: schema.users.email })
-      .returning(userColumns)
-      .catch((e) => {
-        // two sign-ups racing for the same username: the database's unique index decides
-        if ((e as { code?: string; cause?: { code?: string } }).code === '23505' || (e as { cause?: { code?: string } }).cause?.code === '23505')
-          fail(409, 'That username is taken. Pick another')
-        throw e
-      })
-    if (!row) fail(409, 'An account with this email already exists. Sign in instead.')
+    const row = await addAccount({ name: input.name, username: input.username, email: input.email, passwordHash }).catch((e) => {
+      const taken = takenBy(e)
+      if (taken?.includes('email')) fail(409, 'An account with this email already exists. Sign in instead.')
+      // two sign-ups racing for the same username: the database's unique index decides
+      if (taken) fail(409, 'That username is taken. Pick another')
+      throw e
+    })
     const user = toUser(row)
     await startSession(c, user.id)
     // The account exists either way; if the mail server is down, the verify page can resend.
@@ -69,7 +65,7 @@ export const auth = new Hono<AppEnv>()
     const input = await body(c, z.object({ email, password: z.string().min(1).max(200) }))
     limit(`login:${ip(c)}`, 30, 15 * 60_000)
     limit(`login:${input.email}`, 8, 15 * 60_000)
-    const [row] = await db.select().from(schema.users).where(eq(schema.users.email, input.email))
+    const row = await accountByEmail(input.email)
     const ok = row ? await verifyPassword(input.password, row.passwordHash) : await verifyNothing(input.password)
     if (!row || !ok) fail(401, 'Email or password is wrong')
     refuseSuspended(row)

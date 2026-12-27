@@ -7,6 +7,7 @@ import { createServer } from 'node:net'
 import { Hono } from 'hono'
 import { eq } from 'drizzle-orm'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 test('mail reply headers, bulk actions, retention and independent layout presets', async (t) => {
   // Loopback only. No credentials, outside recipients or developer data are used.
@@ -57,7 +58,7 @@ test('mail reply headers, bulk actions, retention and independent layout presets
   Object.assign(process.env, {
     NODE_ENV: 'test',
     PGLITE_DIR: dir,
-    DATABASE_URL: '',
+   
     IMAP_HOST: '',
     SMTP_HOST: '127.0.0.1',
     SMTP_PORT: String(address.port),
@@ -72,10 +73,7 @@ test('mail reply headers, bulk actions, retention and independent layout presets
   })
   const { workspace, purgeTrash } = await import('./workspace.js')
   const { toUser } = await import('../lib/auth.js')
-  const [staff] = await db
-    .insert(schema.users)
-    .values({ email: 'admin@example.test', username: 'admin', name: 'Admin', role: 'admin', passwordHash: 'unused' })
-    .returning()
+  const [staff] = await addAccounts([{ email: 'admin@example.test', username: 'admin', name: 'Admin', role: 'admin', passwordHash: 'unused' }])
   const app = new Hono<AppEnv>()
   app.use('*', async (c, next) => {
     c.set('admin', toUser(staff))

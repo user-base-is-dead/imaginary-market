@@ -1,8 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
-import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -10,35 +7,24 @@ import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import sharp from 'sharp'
 import type { AppEnv } from './http.js'
+import { addAccounts } from '../test/accounts.js'
+import { photoFiles } from '../test/photo-files.js'
 
-test('uploaded photos are made small and kept in Cloudinary, and backups can be put back', async (t) => {
+test('uploaded photos are made small and kept in the media folder, and backups can be put back', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-photos-'))
-  // Stands in for Cloudinary: checks the signature and remembers what is stored.
-  const stored = new Map<string, Buffer>()
-  const cloud = createServer(async (req, res) => {
-    const form = await new Request('http://x', { method: 'POST', headers: { 'content-type': req.headers['content-type']! }, body: req as never, duplex: 'half' } as RequestInit).formData()
-    const signed = [...form].filter(([k]) => !['file', 'api_key', 'signature'].includes(k)).map(([k, v]) => `${k}=${v}`).sort().join('&')
-    const good = form.get('signature') === createHash('sha1').update(signed + 'test-secret').digest('hex') && form.get('api_key') === '123456'
-    const id = String(form.get('public_id'))
-    if (good && req.url === '/v1_1/testcloud/image/upload') stored.set(id, Buffer.from(await (form.get('file') as File).arrayBuffer()))
-    if (good && req.url === '/v1_1/testcloud/image/destroy') stored.delete(id)
-    res.writeHead(good ? 200 : 401, { 'content-type': 'application/json' }).end(JSON.stringify(good ? { version: 42 } : { error: { message: 'Invalid Signature' } }))
-  })
-  await new Promise<void>((done) => cloud.listen(0, '127.0.0.1', done))
+  const stored = photoFiles(join(dir, 'media', 'photos'))
   Object.assign(process.env, {
-    NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: join(dir, 'db'), UPLOAD_DIR: join(dir, 'up'), PAYMENT_MODE: 'test', SMTP_HOST: '',
-    CLOUDINARY_URL: 'cloudinary://123456:test-secret@testcloud', CLOUDINARY_API: `http://127.0.0.1:${(cloud.address() as AddressInfo).port}`,
+    NODE_ENV: 'test', PGLITE_DIR: join(dir, 'db'), MEDIA_DIR: join(dir, 'media'), PAYMENT_MODE: 'test', SMTP_HOST: '',
   })
-  const { db, schema: s, closeDb } = await import('../db/client.js')
+  const { db, logins, schema: s, closeDb } = await import('../db/client.js')
   t.after(async () => {
-    cloud.close()
     await closeDb()
     await rm(dir, { recursive: true, force: true })
   })
   const { seller } = await import('../routes/seller.js')
   const { account } = await import('../routes/account.js')
   const { compress, photoUrl } = await import('./photos.js')
-  const [user] = await db.insert(s.users).values({ username: 'sam', name: 'Sam', email: 'sam@example.test', passwordHash: 'x', emailVerifiedAt: new Date() }).returning()
+  const [user] = await addAccounts([{ username: 'sam', name: 'Sam', email: 'sam@example.test', passwordHash: 'x', emailVerifiedAt: new Date() }])
   const [store] = await db.insert(s.stores).values({ ownerId: user.id, name: 'Sam', slug: 'sam', status: 'approved' }).returning()
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys' })
   const site = new Hono<AppEnv>()
@@ -75,24 +61,38 @@ test('uploaded photos are made small and kept in Cloudinary, and backups can be 
     const r = await upload(photo)
     assert.equal(r.status, 201)
     first = r.data.url
-    assert.match(first, /^https:\/\/res\.cloudinary\.com\/testcloud\/image\/upload\/v42\/imaginary\/[a-f0-9]{32}\.webp$/)
-    // The card-sized copy is ours too, so Cloudinary never has to make one (that would cost credits).
-    const name = 'imaginary/' + first.slice(-37, -5)
-    assert.deepEqual([...stored.keys()].sort(), [name, name + '-s'].sort())
-    const sizes = await Promise.all([name, name + '-s'].map((n) => sharp(stored.get(n)!).metadata()))
+    assert.match(first, /^\/uploads\/[a-f0-9]{32}\.webp$/)
+    const name = first.slice(-37, -5)
+    assert.deepEqual(stored.names().sort(), [name, name + '-s'].sort())
+    const sizes = await Promise.all([name, name + '-s'].map((n) => sharp(stored.get(n)).metadata()))
     assert.deepEqual(sizes.map((i) => [i.format, i.width, i.height, i.exif]), [['webp', 900, 1200, undefined], ['webp', 450, 600, undefined]])
-    assert.ok(stored.get(name)!.length < photo.length / 5, `${photo.length} -> ${stored.get(name)!.length}`)
-    assert.deepEqual(await readdir(join(dir, 'up')).catch(() => []), []) // nothing stays on this computer
+    assert.ok(stored.get(name).length < photo.length / 5, `${photo.length} -> ${stored.get(name).length}`)
   })
 
-  await t.test('only real pictures, and only from our own cloud', async () => {
+  await t.test('only real pictures, and only our own addresses', async () => {
     assert.equal((await upload(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'))).status, 415)
     assert.equal((await upload(Buffer.from('not a picture'))).status, 415)
     assert.equal((await upload(Buffer.alloc(11 * 1024 * 1024))).status, 413)
     assert.equal(stored.size, 2)
-    for (const bad of [first.replace('.webp', '-s.webp'), first.replace('testcloud', 'other'), first.replace('https', 'http'), first + '?x', '/uploads/../a.webp']) assert.equal(photoUrl.test(bad), false, bad)
-    assert.equal((await send('POST', '/products', product(first.replace('testcloud', 'other')))).status, 422)
+    for (const bad of [first.replace('.webp', '-s.webp'), 'https://other.example' + first, '//other.example' + first, first + '?x', '/uploads/../a.webp']) assert.equal(photoUrl.test(bad), false, bad)
+    assert.equal((await send('POST', '/products', product('https://other.example' + first))).status, 422)
     assert.equal((await sharp(await compress(await sharp({ create: { width: 50, height: 40, channels: 4, background: '#0000' } }).png().toBuffer(), 'product')).metadata()).width, 50)
+  })
+
+  await t.test('a photo made small on the device is kept as it is, but never what is hidden in it', async () => {
+    const small = () => sharp({ create: { width: 320, height: 320, channels: 4, background: '#2a68' } })
+    const plain = await small().webp({ quality: 78 }).toBuffer()
+    assert.deepEqual(await compress(plain, 'avatar'), plain)
+    const chrome = await small().withIccProfile('srgb').webp({ quality: 78 }).toBuffer()
+    assert.ok(chrome.includes('ICCP'))
+    const kept = await compress(chrome, 'avatar')
+    assert.deepEqual([kept.includes('ICCP'), (await sharp(kept).metadata()).hasAlpha], [false, true])
+    assert.deepEqual(await sharp(kept).raw().toBuffer(), await sharp(plain).raw().toBuffer())
+    const located = await small().withExif({ IFD3: { GPSLatitude: '20/1 27/1 0/1' } }).webp().toBuffer()
+    assert.ok(located.includes('EXIF'))
+    assert.equal((await compress(located, 'avatar')).includes('EXIF'), false)
+    assert.equal((await sharp(await compress(plain, 'cover')).metadata()).width, 1600)
+    await assert.rejects(compress(plain.subarray(0, plain.length - 40), 'avatar'))
   })
 
   await t.test('a replaced photo, and one of a deleted product, leaves the storage', async () => {
@@ -116,7 +116,7 @@ test('uploaded photos are made small and kept in Cloudinary, and backups can be 
     }
     const before = stored.size
     const shape = async (url: string) => {
-      const file = stored.get('imaginary/' + url.slice(-37, -5))!
+      const file = stored.get(url.slice(-37, -5))
       const { width, height } = await sharp(file).metadata()
       return [width, height, file.length < 170 * 1024]
     }
@@ -183,8 +183,12 @@ test('uploaded photos are made small and kept in Cloudinary, and backups can be 
     assert.equal(file.includes('sam@example.test'), false)
     assert.throws(() => openBackup(file, 'another-test-password'), /Wrong BACKUP_PASSWORD/)
     const data = openBackup(file, 'a-long-test-password')
+    assert.ok(data.some((d) => d.in === 'credentials' && d.name === 'accounts' && d.rows.includes('sam@example.test')))
+    assert.ok(data.every((d) => d.in === 'credentials' || !d.rows.includes('sam@example.test')), 'an email is only with the logins')
     await assert.rejects(restoreBackup(data), /already has accounts/)
     await db.execute(sql`truncate users, stores, products, categories cascade`)
+    await assert.rejects(restoreBackup(data), /already has accounts/) // the logins are still there
+    await logins.execute(sql`truncate accounts cascade`)
     await restoreBackup(data)
     assert.deepEqual(openBackup(await makeBackup('a-long-test-password'), 'a-long-test-password'), data)
     // numbers too long for JavaScript, and bytes that are no text, came back as they were

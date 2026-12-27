@@ -38,7 +38,6 @@ export type SetupStep =
   | 'wallets-apart'
   | 'fees'
   | 'support-hours'
-  | 'photo-storage'
   | 'backup-password'
 
 /**
@@ -72,7 +71,6 @@ export async function setupSteps(): Promise<{ id: SetupStep; must: boolean }[]> 
     ['wallets-apart', false, Boolean(site && pay.address && site !== pay.address)],
     ['fees', false, !saved.has('fees')],
     ['support-hours', false, !saved.has('support')],
-    ['photo-storage', false, !env.cloudinary],
     ['backup-password', false, (process.env.BACKUP_PASSWORD ?? '').trim().length < 16],
   ]
   return steps.filter(([, , open]) => open).map(([id, must]) => ({ id, must }))

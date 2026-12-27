@@ -2,8 +2,9 @@ import { randomBytes } from 'node:crypto'
 import { and, desc, eq, lt, ne, type SQL } from 'drizzle-orm'
 import type { Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
-import { db, schema } from '../db/client.js'
+import { db, logins, loginSchema, schema } from '../db/client.js'
 import { env } from '../env.js'
+import { loginOf } from './accounts.js'
 import { devicesSignedOut } from './chat-server.js'
 import { securityEmail } from './email-templates.js'
 import { clientIp, clientZone, deviceOf, placeOf } from './geo.js'
@@ -13,7 +14,7 @@ import { sendMail } from './mail.js'
  * Which devices are signed in, and from where. A session keeps one row for every place it was used from: when the
  * same device turns up somewhere else, the old row stays as it was and a new one is added next to it.
  */
-const { sessions: S, signInPlaces: P, users: U } = schema
+const { sessions: S, signInPlaces: P } = loginSchema
 const KEEP_DAYS = 90
 const FRESH = 5 * 60_000
 
@@ -33,7 +34,7 @@ const changed = (userId: string) => watchers.get(userId)?.forEach((fn) => fn())
 
 /** Signs devices out. Every way of ending a session goes through here, so open pages hear of it at once. */
 export async function endSessions(where: SQL | undefined) {
-  const gone = await db.delete(S).where(where).returning({ id: S.id, userId: S.userId, deviceId: S.deviceId })
+  const gone = await logins.delete(S).where(where).returning({ id: S.id, userId: S.userId, deviceId: S.deviceId })
   for (const s of gone) last.delete(s.id)
   devicesSignedOut(gone.map((s) => s.deviceId))
   for (const user of new Set(gone.map((s) => s.userId))) changed(user)
@@ -71,7 +72,7 @@ export async function noteUse(c: Context, s: Seen, signingIn = false) {
   const now = new Date()
   // The city of a phone's address wanders by itself, so a new place means another region, network kind or device.
   const spot = [place.local ? 'local' : place.country + '/' + place.region, place.vpn === 'network' ? 'vpn' : '', browser, system].join('|')
-  const [row] = await db
+  const [row] = await logins
     .insert(P)
     .values({ userId: s.userId, sessionId: s.id, kind: s.kind, spot, device: deviceId(c), browser, system, type, ip, ...place, firstAt: now, seenAt: now })
     .onConflictDoUpdate({
@@ -86,7 +87,7 @@ export async function noteUse(c: Context, s: Seen, signingIn = false) {
 
 /** An email when a new device signs in, or a signed-in one turns up in a country it was never in. */
 async function warn(row: typeof P.$inferSelect, signingIn: boolean) {
-  const known = await db.select({ device: P.device, country: P.country }).from(P).where(and(eq(P.userId, row.userId), ne(P.id, row.id)))
+  const known = await logins.select({ device: P.device, country: P.country }).from(P).where(and(eq(P.userId, row.userId), ne(P.id, row.id)))
   if (!known.length) return
   const newDevice = signingIn && !known.some((k) => k.device === row.device)
   const newCountry = Boolean(row.country) && !known.some((k) => !k.country || k.country === row.country)
@@ -107,14 +108,14 @@ async function warn(row: typeof P.$inferSelect, signingIn: boolean) {
 const mails = new Map<string, { day: number; n: number }>()
 /** Security mail to the account's own confirmed address, a few a day at most. */
 export async function tell(userId: string, note: { title: string; intro: string; facts?: [string, string][] }) {
-  const [user] = await db.select({ email: U.email, name: U.name, ok: U.emailVerifiedAt }).from(U).where(eq(U.id, userId))
-  if (!user?.ok) return
+  const [login, [user]] = await Promise.all([loginOf(userId), db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, userId))])
+  if (!login?.emailVerifiedAt || !user) return
   const day = Math.floor(Date.now() / 86_400_000)
   const sent = mails.get(userId)
   if (sent?.day === day && sent.n >= 8) return
   mails.set(userId, { day, n: sent?.day === day ? sent.n + 1 : 1 })
   // Nobody waits for the mail server.
-  void sendMail({ to: user.email, ...securityEmail({ name: user.name, at: new Date(), link: env.appOrigin + '/profile/security', ...note }) }).catch((e) =>
+  void sendMail({ to: login.email, ...securityEmail({ name: user.name, at: new Date(), link: env.appOrigin + '/profile/security', ...note }) }).catch((e) =>
     console.error('Could not send a security email', e),
   )
 }
@@ -126,7 +127,7 @@ export const publicId = (sessionId: string) => sessionId.slice(0, 20)
 
 /** This browser's own admin sign-ins. Their cookie is only sent to the admin panel, so the device mark finds them. */
 export async function adminHere(c: Context, userId: string) {
-  const rows = await db
+  const rows = await logins
     .selectDistinct({ id: P.sessionId })
     .from(P)
     .where(and(eq(P.userId, userId), eq(P.kind, 'admin'), eq(P.device, deviceId(c))))
@@ -136,8 +137,8 @@ export async function adminHere(c: Context, userId: string) {
 export async function signInsOf(c: Context, userId: string, current: string) {
   const [here, open, places] = await Promise.all([
     adminHere(c, userId),
-    db.select({ id: S.id, kind: S.kind, createdAt: S.createdAt }).from(S).where(eq(S.userId, userId)).orderBy(desc(S.createdAt)),
-    db.select().from(P).where(eq(P.userId, userId)).orderBy(desc(P.seenAt)),
+    logins.select({ id: S.id, kind: S.kind, createdAt: S.createdAt }).from(S).where(eq(S.userId, userId)).orderBy(desc(S.createdAt)),
+    logins.select().from(P).where(eq(P.userId, userId)).orderBy(desc(P.seenAt)),
   ])
   const show = (p: typeof P.$inferSelect) => ({
     id: p.id,
@@ -162,8 +163,8 @@ export async function signInsOf(c: Context, userId: string, current: string) {
   return { sessions, earlier: places.filter((p) => !live.has(p.sessionId)).slice(0, 20).map(show) }
 }
 
-export const forgetPlaces = () => db.delete(P).where(lt(P.seenAt, new Date(Date.now() - KEEP_DAYS * 86_400_000)))
+export const forgetPlaces = () => logins.delete(P).where(lt(P.seenAt, new Date(Date.now() - KEEP_DAYS * 86_400_000)))
 export const sessionByPublicId = async (userId: string, id: string) => {
-  const rows = await db.select({ id: S.id }).from(S).where(eq(S.userId, userId))
+  const rows = await logins.select({ id: S.id }).from(S).where(eq(S.userId, userId))
   return rows.find((r) => publicId(r.id) === id)?.id
 }

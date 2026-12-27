@@ -38,6 +38,7 @@ void load()
     current.host = fromEnv("IM_CHAT_HOST", "127.0.0.1");
     current.port = std::stoi(fromEnv("IM_CHAT_PORT", "8788"));
     current.databaseUrl = required("IM_DATABASE_URL");
+    current.credentialsDatabaseUrl = required("IM_CREDENTIALS_DATABASE_URL");
     current.databaseConnections = std::stoi(fromEnv("IM_DATABASE_CONNECTIONS", "6"));
     current.marketUrl = fromEnv("IM_MARKET_URL", "http://127.0.0.1:8787");
     current.appOrigin = required("IM_APP_ORIGIN");

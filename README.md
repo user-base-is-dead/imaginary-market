@@ -14,13 +14,17 @@ android-app/             the Android app (Kotlin). Chats are native; Buy & Sell 
 backend/
 ├─ market-backend/       accounts, shop, orders, payments, support, admin (Node, TypeScript)
 └─ cpp-backend/          chats, groups, channels, wallets, app versions (C++, Drogon)
+
+main-database/           the site's data, made by itself on the first start and never on GitHub: everything but the logins
+credentials-database/    ... only the logins
+media-storage/           ... only uploaded files
 ```
 
-Both servers use the same database and the same accounts. `backend/run.mjs` starts and stops them together.
+Both servers use the same databases and the same accounts. `backend/run.mjs` starts and stops them together.
 
 ## Run it
 
-Needs Node 22 or newer, a Postgres server, and for the C++ server a compiler with a few libraries. On Windows all of those come with [MSYS2](https://www.msys2.org); the exact list is at the top of `backend/build-chat.mjs`.
+Needs Node 22 or newer, PostgreSQL 17 or newer (only installed: the site makes and starts its own databases), and for the C++ server a compiler with a few libraries. On Windows all of those come with [MSYS2](https://www.msys2.org); the exact list is at the top of `backend/build-chat.mjs`.
 
 ```powershell
 npm --prefix backend run setup
@@ -34,7 +38,7 @@ npm --prefix web-app install
 Copy-Item backend\.env.example backend\.env
 ```
 
-Put the address of the Postgres server into `DATABASE_URL` in `backend\.env`. Then start the backend and the web app, each in its own terminal:
+Then start the backend and the web app, each in its own terminal:
 
 ```powershell
 npm --prefix backend run dev
@@ -47,7 +51,7 @@ npm --prefix web-app run dev
 Then open http://localhost:5173.
 
 - `setup` installs the market's packages and builds the C++ server. The first build takes a few minutes, later ones only what changed: `npm --prefix backend run build`.
-- Without `DATABASE_URL` the market runs on a built-in database in `backend/data`, with chats and the wallet off.
+- The first start makes `main-database` and `credentials-database`. Nothing has to be set up for them.
 - `run dev` starts a server again when its files, or `.env`, change. A freshly built C++ server is picked up by itself.
 
 ### Make yourself an admin
@@ -58,7 +62,7 @@ Sign up on the site, then:
 npm --prefix backend run make-admin -- you@example.com
 ```
 
-With the built-in database, stop the backend first: only one process can open it at a time. Then open http://localhost:5173/admin/login. The admin panel has its own sign-in and its own 12-hour session: signing in to the shop doesn't open it, and the shop doesn't link to it.
+Then open http://localhost:5173/admin/login. The admin panel has its own sign-in and its own 12-hour session: signing in to the shop doesn't open it, and the shop doesn't link to it.
 
 ### Email verification codes
 
@@ -132,11 +136,10 @@ This wallet has nothing to do with the marketplace's own payout wallet in **Admi
 | `IM_HOST` | `127.0.0.1` | Where the market listens: only on this computer. `0.0.0.0` only if the web server runs on another one |
 | `IM_CHAT_PORT` | `8788` | The chat server's port. It only answers on this computer; the web server passes `/v1` on to it |
 | `APP_ORIGIN` | `http://localhost:5173` | The site's address. Requests that change data from any other origin are refused. |
-| `DATABASE_URL` | empty | The Postgres server. Empty: built-in database, without chats and wallet |
-| `DATABASE_CA` | empty | The certificate of the database's own authority, to be sure who answers |
+| `MAIN_DATABASE_DIR`, `CREDENTIALS_DATABASE_DIR`, `MEDIA_DIR` | next to `backend` | Where the site's three data folders are |
+| `MAIN_DATABASE_PORT`, `CREDENTIALS_DATABASE_PORT` | `5501`, `5502` | Only this computer can reach them |
 | `IM_DATABASE_CONNECTIONS` | `6` | How many connections the chat server may open. The market opens up to 8 |
-| `PGLITE_DIR` | `./data/pglite` | Where the built-in database lives |
-| `UPLOAD_DIR` | `./data/uploads` | Where pictures are stored without `CLOUDINARY_URL` |
+| `POSTGRES_BIN` | found by itself | The folder with PostgreSQL's programs |
 | `PAYMENT_MODE` | `test` | `test` or `off`; used only while USDT is off |
 | `WALLET_SECRET` | empty | 32+ random characters that lock the key of the marketplace's payout wallet. Needed before that wallet can be made; never change or lose it while the wallet holds money |
 | `PROXY_HOPS` | `1` | Public proxies in front of the site that add to `X-Forwarded-For`: 1 for your own web server, 2 with a service such as Cloudflare before it. Wrong, and every visitor shows the proxy’s address |
@@ -145,7 +148,7 @@ This wallet has nothing to do with the marketplace's own payout wallet in **Admi
 | `IM_FCM_KEY` | empty | Key file of your Firebase project, for notifications on phones |
 | `NODE_ENV` | `development` | `production` for a live deployment |
 
-`backend/.env.example` explains the rest (mail, inbox, Cloudinary, backups).
+`backend/.env.example` explains the rest (mail, inbox, backups).
 
 ## Scripts
 
@@ -155,10 +158,10 @@ This wallet has nothing to do with the marketplace's own payout wallet in **Admi
 | `npm --prefix backend start` | Both servers without watching |
 | `npm --prefix backend run build` | Builds the C++ server |
 | `npm --prefix backend run make-admin -- <email>` | Gives an account admin rights |
-| `npm --prefix backend run backup` / `restore` | A locked copy of the whole database, and back |
+| `npm --prefix backend run backup` / `restore` | A locked copy of both databases, and back |
 | `npm --prefix backend run app-release -- <version> "<notes>"` | Gives everybody a new version of the Android app |
 | `npm --prefix backend/market-backend run typecheck` | TypeScript check of the market |
-| `npm --prefix backend/market-backend run db:generate` | New SQL migration after editing `src/db/schema.ts` (applied on the next start) |
+| `npm --prefix backend/market-backend test` | The market's tests |
 | `npm --prefix web-app run dev` | Web app with hot reload |
 | `npm --prefix web-app run build` | Type check, then the production build into `web-app/dist` and `dist-server` |
 | `npm --prefix android-app run phone` / `apk` | The Android app, on a phone or as a file |
@@ -167,7 +170,8 @@ This wallet has nothing to do with the marketplace's own payout wallet in **Admi
 
 ```
 backend/market-backend/
-├─ drizzle/              SQL migrations for the whole database, applied at the start
+├─ drizzle/              SQL migrations of the main database, applied at the start
+├─ drizzle-credentials/  SQL migrations of the credentials database
 └─ src/
    ├─ db/                schema and the database connection
    ├─ lib/               auth, catalog queries, orders, payments, photos, what the chat server is told
@@ -199,23 +203,50 @@ Brand and product names describe the listings only. No real logos are used.
 
 ## Photos, database and GitHub
 
-**Photos.** An uploaded PNG, JPG or WebP (up to 10 MB) is made small on our own server with [sharp](https://sharp.pixelplumbing.com) (open source) and saved as WebP, without the place and camera data phones add: products 1200 pixels a side plus a 600 pixel copy for cards, profile, store and group pictures 320 × 320, backgrounds 1600 × 500, banners 2000. Quality is only lowered while a picture is heavier than its kind may be (`KINDS` in `backend/market-backend/src/lib/photos.ts`). Cloudinary's own resizing is never used, so an upload costs one transformation per stored file and viewing costs none. A picture that can't be loaded shows “No image” (`web-app/src/components/Photo.tsx`). With `CLOUDINARY_URL` it goes to Cloudinary, otherwise into `UPLOAD_DIR`. The database only holds its address. A photo that is replaced, or whose product, store or account is deleted, is removed from the storage at once.
+**Photos.** An uploaded PNG, JPG or WebP (up to 10 MB) is made small on our own server with [sharp](https://sharp.pixelplumbing.com) (open source) and saved as WebP, without the place and camera data phones add: products 1200 pixels a side plus a 600 pixel copy for cards, profile, store and group pictures 320 × 320, backgrounds 1600 × 500, banners 2000. Quality is only lowered while a picture is heavier than its kind may be (`KINDS` in `backend/market-backend/src/lib/photos.ts`). A picture that can't be loaded shows “No image” (`web-app/src/components/Photo.tsx`). The web app, the Android app and the chat server all send pictures through this one place (`compress`). The browser or phone makes the picture small before it sends it (`web-app/src/lib/shrink.ts`, `SmallPhoto.kt`), and the server then only checks it; anything else it makes small itself, one picture for each processor at a time, while the others wait unread (`lib/queue.ts`), so a rush never fills the memory. They are kept in `media-storage/photos`; the original is never stored, and the database only holds the address. A photo that is replaced, or whose product, store or account is deleted, is removed from the storage at once.
 
-Every upload is also written down in the table `photos`, with who sent it. **Manage → Photos** shows each stored picture, whose it is, where it is used, its size, and which ones nobody uses; there they can be deleted one by one or all unused ones together. The site cleans by itself too: uploads that were never saved go after a day, and a removal that failed is tried again every ten minutes. **Check storage** compares the list with what is really stored; pictures it only finds there are listed as unused but never removed by themselves, because another copy of the site may use them.
+Every upload is also written down in the table `photos`, with who sent it. **Manage → Photos** shows each stored picture, whose it is, where it is used, its size, and which ones nobody uses; there they can be deleted one by one or all unused ones together. The site cleans by itself too: uploads that were never saved go after a day, and a removal that failed is tried again every ten minutes. **Check storage** compares the list with what is really stored; pictures it only finds there are listed as unused but never removed by themselves.
 
 Photos sent to **Support** (20 an hour and 60 a day per person) are deleted from the storage 24 hours after they were sent, and the message then says that the photo has expired.
 
-**GitHub.** The root `.gitignore` keeps out the keys (`.env`, the app's signing key, Firebase files), the database, backups, uploads, built files and every picture except the logos and the small ones the wallet and the Android app are made with. The banner pictures in `web-app/public` therefore don't reach a server that is set up from GitHub: run `npm --prefix backend run banners` once, with that server's `DATABASE_URL` and `CLOUDINARY_URL`, and the site takes them from there.
+**GitHub.** The root `.gitignore` keeps out the keys (`.env`, the app's signing key, Firebase files), the database, backups, uploads, built files and every picture except the logos and the small ones the wallet and the Android app are made with. The banner pictures in `web-app/public` therefore don't reach a server that is set up from GitHub: run `npm --prefix backend run banners -- <folder with them>` there once, and the site takes them from its own storage.
 
-**Database.** This site uses Aiven for PostgreSQL (free plan: 1 GB, 20 connections, one server). Its address is `DATABASE_URL` in `backend/.env`, and `backend/aiven-ca.crt` (public, not a secret) lets both servers check that they are really talking to Aiven. To move from the built-in database to a Postgres server:
+**The three data folders.** They are next to the code, not in it, and each stands alone:
 
-1. Stop the backend, set `BACKUP_PASSWORD` in `backend/.env` and run `npm --prefix backend run backup`.
-2. Set `DATABASE_URL` in `backend/.env`.
-3. Run `npm --prefix backend run restore -- data/backups/<file>`. It refuses a database that already has accounts in it.
+| Folder | What is in it |
+| --- | --- |
+| `credentials-database/` | How people sign in: email, password hash, sessions, email codes, devices and places |
+| `main-database/` | Everything else: people's public profiles, stores, products, orders, payments, support, chats, wallets (locked with their owners' passwords) |
+| `media-storage/` | Uploaded files, made small, one folder for each kind (`photos/`) |
 
-Run `backup` regularly and keep the files on another computer or drive. They hold the shop, the chats and the locked wallets, and are locked with `BACKUP_PASSWORD` (AES-256). Photos are not in them. A database elsewhere can be backed up while the site runs; the built-in one needs the backend stopped.
+The two databases are Postgres servers of their own. `backend/databases.mjs` makes, starts and stops them; `password.txt` in each folder is its key. Someone has the same id in both (`accounts.id` and `users.id`), and `lib/accounts.ts` is the only place that writes both. If only one of the two folders came along in a move, the site refuses to start rather than locking everybody out.
+
+**Moving to another server.**
+
+1. Set `BACKUP_PASSWORD` in `backend/.env` and run `npm --prefix backend run backup`. It works while the site runs, but what is written afterwards is not in it: stop the site first for the real move.
+2. Take along the file from `backups/`, the folder `media-storage`, and `backend/.env` (**`WALLET_SECRET` is only there**).
+3. On the new server run `npm --prefix backend run restore -- <file>`. It makes the databases, and refuses ones that already have accounts in them.
+
+With the same PostgreSQL version on the same kind of system, the stopped folders can simply be copied instead; not from Windows to Linux.
+
+Run `backup` regularly and keep the files on another computer or drive. They are locked with `BACKUP_PASSWORD` (AES-256). Uploaded files are not in them.
 
 ## Going online
+
+**On a server of its own** (Debian 13, 1 GB of memory is enough to start): clone the code into `/srv/imaginary-market/site` and run `deploy/setup.sh <domain>` as root. It installs what is needed, puts nginx in front and PM2 in charge. Then:
+
+1. Put `backend/.env` there: `NODE_ENV=production`, `PAYMENT_MODE=off`, `APP_ORIGIN=https://<domain>`, SMTP, `WALLET_SECRET`, `BACKUP_PASSWORD`. Only the site's user may read it (`chmod 600`).
+2. `sudo -iu imaginary bash /srv/imaginary-market/site/deploy/update.sh` builds and starts everything. The same command brings every later version from GitHub.
+3. When the domain leads to the server: `certbot --nginx -d <domain> -d www.<domain> --redirect`. It renews itself.
+
+| File in `deploy/` | What it does |
+| --- | --- |
+| `ecosystem.config.cjs` | What PM2 runs: `backend` (databases, market, chats) and `web` (pages rendered on the server) |
+| `nginx.conf` | https, photos and files from the disk, limits per visitor |
+| `backup.sh` | A locked backup every night, the last 14 stay. They are on the same disk: copy them elsewhere too |
+| `health.sh` | Looks every minute whether everything answers, and restarts what hangs |
+
+Look at it with `sudo -iu imaginary pm2 status`, or `pm2 logs`. What it has to keep to:
 
 - One address for everything. The web server in front has to pass on `/api` and `/uploads` to the market, `/v1` (with WebSocket) to the chat server, and must **never** pass on `/internal`. Both servers listen on this computer only.
 - `/` and `/admin` are rendered by a Node server (`web-app/admin-server.ts`); static hosting alone can't do that. Every other address gets `dist/index.html`. Keep signed-in answers private and uncached, and don't buffer the event streams.
@@ -281,9 +312,9 @@ Configure SMTP in `backend/.env` for outbound mail. Set `IMAP_HOST` and optional
 
 ## Good to know when changing things
 
-**Tests.** Run them in `backend/market-backend` with `node --import tsx --test src/**/*.test.ts`. Set `DATABASE_URL` to nothing and `PGLITE_DIR` to an empty folder first, so that a test can never open your real data.
+**Tests.** Run them in `backend/market-backend` with `node --import tsx --test src/**/*.test.ts`. They use databases of their own in a temporary folder and never open your real data.
 
-**Database.** Migrations from 0017 on are written by hand (`drizzle/`, with an entry in `drizzle/meta/_journal.json`). The C++ server has none of its own: it uses what the market has prepared.
+**Databases.** Migrations are written by hand (`drizzle/` and `drizzle-credentials/`, with an entry in their `meta/_journal.json`). The C++ server has none of its own: it uses what the market has prepared.
 
 **Web app.**
 

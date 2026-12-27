@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
 import { env } from '../env.js'
+import { emailsOf } from '../lib/accounts.js'
 import { limit, requireAdmin } from '../lib/auth.js'
 import { body, fail, slugify, type AppEnv } from '../lib/http.js'
 import { sendStaffMail } from '../lib/mail.js'
@@ -48,24 +49,25 @@ export async function withdrawRequest(storeId: string, id: string) {
 
 async function find(id: string) {
   if (!z.uuid().safeParse(id).success) fail(404, 'Request not found')
-  const [row] = await db.select({ r: R, email: U.email }).from(R).innerJoin(U, eq(U.id, R.userId)).where(eq(R.id, id))
-  if (!row) fail(404, 'Request not found')
-  return row
+  const [r] = await db.select().from(R).where(eq(R.id, id))
+  if (!r) fail(404, 'Request not found')
+  return { r, email: (await emailsOf([r.userId])).email(r.userId) }
 }
 
 export const adminCategoryRequests = new Hono<AppEnv>()
   .get('/', async (c) => {
     c.header('Cache-Control', 'no-store')
     const rows = await db
-      .select({ r: R, store: S.name, slug: S.slug, verified: S.verified, username: U.username, name: U.name, email: U.email })
+      .select({ r: R, store: S.name, slug: S.slug, verified: S.verified, username: U.username, name: U.name })
       .from(R)
       .innerJoin(S, eq(S.id, R.storeId))
       .innerJoin(U, eq(U.id, R.userId))
       .orderBy(sql`(${R.status} = 'pending') desc`, desc(sql`coalesce(${R.reviewedAt}, ${R.createdAt})`))
       .limit(200)
+    const mail = await emailsOf(rows.map(({ r }) => r.userId))
     return c.json({
       smtp: Boolean(env.smtp),
-      requests: rows.map(({ r, store, slug, verified, ...owner }) => ({ ...r, store: { name: store, slug, verified }, owner })),
+      requests: rows.map(({ r, store, slug, verified, ...owner }) => ({ ...r, store: { name: store, slug, verified }, owner: { ...owner, email: mail.email(r.userId) } })),
     })
   })
 

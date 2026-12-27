@@ -2,7 +2,7 @@ import { desc, eq, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
-import { limit, requireAdmin, verifyPassword } from '../lib/auth.js'
+import { limit, requireAdmin, passwordIs } from '../lib/auth.js'
 import { amountText, balances, bnbPrice, CHAIN_ID, parseAddress, USDT } from '../lib/bsc.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 import { moneyBook } from '../lib/money.js'
@@ -64,8 +64,7 @@ async function payoutRows() {
 async function checkPassword(c: Context<AppEnv>, password: string, action: 'settings' | 'make' | 'key' | 'take') {
   const admin = requireAdmin(c)
   limit(`pay-${action}:${admin.id}`, 8, 15 * 60_000)
-  const [row] = await db.select({ hash: U.passwordHash }).from(U).where(eq(U.id, admin.id))
-  if (!row || !(await verifyPassword(password, row.hash))) fail(403, 'That password is wrong')
+  if (!(await passwordIs(admin.id, password))) fail(403, 'That password is wrong')
   return admin
 }
 const password = z.string().min(1, 'Enter your password').max(200)

@@ -1,16 +1,32 @@
 import type { Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
+import { createMiddleware } from 'hono/factory'
 import { z } from 'zod'
 import { limit } from './auth.js'
 import { fail, type AppEnv } from './http.js'
 import { savePhoto, type PhotoKind } from './photos.js'
+import { queue } from './queue.js'
 
 const MAX_IMAGE = 10 * 1024 * 1024
 const HOUR = 3_600_000
 /** A photo sent in a chat is removed after this long. */
 export const CHAT_PHOTO_HOURS = 24
 
-export const uploadLimit = bodyLimit({ maxSize: MAX_IMAGE + 64 * 1024, onError: () => fail(413, 'Images can be at most 10 MB') })
+/**
+ * Uploads are only read while there is memory for them, however many people send one at the same moment: the others wait at the
+ * door, unread. Photos that were made small on the device have a line of their own, so a few big ones never hold them up.
+ */
+const MB = 1024 * 1024
+const SMALL = MB / 2
+const small = queue(24 * MB)
+const big = queue(32 * MB)
+export const roomForUpload = createMiddleware(async (c, next) => {
+  const size = Number(c.req.header('content-length')) || MAX_IMAGE
+  await (size <= SMALL ? small : big)(next, { size })
+})
+
+const maxSize = bodyLimit({ maxSize: MAX_IMAGE + 64 * 1024, onError: () => fail(413, 'Images can be at most 10 MB') })
+export const uploadLimit = createMiddleware((c, next) => maxSize(c, () => roomForUpload(c, next) as Promise<void>))
 
 async function bytesOf(file: unknown) {
   if (!(file instanceof File)) fail(400, 'Choose an image to upload')

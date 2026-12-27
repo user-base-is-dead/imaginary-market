@@ -1,7 +1,7 @@
 import { purgeTrash, syncMailbox } from './routes/workspace.js'
 import { mkdirSync } from 'node:fs'
 import { relative } from 'node:path'
-import { serve } from '@hono/node-server'
+import { createAdaptorServer } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
@@ -112,11 +112,11 @@ app.route('/api/mod', mod)
 app.route('/api/seller', seller)
 app.route('/api/admin', admin)
 
-mkdirSync(env.uploadDir, { recursive: true })
+mkdirSync(env.photoDir, { recursive: true })
 app.use(
   '/uploads/*',
   serveStatic({
-    root: relative(process.cwd(), env.uploadDir).replaceAll('\\', '/'),
+    root: relative(process.cwd(), env.photoDir).replaceAll('\\', '/'),
     rewriteRequestPath: (p) => p.replace(/^\/uploads/, ''),
     onFound: (_path, c) => {
       c.header('Cache-Control', 'public, max-age=31536000, immutable')
@@ -132,9 +132,11 @@ app.onError((err, c) => {
   return c.json({ error: 'Something went wrong on our side. Try again in a moment.' }, 500)
 })
 
-const server = serve({ fetch: app.fetch, hostname: env.host, port: env.port }, (info) => {
+const server = createAdaptorServer({ fetch: app.fetch, hostname: env.host })
+// Room at the door for thousands who come in the same moment; the usual 511 turns the others away.
+server.listen({ host: env.host, port: env.port, backlog: 4096 }, () => {
   console.log(
-    `API listening on http://localhost:${info.port} (database: ${env.databaseUrl ? 'Postgres server' : `PGlite at ${env.pgliteDir}`})`,
+    `API listening on http://localhost:${env.port} (databases: ${env.mainDatabase ? 'main and credentials' : 'in this process'})`,
   )
   // run.mjs starts the chat server next.
   process.send?.('ready')

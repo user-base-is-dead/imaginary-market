@@ -5,7 +5,7 @@ import { siteAddress } from '../lib/site-wallet.js'
 import { getPay } from '../lib/usdt.js'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
-import { endSession, limit, requireUser, requireVerified, verifyPassword } from '../lib/auth.js'
+import { endSession, limit, requireUser, requireVerified, passwordIs } from '../lib/auth.js'
 import { removeAccount } from '../lib/removal.js'
 import { username } from '../lib/username.js'
 import { productsByIds } from '../lib/catalog.js'
@@ -77,8 +77,7 @@ export const account = new Hono<AppEnv>()
     const address = parseAddress(input.address)
     if (!address) fail(422, 'That address isn’t right. Copy it again from your wallet: it starts with 0x and has 42 characters.')
     if (address === (await getPay()).address || address === (await siteAddress())) fail(422, 'That is the marketplace’s own wallet. Enter yours.')
-    const [row] = await db.select({ hash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, user.id))
-    if (!row || !(await verifyPassword(input.password, row.hash))) fail(403, 'That password is wrong')
+    if (!(await passwordIs(user.id, input.password))) fail(403, 'That password is wrong')
     const values = { address, updatedAt: new Date() }
     await db.insert(PW).values({ userId: user.id, ...values }).onConflictDoUpdate({ target: PW.userId, set: values })
     await userChanged(user.id)
@@ -90,8 +89,7 @@ export const account = new Hono<AppEnv>()
     const user = requireUser(c)
     limit(`profile-delete:${user.id}`, 6, 15 * 60_000)
     const { password } = await body(c, z.object({ password: z.string().min(1, 'Enter your password').max(200) }))
-    const [row] = await db.select({ hash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, user.id))
-    if (!row || !(await verifyPassword(password, row.hash))) fail(403, 'That password is wrong')
+    if (!(await passwordIs(user.id, password))) fail(403, 'That password is wrong')
     await removeAccount(user.id)
     await endSession(c, 'shop')
     if (c.get('admin')?.id === user.id) await endSession(c, 'admin')

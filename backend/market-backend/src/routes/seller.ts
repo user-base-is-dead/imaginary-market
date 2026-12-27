@@ -3,6 +3,7 @@ import { and, desc, eq, inArray, notInArray, or, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
+import { emailsOf } from '../lib/accounts.js'
 import { limit, requireUser, requireVerified } from '../lib/auth.js'
 import { addReviewMessage } from '../lib/store-review.js'
 import { categoryExists } from '../lib/categories.js'
@@ -339,7 +340,7 @@ export const seller = new Hono<AppEnv>()
   .get('/orders', async (c) => {
     const store = await myStore(c, true)
     const rows = await db
-      .select({ item: OI, code: O.code, mode: O.mode, checkNote: O.checkNote, paidAt: O.paidAt, buyer: U.name, buyerEmail: U.email, buyerUsername: U.username, buyerGone: U.deletedAt })
+      .select({ item: OI, code: O.code, mode: O.mode, checkNote: O.checkNote, paidAt: O.paidAt, buyer: U.name, buyerId: U.id, buyerUsername: U.username, buyerGone: U.deletedAt })
       .from(OI)
       .innerJoin(O, eq(O.id, OI.orderId))
       .innerJoin(U, eq(U.id, O.buyerId))
@@ -348,7 +349,7 @@ export const seller = new Hono<AppEnv>()
       .orderBy(sql`${OI.status} = 'to_deliver' desc`, sql`case when ${OI.status} = 'to_deliver' then ${O.paidAt} end asc`, desc(O.paidAt))
       .limit(200)
     const rated = await itemFeedback(rows.map((r) => ({ ...r.item, gone: Boolean(r.buyerGone) })), 'buyer')
-    const payouts = await itemPayouts(rows.map((r) => r.item.id), 'seller')
+    const [payouts, mail] = await Promise.all([itemPayouts(rows.map((r) => r.item.id), 'seller'), emailsOf(rows.map((r) => r.buyerId))])
     return c.json({
       items: rows.map((r) => ({
         id: r.item.id,
@@ -373,7 +374,7 @@ export const seller = new Hono<AppEnv>()
         settleNote: r.item.settleNote,
         transfer: payouts.get(r.item.id) ?? null,
         buyer: r.buyer,
-        buyerEmail: r.buyerEmail,
+        buyerEmail: mail.email(r.buyerId),
         buyerUsername: r.buyerGone ? null : r.buyerUsername,
         feedback: rated.get(r.item.id)!,
       })),

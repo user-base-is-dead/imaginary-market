@@ -6,4 +6,5 @@ namespace core::database
 {
 void open();
 drogon::orm::DbClientPtr client();
+drogon::orm::DbClientPtr credentials();
 }

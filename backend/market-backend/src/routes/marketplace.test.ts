@@ -6,11 +6,12 @@ import test from 'node:test'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 // Escrow and direct orders, category requests, support names, and deleting stores and accounts.
 test('marketplace rules', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-market-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
   const { db, schema: s, closeDb } = await import('../db/client.js')
   t.after(async () => {
     await closeDb()
@@ -25,12 +26,7 @@ test('marketplace rules', async (t) => {
   const { releaseDue } = await import('../lib/orders.js')
 
   const passwordHash = await hashPassword('test-only-pass')
-  const people = await db
-    .insert(s.users)
-    .values(
-      ['anna', 'sam', 'boss', 'newbie'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: n === 'boss' ? ('admin' as const) : ('buyer' as const) })),
-    )
-    .returning()
+  const people = await addAccounts(['anna', 'sam', 'boss', 'newbie'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: n === 'boss' ? ('admin' as const) : ('buyer' as const) })))
   const user = Object.fromEntries(people.map((p) => [p.username, p]))
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {
@@ -185,6 +181,8 @@ test('marketplace rules', async (t) => {
     assert.equal((await call('anna', 'DELETE', '/profile', { password: 'test-only-pass' })).status, 200)
     const [gone] = await db.select().from(s.users).where(eq(s.users.id, user.anna.id))
     assert.equal(gone.name, 'Deleted user')
-    assert.ok(!gone.email.includes('anna') && gone.deletedAt)
+    assert.ok(gone.deletedAt)
+    const { logins, loginSchema: l } = await import('../db/client.js')
+    assert.deepEqual((await logins.select({ id: l.accounts.id }).from(l.accounts)).filter((a) => [user.anna.id, user.newbie.id].includes(a.id)), []) // no login stays behind
   })
 })

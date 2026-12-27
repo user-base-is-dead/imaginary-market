@@ -6,12 +6,13 @@ import test from 'node:test'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 import { pretendChatServer } from '../test/chat-server.js'
 
 // Run via node --import tsx --test src/routes/access.test.ts. The database opens in its own temporary folder.
 test('orders, seller tools, chats and price filters answer only the right person, with sane values', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-access-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test' })
   const chats = await pretendChatServer()
   const { db, schema, closeDb } = await import('../db/client.js')
   t.after(async () => {
@@ -28,19 +29,14 @@ test('orders, seller tools, chats and price filters answer only the right person
   const { orderChat, readOrderChat, writeAsBuyer } = await import('../lib/order-chats.js')
   const { refreshPriceCache } = await import('../lib/catalog.js')
 
-  const people = await db
-    .insert(schema.users)
-    .values(
-      ['buyer', 'stranger', 'seller', 'rival', 'boss'].map((name) => ({
+  const people = await addAccounts(['buyer', 'stranger', 'seller', 'rival', 'boss'].map((name) => ({
         username: name,
         name,
         email: name + '@example.test',
         passwordHash: 'test',
         emailVerifiedAt: new Date(),
         role: name === 'boss' ? ('admin' as const) : ('buyer' as const),
-      })),
-    )
-    .returning()
+      })))
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {
     const as = people.find((p) => p.username === c.req.header('as'))

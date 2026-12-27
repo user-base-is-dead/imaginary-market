@@ -6,11 +6,12 @@ import { test } from 'node:test'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 import { pretendChatServer } from '../test/chat-server.js'
 
 test('store places and badges, and what an admin can do from the main site', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-mod-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
   const chats = await pretendChatServer()
   const { db, schema: s, closeDb } = await import('../db/client.js')
   t.after(async () => {
@@ -37,10 +38,7 @@ test('store places and badges, and what an admin can do from the main site', asy
   site.route('/internal', internal)
 
   const passwordHash = await hashPassword('test-only-pass-1')
-  const people = await db
-    .insert(s.users)
-    .values(['anna', 'sam', 'mei', 'boss', 'chief'].map((u) => ({ username: u, name: u, email: `${u}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: ['boss', 'chief'].includes(u) ? ('admin' as const) : ('buyer' as const) })))
-    .returning()
+  const people = await addAccounts(['anna', 'sam', 'mei', 'boss', 'chief'].map((u) => ({ username: u, name: u, email: `${u}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: ['boss', 'chief'].includes(u) ? ('admin' as const) : ('buyer' as const) })))
   const id = Object.fromEntries(people.map((p) => [p.username, p.id]))
   const uid = Object.fromEntries(people.map((p) => [p.username, p.uid]))
   const cookies: Record<string, string> = {}

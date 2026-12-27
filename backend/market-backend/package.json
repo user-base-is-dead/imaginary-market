@@ -4,15 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=../.env --import tsx src/index.ts",
-    "start": "node --env-file-if-exists=../.env --import tsx src/index.ts",
+    "test": "node --import tsx --test src/**/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate",
-    "backup": "node --env-file-if-exists=../.env --import tsx src/scripts/backup.ts backup",
-    "restore": "node --env-file-if-exists=../.env --import tsx src/scripts/backup.ts restore",
-    "banners": "node --env-file-if-exists=../.env --import tsx src/scripts/banners.ts",
-    "make-admin": "node --env-file-if-exists=../.env --import tsx src/scripts/make-admin.ts",
-    "app-release": "node --env-file-if-exists=../.env --import tsx src/scripts/app-release.ts"
+    "backup": "node ../databases.mjs run src/scripts/backup.ts backup",
+    "restore": "node ../databases.mjs run src/scripts/backup.ts restore",
+    "banners": "node ../databases.mjs run src/scripts/banners.ts",
+    "make-admin": "node ../databases.mjs run src/scripts/make-admin.ts",
+    "app-release": "node ../databases.mjs run src/scripts/app-release.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

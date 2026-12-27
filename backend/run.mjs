@@ -2,14 +2,14 @@
  * Starts the whole backend: the market (Node, market-backend) and, next to it, chats and wallets (C++, cpp-backend).
  *   npm run dev     starts both again when their files or the .env change
  *   npm start       for the real site
- * Both use the database and the settings in .env. The C++ server needs a Postgres server: without DATABASE_URL only the
- * market runs, on its built-in database.
+ * Both use the settings in .env and the site's own two databases, which databases.mjs makes and starts.
  */
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, watch } from 'node:fs'
-import { delimiter, join, resolve } from 'node:path'
-import { parseEnv } from 'node:util'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, watch } from 'node:fs'
+import { availableParallelism } from 'node:os'
+import { delimiter, join } from 'node:path'
+import { openDatabases, settings } from './databases.mjs'
 
 const here = import.meta.dirname
 const watching = process.argv.includes('--watch')
@@ -22,29 +22,16 @@ const key = randomBytes(32).toString('hex')
 
 const say = (text) => console.log('[backend] ' + text)
 
-/** What .env says; anything already set on the computer itself wins. */
-function settings() {
-  const file = join(here, '.env')
-  return { ...(existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {}), ...process.env }
-}
+/** Both databases, open for as long as this runs. */
+let databases = { urls: {}, close() {} }
 
-/**
- * The same database for the C++ server, in the words its driver knows. Its own tables are in "chat" and "wallet".
- * On Windows that driver can't check the server's name when the certificate also names an IPv6 address, as Aiven's does
- * ("invalid length 16"). There it checks who signed it, which is enough: DATABASE_CA signs for your own servers only.
- */
-function databaseFor(env) {
-  const url = new URL(env.DATABASE_URL.trim())
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
-  const options = {
-    ...(!local && { sslmode: !env.DATABASE_CA?.trim() ? 'require' : process.platform === 'win32' ? 'verify-ca' : 'verify-full' }),
-    ...(!local && env.DATABASE_CA?.trim() && { sslrootcert: resolve(here, env.DATABASE_CA.trim()).replaceAll('\\', '/') }),
-    connect_timeout: '10',
-    application_name: 'imaginary-chat',
-    options: '-csearch_path=chat,wallet,public',
-  }
-  url.search = Object.entries(options).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')
-  return url.href
+/** A database for the C++ server, in the words its driver knows. */
+function databaseFor(url, schemas) {
+  const address = new URL(url)
+  address.search = Object.entries({ connect_timeout: '10', application_name: 'imaginary-chat', options: '-csearch_path=' + schemas })
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+    .join('&')
+  return address.href
 }
 
 /** The C++ server runs from a copy, so that a new one can be built meanwhile. Every build has its own copy. */
@@ -132,7 +119,8 @@ const servers = {
     const env = settings()
     const child = spawn(process.execPath, ['--import', 'tsx', 'src/index.ts'], {
       cwd: market,
-      env: { ...env, IM_INTERNAL_KEY: key, IM_CHAT_URL: `http://127.0.0.1:${env.IM_CHAT_PORT?.trim() || 8788}` },
+      // Threads for pictures (one for each processor, up to 8), and four more, so that files and passwords never wait behind them.
+      env: { UV_THREADPOOL_SIZE: String(Math.min(availableParallelism(), 8) + 4), ...env, ...databases.urls, IM_INTERNAL_KEY: key, IM_CHAT_URL: `http://127.0.0.1:${env.IM_CHAT_PORT?.trim() || 8788}` },
       stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
       windowsHide: true,
     })
@@ -143,10 +131,6 @@ const servers = {
 
   chat: new Part('The chat server', () => {
     const env = settings()
-    if (!env.DATABASE_URL?.trim()) {
-      say('Chats and wallets are off: they need a Postgres server. Set DATABASE_URL in backend/.env.')
-      return null
-    }
     if (!existsSync(program)) {
       say('Chats and wallets are off: the C++ server isn’t built yet. Run "npm run build" in the backend folder once.')
       return null
@@ -156,7 +140,8 @@ const servers = {
       env: {
         ...env,
         PATH: (process.platform === 'win32' && existsSync(TOOLS) ? TOOLS + delimiter : '') + (env.PATH ?? env.Path ?? ''),
-        IM_DATABASE_URL: databaseFor(env),
+        IM_DATABASE_URL: databaseFor(databases.urls.MAIN_DATABASE_URL, 'chat,wallet,public'),
+        IM_CREDENTIALS_DATABASE_URL: databaseFor(databases.urls.CREDENTIALS_DATABASE_URL, 'public'),
         IM_MARKET_URL: `http://127.0.0.1:${env.PORT?.trim() || 8787}`,
         IM_APP_ORIGIN: env.APP_ORIGIN?.trim() || 'http://localhost:5173',
         IM_INTERNAL_KEY: key,
@@ -172,12 +157,19 @@ async function stop() {
   if (stopping) return
   stopping = true
   await Promise.all([servers.market.stop(), servers.chat.stop()])
+  databases.close()
   process.exit(0)
 }
 process.on('SIGINT', stop)
 process.on('SIGTERM', stop)
 process.on('SIGHUP', stop)
 
+try {
+  databases = openDatabases()
+} catch (e) {
+  say(e.message)
+  process.exit(1)
+}
 servers.market.run()
 
 if (watching) {

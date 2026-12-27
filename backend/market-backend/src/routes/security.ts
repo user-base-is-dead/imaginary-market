@@ -1,13 +1,13 @@
 import { and, eq, ne, notInArray } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { db, schema } from '../db/client.js'
-import { currentSession, endSession, hashPassword, limit, refuseWeak, requireUser, verifyPassword } from '../lib/auth.js'
+import { logins, loginSchema } from '../db/client.js'
+import { currentSession, endSession, hashPassword, limit, refuseWeak, passwordIs, requireUser } from '../lib/auth.js'
 import { clientIp, clientZone, countryOfZone, placeOf } from '../lib/geo.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 import { adminHere, endSessions, sessionByPublicId, signInsOf, tell } from '../lib/sign-ins.js'
 
-const { sessions: S, users: U } = schema
+const { sessions: S, accounts: A } = loginSchema
 
 export const security = new Hono<AppEnv>()
   /** The visitor's country, for a phone number's code. A VPN's country says little, so the clock wins over it. */
@@ -55,11 +55,10 @@ export const security = new Hono<AppEnv>()
         next: z.string().min(8, 'Password must be at least 8 characters').max(200, 'Password is too long'),
       }),
     )
-    const [row] = await db.select({ hash: U.passwordHash }).from(U).where(eq(U.id, user.id))
-    if (!row || !(await verifyPassword(input.current, row.hash))) fail(403, 'That password is wrong')
+    if (!(await passwordIs(user.id, input.current))) fail(403, 'That password is wrong')
     if (input.current === input.next) fail(422, 'Pick a password different from the old one')
     refuseWeak(input.next, user)
-    await db.update(U).set({ passwordHash: await hashPassword(input.next) }).where(eq(U.id, user.id))
+    await logins.update(A).set({ passwordHash: await hashPassword(input.next) }).where(eq(A.id, user.id))
     await endSessions(and(eq(S.userId, user.id), ne(S.id, currentSession(c))))
     await tell(user.id, { title: 'Your password was changed', intro: 'The password of your account was just changed, and every other device was signed out.' })
     return c.json({ ok: true })

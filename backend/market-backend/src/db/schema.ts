@@ -7,7 +7,6 @@ const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull(
 const chatPhoto = () => ({ photo: text('photo'), photoUntil: timestamp('photo_until', { withTimezone: true }) })
 
 export type Role = 'buyer' | 'admin'
-export type SessionKind = 'shop' | 'admin'
 export type Delivery = 'instant' | 'manual'
 export type ProductStatus = 'draft' | 'active' | 'hidden'
 export type OrderStatus = 'pending_payment' | 'paid' | 'cancelled'
@@ -22,16 +21,13 @@ export type StoreBadge = (typeof BADGES)[number]
 export type BuyMode = 'direct' | 'escrow'
 export type EscrowState = 'held' | 'disputed' | 'released' | 'refunded'
 
+/** People as everybody sees them. How they sign in is in the credentials database (credentials.ts), under the same id. */
 export const users = pgTable('users', {
   id: id(),
-  email: text('email').notNull().unique(),
   name: text('name').notNull(),
   /** the public handle that tells accounts apart: 3-20 lowercase letters, digits or underscores */
   username: text('username').notNull().unique(),
-  passwordHash: text('password_hash').notNull(),
   role: text('role').$type<Role>().notNull().default('buyer'),
-  /** set once the owner types the code we emailed them; null until then */
-  emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
   /** pictures the owner uploaded: a small square one and a wide background */
   avatar: text('avatar'),
   cover: text('cover'),
@@ -50,69 +46,6 @@ export const users = pgTable('users', {
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   createdAt: createdAt(),
 })
-
-/** The one live email-verification code per account. Only its hash is stored. */
-export const emailCodes = pgTable('email_codes', {
-  userId: uuid('user_id')
-    .primaryKey()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  codeHash: text('code_hash').notNull(),
-  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  /** wrong guesses against this code; it is thrown away after a few */
-  attempts: integer('attempts').notNull().default(0),
-  sentAt: timestamp('sent_at', { withTimezone: true }).notNull().defaultNow(),
-})
-
-export const sessions = pgTable(
-  'sessions',
-  {
-    /** sha-256 of the cookie token; the token itself is never stored */
-    id: text('id').primaryKey(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-    /** 'shop' for the storefront; 'admin' for the admin panel, which has its own sign-in and cookie */
-    kind: text('kind').$type<SessionKind>().notNull().default('shop'),
-    /** browser and system at sign-in; an admin session only works on the same ones */
-    device: text('device').notNull().default(''),
-    /** the same sign-in in the chat server, and where the app's notifications for it go */
-    deviceId: bigint('device_id', { mode: 'number' }).notNull().unique().default(sql`(floor(random() * 9007199254740990) + 1)::bigint`),
-    pushToken: text('push_token'),
-    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [index('sessions_user_idx').on(t.userId)],
-)
-
-/** Every place each session was used from. Rows outlive the session, as the list of earlier sign-ins. */
-export const signInPlaces = pgTable(
-  'sign_in_places',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-    sessionId: text('session_id').notNull(),
-    kind: text('kind').$type<SessionKind>().notNull().default('shop'),
-    /** region, kind of network and device: a new one makes a new row */
-    spot: text('spot').notNull(),
-    /** the browser's own random mark */
-    device: text('device').notNull(),
-    browser: text('browser').notNull().default(''),
-    system: text('system').notNull().default(''),
-    type: text('type').$type<'computer' | 'phone' | 'tablet'>().notNull().default('computer'),
-    ip: text('ip').notNull().default(''),
-    country: text('country').notNull().default(''),
-    region: text('region').notNull().default(''),
-    city: text('city').notNull().default(''),
-    network: text('network').notNull().default(''),
-    local: boolean('local').notNull().default(false),
-    vpn: text('vpn').$type<'' | 'network' | 'clock'>().notNull().default(''),
-    firstAt: timestamp('first_at', { withTimezone: true }).notNull().defaultNow(),
-    seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => [uniqueIndex('sign_in_places_spot_uq').on(t.sessionId, t.spot), index('sign_in_places_user_idx').on(t.userId, t.seenAt)],
-)
 
 export const stores = pgTable('stores', {
   id: id(),

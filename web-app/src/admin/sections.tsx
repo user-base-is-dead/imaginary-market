@@ -380,7 +380,6 @@ const SETUP: Record<SetupTask['id'], { icon: IconName; title: string; why: strin
   'wallets-apart': { icon: 'wallet', title: 'Let buyers pay into the site’s wallet', why: 'They pay into another wallet now, so you have to move USDT over before the site can send.', to: '/admin/payments?open=where' },
   fees: { icon: 'percent', title: 'Check your fees', why: 'The standard fees are used until you save your own.', to: '/admin/settings' },
   'support-hours': { icon: 'headset', title: 'Set your support hours', why: 'Customers then see when someone answers.', to: '/admin/support' },
-  'photo-storage': { icon: 'image', title: 'Connect Cloudinary', why: 'Photos are kept on this server for now. Set CLOUDINARY_URL in backend/.env, then restart the API.' },
   'backup-password': { icon: 'shieldCheck', title: 'Set a password for backups', why: 'Database backups can’t be made without it. Set BACKUP_PASSWORD in backend/.env, 16 characters or more.' },
 }
 

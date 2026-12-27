@@ -211,14 +211,14 @@ export function Photos() {
           <small>{totals.unused.n ? `${totals.unused.n} can be deleted` : 'Nothing is wasted'}</small>
         </div>
         <div>
-          <dt>{storage.cloud ? 'Cloudinary this month' : 'Photo storage'}</dt>
-          <dd>{storage.plan ? `${storage.plan.used.toFixed(1)} of ${storage.plan.limit}` : storage.cloud ? 'Not known yet' : 'This computer'}</dd>
-          <small>{storage.plan ? 'credits used' : storage.checkedAt ? 'Checked ' + time.format(new Date(storage.checkedAt)) : 'Press Check storage'}</small>
+          <dt>Photo storage</dt>
+          <dd>This computer</dd>
+          <small>{storage.checkedAt ? 'Checked ' + time.format(new Date(storage.checkedAt)) : 'Press Check storage'}</small>
         </div>
         <div>
           <dt>Database</dt>
           <dd>{size(database.bytes)}</dd>
-          <small>{database.limit ? `of ${size(database.limit)}; photos are not in it` : 'Photos are not in it'}</small>
+          <small>Photos are not in it</small>
         </div>
       </dl>
       <section className="adm-card adm-card--flush">

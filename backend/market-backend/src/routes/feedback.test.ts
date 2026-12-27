@@ -6,11 +6,12 @@ import test from 'node:test'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 // Likes and dislikes between buyers and sellers, and the numbers on their profiles.
 test('feedback', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-market-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
   const { db, schema: s, closeDb } = await import('../db/client.js')
   t.after(async () => {
     await closeDb()
@@ -24,12 +25,7 @@ test('feedback', async (t) => {
   const { catalog } = await import('./catalog.js')
 
   const passwordHash = await hashPassword('test-only-pass')
-  const people = await db
-    .insert(s.users)
-    .values(
-      ['anna', 'sam', 'boss', 'eve'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: n === 'boss' ? ('admin' as const) : ('buyer' as const) })),
-    )
-    .returning()
+  const people = await addAccounts(['anna', 'sam', 'boss', 'eve'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: n === 'boss' ? ('admin' as const) : ('buyer' as const) })))
   const user = Object.fromEntries(people.map((p) => [p.username, p]))
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {

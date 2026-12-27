@@ -2,6 +2,11 @@
 .env
 .env.*
 !.env.example
+# The site's data, each in a folder of its own. Made by themselves on every computer
+/main-database/
+/credentials-database/
+/media-storage/
+/backups/
 /backend/data/
 /backend/cpp-backend/relayer/data/
 *.imbackup

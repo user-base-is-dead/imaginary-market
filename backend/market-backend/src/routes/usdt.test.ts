@@ -8,6 +8,7 @@ import { Hono } from 'hono'
 import { decodeFunctionData, erc20Abi, keccak256, parseTransaction, recoverTransactionAddress, type Hex } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import type { AppEnv } from '../lib/http.js'
+import { addAccounts } from '../test/accounts.js'
 
 // USDT in and out, against a pretend blockchain. Nothing here touches the real one.
 const OURS = '0x8700E002903B14024a4B91C87CDE11f5dd924518'
@@ -64,7 +65,7 @@ function node(method: string, p: any[]): unknown {
 
 test('USDT payments', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-usdt-'))
-  Object.assign(process.env, { NODE_ENV: 'test', DATABASE_URL: '', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '', BSC_RPC: 'http://chain.test', WALLET_SECRET: 'only-for-tests-0123456789-abcdefghij' })
+  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '', BSC_RPC: 'http://chain.test', WALLET_SECRET: 'only-for-tests-0123456789-abcdefghij' })
   t.mock.method(globalThis, 'fetch', async (url: string, init?: { body: string }) => {
     if (url === 'http://chain.test') {
       if (chain.down) throw new Error('down')
@@ -90,10 +91,7 @@ test('USDT payments', async (t) => {
   const { parseAddress } = await import('../lib/bsc.js')
 
   const passwordHash = await hashPassword('test-only-pass')
-  const people = await db
-    .insert(s.users)
-    .values(['anna', 'sam', 'boss'].map((u) => ({ username: u, name: u, email: `${u}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: u === 'boss' ? ('admin' as const) : ('buyer' as const) })))
-    .returning()
+  const people = await addAccounts(['anna', 'sam', 'boss'].map((u) => ({ username: u, name: u, email: `${u}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: u === 'boss' ? ('admin' as const) : ('buyer' as const) })))
   const user = Object.fromEntries(people.map((p) => [p.username, p]))
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {

@@ -1,4 +1,4 @@
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const str = (k: string, fallback: string) => (process.env[k]?.trim() ? process.env[k]!.trim() : fallback)
@@ -6,29 +6,18 @@ const str = (k: string, fallback: string) => (process.env[k]?.trim() ? process.e
 export const home = fileURLToPath(new URL('../..', import.meta.url))
 const path = (k: string, fallback: string) => resolve(home, str(k, fallback))
 
-/** cloudinary://key:secret@name, as Cloudinary's dashboard shows it. */
-function cloudinary() {
-  const url = str('CLOUDINARY_URL', '')
-  if (!url) return null
-  const [, key, secret, name] = /^cloudinary:\/\/(\d+):([\w-]+)@([a-z0-9_-]+)$/i.exec(url) ?? []
-  if (!name) throw new Error('CLOUDINARY_URL should look like cloudinary://<API key>:<API secret>@<cloud name>. Copy it from the Cloudinary dashboard.')
-  return { key, secret, name }
-}
-
 export const env = {
   /** Only this computer: visitors come through the web server in front. "0.0.0.0" opens it to the whole network. */
   host: str('IM_HOST', '127.0.0.1'),
   port: Number(str('PORT', '8787')),
   appOrigin: str('APP_ORIGIN', 'http://localhost:5173'),
-  databaseUrl: process.env.DATABASE_URL?.trim() || null,
-  pgliteDir: path('PGLITE_DIR', './data/pglite'),
-  /** Optional: the certificate file of the database's own authority, to be sure who answers. */
-  databaseCa: str('DATABASE_CA', '') && path('DATABASE_CA', ''),
-  /** Uploaded pictures go to Cloudinary when this is set, otherwise into uploadDir. */
-  cloudinary: cloudinary(),
-  /** Only the tests change this. */
-  cloudinaryApi: str('CLOUDINARY_API', 'https://api.cloudinary.com'),
-  uploadDir: path('UPLOAD_DIR', './data/uploads'),
+  /** The site's own two databases. databases.mjs starts them and says where they are. */
+  mainDatabase: str('MAIN_DATABASE_URL', ''),
+  credentialsDatabase: str('CREDENTIALS_DATABASE_URL', ''),
+  /** For the tests: both databases inside this process instead (PGlite), in this folder. */
+  pgliteDir: str('PGLITE_DIR', ''),
+  /** Uploaded files, made small first. One folder for each kind of file. */
+  photoDir: join(path('MEDIA_DIR', '../media-storage'), 'photos'),
   /** The server for chats and wallets (cpp-backend). run.mjs starts both and hands them the same key. */
   chatServer: { url: str('IM_CHAT_URL', 'http://127.0.0.1:8788'), key: str('IM_INTERNAL_KEY', '') },
   paymentMode: str('PAYMENT_MODE', 'test') as 'test' | 'off',

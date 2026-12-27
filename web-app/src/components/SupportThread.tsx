@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { call } from '../api'
 import type { SupportMessage } from '../api/types'
+import { shrink } from '../lib/shrink'
 import { useLocale } from '../state/locale'
 import { ChatBox, ChatPhoto, DraftPhoto, messageData, usePhotoDraft, Words } from './ChatParts'
 import Icon from './Icon'
@@ -237,7 +238,7 @@ export function Composer({ feed, staff = false }: { feed: ReturnType<typeof useS
     setBusy(true)
     setError('')
     try {
-      await call('POST', feed.path, messageData({ body: text.trim(), threadId: feed.thread.id }, photo.file))
+      await call('POST', feed.path, messageData({ body: text.trim(), threadId: feed.thread.id }, photo.file && (await shrink(photo.file, 'chat'))))
       photo.clear()
       setText((value) => (value === text ? '' : value))
       feed.sticky.current = true

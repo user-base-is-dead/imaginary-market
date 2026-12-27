@@ -593,7 +593,6 @@ export interface SetupTask {
     | 'wallets-apart'
     | 'fees'
     | 'support-hours'
-    | 'photo-storage'
     | 'backup-password'
   must: boolean
 }
@@ -798,6 +797,6 @@ export interface PhotoPage {
   photos: StoredPhoto[]
   more: boolean
   totals: Record<PhotoGroup, { n: number; bytes: number }>
-  storage: { cloud: boolean; checkedAt: string | null; plan: { used: number; limit: number } | null }
-  database: { bytes: number; limit: number | null }
+  storage: { checkedAt: string | null }
+  database: { bytes: number }
 }

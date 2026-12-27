@@ -5,8 +5,9 @@ import { deviceOf } from './geo.js'
 import { endSessions, forgetPlaces, noteUse } from './sign-ins.js'
 import type { Context, MiddlewareHandler } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { db, schema } from '../db/client.js'
+import { db, logins, loginSchema, schema } from '../db/client.js'
 import { env } from '../env.js'
+import { loginOf } from './accounts.js'
 import { fail, type AppEnv } from './http.js'
 
 const scryptAsync = promisify(scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>
@@ -23,20 +24,11 @@ const SESSIONS = {
 } as const
 type SessionKind = keyof typeof SESSIONS
 
-export type User = Pick<typeof schema.users.$inferSelect, 'id' | 'email' | 'name' | 'username' | 'role' | 'muted'> & { emailVerified: boolean; avatar?: string | null; cover?: string | null }
+export type User = Pick<typeof schema.users.$inferSelect, 'id' | 'name' | 'username' | 'role' | 'muted'> & { email: string; emailVerified: boolean; avatar?: string | null; cover?: string | null }
 
-/** The columns that make up a User, for selects and returning(). */
-export const userColumns = {
-  id: schema.users.id,
-  email: schema.users.email,
-  name: schema.users.name,
-  username: schema.users.username,
-  role: schema.users.role,
-  emailVerifiedAt: schema.users.emailVerifiedAt,
-  muted: schema.users.muted,
-  avatar: schema.users.avatar,
-  cover: schema.users.cover,
-}
+const { sessions: S, accounts: A } = loginSchema
+const U = schema.users
+
 /** Named one by one: a whole row also holds the password hash, which must never leave the server. */
 export const toUser = (u: { id: string; email: string; name: string; username: string; role: User['role']; emailVerifiedAt: Date | null; muted: boolean; avatar?: string | null; cover?: string | null }): User => ({
   id: u.id,
@@ -70,6 +62,12 @@ export async function verifyPassword(password: string, stored: string) {
 const DUMMY_HASH = await hashPassword(randomBytes(12).toString('hex'))
 export const verifyNothing = (password: string) => verifyPassword(password, DUMMY_HASH)
 
+/** Asked again before anything that matters: whether this is the password of the signed-in account. */
+export async function passwordIs(userId: string, password: string) {
+  const login = await loginOf(userId)
+  return login ? verifyPassword(password, login.passwordHash) : verifyNothing(password)
+}
+
 const COMMON = new Set(
   'password password1 password123 passw0rd p@ssw0rd qwertyui qwertyuiop qwerty123 qwerty12 1q2w3e4r 1qaz2wsx iloveyou iloveyou1 sunshine princess football baseball superman welcome1 welcome123 admin123 admin1234 administrator letmein1 trustno1 abcd1234 abc12345 abcdefgh a1b2c3d4 india123 indian123 imaginary imaginary1 imaginary123 changeme computer whatever starwars samsung1 google123 facebook1 zaq12wsx asdfghjk asdfghjkl monkey123 dragon123 master123 krishna1 krishna123 jaimatadi saibaba1 bismillah'.split(' '),
 )
@@ -94,7 +92,7 @@ export async function startSession(c: Context, userId: string, kind: SessionKind
   const token = randomBytes(32).toString('base64url')
   const expiresAt = new Date(Date.now() + s.ms)
   const id = digest(token)
-  await db.insert(schema.sessions).values({ id, userId, kind, expiresAt, device: device(c) })
+  await logins.insert(S).values({ id, userId, kind, expiresAt, device: device(c) })
   await noteUse(c, { id, userId, kind }, true)
   if(kind==='admin') setCookie(c,s.cookie,token,{httpOnly:true,sameSite:'Strict',secure:env.production,path:'/admin',expires:expiresAt})
   setCookie(c, s.cookie, token, {
@@ -109,7 +107,7 @@ export async function startSession(c: Context, userId: string, kind: SessionKind
 export async function endSession(c: Context, kind: SessionKind = 'shop') {
   const s = SESSIONS[kind]
   const token = getCookie(c, s.cookie)
-  if (token) await endSessions(eq(schema.sessions.id, digest(token)))
+  if (token) await endSessions(eq(S.id, digest(token)))
   if(kind==='admin') deleteCookie(c,s.cookie,{path:'/admin'})
   deleteCookie(c, s.cookie, { path: s.path })
 }
@@ -118,10 +116,10 @@ export async function endSession(c: Context, kind: SessionKind = 'shop') {
 export const currentSession = (c: Context) => digest(getCookie(c, SESSIONS.shop.cookie) ?? '')
 /** Whether that session still counts, for a page that has been open a while. */
 export async function stillSignedIn(c: Context) {
-  const [row] = await db
-    .select({ id: schema.sessions.id })
-    .from(schema.sessions)
-    .where(and(eq(schema.sessions.id, currentSession(c)), gt(schema.sessions.expiresAt, new Date())))
+  const [row] = await logins
+    .select({ id: S.id })
+    .from(S)
+    .where(and(eq(S.id, currentSession(c)), gt(S.expiresAt, new Date())))
   return Boolean(row)
 }
 
@@ -129,15 +127,17 @@ async function sessionUser(c: Context, kind: SessionKind): Promise<User | null> 
   const s = SESSIONS[kind]
   const token = getCookie(c, s.cookie)
   if (!token) return null
-  const [row] = await db
-    .select({ user: userColumns, device: schema.sessions.device })
-    .from(schema.sessions)
-    .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
-    .where(and(eq(schema.sessions.id, digest(token)), eq(schema.sessions.kind, kind), gt(schema.sessions.expiresAt, new Date()), isNull(schema.users.suspendedAt)))
+  const [session] = await logins
+    .select({ userId: S.userId, device: S.device, email: A.email, emailVerifiedAt: A.emailVerifiedAt })
+    .from(S)
+    .innerJoin(A, eq(A.id, S.userId))
+    .where(and(eq(S.id, digest(token)), eq(S.kind, kind), gt(S.expiresAt, new Date())))
+  const [person] = session ? await db.select().from(U).where(and(eq(U.id, session.userId), isNull(U.suspendedAt), isNull(U.deletedAt))) : []
+  const row = person && { user: { ...person, email: session.email, emailVerifiedAt: session.emailVerifiedAt }, device: session.device }
   // An admin's cookie that turns up in another browser or system was copied from the real one.
   // The shop cookie counts too: an admin can act on stores, people and chats from the main site.
   if (row && (kind === 'admin' || row.user.role === 'admin') && row.device && row.device !== device(c)) {
-    await endSessions(eq(schema.sessions.id, digest(token)))
+    await endSessions(eq(S.id, digest(token)))
     return null
   }
   if (!row) {
@@ -152,8 +152,7 @@ async function sessionUser(c: Context, kind: SessionKind): Promise<User | null> 
 export async function chatSession(c: Context) {
   const user = await sessionUser(c, 'shop')
   if (!user) return null
-  const { sessions: S, users: U } = schema
-  const [row] = await db.select({ uid: U.uid, deviceId: S.deviceId }).from(S).innerJoin(U, eq(U.id, S.userId)).where(eq(S.id, currentSession(c)))
+  const [row] = await logins.select({ uid: A.uid, deviceId: S.deviceId }).from(S).innerJoin(A, eq(A.id, S.userId)).where(eq(S.id, currentSession(c)))
   return row ? { ...row, muted: user.muted } : null
 }
 
@@ -195,7 +194,7 @@ export function requireAdmin(c: Context<AppEnv>): User {
 }
 
 export async function pruneSessions() {
-  await endSessions(lt(schema.sessions.expiresAt, new Date()))
+  await endSessions(lt(S.expiresAt, new Date()))
   await forgetPlaces()
 }
 
