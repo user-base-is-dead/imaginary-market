@@ -1,6 +1,8 @@
 #!/bin/bash
 # Every minute: a server that ended is started again by itself, one that hangs is not. After three silent minutes it is restarted.
 export PM2_HOME=/srv/imaginary-market/.pm2
+# PM2 is off on purpose, or not started for the first time yet
+[ -S "$PM2_HOME/rpc.sock" ] || exit 0
 count=/srv/imaginary-market/.silent
 # Not while an update is running
 exec 9>/srv/imaginary-market/update.lock
