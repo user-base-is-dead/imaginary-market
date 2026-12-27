@@ -27,13 +27,22 @@ function refresh() {
     timer = setTimeout(load, inChats() && document.visibilityState === 'visible' ? READING_WAIT : WAIT)
 }
 
-export function useUnreadFeed(userId, onSignedOut) {
+export function useUnreadFeed(userId, onSignedOut, onMeChanged) {
     useEffect(() => {
         if (!userId) return
+        let before = false
         const connection = connectRealtime({
             userId,
-            onReady: refresh,
-            onEvent: (event) => { if (!quiet.has(event) && !event.startsWith('wallet.') && !event.startsWith('post.')) refresh() },
+            onReady: () => {
+                refresh()
+                // back after a break: something may have changed meanwhile
+                if (before) onMeChanged()
+                before = true
+            },
+            onEvent: (event) => {
+                if (event === 'me.changed') return onMeChanged()
+                if (!quiet.has(event) && !event.startsWith('wallet.') && !event.startsWith('post.')) refresh()
+            },
             onSignedOut,
         })
         return () => {
@@ -42,7 +51,7 @@ export function useUnreadFeed(userId, onSignedOut) {
             timer = null
             show(0)
         }
-    }, [userId, onSignedOut])
+    }, [userId, onSignedOut, onMeChanged])
 }
 
 function subscribe(watcher) {

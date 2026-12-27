@@ -10,9 +10,9 @@ export type RailId = CategoryId | 'offers' | 'following' | 'popular'
  */
 // Shared 32-unit grid: one outline, white inside, one flat accent. No tints or shading. Keep internal details legible in search thumbnails.
 export default function CategoryIcon({ id, icon, size = 56 }: { id?: RailId; icon?: CategoryIconName; size?: number }) {
-  const ink = '#69655b'
+  const ink = 'var(--cat-ink, #69655b)'
   const accent = '#d9622b'
-  const paper = '#fff'
+  const paper = 'var(--cat-paper, #fff)'
   let shape: ReactNode
   const key: CategoryIconName | 'offers' | 'following' | 'popular' =
     icon ?? (id === 'offers' || id === 'following' || id === 'popular' ? id : (id && categoryById.get(id)?.icon) || 'box')

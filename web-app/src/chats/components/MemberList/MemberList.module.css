@@ -57,12 +57,6 @@
     padding: 8px;
 }
 
-.loading {
-    display: flex;
-    justify-content: center;
-    padding: 24px 0;
-    color: var(--accent);
-}
 
 .section + .section {
     margin-top: 12px;

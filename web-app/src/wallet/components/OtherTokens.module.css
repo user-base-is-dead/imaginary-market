@@ -70,42 +70,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-.form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 16px 0;
-    border-top: 1px solid var(--border);
-}
-
-.add {
-    margin: 12px 16px 16px;
-    padding: 11px 14px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-control);
-    background: none;
-    color: var(--text);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.form .add {
-    margin: 0 0 16px;
-}
-
-.add:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
-.error {
-    margin: 0;
-    font-size: 13px;
-    color: var(--danger);
-}
-
 .unverified {
     font-size: 13px;
     font-weight: 600;

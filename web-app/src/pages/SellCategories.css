@@ -89,7 +89,7 @@
   color: var(--ink-4);
 }
 .ccats a:hover > svg {
-  color: var(--ember-600);
+  color: var(--ember-ink);
 }
 .ccats b,
 .ccats small {

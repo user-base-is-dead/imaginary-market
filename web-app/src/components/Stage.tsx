@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ComponentType, type MouseEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import Spinner from '../chats/components/Spinner/Spinner.jsx'
+import Skeleton from '../chats/components/Skeleton/Skeleton.jsx'
 import UpdateGate from '../chats/components/UpdateGate/UpdateGate.jsx'
 import { useStore } from '../state/store'
 import '../chats/emojiFont.css'
@@ -23,8 +23,8 @@ export function StageWait({ error, retry }: { error?: string; retry?: () => void
       </button>
     </div>
   ) : (
-    <div className="stageWait" aria-busy="true">
-      <Spinner size={40} />
+    <div className="stageWait stageWait--shape" aria-busy="true">
+      <Skeleton />
     </div>
   )
 }

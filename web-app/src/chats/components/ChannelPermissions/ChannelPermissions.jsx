@@ -5,6 +5,7 @@ import BackIcon from '../Icons/BackIcon'
 import CloseIcon from '../Icons/CloseIcon'
 import PlusIcon from '../Icons/PlusIcon'
 import Spinner from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import { getCategoryPermissions, getChannelPermissions, setCategoryOverride, setChannelOverride, syncChannel } from '../../api/channels'
 import { listMembers, MEMBER_PAGE_SIZE } from '../../api/rooms'
 import { listRoles } from '../../api/roles'
@@ -154,7 +155,7 @@ function ChannelPermissions({ room, target, onClose, onChanged }) {
                 </div>
 
                 <div className={styles.body}>
-                    {!data && !error && <div className={styles.loading}><Spinner size={36} /></div>}
+                    {!data && !error && <Skeleton kind="page" />}
                     {error && view !== 'edit' && <p className={styles.error}>{error}</p>}
 
                     {data && view === 'list' && (

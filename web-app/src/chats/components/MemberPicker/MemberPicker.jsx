@@ -3,7 +3,7 @@ import styles from './MemberPicker.module.css'
 import Avatar from '../Avatar/Avatar'
 import CloseIcon from '../Icons/CloseIcon'
 import TickIcon from '../Icons/TickIcon'
-import Spinner from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import { searchUsers } from '../../api/chats'
 
 const MIN_QUERY = 2
@@ -47,7 +47,7 @@ function MemberPicker({ known, selected, excludeIds = [], onChange }) {
                 ))}
             </div>
             <div className={styles.list}>
-                {loading && <div className={styles.loading}><Spinner size={36} /></div>}
+                {loading && <Skeleton />}
                 {!loading && people.length === 0 && <div className={styles.note}>{searching ? 'No users found' : 'Search a username to add people'}</div>}
                 {people.map((person) => (
                     <button key={person.id} className={styles.person} type="button" onClick={() => toggle(person)}>

@@ -5,7 +5,7 @@ import MessageBubble from '../MessageBubble/MessageBubble'
 import GroupMessage from '../GroupMessage/GroupMessage'
 import PinnedBar from '../PinnedBar/PinnedBar'
 import { dayKey, dayLabel } from '../../utils/dayLabel'
-import Spinner, { LoadingSpinner } from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import ArrowDownIcon from '../Icons/ArrowDownIcon'
 import { formatCount } from '../../utils/formatCount'
 
@@ -244,7 +244,7 @@ function MessageList({ header, messages, loading, hasMore, loadingOlder, hasNewe
                 onPointerCancel={handlePointerUp}
                 onClickCapture={handleClickCapture}
             >
-                {loading && <LoadingSpinner size={36} />}
+                {loading && <Skeleton kind="talk" />}
                 {messages.map((msg, i) => (
                     <Fragment key={msg.key ?? msg.id}>
                         {msg.id === unreadFromId && <div className={styles.unreadLine} data-unread-line>Unread messages</div>}

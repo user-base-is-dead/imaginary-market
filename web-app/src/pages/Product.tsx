@@ -1,3 +1,4 @@
+import Loading from '../components/Loading'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError, getProduct, postReview } from '../api'
@@ -160,7 +161,9 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   const { addToCart, toast, wishlist, toggleWish, me } = useStore()
 
   const vParam = Number(params.get('v'))
-  const [vi, setVi] = useState(Number.isInteger(vParam) && vParam >= 0 && vParam < p.variants.length ? vParam : 0)
+  // By its id: the seller may add, move or remove options while this page is open.
+  const [chosen, setChosen] = useState(() => (p.variants[vParam] ?? p.variants[0]).id)
+  const vi = Math.max(0, p.variants.findIndex((x) => x.id === chosen))
   const [pid, setPid] = useState('')
   const [server, setServer] = useState(p.playerId?.servers?.[0] ?? '')
   const [pidBad, setPidBad] = useState(false)
@@ -184,7 +187,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   useTitle(p.title)
 
   const chooseVariant = (i: number) => {
-    setVi(i)
+    setChosen(p.variants[i].id)
     const next = new URLSearchParams(params)
     if (i === 0) next.delete('v')
     else next.set('v', String(i))
@@ -202,7 +205,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
     const playerId = p.playerId ? (server ? `${pid.trim()} · ${server}` : pid.trim()) : ''
     addToCart({ variantId: v.id, playerId })
     if (go) navigate('/cart')
-    else toast({ title: t('Added to cart', 'कार्ट में जोड़ा गया', '已加入购物车'), body: `${p.title} · ${v.label}`, tone: 'success' })
+    else toast({ title: t('Added to cart', 'कार्ट में जोड़ा गया', '已加入购物车'), body: `${p.title} · ${v.label}`, tone: 'success', action: { label: t('View cart', 'कार्ट देखें', '查看购物车'), run: () => void navigate('/cart') } })
   }
 
   const share = async () => {
@@ -237,7 +240,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
         <div className="pdp__left">
           <div className="gallery panel">
             <div className="gallery__stage" style={stageTint(p.category)}>
-              <ProductImage image={p.image} category={p.category} size="lg" />
+              <ProductImage image={p.image} category={p.category} size="lg" seed={p.brand} />
               <div className="gallery__tools">
                 <button
                   type="button"
@@ -287,7 +290,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
                 {off > 0 ? (
                   <>
                     <s className="tnum">{money(v.mrp)}</s>
-                    <span className="pinfo__off">{discount(off)}</span>
+                    <span className="offtag offtag--big" aria-label={discount(off)}>−{off}%</span>
                   </>
                 ) : null}
               </div>
@@ -530,29 +533,6 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   )
 }
 
-function ProductSkeleton() {
-  return (
-    <main id="main" className="container pdp" aria-busy="true">
-      <div className="pdp__top">
-        <div className="pdp__left">
-          <div className="gallery panel">
-            <div className="gallery__stage skel" />
-          </div>
-        </div>
-        <div className="pdp__right">
-          <div className="panel pinfo" style={{ display: 'grid', gap: 14 }}>
-            <div className="skel" style={{ width: '30%', height: 12 }} />
-            <div className="skel" style={{ width: '85%', height: 28 }} />
-            <div className="skel" style={{ width: '45%', height: 16 }} />
-            <div className="skel" style={{ width: '38%', height: 34, marginTop: 10 }} />
-            <div className="skel" style={{ width: '100%', height: 92, marginTop: 10 }} />
-          </div>
-        </div>
-      </div>
-    </main>
-  )
-}
-
 export default function ProductPage() {
   const { slug = '' } = useParams()
   return <ProductLoader key={slug} slug={slug} />
@@ -588,7 +568,11 @@ function ProductLoader({ slug }: { slug: string }) {
         </section>
       </main>
     )
-  if (data === undefined) return <ProductSkeleton />
+  if (data === undefined) return (
+      <main id="main" className="container pdp">
+        <Loading />
+      </main>
+    )
   if (data === null) return <NotFound />
   return <ProductView data={data} reload={() => setVersion((n) => n + 1)} />
 }

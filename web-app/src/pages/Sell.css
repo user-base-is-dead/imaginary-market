@@ -26,7 +26,7 @@
   overflow-wrap: anywhere;
   padding: 8px;
   font-size: var(--fs-13);
-  color: var(--ember-700);
+  color: var(--ember-ink);
   background: var(--ember-50);
   border-radius: var(--r-md);
 }
@@ -87,8 +87,19 @@
 
 .sstats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+@media (max-width: 640px) {
+  .sstats {
+    gap: 8px;
+  }
+  .sstats .sstat {
+    padding: 14px;
+  }
+}
+.sstats:has(> :nth-child(4)) {
+  grid-template-columns: repeat(auto-fit, minmax(max(130px, 22%), 1fr));
 }
 .sstat {
   display: grid;
@@ -113,7 +124,7 @@ a.sstat:hover {
   color: var(--ink-3);
 }
 .sstat.is-hot b {
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 
 .srow {
@@ -242,7 +253,7 @@ a.sstat:hover {
 }
 .sorder__buyer {
   font-weight: 600;
-  color: var(--ember-700);
+  color: var(--ember-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -254,6 +265,9 @@ a.sstat:hover {
   display: grid;
   gap: 8px;
   justify-items: start;
+}
+.sorder > .btn {
+  justify-self: start;
 }
 .sdeliver .field {
   width: 100%;
@@ -297,7 +311,7 @@ a.sstat:hover {
   height: 76px;
   border-radius: 18px;
   background: var(--ink-1);
-  color: #fff;
+  color: var(--on-ink);
   font-size: 26px;
   font-weight: 750;
   letter-spacing: -0.02em;
@@ -405,7 +419,7 @@ a.sstat:hover {
   height: 42px;
   border-radius: 12px;
   background: var(--ink-1);
-  color: #fff;
+  color: var(--on-ink);
   font-weight: 750;
 }
 .scenter__nav {
@@ -429,7 +443,7 @@ a.sstat:hover {
 }
 .scenter__nav a.active {
   background: var(--ember-50);
-  color: var(--ember-700);
+  color: var(--ember-ink);
   font-weight: 650;
 }
 .scenter__main {
@@ -543,7 +557,7 @@ a.sstat:hover {
 }
 .soffers__tabs button.is-on {
   background: var(--ink-1);
-  color: #fff;
+  color: var(--on-ink);
 }
 .soffers__tabs button.is-on span {
   background: rgb(255 255 255 / 0.18);
@@ -595,7 +609,7 @@ a.sstat:hover {
   overflow-wrap: anywhere;
 }
 .soffers__table .srow a:hover {
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .soffers__table td.is-warn {
   color: var(--red-500);
@@ -732,7 +746,7 @@ a.sstat:hover {
   position: absolute;
   top: 8px;
   right: 8px;
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 @media (max-width: 600px) {
   .ocats {
@@ -783,7 +797,7 @@ a.sstat:hover {
   background: var(--ember-50);
 }
 .odelivery__opt.is-on svg {
-  color: var(--ember-600);
+  color: var(--ember-ink);
 }
 @media (max-width: 600px) {
   .odelivery {
@@ -807,7 +821,7 @@ a.sstat:hover {
   aspect-ratio: 5 / 4;
   border-radius: var(--r-md);
   overflow: hidden;
-  background: color-mix(in oklab, var(--tint) 12%, #f3f1ec);
+  background: color-mix(in oklab, var(--tint) 12%, var(--surface-3));
 }
 .opreview small {
   font-size: var(--fs-12);
@@ -938,7 +952,7 @@ a.sstat:hover {
 .sapply__steps li.is-done::before {
   content: '✓';
   border-color: var(--green-600);
-  background: var(--green-600);
+  background: var(--green-500);
   color: #fff;
 }
 .sapply__steps li.is-now {
@@ -959,8 +973,8 @@ a.sstat:hover {
   color: var(--ink-2);
 }
 .sapply__rejected {
-  border-color: #f3c7c2;
-  background: #fff6f5;
+  border-color: var(--red-line);
+  background: var(--red-50);
   gap: 4px;
 }
 .sapply__rejected b {
@@ -1001,7 +1015,7 @@ td .smoney {
   justify-self: start;
   font-weight: 600;
   text-align: left;
-  color: var(--ember-700);
+  color: var(--ember-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1102,5 +1116,14 @@ td .smoney {
   .svariants__row input,
   .svariants__x {
     min-height: 44px;
+  }
+  .soffers__filters {
+    flex: 1 0 100%;
+  }
+  .soffers__search {
+    flex: 1;
+  }
+  .soffers__search input {
+    width: 100%;
   }
 }

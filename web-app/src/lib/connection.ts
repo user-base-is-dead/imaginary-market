@@ -53,6 +53,26 @@ export function retry() {
   emit()
 }
 
+let asking = 0
+/** The api module counts its requests here, so that a refresh knows when the page has its answers. */
+export async function track<T>(request: Promise<T>): Promise<T> {
+  asking++
+  try {
+    return await request
+  } finally {
+    asking--
+  }
+}
+
+const sleep = (ms: number) => new Promise((done) => window.setTimeout(done, ms))
+/** Asks for everything on the page again. Done once the answers are here, or after ten seconds. */
+export async function refreshPage() {
+  retry()
+  const until = Date.now() + 10_000
+  do await sleep(400)
+  while (asking > 0 && Date.now() < until)
+}
+
 if (typeof window !== 'undefined') window.addEventListener('online', () => down && void check())
 
 const subscribe = (f: () => void) => {

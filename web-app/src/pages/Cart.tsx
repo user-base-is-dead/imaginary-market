@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import Loading from '../components/Loading'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { lookupVariants, ordersApi } from '../api'
 import type { LookupItem } from '../api/types'
@@ -12,6 +13,8 @@ import { deliveryText } from '../components/ProductCard'
 import ProductImage, { stageTint } from '../components/ProductImage'
 import { useStore } from '../state/store'
 import BuyModeChoice, { costOf, useBuyMode, useMarket } from '../components/BuyMode'
+import WalletForm from '../components/WalletForm'
+import Dashed from '../components/art/Dashed'
 import './Cart.css'
 
 function EmptyCart() {
@@ -20,9 +23,9 @@ function EmptyCart() {
   return (
     <main id="main" className="container cart">
       <section className="cart-empty panel">
-        <Icon name="bag" size={42} strokeWidth={1.5} className="cart-empty__art" />
+        <Dashed name="bag" />
         <h1>{t('Your cart is empty', 'आपका कार्ट खाली है', '购物车为空')}</h1>
-        <p>{t('Add a product to see your order total here.', 'आपके जोड़े गए कोड, क्रेडिट और गेम की यहाँ दिखेंगे।', '您添加的兑换码、点数和密钥会显示在这里。')}</p>
+        <p>{t('Add a product to see your order total here.', 'प्रोडक्ट जोड़ें, आपके ऑर्डर की कुल रकम यहाँ दिखेगी।', '您添加的兑换码、点数和密钥会显示在这里。')}</p>
         <div className="cart-empty__actions">
           <Link to="/" className="btn btn--primary btn--lg">
             {t('Continue shopping', 'स्टोर देखें', '浏览商城')}
@@ -40,7 +43,7 @@ function EmptyCart() {
 
 export default function Cart() {
   const { t, money, currency, language } = useLocale()
-  const { cart, setQty, removeLine, clearCart, wishlist, toggleWish, toast, me } = useStore()
+  const { cart, addToCart, setQty, removeLine, clearCart, wishlist, toggleWish, toast, me } = useStore()
   const navigate = useNavigate()
   const [info, setInfo] = useState<Map<string, LookupItem> | null>(null)
   const [placing, setPlacing] = useState(false)
@@ -49,9 +52,21 @@ export default function Cart() {
   const [mode, setMode] = useBuyMode()
   const [checkNote, setCheckNote] = useState('')
   const { fees } = useMarket()
+  // The same key until the cart changes: a second press, or a try after a lost answer, gets the same order.
+  const attempt = useRef({ of: '', key: undefined as string | undefined })
   const cartTitle = t('Cart', 'कार्ट', '购物车')
   const priceDetails = t('Price details', 'कीमत का विवरण', '金额明细')
   useTitle(cartTitle)
+
+  // On a phone the total stays in sight until the button that places the order is on the screen.
+  const [payButton, setPayButton] = useState<HTMLButtonElement | null>(null)
+  const [paySeen, setPaySeen] = useState(true)
+  useEffect(() => {
+    if (!payButton) return
+    const eye = new IntersectionObserver(([entry]) => setPaySeen(entry.isIntersecting || entry.boundingClientRect.top < 0))
+    eye.observe(payButton)
+    return () => eye.disconnect()
+  }, [payButton])
 
   const ids = useMemo(() => [...new Set(cart.map((l) => l.variantId))].sort().join(','), [cart])
   useEffect(() => {
@@ -76,7 +91,7 @@ export default function Cart() {
   if (!info)
     return (
       <main id="main" className="container cart" aria-busy="true">
-        <div className="skel" style={{ height: 260, borderRadius: 10 }} />
+        <Loading />
       </main>
     )
 
@@ -102,11 +117,17 @@ export default function Cart() {
     setPlacing(true)
     setError('')
     try {
-      const { order } = await ordersApi.place(cart, currency, mode, mode === 'escrow' ? checkNote.trim() : '')
+      const what = { lines: cart, currency, mode, checkNote: mode === 'escrow' ? checkNote.trim() : '', expect: due }
+      const of = JSON.stringify(what)
+      if (attempt.current.of !== of) attempt.current = { of, key: crypto.randomUUID?.() }
+      const { order } = await ordersApi.place({ ...what, key: attempt.current.key })
+      attempt.current = { of: '', key: undefined }
       clearCart()
       navigate(`/orders/${order.code}`, { replace: true })
     } catch (e) {
       setError((e as Error).message)
+      // Someone may have bought it, or a price changed: show how things are now.
+      await lookupVariants(ids.split(',')).then((r) => setInfo(new Map(r.items.map((it) => [it.variantId, it]))), () => undefined)
     } finally {
       setPlacing(false)
     }
@@ -154,7 +175,7 @@ export default function Cart() {
               return (
                 <li key={key} className={`line${problem ? ' line--gone' : ''}`}>
                   <Link to={`/p/${p.slug}`} aria-label={p.title} tabIndex={-1} className="line__thumb" style={stageTint(p.category)}>
-                    <ProductImage image={p.image} category={p.category} size="sm" />
+                    <ProductImage image={p.image} category={p.category} seed={p.brand} />
                   </Link>
                   <div className="line__main">
                     <Link to={`/p/${p.slug}`} className="line__title">
@@ -205,7 +226,7 @@ export default function Cart() {
                           type="button"
                           className="line__link"
                           onClick={async () => {
-                            if (!wished) await toggleWish(p.id)
+                            if (!wished && !(await toggleWish(p.id))) return
                             removeLine(l.variantId, l.playerId)
                             toast({ title: t('Moved to wishlist', 'विशलिस्ट में जोड़ा गया', '已移至心愿单'), body: p.title })
                           }}
@@ -216,12 +237,18 @@ export default function Cart() {
                       <button
                         type="button"
                         className="line__link"
+                        aria-label={t('Remove', 'हटाएँ', '移除')}
                         onClick={() => {
                           removeLine(l.variantId, l.playerId)
-                          toast({ title: t('Removed from cart', 'कार्ट से हटाया गया', '已从购物车移除'), body: p.title })
+                          toast({
+                            title: t('Removed from cart', 'कार्ट से हटाया गया', '已从购物车移除'),
+                            body: p.title,
+                            action: { label: t('Undo', 'वापस लाएँ', '撤销'), run: () => addToCart({ variantId: l.variantId, qty: l.qty, playerId: l.playerId }) },
+                          })
                         }}
                       >
-                        {t('Remove', 'हटाएँ', '移除')}
+                        <Icon name="trash" size={18} className="line__bin" />
+                        <span className="line__word">{t('Remove', 'हटाएँ', '移除')}</span>
                       </button>
                     </div>
                   </div>
@@ -231,7 +258,7 @@ export default function Cart() {
                       {off > 0 ? (
                         <>
                           <s className="tnum">{money(v.mrp * l.qty)}</s>
-                          <span>{t(`${off}% off`, `${off}% छूट`, `省 ${off}%`)}</span>
+                          <span className="offtag" aria-label={t(`${off}% off`, `${off}% छूट`, `省 ${off}%`)}>−{off}%</span>
                         </>
                       ) : null}
                     </div>
@@ -259,6 +286,7 @@ export default function Cart() {
               )}
             </section>
           )}
+          {count > 0 && me?.user && <WalletForm buying />}
         </div>
 
         <aside className="cart__side">
@@ -304,7 +332,7 @@ export default function Cart() {
                 {error}
               </p>
             ) : null}
-            <button type="button" className="btn btn--primary btn--lg btn--block" onClick={placeOrder} disabled={placing || blocked || !count || !fees}>
+            <button ref={setPayButton} type="button" className="btn btn--primary btn--lg btn--block" onClick={placeOrder} disabled={placing || blocked || !count || !fees}>
               {placing
                 ? t('Placing order…', 'ऑर्डर किया जा रहा है…', '正在提交订单…')
                 : me?.user && !me.user.emailVerified
@@ -317,6 +345,17 @@ export default function Cart() {
           </section>
         </aside>
       </div>
+      {!paySeen && count > 0 && (
+        <div className="cart__bar">
+          <div>
+            <small>{t('Total amount', 'कुल राशि', '合计')}</small>
+            <b className="tnum">{money(due)}</b>
+          </div>
+          <button type="button" className="btn btn--primary" onClick={() => payButton?.scrollIntoView({ block: 'center', behavior: 'smooth' })}>
+            {t('Continue', 'आगे बढ़ें', '继续')}
+          </button>
+        </div>
+      )}
     </main>
   )
 }

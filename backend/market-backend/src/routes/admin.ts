@@ -23,10 +23,11 @@ import { endSession, limit, refuseSuspended, requireAdmin, startSession, toUser,
 import { productsByIds } from '../lib/catalog.js'
 import { adminFeedbackPage } from '../lib/feedback.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
-import { orderView } from '../lib/orders.js'
+import { orderView, refundUndelivered } from '../lib/orders.js'
 import { adminUnreadTotal, lastOrderMessage } from '../lib/order-chats.js'
 import { addReviewMessage } from '../lib/store-review.js'
 import { mod } from './mod.js'
+import { refundInput } from './seller.js'
 
 const { stores: S, users: U, products: P, orders: O } = schema
 
@@ -298,6 +299,16 @@ export const admin = new Hono<AppEnv>()
       .where(and(sql`exists (select 1 from ${S} where ${S.id} = ${P.storeId} and ${S.status} <> 'closed')`, category ? eq(P.category, category) : undefined, store ? eq(P.storeId, uuidParam(store)) : undefined))
       .orderBy(desc(P.updatedAt), P.id).limit(101).offset(offset(c))
     return c.json({ more: rows.length > 100, products: await productsByIds(rows.slice(0,100).map((r) => r.id)) })
+  })
+
+  /** Paid, but the seller never delivers: the buyer gets their money back, for direct buys too. */
+  .post('/orders/items/:id/refund', async (c) => {
+    const { qty, of, reason } = await body(c, refundInput)
+    const id = z.uuid().safeParse(c.req.param('id'))
+    if (!id.success) fail(404, 'Order item not found')
+    const problem = await refundUndelivered(id.data, { qty, of, note: reason })
+    if (problem) fail(409, problem)
+    return c.json({ ok: true })
   })
 
   .get('/orders', async (c) => {

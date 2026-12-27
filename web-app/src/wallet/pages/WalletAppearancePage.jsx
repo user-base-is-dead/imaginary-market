@@ -48,7 +48,7 @@ export default function WalletAppearancePage({ onBack, deletedCount, onOpenDelet
             <section className={styles.section} aria-label="Appearance">
                 <div>
                     <h3 className={styles.title}>Appearance</h3>
-                    <p className={styles.hint}>Choose how chats and the wallet look on this device.</p>
+                    <p className={styles.hint}>Choose how Imaginary Market looks on this device.</p>
                 </div>
                 <div className={styles.options} role="radiogroup" aria-label="Appearance">
                     {options.map(({ id, label, hint }) => (

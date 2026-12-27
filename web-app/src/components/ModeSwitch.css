@@ -34,7 +34,7 @@
   height: 19px;
   padding: 0 5px;
   border-radius: 10px;
-  background: var(--red-500);
+  background: #b8402f;
   color: #fff;
   font-size: 11.5px;
   font-weight: 700;
@@ -164,34 +164,4 @@
   .hdr--app:has(.hdr__update) .hdr__logo {
     display: none;
   }
-}
-
-/* Dark is a choice for Chats and Wallet; their header goes along. */
-[data-theme='dark'] .hdr--app {
-  --surface: #282725;
-  --surface-3: #3a3936;
-  --line: rgb(255 255 255 / 0.12);
-  --ink-1: #f7f6f3;
-  --ink-2: #c9c6bf;
-  --ink-3: #aba79f;
-  --ink-4: #76736c;
-}
-[data-theme='dark'] .hdr--app .mode a[aria-current] {
-  background: #55534e;
-  box-shadow: none;
-}
-@media (min-width: 1041px) {
-  [data-theme='dark'] .hdr--app .hdr__logo .logo {
-    display: none;
-  }
-  [data-theme='dark'] .hdr--app .hdr__logo .logo--night {
-    display: block;
-  }
-}
-:root[data-theme='dark']:has(.hdr--app) body {
-  background: #1e1d1b;
-}
-:root[data-theme='dark']:has(.hdr--app) .support-trigger b {
-  background: #f7f6f3;
-  color: #1f1d1a;
 }

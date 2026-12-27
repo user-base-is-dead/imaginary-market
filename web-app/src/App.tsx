@@ -1,6 +1,7 @@
+import Loading from './components/Loading'
 import { useLocale } from './state/locale'
 import ShopLayout from './components/ShopLayout'
-import { Activity, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Activity, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router'
 import { onSignedOut } from './chats/api/client.js'
 import { useUnreadFeed } from './chats/api/unread.js'
@@ -32,7 +33,8 @@ import SearchPage from './pages/SearchResults'
 import UserPage from './pages/UserPage'
 import AdminTools from './components/AdminTools'
 import AppHost from './components/AppHost'
-import Profile, { ProfileDetails, ProfileFeedback } from './pages/Profile'
+import ShopRefresh from './components/ShopRefresh'
+import Profile, { ProfileAppearance, ProfileDetails, ProfileFeedback, ProfilePrivacy, ProfileWallet } from './pages/Profile'
 import Verify from './pages/Verify'
 import SupportChat from './components/SupportChat'
 const SellCategories = lazy(() => import('./pages/SellCategories'))
@@ -181,7 +183,7 @@ function Shop() {
       <CategoryNav />
       <ShopLayout>
         {pathname !== '/' && <BackRow />}
-        <Suspense fallback={<main id="main" className="container home-loading skel" aria-busy="true" />}>
+        <Suspense fallback={<main id="main" className="container"><Loading /></main>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/c/:category" element={<Listing mode="category" />} />
@@ -235,7 +237,31 @@ function Shop() {
               }
             />
             <Route
-              path="/profile/security"
+              path="/profile/wallet"
+              element={
+                <RequireUser>
+                  <ProfileWallet />
+                </RequireUser>
+              }
+            />
+            <Route
+              path="/profile/privacy"
+              element={
+                <RequireUser>
+                  <ProfilePrivacy />
+                </RequireUser>
+              }
+            />
+            <Route
+              path="/profile/appearance"
+              element={
+                <RequireUser>
+                  <ProfileAppearance />
+                </RequireUser>
+              }
+            />
+            <Route
+              path="/profile/security/:part?"
               element={
                 <RequireUser>
                   <Security />
@@ -343,7 +369,8 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
   // The Android app shows Chats and Wallet itself, so there this page stays the shop.
   const section = inApp ? 'shop' : asked
   useTrail()
-  useUnreadFeed(admin || inApp ? undefined : me?.user?.id, signedOutElsewhere)
+  const refreshAccount = useCallback(() => void refreshMe(), [refreshMe])
+  useUnreadFeed(admin || inApp ? undefined : me?.user?.id, signedOutElsewhere, refreshAccount)
   useEffect(() => onSignedOut(() => void refreshMe()), [refreshMe])
 
   // The shop stays as it was left, page and all, while Chats or Wallet is open; Chats goes on behind the other two.
@@ -362,7 +389,7 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
           <Route
             path="/admin/*"
             element={
-              <Suspense fallback={<div className="home-loading skel" aria-busy="true" />}>
+              <Suspense fallback={<Loading />}>
                 <AdminApp />
               </Suspense>
             }
@@ -398,6 +425,7 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
       {/* The header stays; what is under it is one of the three parts. */}
       <Header section={section} />
       <Connection />
+      {section === 'shop' && <ShopRefresh />}
       {parts.shop && (
         <Activity mode={section === 'shop' ? 'visible' : 'hidden'}>
           <Routes location={shop}>

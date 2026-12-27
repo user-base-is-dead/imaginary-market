@@ -181,6 +181,16 @@ process.on('SIGHUP', stop)
 servers.market.run()
 
 if (watching) {
+  /** Windows also reports a file that was only read (by git, a virus scanner): what counts is a new time of writing, or none. */
+  const written = new Map()
+  const started = Date.now()
+  const reallyChanged = (path) => {
+    const at = statSync(path, { throwIfNoEntry: false })
+    if (at?.isDirectory()) return false
+    const before = written.get(path) ?? started
+    written.set(path, at?.mtimeMs ?? 0)
+    return at ? at.mtimeMs > before : before !== 0
+  }
   /** Several files saved at once count as one change. */
   const later = (act) => {
     let timer
@@ -201,7 +211,7 @@ if (watching) {
   const built = later(() => {
     if (existsSync(program)) void servers.chat.again()
   })
-  watch(join(market, 'src'), { recursive: true }, (_, file) => file && !file.endsWith('.test.ts') && marketChanged())
-  watch(here, (_, file) => file === '.env' && allChanged())
-  if (existsSync(join(chat, 'build'))) watch(join(chat, 'build'), (_, file) => /^imaginary-chat(\.exe)?$/.test(file ?? '') && built())
+  watch(join(market, 'src'), { recursive: true }, (_, file) => file && !file.endsWith('.test.ts') && reallyChanged(join(market, 'src', file)) && marketChanged())
+  watch(here, (_, file) => file === '.env' && reallyChanged(join(here, file)) && allChanged())
+  if (existsSync(join(chat, 'build'))) watch(join(chat, 'build'), (_, file) => /^imaginary-chat(\.exe)?$/.test(file ?? '') && reallyChanged(join(chat, 'build', file)) && built())
 }

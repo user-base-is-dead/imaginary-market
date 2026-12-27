@@ -45,7 +45,7 @@ import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
@@ -145,9 +145,7 @@ fun MemberListScreen(
                 Text("Members", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
             }
             if (current == null) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    LoadingSpinner()
-                }
+                SkeletonRows()
             } else {
                 val intro = rememberIntro()
                 LazyColumn(

@@ -505,7 +505,8 @@ export interface ProductInput {
   specs: [string, string][]
   playerId: { label: string; servers?: string[] } | null
   image: string | null
-  variants: { id?: string; label: string; price: number; mrp: number; stock: number }[]
+  /** `stockWas` is the stock the seller was looking at: only their own change counts, not units reserved meanwhile */
+  variants: { id?: string; label: string; price: number; mrp: number; stock: number; stockWas?: number }[]
 }
 
 export interface AdminStore {
@@ -634,6 +635,11 @@ export type AdminReview =Review & CatalogGroup & { product: string; store: strin
 /** An order's payment on BNB Smart Chain. Amounts are USDT, written out: "5.179437". */
 export interface UsdtPayment {
   state: 'waiting' | 'review' | 'paid' | 'late'
+  /** false once nothing may be sent any more */
+  open: boolean
+  order: OrderStatus
+  /** paid more than once: what goes back, and the transfer once it was sent */
+  extras: { amount: string; txHash: string | null }[]
   amount: string
   address: string
   contract: string
@@ -669,6 +675,8 @@ export interface AdminPayout {
   store: string | null
   user: string
   kind: Transfer['kind']
+  /** a second payment for an order that was paid already */
+  twice: boolean
   state: Transfer['state']
   amount: string
   gas: string | null
@@ -751,6 +759,20 @@ export interface PaymentBook {
   }
   payouts: AdminPayout[]
   payments: AdminPayment[]
+  strays: StrayPayment[]
+  /** a time the chain couldn't be read for, because the site was off too long */
+  missed: { from: string; to: string } | null
+}
+
+/** Money that arrived and matches no order. */
+export interface StrayPayment {
+  id: string
+  amount: string
+  from: string
+  txHash: string
+  at: string
+  /** an order whose buyer once named this transfer */
+  code: string | null
 }
 
 /* ------------------------------ Stored photos ------------------------------ */

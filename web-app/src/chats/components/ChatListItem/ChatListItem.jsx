@@ -10,16 +10,10 @@ import HighlightText from '../HighlightText/HighlightText'
 import { formatCount } from '../../utils/formatCount'
 import { chatStyle } from '../../utils/chroma'
 import { chatActions } from '../../utils/chatActions'
+import { shortWhen } from '../../utils/dayLabel'
 
 const HOLD_MS = 450
 const HOLD_SLOP = 10
-
-const pad = (value) => String(value).padStart(2, '0')
-
-function dateTime(ms) {
-    const day = new Date(ms)
-    return `${pad(day.getDate())}/${pad(day.getMonth() + 1)}/${String(day.getFullYear()).slice(2)} ${pad(day.getHours())}:${pad(day.getMinutes())}`
-}
 
 function ChatListItem({ chat, index = 0, lastMessage, active, leaving, query, selected, onSelect, onClick, onPin, onMute, onRestrict, onUnrestrict, onLeave, onDelete }) {
     const [menu, setMenu] = useState(null)
@@ -107,7 +101,7 @@ function ChatListItem({ chat, index = 0, lastMessage, active, leaving, query, se
                         <HighlightText text={chat.name} query={query} />
                         {chat.muted && <span className={styles.mutedMark}><MuteIcon /></span>}
                     </span>
-                    <span className={styles.time}>{lastMessage ? (lastMessage.createdAt ? dateTime(lastMessage.createdAt) : lastMessage.time) : ''}</span>
+                    <span className={styles.time}>{lastMessage ? (lastMessage.createdAt ? shortWhen(lastMessage.createdAt) : lastMessage.time) : ''}</span>
                 </div>
                 <div className={styles.bottom}>
                     <div className={styles.lastMessage}>{lastMessage ? <HighlightText text={`${senderPrefix}${lastMessage.text}`} query={query} /> : 'No messages yet'}</div>

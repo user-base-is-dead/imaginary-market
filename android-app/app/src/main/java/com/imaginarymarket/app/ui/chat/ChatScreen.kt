@@ -72,7 +72,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -132,7 +131,7 @@ import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.DoodleInk
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.SkeletonTalk
 import com.imaginarymarket.app.ui.theme.MutedIcon
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SoftShadow
@@ -528,20 +527,7 @@ fun ChatScreen(
                 .imePadding(),
         ) {
             Box(modifier = Modifier.weight(1f)) {
-                if (room.loading) {
-                    val pulse = rememberInfiniteTransition(label = "openingChat").animateFloat(
-                        initialValue = 0.05f,
-                        targetValue = 0.16f,
-                        animationSpec = infiniteRepeatable(tween(440), androidx.compose.animation.core.RepeatMode.Reverse),
-                        label = "loadingShadow",
-                    )
-                    val tint = Ink
-                    LoadingSpinner(
-                        modifier = Modifier.align(Alignment.Center).drawBehind {
-                            drawCircle(tint.copy(alpha = pulse.value), radius = size.minDimension * 0.8f)
-                        },
-                    )
-                }
+                if (room.loading) SkeletonTalk(Modifier.align(Alignment.BottomCenter))
                 LazyColumn(
                     state = listState,
                     reverseLayout = true,

@@ -18,7 +18,7 @@ export function deliveryText(p: Pick<Product, 'delivery' | 'eta'>, t: ReturnType
 
 /* The whole tile opens the product page; buying decisions happen there. */
 export default function ProductCard({ product: p, variantIndex = 0 }: { product: Product; variantIndex?: number }) {
-  const { t, language, money } = useLocale()
+  const { t, language, moneyShort: money } = useLocale()
   const { wishlist, toggleWish, toast } = useStore()
   const v = p.variants[variantIndex] ?? p.variants[0]
   const off = offPct(v.price, v.mrp)
@@ -31,7 +31,7 @@ export default function ProductCard({ product: p, variantIndex = 0 }: { product:
     <article className="pcard" data-item={p.id}>
       <Link to={to} className="pcard__link">
         <div className="pcard__stage" style={stageTint(p.category)}>
-          <ProductImage image={p.image} category={p.category} />
+          <ProductImage image={p.image} category={p.category} seed={p.brand} />
           {soldOut ? (
             <span className="pcard__badge">{t('Sold out', 'स्टॉक ख़त्म', '已售罄')}</span>
           ) : p.isNew ? (
@@ -56,20 +56,22 @@ export default function ProductCard({ product: p, variantIndex = 0 }: { product:
               <StoreBadges store={p.store} size={13} />
             </span>
           </div>
-          <div className="pcard__price">
-            <b className="tnum">{money(v.price)}</b>
-            {off > 0 ? (
-              <>
-                <span className="pcard__off">{t(`${off}% off`, `${off}% छूट`, `省 ${off}%`)}</span>
-                <s className="tnum">{money(v.mrp)}</s>
-              </>
-            ) : null}
-          </div>
-          <div className="pcard__foot">
-            <span className={p.delivery === 'instant' ? 'pcard__instant' : 'pcard__manual'}>
-              <Icon name={p.delivery === 'instant' ? 'bolt' : 'clock'} size={12} />
-              {deliveryText(p, t)}
-            </span>
+          <div className="pcard__stub">
+            <div className="pcard__price">
+              <b className="tnum">{money(v.price)}</b>
+              {off > 0 ? (
+                <>
+                  <span className="offtag" aria-label={t(`${off}% off`, `${off}% छूट`, `省 ${off}%`)}>−{off}%</span>
+                  <s className="tnum">{money(v.mrp)}</s>
+                </>
+              ) : null}
+            </div>
+            <div className="pcard__foot">
+              <span className={p.delivery === 'instant' ? 'pcard__instant' : 'pcard__manual'}>
+                <Icon name={p.delivery === 'instant' ? 'bolt' : 'clock'} size={12} />
+                {deliveryText(p, t)}
+              </span>
+            </div>
           </div>
         </div>
       </Link>
@@ -89,21 +91,5 @@ export default function ProductCard({ product: p, variantIndex = 0 }: { product:
       </button>
       <AdminTileAction product={p} />
     </article>
-  )
-}
-
-export function CardSkeleton() {
-  return (
-    <div className="pcard pcard--skeleton" aria-hidden="true">
-      <div className="pcard__link">
-        <div className="pcard__stage skel" />
-        <div className="pcard__body">
-          <div className="skel" style={{ height: 10, width: '45%' }} />
-          <div className="skel" style={{ height: 13, width: '92%' }} />
-          <div className="skel" style={{ height: 13, width: '70%' }} />
-          <div className="skel" style={{ height: 16, width: '55%', marginTop: 6 }} />
-        </div>
-      </div>
-    </div>
   )
 }

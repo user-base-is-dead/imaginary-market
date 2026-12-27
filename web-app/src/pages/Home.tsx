@@ -1,3 +1,4 @@
+import Loading from '../components/Loading'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useShopLayout } from '../components/ShopLayout'
@@ -8,6 +9,7 @@ import { useLocale } from '../state/locale'
 import { useTitle } from '../lib/useTitle'
 import { RetryButton } from '../components/Connection'
 import { useReconnects } from '../lib/connection'
+import Dashed from '../components/art/Dashed'
 import Hero from '../components/Hero'
 import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
@@ -48,7 +50,7 @@ function MiniTile({ p }: { p: Product }) {
   return (
     <Link to={`/p/${p.slug}`} className="mini" data-item={p.id}>
       <span className="mini__stage" style={stageTint(p.category)}>
-        <ProductImage image={p.image} category={p.category} />
+        <ProductImage image={p.image} category={p.category} seed={p.brand} />
       </span>
       <span className="mini__name">{p.brand}</span>
       <span className="mini__from">
@@ -149,7 +151,8 @@ function EmptyStore() {
             '/sell',
           ]
   return (
-    <section className="home-empty panel">
+    <section className="home-empty panel has-art">
+      <Dashed name="shop" />
       <h2>{title}</h2>
       <p>{body}</p>
       <Link to={to} className="btn btn--primary btn--lg">
@@ -292,7 +295,7 @@ export function HomeCanvas({ layout, data, error = '' }: { layout: HomeLayout | 
             <RetryButton />
           </section>
         ) : !data ? (
-          <div className="home-loading skel" aria-busy="true" />
+          <Loading kind="cards" />
         ) : !data.newest.length ? (
           <EmptyStore />
         ) : null}

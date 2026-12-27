@@ -35,7 +35,14 @@
   background: var(--green-500);
 }
 .conn__pill button {
-  color: var(--ember-700);
+  color: var(--ember-ink);
   font-weight: 650;
   white-space: nowrap;
+}
+
+.retry {
+  min-width: 128px;
+}
+.retry:disabled {
+  opacity: 1;
 }

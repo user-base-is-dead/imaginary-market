@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useNavigationType, type Location } from 'reac
 import { currentUser, type ChatUser } from '../chats/api/users.js'
 import ChatPage from '../chats/pages/Chat/ChatPage.jsx'
 import { StageWait } from '../components/Stage'
+import { onChatUser } from '../lib/chatUser'
 import { useTitle } from '../lib/useTitle'
 import { useStore } from '../state/store'
 
@@ -34,7 +35,7 @@ function Title() {
 
 /** Chats. After the first visit it stays open behind the shop, so coming back finds everything as it was left. */
 export default function Chats({ shown }: { shown: boolean }) {
-  const { me, signOut } = useStore()
+  const { me } = useStore()
   const navigate = useNavigate()
   const location = useLocation()
   const arrival = useNavigationType()
@@ -65,6 +66,8 @@ export default function Chats({ shown }: { shown: boolean }) {
     }
   }, [account?.id, account?.name, account?.username, account?.avatar, account?.muted, attempt])
 
+  useEffect(() => onChatUser(setUser), [])
+
   const link = useMemo(() => (shown ? linkOf(location) : null), [shown, location])
   if (!user) return error ? <StageWait error={error} retry={() => setAttempt((n) => n + 1)} /> : <StageWait />
   return (
@@ -78,8 +81,6 @@ export default function Chats({ shown }: { shown: boolean }) {
         link={link}
         onLinkDone={() => navigate('/chats', { replace: true })}
         onOpenSite={(path: string) => navigate(path)}
-        onLogout={() => void signOut()}
-        onUserChange={setUser}
       />
     </>
   )

@@ -131,7 +131,7 @@ fun SiteHeader(section: Section, unread: Int, shade: Float, modifier: Modifier =
             Spacer(Modifier.weight(1f))
             HeaderTool(R.drawable.ic_header_bell, "Notifications", 21.dp, AppUpdate.unread) { AppUpdate.pageOpen = !AppUpdate.pageOpen }
             Spacer(Modifier.width(2.dp))
-            HeaderTool(R.drawable.ic_header_user, "Account", 20.dp) { Shop.open("/profile") }
+            HeaderTool(R.drawable.ic_header_user, "Account", 20.dp) { if (section == Section.Chats) Route.openSettings() else Shop.open("/profile") }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(HeaderLine))
     }
@@ -197,7 +197,7 @@ fun SupportButton(modifier: Modifier = Modifier) = PageSizes {
                 .dropShadow(CircleShape, Shadow(radius = 18.dp, color = Color(0x4723190F), offset = DpOffset(0.dp, 8.dp)))
                 .background(Ember, CircleShape)
                 .clip(CircleShape)
-                .pressClickable(onClick = Shop::openSupport),
+                .quietClickable(Shop::openSupport),
         ) {
             Icon(painterResource(R.drawable.ic_support), "Support", tint = Color.White, modifier = Modifier.size(22.dp))
             if (Shop.supportOnline) {

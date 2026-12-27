@@ -8,7 +8,7 @@ import ConfirmDialog from '../ConfirmDialog/ConfirmDialog'
 import { AlertsPage } from '../AppAlerts/AppAlerts'
 import ChatListItem from '../ChatListItem/ChatListItem'
 import ChatSelectionBar from '../ChatSelectionBar/ChatSelectionBar'
-import { LoadingSpinner } from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import BottomTabs from '../BottomTabs/BottomTabs'
 import { readPlace, savePlace } from '../../utils/place'
 import RequestsIcon from '../Icons/RequestsIcon'
@@ -55,7 +55,7 @@ function saveRecent(ids) {
     }
 }
 
-function Sidebar({ user, onUserChange, onOpenSite, loading, syncStatus, onRetry, chats, requests, restricted, searchResults, selectedChatId, getLastMessage, search, searchFocus, onSearchChange, onSelectChat, onOpenMessage, onStartChat, onPinChat, onMuteChat, onRestrictChat, onUnrestrictChat, onDeleteChat, onLogout, rooms, knownPeople, roomPinnedCount, onRoomCreated, onOpenRoom, onOpenKey, onLeaveRoom, onDeleteRoom, onAcceptInvite, onDeclineInvite, railGroup, channelList, onSelectGroup, onOpenChannel, onOpenGroupInfo, onChannelsChanged, onNotice }) {
+function Sidebar({ user, loading, syncStatus, onRetry, chats, requests, restricted, searchResults, selectedChatId, getLastMessage, search, searchFocus, onSearchChange, onSelectChat, onOpenMessage, onStartChat, onPinChat, onMuteChat, onRestrictChat, onUnrestrictChat, onDeleteChat, rooms, knownPeople, roomPinnedCount, onRoomCreated, onOpenRoom, onOpenKey, onLeaveRoom, onDeleteRoom, onAcceptInvite, onDeclineInvite, railGroup, channelList, onSelectGroup, onOpenChannel, onOpenGroupInfo, onChannelsChanged, onNotice }) {
     const [activeTab, setActiveTab] = useState(() => (Object.hasOwn(titles, readPlace(user.id).tab) ? readPlace(user.id).tab : 'chats'))
     const [activeFolder, setActiveFolder] = useState('all')
     const [requestsOpen, setRequestsOpen] = useState(() => Boolean(window.history.state?.requestsOpen))
@@ -309,14 +309,14 @@ function Sidebar({ user, onUserChange, onOpenSite, loading, syncStatus, onRetry,
                 )}
                 {!covered && !fullSearch && (
                     <div className={styles.header}>
-                        <div className={styles.titleWrap}>
+                        {(inRequests || selectedChats.length > 0) && <div className={styles.titleWrap}>
                         <div className={selectedChats.length > 0 ? `${styles.titleRow} ${styles.titleRowHidden}` : styles.titleRow}>
                             {inRequests && (
                                 <button className={styles.requestsBack} type="button" aria-label="Back" onClick={() => window.history.back()}>
                                     <BackIcon />
                                 </button>
                             )}
-                            <h1 key={title} className={inRequests ? `${styles.title} ${styles.titleSmall}` : styles.title}>{pageHeader && syncStatus && !retry ? syncStatus : title}</h1>
+                            <h1 key={title} className={inRequests ? `${styles.title} ${styles.titleSmall}` : styles.title}>{title}</h1>
                         </div>
                         {selectedChats.length > 0 && (
                             <ChatSelectionBar
@@ -327,8 +327,8 @@ function Sidebar({ user, onUserChange, onOpenSite, loading, syncStatus, onRetry,
                                 onSelectAll={() => setSelectedIds(listed.map((chat) => chat.id))}
                             />
                         )}
-                        </div>
-                        {activeTab === 'chats' && !inRequests && (
+                        </div>}
+                        {activeTab === 'chats' && !inRequests && selectedChats.length === 0 && (
                             <button className={styles.searchFake} type="button" onClick={openSearch}>
                                 <span className={styles.searchFakeIcon}><SearchIcon /></span>
                                 Search your chats
@@ -372,9 +372,9 @@ function Sidebar({ user, onUserChange, onOpenSite, loading, syncStatus, onRetry,
                             <span className={styles.requestsChevron}><ChevronIcon /></span>
                         </button>
                         <div className={styles.list}>
-                            {loading && <LoadingSpinner />}
+                            {loading && <Skeleton />}
                             {!loading && activeFolder === 'orders' && listed.length === 0 && <EmptyState icon={<OrderIcon />} title="No order chats yet" hint="Open an order you bought or sold and press Chat. The talk about it stays here." />}
-                            {!loading && activeFolder === 'all' && chats.length === 0 && <EmptyState icon={<ChatsIcon />} title="No chats yet" hint="Tap the search button below to find people by their username" />}
+                            {!loading && activeFolder === 'all' && chats.length === 0 && <EmptyState icon={<ChatsIcon />} title="No chats yet" hint="Tap the pencil button below to find people by their username" />}
                             {listed.map((chat, index) => (
                                 <ChatListItem
                                     key={chat.id}
@@ -429,7 +429,7 @@ function Sidebar({ user, onUserChange, onOpenSite, loading, syncStatus, onRetry,
                                     onDelete={() => onDeleteChat(chat.id)}
                                 />
                             ))}
-                            {loading && <LoadingSpinner />}
+                            {loading && <Skeleton />}
                             {requestsTab === 'requests' && !loading && requests.length === 0 && <EmptyState icon={<RequestsIcon />} title="No message requests" hint="When someone new messages you, it shows up here first." />}
                             {requestsTab === 'requests' && requests.map((chat, index) => (
                                 <ChatListItem
@@ -457,7 +457,7 @@ function Sidebar({ user, onUserChange, onOpenSite, loading, syncStatus, onRetry,
                         ))}
                     </div>
                 )}
-                {!covered && activeTab === 'groups' && !searching && loading && <div className={styles.list}><LoadingSpinner /></div>}
+                {!covered && activeTab === 'groups' && !searching && loading && <div className={styles.list}><Skeleton /></div>}
                 {!covered && activeTab === 'groups' && !searching && !loading && tabRooms.length === 0 && <GroupsPage />}
                 {!covered && activeTab === 'groups' && !searching && !loading && tabRooms.length > 0 && (
                     <div className={styles.groups}>
@@ -516,7 +516,7 @@ function Sidebar({ user, onUserChange, onOpenSite, loading, syncStatus, onRetry,
                     />
                 )}
                 {!covered && activeTab === 'settings' && (
-                    <SettingsPage user={user} onLogout={onLogout} onUserChange={onUserChange} onOpenSite={onOpenSite} />
+                    <SettingsPage />
                 )}
                 {!covered && !requestsOpen && !fullSearch && !alertsOpen && activeTab !== 'settings' && <ActionBubble tab={activeTab} onSelect={openFind} />}
             </div>

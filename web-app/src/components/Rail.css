@@ -1,14 +1,11 @@
 .rail {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  padding: 18px 0 14px;
+  padding-top: 10px;
 }
 .rail__head {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 20px 14px;
+  gap: 14px;
+  padding-bottom: 14px;
 }
 .rail__titles {
   min-width: 0;
@@ -16,9 +13,9 @@
 }
 .rail__title {
   font-family: var(--font-display);
-  font-size: var(--fs-20);
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  font-size: var(--fs-24);
+  font-weight: 750;
+  letter-spacing: -0.035em;
   line-height: 1.15;
 }
 .rail__sub {
@@ -26,9 +23,19 @@
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
+/* the same line to tear along as on the cards */
+.rail__head::after {
+  content: '';
+  flex: 1;
+  order: 1;
+  align-self: flex-start;
+  min-width: 12px;
+  margin-top: 13px;
+  border-top: 2px dotted var(--line-2);
+}
 .rail__all {
   flex: none;
-  margin-left: auto;
+  order: 2;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -38,7 +45,7 @@
   transition: color var(--dur-1);
 }
 .rail__all:hover {
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 
 .rail__viewport {
@@ -47,13 +54,11 @@
 .rail__track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: max(176px, calc((100% - 20px) / 6));
-  gap: 4px;
+  grid-auto-columns: max(176px, calc((100% - 60px) / 6));
+  gap: 12px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 12px;
-  padding: 2px 12px 8px;
 }
 
 .rail__track > * {
@@ -98,8 +103,9 @@
 
 /* Dark variant — for skins & items */
 .rail--dark {
+  padding: 18px;
+  border-radius: var(--r-lg);
   background: var(--night);
-  border-color: var(--night);
   color: var(--night-ink);
 }
 .rail--dark .rail__sub {
@@ -110,10 +116,9 @@
 }
 
 .rail--dark .pcard {
+  --behind: var(--night);
+  --edge: var(--night-3);
   background: var(--night-2);
-}
-.rail--dark .pcard:hover {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 22px 44px -20px rgba(0, 0, 0, 0.8);
 }
 .rail--dark .pcard__title {
   color: var(--night-ink);
@@ -124,7 +129,6 @@
 .rail--dark .pcard__price s {
   color: var(--night-ink-2);
 }
-.rail--dark .pcard__off,
 .rail--dark .pcard__instant {
   color: #4ade80;
 }
@@ -134,38 +138,35 @@
   border-color: var(--night-line);
 }
 
-@media (hover: none) {
+@media (hover: none), (pointer: coarse) {
   .rail__arrow {
     display: none;
   }
 }
 @media (max-width: 760px) {
   .rail {
-    border-radius: var(--r-md);
-    padding-top: 14px;
+    padding-top: 6px;
   }
   .rail__head {
-    flex-wrap: wrap;
-    gap: 10px 8px;
-    padding: 0 14px 10px;
+    gap: 10px;
+    padding-bottom: 12px;
   }
-  .rail__titles {
-    flex: 1 1 min-content;
+  .rail__sub {
+    display: none;
   }
-
   .rail__title {
-    font-size: var(--fs-18);
+    font-size: 1.375rem;
+  }
+  /* runs to both edges of the screen, so a cut card says there is more */
+  .rail:not(.rail--dark) .rail__viewport {
+    margin-inline: calc(-1 * var(--gutter));
   }
   .rail__track {
-    grid-auto-columns: max(153px, 45%);
-    padding-inline: 8px;
+    grid-auto-columns: max(153px, 43%);
+    gap: 8px;
   }
-
-}
-@media (max-width: 400px) {
-
-  .rail__head .rail__all {
-    gap: 3px;
-    font-size: var(--fs-12);
+  .rail:not(.rail--dark) .rail__track {
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
   }
 }

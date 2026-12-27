@@ -81,6 +81,7 @@ export const account = new Hono<AppEnv>()
     if (!row || !(await verifyPassword(input.password, row.hash))) fail(403, 'That password is wrong')
     const values = { address, updatedAt: new Date() }
     await db.insert(PW).values({ userId: user.id, ...values }).onConflictDoUpdate({ target: PW.userId, set: values })
+    await userChanged(user.id)
     return c.json({ address })
   })
 

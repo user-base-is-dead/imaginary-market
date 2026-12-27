@@ -2,7 +2,7 @@ import styles from './MemberList.module.css'
 import Avatar from '../Avatar/Avatar'
 import BackIcon from '../Icons/BackIcon'
 import CloseIcon from '../Icons/CloseIcon'
-import Spinner from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import { MEMBER_LIMIT } from '../../pages/Chat/useGroupMembers'
 import { colorOf, rankOf, roleColor, separateRoleOf } from '../../utils/roles'
 
@@ -56,7 +56,7 @@ function MemberList({ group, data, userId, presence, screen, onClose }) {
                 </button>
             </div>
             <div className={styles.list}>
-                {!data && <div className={styles.loading}><Spinner size={36} /></div>}
+                {!data && <Skeleton />}
                 {data && shown.map(([key, title, list, muted]) => (
                     <section key={key} className={styles.section}>
                         <div className={styles.sectionTitle}>{`${title} — ${list.length}`}</div>

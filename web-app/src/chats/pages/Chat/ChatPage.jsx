@@ -217,11 +217,18 @@ function mergeMessages(existing = [], incoming) {
     return [...byId.values()].sort(compareMessages)
 }
 
+/** The newest page, put after what is here. When more came in meanwhile than one page holds, what is here would leave a hole, so it goes. */
+function joinLatest(existing = [], latest) {
+    const ids = new Set(latest.map((message) => message.id))
+    const hole = latest.length === MESSAGE_PAGE_SIZE && !existing.some((message) => ids.has(message.id))
+    return mergeMessages(hole ? existing.filter((message) => isTemp(message.id)) : existing, latest)
+}
+
 function snippet(text, index) {
     return index > SNIPPET_LEAD ? `…${text.slice(index - SNIPPET_LEAD + 4)}` : text
 }
 
-function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout, onUserChange }) {
+function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite }) {
     const [chats, setChats] = useState([])
     const [chatsLoading, setChatsLoading] = useState(true)
     const [selectedChatId, setSelectedChatId] = useState(null)
@@ -459,12 +466,12 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
         setChats(freshChats)
         setMessagesByChat((prev) => ({
             ...prev,
-            [chat.id]: mergeMessages(gap ? [] : prev[chat.id], list.map((m) => toMessage(m, user.id, chat.peerLastReadId))),
+            [chat.id]: joinLatest(gap ? (prev[chat.id] || []).filter((m) => isTemp(m.id)) : prev[chat.id], list.map((m) => toMessage(m, user.id, chat.peerLastReadId))),
         }))
         setPagesByChat((prev) => ({
             ...prev,
             [chat.id]: {
-                hasMore: prev[chat.id] && !gap ? prev[chat.id].hasMore : list.length === MESSAGE_PAGE_SIZE,
+                hasMore: list.length === MESSAGE_PAGE_SIZE,
                 loadingOlder: false,
                 hasNewer: false,
                 loadingNewer: false,
@@ -548,7 +555,7 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
         if (!chat) return
         try {
             const list = await loadMessages(chat.id)
-            setMessagesByChat((prev) => ({ ...prev, [chat.id]: list.map((m) => toMessage(m, user.id, chat.peerLastReadId)) }))
+            setMessagesByChat((prev) => ({ ...prev, [chat.id]: joinLatest((prev[chat.id] || []).filter((m) => isTemp(m.id)), list.map((m) => toMessage(m, user.id, chat.peerLastReadId))) }))
             setPage(chat.id, { hasMore: list.length === MESSAGE_PAGE_SIZE, hasNewer: false, loadingNewer: false })
         } catch {
             return
@@ -783,8 +790,8 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
     const acceptRoom = async (room) => {
         try {
             addRoom(toRoom(await acceptInvite(room.id)))
-        } catch {
-            return
+        } catch (error) {
+            showToast(error.message)
         }
     }
 
@@ -792,8 +799,8 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
         try {
             await declineInvite(room.id)
             dropChat(room.id)
-        } catch {
-            return
+        } catch (error) {
+            showToast(error.message)
         }
     }
 
@@ -881,8 +888,8 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
                 try {
                     await removeChat(chatId)
                     dropChat(chatId)
-                } catch {
-                    return
+                } catch (error) {
+                    showToast(error.message)
                 }
             },
         })
@@ -988,7 +995,7 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
             if (chat && !pagesByChat[chat.id]?.hasNewer) event.detail.waitUntil(loadMessages(chat.id).then(list => {
                 setMessagesByChat(previous => ({
                     ...previous,
-                    [chat.id]: mergeMessages(previous[chat.id], list.map(item => toMessage(item, user.id, chat.peerLastReadId))),
+                    [chat.id]: joinLatest(previous[chat.id], list.map(item => toMessage(item, user.id, chat.peerLastReadId))),
                 }))
             }))
         }
@@ -1088,7 +1095,8 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
             }
         },
         onReconnect: () => {
-            if (selectedChat) fetchMessages(selectedChat)
+            // Reading further up: the newest messages would throw the reader down. They load on the way there.
+            if (selectedChat && !pagesByChat[selectedChat.id]?.hasNewer) fetchMessages(selectedChat)
             else refreshChats()
         },
         onVisible: () => {
@@ -1341,8 +1349,8 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
                             return
                         }
                         dropMessage(chatId, id)
-                    } catch {
-                        continue
+                    } catch (error) {
+                        showToast(error.message)
                     }
                 }
             },
@@ -1364,8 +1372,8 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
                     const { chatDeleted } = await removeMessage(chatId, messageId)
                     if (chatDeleted) dropChat(chatId)
                     else dropMessage(chatId, messageId)
-                } catch {
-                    return
+                } catch (error) {
+                    showToast(error.message)
                 }
             },
         })
@@ -1437,8 +1445,6 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
             <div className={styles.sidebarArea} data-zone="sidebar">
                 <Sidebar
                     user={user}
-                    onUserChange={onUserChange}
-                    onOpenSite={onOpenSite}
                     loading={chatsLoading}
                     syncStatus={syncStatus}
                     onRetry={refreshChats}
@@ -1459,7 +1465,6 @@ function ChatPage({ user, shown, arrival, link, onLinkDone, onOpenSite, onLogout
                     onRestrictChat={restrict}
                     onUnrestrictChat={unrestrict}
                     onDeleteChat={deleteChat}
-                    onLogout={onLogout}
                     rooms={rooms}
                     knownPeople={knownPeople}
                     roomPinnedCount={chats.filter((chat) => chat.pinned).length}

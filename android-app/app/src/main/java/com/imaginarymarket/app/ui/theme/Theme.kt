@@ -34,9 +34,9 @@ import androidx.core.view.WindowCompat
 import com.imaginarymarket.app.R
 
 enum class ThemeChoice(val label: String) {
-    System("System"),
-    Dark("Dark"),
+    System("Same as this phone"),
     Light("Light"),
+    Dark("Dark"),
 }
 
 val TitleWeight = FontWeight(550)
@@ -134,6 +134,8 @@ val BubbleMineFailed: Color get() = tone(Color(0xFFB8402F), Color(0xFFFFD3D6))
 val Danger: Color get() = tone(Color(0xFFB8402F), Color(0xFFF2705F))
 val Dock: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF302F2D))
 val DockAccent: Color get() = Ink
+val SkeletonBase: Color get() = tone(Color(0xFFE9E5DE), Color(0xFF34322F))
+val SkeletonLight: Color get() = tone(Color(0xFFF7F4EF), Color(0xFF45423E))
 val DockPill: Color get() = SurfaceStrong
 val Fab: Color get() = Ink
 val OnFab: Color get() = Canvas
@@ -147,7 +149,6 @@ val SwitchBox: Color get() = tone(Color(0xFFF4F1EC), Color(0xFF3A3936))
 val SwitchOn: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF55534E))
 val CountRed: Color get() = Color(0xFFB8402F)
 val Ember: Color get() = Color(0xFFBF5021)
-val Paper: Color get() = Color(0xFFF6F4F0)
 
 @Composable
 fun MarketTheme(content: @Composable () -> Unit) {
@@ -156,7 +157,7 @@ fun MarketTheme(content: @Composable () -> Unit) {
     val systemDark = isSystemInDarkTheme()
     val dark = Appearance.dark
     val darkMix = animateFloatAsState(if (dark) 1f else 0f, tween(180), label = "appTheme").value
-    val darkIcons = Appearance.shopShown || !dark
+    val darkIcons = !dark
     val overCover = Appearance.coverShown && !Appearance.shopShown
     val darkAbove = if (Appearance.shopOffline) !dark else darkIcons && !overCover
 

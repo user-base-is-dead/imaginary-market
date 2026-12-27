@@ -1,5 +1,5 @@
 import styles from './FeeSection.module.css'
-import Spinner from '../../chats/components/Spinner/Spinner'
+import { WordBone } from '../../chats/components/Skeleton/Skeleton'
 import { dollars, shortAmount, toNumber } from '../crypto/amounts'
 import { coinOf } from '../crypto/coins'
 
@@ -29,7 +29,7 @@ function FeeSection({ network, fee, mode, onMode, prices, waiting, onSwap }) {
         return fee.gasless.error.message
     }
 
-    const value = (text) => (fee.checking ? <Spinner size={14} /> : text ?? '–')
+    const value = (text) => (fee.checking ? <WordBone /> : text ?? '–')
     const usdtReady = Boolean(fee.gasless?.prepared)
     const problem = mode === 'native' && fee.native?.error && !nativeShort ? fee.native.error.message : ''
 

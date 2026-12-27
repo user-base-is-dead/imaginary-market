@@ -6,6 +6,7 @@ import InfoIcon from '../../chats/components/Icons/InfoIcon'
 import SettingsIcon from '../../chats/components/Icons/SettingsIcon'
 import Input from '../../chats/components/Input/Input'
 import Spinner from '../../chats/components/Spinner/Spinner'
+import Skeleton from '../../chats/components/Skeleton/Skeleton'
 import CoinLogo from '../components/CoinLogo'
 import GasSwapSummary from '../components/GasSwapSummary'
 import PaymentButton from '../components/PaymentButton'
@@ -196,7 +197,7 @@ function SwapPage({ wallet, networks, allNetworks, keyring, balances, prices, pr
     if (attempt) {
         return <UnconfirmedStep attempt={attempt} title="Swap" onBack={onBack} onHistory={onDone} onRestart={() => { setAttempt(null); setReviewed(null); setError(''); setData({ key: '', quote: null, error: '' }) }} />
     }
-    if (!allowed) return <div className={form.page}><ScreenHeader title="Swap" onBack={onBack} />{error ? <p className={form.error}>{error}</p> : <Spinner size={24} />}</div>
+    if (!allowed) return <div className={form.page}><ScreenHeader title="Swap" onBack={onBack} />{error ? <p className={form.error}>{error}</p> : <Skeleton kind="page" count={2} />}</div>
 
     if (picking) {
         const choose = (next) => {

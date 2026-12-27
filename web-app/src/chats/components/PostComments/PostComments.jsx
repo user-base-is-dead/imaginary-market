@@ -9,6 +9,7 @@ import ConfirmDialog from '../ConfirmDialog/ConfirmDialog'
 import MessageInput from '../MessageInput/MessageInput'
 import PostFooter from '../PostFooter/PostFooter'
 import Spinner from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import { addComment, deleteComment, listComments } from '../../api/posts'
 
 const PAGE = 50
@@ -143,7 +144,7 @@ function PostComments({ room, post, stats, userId, canModerate, liveEvent, onBac
                     <PostFooter stats={stats} time={post.time} onReact={onReact} />
                 </div>
                 {loadingOlder && <div className={styles.center}><Spinner size={18} /></div>}
-                {comments === null && <div className={styles.center}><Spinner size={36} /></div>}
+                {comments === null && <Skeleton kind="rows" count={4} />}
                 {comments?.length === 0 && <p className={styles.empty}>No comments yet</p>}
                 {comments?.map((comment) => {
                     const name = comment.userDeleted ? 'Deleted Account' : comment.userName

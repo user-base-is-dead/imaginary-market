@@ -23,6 +23,8 @@ export function guardLeave(check: () => Promise<boolean>) {
 function parentOf(path: string) {
   if (path.startsWith('/orders/')) return '/account'
   if (path.startsWith('/sell/products/')) return '/sell/products'
+  if (path.startsWith('/profile/security/')) return '/profile/security'
+  if (path === '/account' || path.startsWith('/profile/')) return '/profile'
   return '/'
 }
 

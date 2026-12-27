@@ -10,7 +10,8 @@ import { recordPayouts, checkPayouts, payoutFee, reportPayout, sendPayout, start
 import { setSetting } from '../lib/settings.js'
 import { KEY_SEEN } from '../lib/setup.js'
 import { createSiteWallet, lastTaken, siteAddress, siteKey, siteWallet, takeOut } from '../lib/site-wallet.js'
-import { getPay, recentPayments, reviewPayment, savePay } from '../lib/usdt.js'
+import { forgetMissed, getCursor } from '../lib/chain-cursor.js'
+import { decideStray, getPay, recentPayments, reviewPayment, savePay, strays } from '../lib/usdt.js'
 
 const { payouts: T, payments: P, payoutWallets: W, orders: O, orderItems: I, stores: S, users: U } = schema
 const uuid = (id: string) => {
@@ -36,6 +37,8 @@ async function payoutRows() {
     ...r,
     id: p.id,
     kind: p.kind,
+    /** the second transfer for an order that was paid already */
+    twice: p.receivedId !== null,
     state: p.state,
     /** what the receiver gets; the network fee comes off when sending starts */
     amount: amountText(p.units - p.gas),
@@ -80,6 +83,8 @@ export const adminPayments = new Hono<AppEnv>()
       money: await moneyBook(),
       payouts: await payoutRows(),
       payments: await recentPayments(),
+      strays: await strays(),
+      missed: (await getCursor()).missed,
     })
   })
 
@@ -172,6 +177,16 @@ export const adminPayments = new Hono<AppEnv>()
 
   .post('/review/:id', async (c) => {
     const { decision } = await body(c, z.object({ decision: z.enum(['accept', 'refund', 'dismiss']) }))
-    await reviewPayment(uuid(c.req.param('id')), decision)
+    return c.json({ state: await reviewPayment(uuid(c.req.param('id')), decision) })
+  })
+
+  /** Money that matched no order: it goes back to the buyer of the order you name, or it was never a buyer's. */
+  .post('/strays/:id', async (c) => {
+    const { code } = await body(c, z.object({ code: z.string().trim().toUpperCase().max(40).nullable() }))
+    await decideStray(uuid(c.req.param('id')), code)
+    return c.json({ ok: true })
+  })
+  .post('/missed/seen', async (c) => {
+    await forgetMissed()
     return c.json({ ok: true })
   })

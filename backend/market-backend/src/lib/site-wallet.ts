@@ -163,7 +163,7 @@ export async function checkSends() {
 
 /* ------------------------------- What is in it ------------------------------- */
 
-const { payments: P, orders: O, orderItems: I } = schema
+const { payments: P, received: R, orders: O, orderItems: I } = schema
 
 /**
  * The USDT that belongs to someone else: payouts that haven't left, and the most any
@@ -178,7 +178,9 @@ export async function owed() {
     .innerJoin(I, eq(I.orderId, O.id))
     .where(and(eq(P.state, 'paid'), sql`${O.total} > 0`, sql`not exists (select 1 from ${T} where ${T.itemId} = ${I.id})`))
   const [c] = await db.select({ n: sql<number>`coalesce(sum(${P.received}), 0)::float8` }).from(P).where(eq(P.state, 'review'))
-  return { due: a.n, held: b.n, review: c.n }
+  // Money nobody can place yet may be a buyer's, so it isn't free to take.
+  const [d] = await db.select({ n: sql<number>`coalesce(sum(${R.units}), 0)::float8` }).from(R).where(eq(R.state, 'unknown'))
+  return { due: a.n, held: b.n, review: c.n, unknown: d.n }
 }
 
 export async function siteWallet() {
@@ -186,7 +188,7 @@ export async function siteWallet() {
   if (!address) return null
   const [b, debt, waiting] = await Promise.all([balances(address), owed(), pendingOf(address)])
   const moving = waiting.filter((s) => !s.payoutId).reduce((n, s) => n + s.units, 0)
-  return { address, units: b.units, bnb: b.bnb, free: Math.max(0, b.units - debt.due - debt.held - debt.review - moving) }
+  return { address, units: b.units, bnb: b.bnb, free: Math.max(0, b.units - debt.due - debt.held - debt.review - debt.unknown - moving) }
 }
 
 /** The admin takes the marketplace's own share out. Money owed to buyers and sellers stays. */

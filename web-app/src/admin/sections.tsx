@@ -29,7 +29,7 @@ import { initials, PageHead } from './Layout'
 import { AdminUserActions, BadgeDialog, suspendStore, useAct } from '../components/AdminTools'
 import { countryName } from '../components/PlaceFields'
 import StoreBadges from '../components/StoreBadges'
-import { ask } from '../components/confirm'
+import { ask, askReason } from '../components/confirm'
 import { FeeSettings } from './market'
 
 /* ------------------------------- Helpers -------------------------------- */
@@ -956,7 +956,7 @@ export function Listings() {
 
 /* -------------------------------- Orders -------------------------------- */
 
-function OrderTable({ orders, compact }: { orders: AdminOrder[]; compact?: boolean }) {
+function OrderTable({ orders, compact, onRefund }: { orders: AdminOrder[]; compact?: boolean; onRefund?: (o: AdminOrder, item: AdminOrder['items'][number]) => void }) {
   return (
     <div className="adm-table-wrap">
       <table className="adm-table" data-view={compact ? 'recent' : 'orders'}>
@@ -991,7 +991,16 @@ function OrderTable({ orders, compact }: { orders: AdminOrder[]; compact?: boole
                           {it.title}{' '}
                           <small>
                             · {it.variantLabel} × {it.qty} · {it.store}
+                            {it.escrow === 'refunded' && ' · refunded'}
                           </small>
+                          {onRefund && it.status === 'to_deliver' && (
+                            <>
+                              {' '}
+                              <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => onRefund(o, it)}>
+                                Refund
+                              </button>
+                            </>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -1030,6 +1039,17 @@ export function Orders() {
       (f === 'delivery' ? o.items.some((i) => i.status === 'to_deliver') : f === 'all' || o.status === f) &&
       has(q, o.code, o.buyer, ...o.items.map((i) => i.title)),
   )
+  const { run } = useAction(reload)
+  const refund = async (o: AdminOrder, it: AdminOrder['items'][number]) => {
+    const reason = await askReason({
+      title: `Refund ${it.title} × ${it.qty}?`,
+      body: `The seller hasn’t delivered it. ${o.buyer} gets the price and their fees back, and the seller isn’t paid. This can’t be undone.`,
+      reason: 'Why? Buyer and seller both see it',
+      confirm: 'Refund the buyer',
+      danger: true,
+    })
+    if (reason) await run(it.id, () => adminApi.refundItem(it.id, { qty: it.qty, of: it.qty, reason }), 'Refund added to Payments')
+  }
   const paidTotal = useMemo(() => orders.filter((o) => o.status === 'paid').reduce((n, o) => n + o.total, 0), [orders])
 
   return (
@@ -1077,7 +1097,7 @@ export function Orders() {
             />
           </div>
           {shown.length ? (
-            <OrderTable orders={shown} />
+            <OrderTable orders={shown} onRefund={refund} />
           ) : (
             <Empty
               icon="bag"

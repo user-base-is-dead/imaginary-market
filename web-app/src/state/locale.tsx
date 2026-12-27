@@ -142,6 +142,12 @@ function usePreferences(rates: ExchangeRates | null) {
     }
   }, [language, currency, toDisplay])
 
+  /** For cards: whole cents, rounded up so that it never promises less than the exact price on the product's page. */
+  const moneyShort = useCallback((n: number) => {
+    const shown = toDisplay(n)
+    return currency === 'USDT' && shown >= 1 ? money(toINR(Math.ceil(shown * 100 - 1e-6) / 100)) : money(n)
+  }, [currency, money, toDisplay, toINR])
+
   const save = useCallback((language: Language, currency: Currency) => {
     setPrefs({ language, currency })
     try { localStorage.setItem(PREFS, JSON.stringify({ language, currency })) } catch { /* Session only. */ }
@@ -160,8 +166,8 @@ function usePreferences(rates: ExchangeRates | null) {
   }, [])
 
   // Timestamp-only updates should reach the converter without repainting the catalog.
-  return useMemo(() => ({ language, currency, preferredCurrency, t, money, date, category, toDisplay, toINR, save }),
-    [language, currency, preferredCurrency, t, money, date, category, toDisplay, toINR, save])
+  return useMemo(() => ({ language, currency, preferredCurrency, t, money, moneyShort, date, category, toDisplay, toINR, save }),
+    [language, currency, preferredCurrency, t, money, moneyShort, date, category, toDisplay, toINR, save])
 }
 
 const FeedContext = createContext<ReturnType<typeof useRates>>({ rates: null, loading: true, pause: null })

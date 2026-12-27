@@ -1,8 +1,19 @@
-.spinner {
+.spinner, .still {
     display: inline-block;
     flex-shrink: 0;
-    color: var(--chroma);
+    color: var(--ring, var(--chroma, #BF5021));
     vertical-align: middle;
+}
+
+.still {
+    transform: rotate(-90deg);
+}
+
+.still circle {
+    stroke: currentColor;
+}
+
+.spinner {
     animation: spin 1.4s linear infinite !important;
 }
 
@@ -13,14 +24,9 @@
     animation: arc 1.4s ease-in-out infinite !important;
 }
 
-:global(button) .spinner {
-    filter: drop-shadow(0 0 1px var(--on-accent));
-}
-
-.centered {
-    display: grid;
-    place-items: center;
-    padding: 32px 0;
+/* on a filled button it takes the colour of the button's text */
+:global(button):is([type='submit'], [data-filled]) .spinner {
+    color: currentColor;
 }
 
 @keyframes arc {

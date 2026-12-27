@@ -439,7 +439,8 @@ class ChatRoom(
             try {
                 val chatDeleted = repository.deleteMessage(chatId, message.id)
                 if (chatDeleted) onChatGone() else drop(message.id)
-            } catch (_: ApiError) {
+            } catch (error: ApiError) {
+                notice = error.message
             }
         }
     }
@@ -455,7 +456,8 @@ class ChatRoom(
             try {
                 repository.deleteChat(chatId)
                 onChatGone()
-            } catch (_: ApiError) {
+            } catch (error: ApiError) {
+                notice = error.message
             }
         }
     }
@@ -465,7 +467,8 @@ class ChatRoom(
             try {
                 change()
                 onChatChanged()
-            } catch (_: ApiError) {
+            } catch (error: ApiError) {
+                notice = error.message
             }
         }
     }
@@ -486,6 +489,8 @@ class ChatRoom(
 
     private suspend fun fetchLatest() {
         val list = repository.messagesBefore(chatId)
+        val ids = list.map { it.id }.toSet()
+        if (list.size == MESSAGE_PAGE_SIZE && messages.none { it.id in ids }) messages = messages.filter { it.temp }
         merge(list)
         hasMore = list.size == MESSAGE_PAGE_SIZE
     }
@@ -493,7 +498,7 @@ class ChatRoom(
     private suspend fun showLatest() = latestLock.withLock {
         if (!hasNewer) return@withLock
         val list = repository.messagesBefore(chatId)
-        messages = list.map(::toMessage).sortedBy { it.number }
+        messages = list.map(::toMessage).sortedBy { it.number } + messages.filter { it.temp }
         hasMore = list.size == MESSAGE_PAGE_SIZE
         hasNewer = false
         askStats()
@@ -586,6 +591,7 @@ class ChatRoom(
     }
 
     suspend fun pullRefresh() {
+        if (hasNewer) return
         try {
             fetchLatest()
         } catch (_: ApiError) {

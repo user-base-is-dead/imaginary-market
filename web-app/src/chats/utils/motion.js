@@ -14,6 +14,3 @@ export function morphChange(source, update) {
     update()
 }
 
-export function revealChange(update) {
-    update()
-}

@@ -28,6 +28,7 @@ import androidx.webkit.WebViewFeature
 import com.imaginarymarket.app.BuildConfig
 import com.imaginarymarket.app.ui.chat.copyText
 import com.imaginarymarket.app.ui.theme.Appearance
+import com.imaginarymarket.app.ui.theme.ThemeChoice
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -39,6 +40,7 @@ private const val LABELS = "labels"
 private const val SERVER_ERROR = 500
 private const val ARRIVAL_LIMIT = 900L
 private const val DRAWN_LIMIT = 300L
+private const val SHOWN_LIMIT = 4_000L
 private const val HIDDEN_AFTER = 120L
 private const val REST_AFTER = 500L
 private val outside = setOf("http", "https", "mailto", "tel")
@@ -70,6 +72,12 @@ object Shop {
         private set
     var supportUnread by mutableIntStateOf(0)
         private set
+    var cover by mutableStateOf("")
+        private set
+    var storeId by mutableStateOf("")
+        private set
+    var storeStatus by mutableStateOf("")
+        private set
     var supportOver by mutableStateOf(false)
         private set
 
@@ -87,7 +95,7 @@ object Shop {
     fun openSupport() {
         val page = view ?: return
         wake()
-        call("support(true, ${Appearance.dark})") { heard ->
+        call("support(true)") { heard ->
             if (heard) whenDrawn(page) { supportOver = true } else Route.visitShop()
         }
     }
@@ -97,12 +105,22 @@ object Shop {
         view?.postDelayed({ call("support(false)") }, HIDDEN_AFTER)
     }
 
+    fun showTheme() {
+        call("theme('${Appearance.theme.name.lowercase()}', ${Appearance.dark})")
+    }
+
     fun showUnread(count: Int) {
         unread = count
         call("unread($count)")
     }
 
     fun checkAccount() = call("session()")
+
+    /** The name, photo or payout wallet was changed, maybe on another device: the page and the app both ask again. */
+    fun accountChanged() {
+        checkAccount()
+        accounts.tryEmit("changed")
+    }
 
     fun leave() = tell("leave()", "/")
 
@@ -205,9 +223,17 @@ object Shop {
             "ready" -> {
                 loading = false
                 broken = false
-                arrive()
+                failed = false
+                retrying = false
+                showTheme()
                 showUnread(unread)
                 waiting.toList().also { waiting.clear() }.forEach { call(it) }
+            }
+            "shown" -> whenDrawn(view ?: return) { arrive() }
+            "profile" -> {
+                cover = message.optString("cover")
+                storeId = message.optString("store")
+                storeStatus = message.optString("storeStatus")
             }
             "page" -> {
                 val landing = arrival ?: return
@@ -226,6 +252,7 @@ object Shop {
                 labels = List(names.length()) { names.getString(it) }
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(LABELS, labels.joinToString("\n")).apply()
             }
+            "theme" -> ThemeChoice.entries.firstOrNull { it.name.equals(message.optString("choice"), ignoreCase = true) }?.let { Appearance.chooseTheme(context, it) }
             "copy" -> copyText(context, message.optString("text"))
         }
     }
@@ -250,6 +277,7 @@ object Shop {
             setBackgroundColor(Color.TRANSPARENT)
             overScrollMode = WebView.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
+            defaultFocusHighlightEnabled = false
             isHorizontalScrollBarEnabled = false
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -301,13 +329,15 @@ object Shop {
             loading = true
         }
 
-        override fun onPageCommitVisible(page: WebView, url: String) {
-            if (!broken) painted = true
-        }
-
         override fun onPageFinished(page: WebView, url: String) {
             loading = false
-            if (broken) broken = false else arrive()
+            if (broken) {
+                broken = false
+                return
+            }
+            failed = false
+            retrying = false
+            page.postDelayed({ if (view === page && !failed) painted = true }, SHOWN_LIMIT)
         }
 
         override fun doUpdateVisitedHistory(page: WebView, url: String, isReload: Boolean) {

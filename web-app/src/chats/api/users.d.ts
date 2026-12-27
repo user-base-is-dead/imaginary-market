@@ -8,3 +8,6 @@ export interface ChatUser {
   staff: boolean
 }
 export function currentUser(): Promise<ChatUser>
+export function saveBio(bio: string): Promise<ChatUser>
+export function getPrivacy(): Promise<{ showLastSeen: boolean }>
+export function setPrivacy(showLastSeen: boolean): Promise<{ showLastSeen: boolean }>

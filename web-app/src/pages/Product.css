@@ -68,7 +68,7 @@
   width: 40px;
   height: 40px;
   border-radius: var(--r-md);
-  background: rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
   color: var(--ink-2);
   box-shadow: 0 2px 8px rgba(18, 18, 20, 0.12);
   transition:
@@ -108,10 +108,10 @@
   gap: 2px;
   font-size: var(--fs-13);
   font-weight: 650;
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .pinfo__brand:hover {
-  color: var(--ember-600);
+  color: var(--ember-ink);
 }
 .pinfo__title {
   margin-top: 6px;
@@ -162,11 +162,6 @@
   font-size: var(--fs-16);
   color: var(--ink-3);
 }
-.pinfo__off {
-  font-size: var(--fs-16);
-  font-weight: 650;
-  color: var(--green-600);
-}
 
 .pinfo__block {
   margin-top: 20px;
@@ -209,7 +204,7 @@
 .variant.is-on {
   border-color: var(--ember-500);
   background: var(--ember-50);
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .variant__label {
   font-size: var(--fs-13);
@@ -245,7 +240,7 @@
 .pid:has(input:focus-visible) {
   border-color: var(--focus);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 12%, transparent);
-  background: #fff;
+  background: var(--surface);
 }
 .pid.is-bad {
   border-color: var(--red-500);
@@ -275,7 +270,7 @@
 }
 .pid__server:hover,
 .pid__server.is-open {
-  background: rgba(18, 18, 20, 0.04);
+  background: color-mix(in srgb, var(--ink-1) 5%, transparent);
 }
 .pid__server:focus-visible {
   outline-offset: -3px;
@@ -403,7 +398,7 @@
 .hl svg {
   flex: none;
   margin-top: 2px;
-  color: var(--green-500);
+  color: var(--green-600);
 }
 .pdesc__sub {
   margin-top: 18px;
@@ -448,7 +443,7 @@
   height: 28px;
   border-radius: 50%;
   background: var(--ember-50);
-  color: var(--ember-700);
+  color: var(--ember-ink);
   font-family: var(--font-display);
   font-size: var(--fs-13);
   font-weight: 700;
@@ -505,7 +500,7 @@
   line-height: 1;
 }
 .reviews__avg svg {
-  color: var(--green-500);
+  color: var(--green-600);
 }
 .reviews__summary p {
   margin-top: 6px;
@@ -611,7 +606,7 @@
   text-align: center;
   font-size: var(--fs-13);
   font-weight: 600;
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .variant.is-out {
   opacity: 0.55;
@@ -696,7 +691,7 @@
   .fact:nth-child(odd) {
     border-right: 0;
   }
-  .fact:nth-last-child(-n + 2):nth-child(odd) {
+  .fact:nth-last-child(2):nth-child(odd) {
     border-bottom: 1px solid var(--line);
   }
   .hl {
@@ -712,7 +707,7 @@
     align-items: center;
     gap: 8px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    background: rgba(255, 255, 255, 0.96);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--line);
     box-shadow: 0 -10px 30px -18px rgba(18, 18, 20, 0.3);

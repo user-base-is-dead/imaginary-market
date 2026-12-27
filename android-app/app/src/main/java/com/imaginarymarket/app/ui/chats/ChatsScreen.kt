@@ -45,6 +45,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -68,7 +71,7 @@ import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.Inter
-import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.MutedBadge
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
@@ -132,16 +135,15 @@ fun ChatsScreen(
                         modifier = Modifier.fillMaxWidth().height(TitleHeight),
                     )
                 } else {
-                    ScreenTitle("Chats", model)
+                    Spacer(Modifier.height(10.dp))
+                    SearchBar("Search your chats", model::openSearch)
                 }
-                Spacer(Modifier.height(6.dp))
-                SearchBar("Search your chats", model::openSearch)
                 Folders(model, ordersOnly) { ordersOnly = it }
                 RequestsRow(model.requests.size, onOpenRequests)
                 SyncFailure(model)
                 when {
                     model.syncError.isNotEmpty() && model.active.isEmpty() -> Unit
-                    model.loading -> Centered { LoadingSpinner() }
+                    model.loading -> SkeletonRows()
                     model.failed && model.active.isEmpty() -> Centered {
                         Text("Cannot reach the server. Check your connection.", color = InkMuted, fontSize = 14.sp)
                     }
@@ -149,7 +151,7 @@ fun ChatsScreen(
                         chats = listed,
                         empty = if (ordersOnly) "No order chats yet" else "No chats yet",
                         emptyHint = if (ordersOnly) "Open an order you bought or sold and press Chat. The talk about it stays here."
-                        else "Tap the search button below to find people by their username",
+                        else "Tap the pencil button below to find people by their username",
                         emptyIcon = if (ordersOnly) R.drawable.ic_order else R.drawable.ic_chats,
                         bottomSpace = bottomSpace,
                         actionsFor = actionsFor,
@@ -396,8 +398,12 @@ fun EmptyState(@androidx.annotation.DrawableRes icon: Int, title: String, hint: 
             modifier = Modifier
                 .riseIn(0)
                 .size(84.dp)
-                .clip(CircleShape)
-                .background(Chroma.copy(alpha = 0.14f)),
+                .drawBehind {
+                    // What isn't there yet has a dashed outline, as on the site (components/art/Dashed.tsx).
+                    val line = 2.5.dp.toPx()
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 5.dp.toPx()))
+                    drawCircle(Ink.copy(alpha = 0.45f), size.minDimension / 2 - line / 2, style = Stroke(line, pathEffect = dash))
+                },
         ) {
             Icon(painterResource(icon), null, tint = Chroma, modifier = Modifier.size(38.dp))
         }

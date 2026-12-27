@@ -1,3 +1,4 @@
+import Loading from '../components/Loading'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { searchStores, searchUsers } from '../api'
@@ -103,6 +104,11 @@ export function SearchExtras() {
   const labels = useScopeLabels()
   const [stores, setStores] = useState<{ items: StoreHit[]; total: number; near: boolean } | null>(null)
   const [users, setUsers] = useState<{ items: UserHit[]; total: number } | null>(null)
+  const reconnects = useReconnects()
+  useEffect(() => {
+    setStores(null)
+    setUsers(null)
+  }, [q])
   useEffect(() => {
     if (!q) return
     const ctrl = new AbortController()
@@ -110,7 +116,7 @@ export function SearchExtras() {
     // people whose name is only close to it would be noise next to products
     searchUsers(q, 1, ctrl.signal).then((r) => setUsers(r.near ? null : r)).catch(() => undefined)
     return () => ctrl.abort()
-  }, [q])
+  }, [q, reconnects])
   const blocks = [
     ['stores', stores, (s: StoreHit) => <StoreCard key={s.id} s={s} />],
     ['users', users, (u: UserHit) => <UserCard key={u.username} u={u} />],
@@ -191,11 +197,7 @@ function SideResults({ kind }: { kind: 'stores' | 'users' }) {
             {error}
           </p>
         ) : !res ? (
-          <div className="hits hits--grid">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="skel" style={{ height: 84, borderRadius: 10 }} />
-            ))}
-          </div>
+          <Loading kind="rows" />
         ) : res.items.length ? (
           <>
             <div className="hits hits--grid">

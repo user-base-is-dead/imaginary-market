@@ -74,6 +74,8 @@ npm --prefix android-app run phone
 
 This makes the app and opens it on a phone connected by cable with USB debugging on, or else on a pretend phone on this computer. `run apk` only makes the file, into `android-app/out`.
 
+Without a cable, on a phone in the same home network: `npm --prefix android-app run wifi` makes the app for this computer's address and prints the page to download it from. Every run makes a newer version, and the app on the phone asks to update itself. It works while that command runs; the admin panel and the wallet stay on the computer. Windows' firewall has to let port 5174 in.
+
 An app made for `http://localhost:5173` is for trying things out. The app for the real site needs its address (https) and your own signing key: `android-app/signing.example.properties` says how to make it. **Keep that key and its password safe**: phones only take updates that are signed with the same one.
 
 ### A new version for everybody
@@ -222,7 +224,7 @@ Run `backup` regularly and keep the files on another computer or drive. They hol
 
 ## Account security
 
-**Profile → Security** lists every device an account is signed in on, with its place, internet provider and address, the Android app included. A device that turns up in another region gets a new entry under the old one, which stays as it was. Entries are kept for 90 days. From there one device, all the others or every device can be signed out, and the password changed (which signs the others out). A signed-out page notices at once. **Sign out** also asks: this device or all of them.
+**Profile → Security → Devices** lists every device an account is signed in on, with its place, internet provider and address, the Android app included. A device that turns up in another region gets a new entry under the old one, which stays as it was. Entries are kept for 90 days. From there one device, all the others or every device can be signed out, and the password changed (which signs the others out). A signed-out page notices at once. **Sign out** also asks: this device or all of them.
 
 - Places come from a file on the server (`@ip-location-db`, IP Geolocation by DB-IP), so no visitor's address is sent anywhere. The country is nearly always right, the city only close. On `localhost` there is no public address, so only the country shows, from the browser's time zone.
 - "Looks like a VPN or proxy" is a hint, not proof: the network belongs to a company that rents out servers, or the device's clock belongs to another part of the world.
@@ -247,6 +249,13 @@ Configure SMTP in `backend/.env` for outbound mail. Set `IMAP_HOST` and optional
 - With USDT on, all money arrives in the marketplace's wallet. Escrow sales are owed to the seller once released, direct sales once delivered, refunds go back in full. An admin sends each one from **Payments**.
 - The site has its own payout wallet, made once under **Payments → Set it up**. Its key is made on the server and stored encrypted with `WALLET_SECRET`; save the backup key offline. Pressing **Send now** signs and sends the transfer: the network fee is paid in BNB from that wallet and the same value in USDT comes off the receiver's money first. A transfer is written down before it leaves and only that same signed transfer is ever sent again, so a crash can't pay twice. **Take money out** moves only what isn't owed to anyone. Without this wallet, payouts are sent from a phone with a QR code.
 - Orders paid with the test button move no money and create no payouts.
+- **When payments go wrong.** Stock is reserved when the order is placed, before any money is sent, for 30 minutes (5 more for the chain). One person can have 5 unpaid orders. Every USDT transfer that arrives is written down once in `usdt_received`:
+  - late: the order still goes through if it ran out of time less than a day ago, everything is in stock and nothing got dearer; otherwise all of it goes back. An order the buyer cancelled stays cancelled.
+  - twice: the second transfer goes back.
+  - wrong amount: it is listed under **Payments → Received** and kept out of the money you can take out, until the buyer names the transaction or you decide.
+  - while BNB Smart Chain can't be read, unpaid orders with a payment address keep their stock.
+  - a seller who can't deliver all of it refunds that part under **Orders**; an admin can refund anything undelivered under **Orders**, direct buys too.
+  - refunds are listed by themselves, but like every payout they leave only when an admin presses **Send**.
 
 ### Badges, suspensions and moderation
 
@@ -278,6 +287,7 @@ Configure SMTP in `backend/.env` for outbound mail. Set `IMAP_HOST` and optional
 
 **Web app.**
 
+- The profile is one list of folders everywhere: `web-app/src/lib/profileMenu.ts` for the shop and Chats' Settings, and a copy in the Android app's `SettingsScreen.kt`. Change both. What loads shows its own shape with a light passing over it (`chats/components/Skeleton`, `Skeleton.kt`); buttons and pulling down show the one ring (`Spinner.jsx`, `LoadingSpinner.kt`). The payout wallet has one copy for all pages (`lib/payoutWallet.ts`), and `me.changed` from the chat server tells every device that a name, photo or payout wallet changed.
 - Vite allows one build per project at a time. The web app's build, its server part and the Android app's wallet run one after the other.
 - `firstPage()` in `vite.config.ts` keeps everything the first page needs in one file. Split over several, the base styles would load last and undo what a page changes.
 - The Support button never moves. Pages leave room for it instead: `--support-room` beside it, `--support-foot` under a page's end.

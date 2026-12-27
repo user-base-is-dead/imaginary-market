@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import { Suspense, lazy, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import { Link, matchPath, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { categories, getRecommended, suggest } from '../api'
@@ -132,6 +133,24 @@ function ScopeMenu({ value, onChange }: { value: SearchScope; onChange: (s: Sear
 type Recommended = Awaited<ReturnType<typeof getRecommended>>
 /** Kept per person and scope, so opening the box again shows them at once while a fresh list loads. */
 const recommendedSeen = new Map<string, Recommended>()
+/** What was searched on this device, newest first. */
+const SEARCHES = 'im.searches'
+const MOST_SEARCHES = 6
+function readSearches(): string[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(SEARCHES) ?? '[]')
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+function saveSearches(list: string[]) {
+  try {
+    localStorage.setItem(SEARCHES, JSON.stringify(list))
+  } catch {
+    /* storage blocked: nothing is remembered */
+  }
+}
 const NO_HITS: Suggestions = { products: [], stores: [], users: [], similar: null, corrected: null }
 
 function SearchBox() {
@@ -161,6 +180,13 @@ function SearchBox() {
   const showCats = scope === 'all' || scope === 'products'
   const cats = !showCats ? [] : trimmed ? categories.filter((c) => lower.split(/\s+/).some((w) => (c.name + ' ' + category(c.id).name).toLowerCase().includes(w))).slice(0, 2) : categories
   const similar = hits.similar?.products ?? []
+  const [recent, setRecent] = useState(readSearches)
+  useEffect(() => {
+    if (!query.trim()) return
+    const next = [query.trim(), ...readSearches().filter((x) => x.toLowerCase() !== query.trim().toLowerCase())].slice(0, MOST_SEARCHES)
+    saveSearches(next)
+    setRecent(next)
+  }, [query])
   // in the order they are shown, for the arrow keys
   const options = trimmed
     ? [
@@ -171,7 +197,7 @@ function SearchBox() {
         ...similar.map((p) => `/p/${p.slug}`),
         searchUrl(trimmed, scope),
       ]
-    : [...(rec?.products ?? []).map((p) => `/p/${p.slug}`), ...(rec?.stores ?? []).map((s) => `/store/${s.slug}`), ...cats.map((c) => `/c/${c.id}`)]
+    : [...recent.map((r) => searchUrl(r, scope)), ...(rec?.products ?? []).map((p) => `/p/${p.slug}`), ...(rec?.stores ?? []).map((s) => `/store/${s.slug}`), ...cats.map((c) => `/c/${c.id}`)]
 
   function dismiss() {
     setOpen(false)
@@ -297,7 +323,7 @@ function SearchBox() {
   const productRow = (p: Product, i: number) => (
     <Link key={p.id} {...option(i)} className="suggest__row">
       <span className="suggest__thumb" style={stageTint(p.category)}>
-        <ProductImage image={p.image} category={p.category} size="sm" />
+        <ProductImage image={p.image} category={p.category} size="sm" seed={p.brand} />
       </span>
       <span>
         <span className="suggest__title">{p.title}</span>
@@ -389,15 +415,37 @@ function SearchBox() {
         <div className="suggest" id="search-suggest" role="listbox" aria-label={t('Search suggestions', 'खोज सुझाव', '搜索建议')} onMouseDown={(e) => e.preventDefault()}>
           {!trimmed ? (
             <>
+              {recent.length > 0 && (
+                <div className="suggest__recent" role="presentation">
+                  <div className="suggest__label">{t('Recent searches', 'हाल की खोज', '最近搜索')}</div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      saveSearches([])
+                      setRecent([])
+                      setActive(-1)
+                    }}
+                  >
+                    {t('Clear', 'हटाएँ', '清除')}
+                  </button>
+                  <div className="suggest__chips">
+                    {recent.map((r, i) => (
+                      <Link key={r} {...option(i)} className="suggest__chip">
+                        {r}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
               {scope !== 'users' && (!rec || rec.products.length + rec.stores.length > 0) && heading(t('Recommended for you', 'आपके लिए सुझाव', '为你推荐'))}
-              {scope !== 'users' && !rec && [0, 1, 2, 3].map((i) => <div key={i} className="skel suggest__skel" />)}
-              {rec?.products.map(productRow)}
-              {rec?.stores.map((s, i) => storeRow(s, rec.products.length + i))}
+              {scope !== 'users' && !rec && <Loading small />}
+              {rec?.products.map((p, i) => productRow(p, recent.length + i))}
+              {rec?.stores.map((s, i) => storeRow(s, recent.length + rec.products.length + i))}
               {cats.length > 0 && heading(t('Browse categories', 'श्रेणियाँ देखें', '浏览分类'))}
               {cats.length > 0 && (
                 <div className="suggest__topics" role="presentation">
                   {cats.map((c, i) => (
-                    <Link key={c.id} {...option((rec ? rec.products.length + rec.stores.length : 0) + i)} className="suggest__topic">
+                    <Link key={c.id} {...option(recent.length + (rec ? rec.products.length + rec.stores.length : 0) + i)} className="suggest__topic">
                       <Icon name="grid" size={16} />
                       {category(c.id).name}
                     </Link>
@@ -520,8 +568,8 @@ export function CategoryNav() {
   }, [current])
   const chips = picked.flatMap((id) => list.find((c) => c.id === id) ?? [])
   useEffect(() => {
-    row.current?.querySelector('.catnav__chip.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [current, chips.length])
+    row.current?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [pathname, chips.length])
 
   const unpick = (id: string) => {
     const next = readPicked().filter((x) => x !== id)
@@ -556,8 +604,8 @@ export function CategoryNav() {
   }, [open])
 
   // Picked chips, then Following (signed-in shoppers only), Most purchased, and the categories not picked yet.
-  const special: { id: RailId; label: string; to: string; icon: 'heart' | 'bolt' }[] = [
-    ...(me?.user ? [{ id: 'following' as RailId, label: t('Following', 'फ़ॉलो किए', '关注'), to: '/following', icon: 'heart' as const }] : []),
+  const special: { id: RailId; label: string; to: string; icon: 'store' | 'bolt' }[] = [
+    ...(me?.user ? [{ id: 'following' as RailId, label: t('Following', 'फ़ॉलो किए', '关注'), to: '/following', icon: 'store' as const }] : []),
     { id: 'popular', label: t('Most purchased', 'सबसे ज़्यादा ख़रीदे', '热销'), to: '/popular', icon: 'bolt' },
   ]
   const needle = filter.trim().toLowerCase()
@@ -676,7 +724,7 @@ export default function Header({ section = 'shop' }: { section?: Section }) {
           <div className="hdr__start">
             <Link to="/" className="hdr__logo" aria-label={t('Imaginary Market — home', 'Imaginary Market — होम', 'Imaginary Market — 首页')}>
               <Logo onWhite />
-              {app && <Logo className="logo--night" />}
+              <Logo className="logo--night" />
               <Mark size={32} />
             </Link>
             <ModeSwitch />

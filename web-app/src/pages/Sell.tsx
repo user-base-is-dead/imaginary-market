@@ -1,3 +1,4 @@
+import Loading from '../components/Loading'
 import OrderChat from '../components/OrderChat'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -7,6 +8,7 @@ import Select from '../components/Select'
 import type { MyStore } from '../api/types'
 import { useCategories } from '../lib/categories'
 import { useReconnects } from '../lib/connection'
+import { usePoll } from '../lib/usePoll'
 import CategoryIcon from '../components/art/CategoryIcon'
 import type { CategoryId, Delivery, Product, ProductInput, SellerOrderItem } from '../api/types'
 import { useLocale } from '../state/locale'
@@ -19,11 +21,13 @@ import { useStore } from '../state/store'
 import DeleteDialog from '../components/DeleteDialog'
 import Fold from '../components/Fold'
 import EscrowNote from '../components/EscrowNote'
-import WalletForm, { PayoutNote, useMyWallet } from '../components/WalletForm'
+import WalletForm, { PayoutNote } from '../components/WalletForm'
+import { useMyWallet } from '../lib/payoutWallet'
 import { useOrderStatus } from './Account'
 import StatusTabs, { useStatusTab } from '../components/StatusTabs'
 import { RateDeal } from '../components/Feedback'
 import { sellerBucket, type SellerBucket } from '../lib/buckets'
+import Dashed from '../components/art/Dashed'
 import './Sell.css'
 import { ask } from '../components/confirm'
 import { guardLeave } from '../components/Back'
@@ -746,8 +750,6 @@ function SellHomePanel() {
             {next.button}
           </Link>
         </section>
-      ) : !countError ? (
-        <div className="panel skel" style={{ height: 150 }} />
       ) : null}
       {countError ? (
         <div className="form-error" role="alert">
@@ -755,9 +757,7 @@ function SellHomePanel() {
           <button className="linkbtn" onClick={() => setRetryCounts(n => n+1)}>{t('Retry', 'फिर कोशिश करें', '重试')}</button>
         </div>
       ) : !counts ? (
-        <div className="sstats" role="status" aria-label={t('Loading', 'लोड हो रहा है', '正在加载')}>
-          {[1, 2, 3].map((i) => <div key={i} className="panel skel" style={{ height: 96 }} />)}
-        </div>
+        <Loading />
       ) : (
         <div className="sstats">
           <Link to={link('/sell/orders')} className={`panel sstat${counts.toDeliver ? ' is-hot' : ''}`}>
@@ -887,7 +887,7 @@ function SellProductsPanel() {
         {error ? (
           <p className="form-error">{error}</p>
         ) : !list ? (
-          <div className="skel" style={{ height: 240, borderRadius: 10 }} />
+          <Loading />
         ) : !list.length ? (
           <section className="panel page-empty">
             <h2>{t('No products yet', 'अभी कोई प्रोडक्ट नहीं', '暂无商品')}</h2>
@@ -954,7 +954,7 @@ function SellProductsPanel() {
                           <td className="stack__wide">
                             <div className="srow">
                               <span className="srow__thumb" style={stageTint(p.category)}>
-                                <ProductImage image={p.image} category={p.category} size="sm" />
+                                <ProductImage image={p.image} category={p.category} size="sm" seed={p.brand} />
                               </span>
                               {/* only a product on sale has a public page */}
                               <Link to={live ? `/p/${p.slug}` : link(`/sell/products/${p.id}`)}>
@@ -1019,7 +1019,8 @@ interface Draft {
   playerIdLabel: string
   servers: string
   image: string | null
-  variants: { id?: string; label: string; price: string; mrp: string; stock: string }[]
+  /** `was`: the stock when this form was filled in */
+  variants: { id?: string; label: string; price: string; mrp: string; stock: string; was?: number }[]
 }
 
 const blank: Draft = {
@@ -1068,7 +1069,7 @@ function toDraft(p: Product): Draft {
     image: p.image,
     // an MRP is only kept when it really is a discount
     variants: p.variants.length
-      ? p.variants.map((v) => ({ id: v.id, label: v.label, price: String(v.price), mrp: v.mrp > v.price ? String(v.mrp) : '', stock: String(v.stock) }))
+      ? p.variants.map((v) => ({ id: v.id, label: v.label, price: String(v.price), mrp: v.mrp > v.price ? String(v.mrp) : '', stock: String(v.stock), was: v.stock }))
       : blank.variants,
   }
 }
@@ -1107,6 +1108,7 @@ function toInput(d: Draft): ProductInput {
       // an empty MRP means "no discount": same as the price
       mrp: Number(v.mrp || v.price),
       stock: Number(v.stock || 0),
+      stockWas: v.was,
     })),
   }
 }
@@ -1254,6 +1256,8 @@ function ProductEditorPanel() {
     setFocusKey(key)
   }
 
+  /** a new product that is saved already, though the step after it failed */
+  const made = useRef('')
   const save = async (mode: 'draft' | 'publish' | 'save' | 'unpublish') => {
     if (!draft) return
     setTried(true)
@@ -1263,7 +1267,11 @@ function ProductEditorPanel() {
     setBusy(mode)
     try {
       const input = toInput(draft)
-      let item = id ? (await sellerApi.update(id, input)).product : (await sellerApi.create(input)).product
+      const saved = id || made.current
+      let item = saved ? (await sellerApi.update(saved, input)).product : (await sellerApi.create(input)).product
+      made.current = item.id
+      // Saved. Should the next step fail, a second try must not count the same change of stock again.
+      setDraft((d) => d && { ...d, variants: d.variants.map((v, i) => (item.variants[i] ? { ...v, id: item.variants[i].id, stock: String(item.variants[i].stock), was: item.variants[i].stock } : v)) })
       if (mode === 'publish' && item.status === 'draft') item = (await sellerApi.setStatus(item.id, 'active')).product
       if (mode === 'unpublish' && item.status === 'active') item = (await sellerApi.setStatus(item.id, 'draft')).product
       setSaved(JSON.stringify(draft))
@@ -1370,7 +1378,7 @@ function ProductEditorPanel() {
           </p>
         ) : null}
         {!draft ? (
-          error ? null : <div className="skel" style={{ height: 400, borderRadius: 10 }} />
+          error ? null : <Loading />
         ) : (
           <form
             ref={form}
@@ -1437,7 +1445,7 @@ function ProductEditorPanel() {
                 </label>
                 <div className="simage">
                   <span className="simage__preview" style={stageTint(draft.category)}>
-                    <ProductImage image={draft.image} category={draft.category} size="sm" />
+                    <ProductImage image={draft.image} category={draft.category} size="sm" seed={draft.brand || '?'} />
                   </span>
                   <div className="sactions">
                     <label className="btn btn--ghost btn--sm">
@@ -1656,7 +1664,7 @@ function ProductEditorPanel() {
               <div className="panel opreview">
                 <span className="opreview__label">{t('Buyers will see', 'खरीदार देखेंगे', '买家看到的样子')}</span>
                 <span className="opreview__stage" style={stageTint(draft.category)}>
-                  <ProductImage image={draft.image} category={draft.category} />
+                  <ProductImage image={draft.image} category={draft.category} seed={draft.brand || '?'} />
                 </span>
                 <small>
                   {draft.brand || t('Brand', 'ब्रांड', '品牌')} · {draft.category ? category(draft.category).short : t('Category', 'श्रेणी', '分类')}
@@ -1748,6 +1756,73 @@ function DeliverForm({ item, onDone }: { item: SellerOrderItem; onDone: () => vo
   )
 }
 
+/** Sold, but the seller doesn't have it, or not all of it: that much goes back to the buyer. */
+function CantDeliver({ item, onDone }: { item: SellerOrderItem; onDone: () => void }) {
+  const { sellerApi } = useSeller()
+  const { t } = useLocale()
+  const { toast } = useStore()
+  const [open, setOpen] = useState(false)
+  const [qty, setQty] = useState(String(item.qty))
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const some = item.qty > 1 && item.escrow !== 'disputed'
+  const n = some ? Number(qty) : item.qty
+  if (!open)
+    return (
+      <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen(true)}>
+        {t('I can’t deliver this', 'यह डिलीवर नहीं हो पाएगा', '我无法交付')}
+      </button>
+    )
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const sure = await ask({
+      title: t(`Refund ${n} of ${item.qty} to the buyer?`, `${item.qty} में से ${n} का पैसा खरीदार को लौटाएँ?`, `将 ${item.qty} 件中的 ${n} 件退款给买家？`),
+      body: t('You aren’t paid for what is refunded. This can’t be undone.', 'लौटाए गए सामान का भुगतान आपको नहीं मिलेगा। इसे वापस नहीं बदला जा सकता।', '已退款的商品你不会收到货款，且无法撤销。'),
+      confirm: t('Refund the buyer', 'खरीदार को लौटाएँ', '退款给买家'),
+      cancel: t('Cancel', 'रद्द करें', '取消'),
+      danger: true,
+    })
+    if (!sure) return
+    setBusy(true)
+    setError('')
+    try {
+      await sellerApi.refund(item.id, { qty: n, of: item.qty, reason })
+      toast({ title: t('The buyer gets the money back', 'खरीदार को पैसा वापस मिलेगा', '款项将退还给买家'), body: t('Check the stock number of this product.', 'इस प्रोडक्ट का स्टॉक भी जाँच लें।', '请检查此商品的库存数量。'), tone: 'success' })
+      setOpen(false)
+      onDone()
+    } catch (x) {
+      setError((x as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form className="sdeliver" onSubmit={submit}>
+      {some && (
+        <label className="field">
+          <span>{t(`How many of the ${item.qty} can’t you deliver?`, `${item.qty} में से कितने डिलीवर नहीं कर सकते?`, `${item.qty} 件中有几件无法交付？`)}</span>
+          <input type="number" min={1} max={item.qty} value={qty} onChange={(e) => setQty(e.target.value)} required />
+          <small>{t('You still deliver the rest.', 'बाकी आपको डिलीवर करने होंगे।', '其余仍需交付。')}</small>
+        </label>
+      )}
+      <label className="field">
+        <span>{t('Why? The buyer sees this.', 'क्यों? खरीदार को यह दिखेगा।', '原因（买家可见）')}</span>
+        <input value={reason} onChange={(e) => setReason(e.target.value)} required minLength={3} maxLength={300} />
+      </label>
+      {error ? <p className="form-error">{error}</p> : null}
+      <div className="oescrow">
+        <button type="submit" className="btn btn--primary btn--sm" disabled={busy}>
+          {t('Refund the buyer', 'खरीदार को लौटाएँ', '退款给买家')}
+        </button>
+        <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setOpen(false)}>
+          {t('Cancel', 'रद्द करें', '取消')}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 /** What the seller gets for one item, after their half of the fees, and where that money is. */
 function SellerMoney({ item }: { item: SellerOrderItem }) {
   const { t, money } = useLocale()
@@ -1791,6 +1866,7 @@ function SellOrdersPanel() {
   useEffect(() => {
     load()
   }, [reconnects])
+  usePoll(() => sellerApi.orders().then((r) => setItems(r.items), () => undefined), items !== null)
 
   const counts: Record<SellerBucket, number> = { deliver: 0, waiting: 0, completed: 0, disputed: 0, cancelled: 0 }
   for (const i of items ?? []) counts[sellerBucket(i)]++
@@ -1833,12 +1909,13 @@ function SellOrdersPanel() {
         {error ? (
           <p className="form-error">{error}</p>
         ) : !items ? (
-          <div className="skel" style={{ height: 200, borderRadius: 10 }} />
+          <Loading />
         ) : (
           <>
             <StatusTabs label={t('Orders', 'ऑर्डर', '订单')} active={tab} onChange={setTab} tabs={(Object.keys(tabs) as SellerBucket[]).map((key) => ({ key, name: tabs[key][0], count: counts[key] }))} />
             {!items.length ? (
               <section className="panel page-empty">
+                <Dashed name="receipt" />
                 <h2>{t('No orders yet', 'अभी कोई ऑर्डर नहीं है', '暂无订单')}</h2>
                 <p>{t('When a buyer pays for one of your products, the order shows up here.', 'भुगतान होते ही खरीदार का ऑर्डर यहाँ डिलीवरी के लिए दिखेगा।', '买家完成付款后，你就能在这里看到待发货的订单。')}</p>
               </section>
@@ -1873,7 +1950,12 @@ function SellOrdersPanel() {
                           </p>
                         ) : null}
                         {/* also in a dispute, while nothing has been sent yet */}
-                        {it.status === 'to_deliver' && tab !== 'cancelled' ? <DeliverForm item={it} onDone={load} /> : null}
+                        {it.status === 'to_deliver' && tab !== 'cancelled' ? (
+                          <>
+                            <DeliverForm item={it} onDone={load} />
+                            <CantDeliver key={it.qty} item={it} onDone={load} />
+                          </>
+                        ) : null}
                         <RateDeal item={it} side="buyer" onRated={(id, feedback) => setItems((all) => all && all.map((i) => (i.id === id ? { ...i, feedback } : i)))} />
                         <OrderChat id={it.id} />
                       </section>

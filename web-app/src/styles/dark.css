@@ -1,0 +1,34 @@
+/* What the dark tokens can't say by themselves. */
+[data-theme='dark'] .hdr__logo .logo {
+  display: none;
+}
+@media (min-width: 1041px) {
+  [data-theme='dark'] .hdr__logo .logo--night {
+    display: block;
+  }
+}
+[data-theme='dark'] .mode a[aria-current] {
+  background: #55534e;
+  box-shadow: none;
+}
+/* The coloured paper has a dark twin, and the drawing on it turns light. */
+[data-theme='dark'] {
+  --cat-ink: #b9b4a9;
+  --cat-paper: #33312e;
+}
+[data-theme='dark'] .art--fallback {
+  background: var(--paper-dark, var(--surface-3));
+}
+[data-theme='dark'] :is(.rating--mid, .rating--low) {
+  color: var(--on-signal);
+}
+[data-theme='dark'] :is(.suggest, .scope__menu, .catmenu, .sel-pop, .confirm, .prefs, .schat) {
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+}
+/* A code to scan stays black on white. */
+[data-theme='dark'] .upay__qr {
+  color: #1f1d1a;
+}
+[data-theme='dark'] .upay__qr small {
+  color: #6e695f;
+}

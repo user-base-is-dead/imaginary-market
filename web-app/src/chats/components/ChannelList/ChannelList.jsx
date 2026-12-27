@@ -3,7 +3,7 @@ import styles from './ChannelList.module.css'
 import ContextMenu from '../ContextMenu/ContextMenu'
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog'
 import NameDialog from '../NameDialog/NameDialog'
-import Spinner from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import Avatar from '../Avatar/Avatar'
 import HashIcon from '../Icons/HashIcon'
 import PlusIcon from '../Icons/PlusIcon'
@@ -29,7 +29,7 @@ function ChannelList({ room, list, openId, canManage, onOpen, onOpenInfo, onChan
     const [confirm, setConfirm] = useState(null)
     const [permissionsFor, setPermissionsFor] = useState(null)
 
-    if (!list) return <div className={styles.loading}><Spinner size={36} /></div>
+    if (!list) return <Skeleton />
 
     const run = async (action) => {
         try {

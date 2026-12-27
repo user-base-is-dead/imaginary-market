@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { getFeedback, ordersApi } from '../api'
@@ -144,7 +145,7 @@ function Entries({ username, side }: { username: string; side: FeedbackSide }) {
         </p>
       )}
       {!list ? (
-        error ? null : <div className="skel" style={{ height: 80, borderRadius: 10 }} />
+        error ? null : <Loading small />
       ) : !list.length ? (
         <p className="fb-none">
           {side === 'seller'

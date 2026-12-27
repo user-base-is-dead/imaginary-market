@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { db, schema } from '../db/client.js'
-import { amountText, bnbPrice, finalBlock, LOOKBACK, transaction, transferData, transferFee, transfers, type Transfer } from './bsc.js'
+import { amountText, bnbPrice, eachAlone, finalBlock, LOOKBACK, transaction, transferData, transferFee, transfers, type Transfer } from './bsc.js'
 import { fail } from './http.js'
 import { isSiteSend, sendFromSite, siteAddress } from './site-wallet.js'
 
@@ -11,7 +11,7 @@ import { isSiteSend, sendFromSite, siteAddress } from './site-wallet.js'
  *   due -> sending (the wallet is asked) -> sent (seen on the chain)
  *             \-> due again (the wallet said no, or the transfer failed)
  */
-const { payouts: T, payments: P, payoutWallets: W, orders: O, orderItems: I, stores: S } = schema
+const { payouts: T, payments: P, received: R, payoutWallets: W, orders: O, orderItems: I, stores: S } = schema
 
 /** Writes down every payout that became due. Safe to run at any time, as often as you like. */
 export async function recordPayouts() {
@@ -36,6 +36,13 @@ export async function recordPayouts() {
     select p.id, o.buyer_id, 'refund', p.received
     from ${P} p join ${O} o on o.id = p.order_id
     where p.state = 'late' and p.received > 0
+    on conflict do nothing`)
+  // Paid twice: every transfer after the first goes back.
+  await db.execute(sql`
+    insert into ${T} (payment_id, user_id, kind, units, received_id)
+    select p.id, o.buyer_id, 'refund', r.units, r.id
+    from ${R} r join ${P} p on p.id = r.payment_id join ${O} o on o.id = p.order_id
+    where r.state = 'extra'
     on conflict do nothing`)
 }
 
@@ -170,10 +177,11 @@ export async function checkPayouts(wallet: string) {
     const rows = await db.select().from(T).where(eq(T.state, 'sending'))
     if (!rows.length) return
     const top = await finalBlock()
-    for (const row of rows.filter((r) => r.txHash)) await checkReported(row, top)
+    const reported = rows.filter((r) => r.txHash).map((row) => () => checkReported(row, top))
     const quiet = rows.filter((r) => !r.txHash && r.startBlock! > top - LOOKBACK)
     // the marketplace's address may have changed since a payout was started
-    for (const from of new Set(quiet.map((r) => r.fromAddress ?? wallet))) if (from) await findSent(quiet.filter((r) => (r.fromAddress ?? wallet) === from), from, top)
+    const wallets = [...new Set(quiet.map((r) => r.fromAddress ?? wallet))].filter(Boolean)
+    await eachAlone([...reported, ...wallets.map((from) => () => findSent(quiet.filter((r) => (r.fromAddress ?? wallet) === from), from, top))])
   } finally {
     busy = false
   }

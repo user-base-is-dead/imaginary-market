@@ -3,7 +3,7 @@
   align-content: start;
   /* minmax(0) so wide horizontal rails can't stretch the page */
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 22px;
   padding-block: 14px 8px;
 }
 
@@ -23,9 +23,9 @@
 }
 .block__title {
   font-family: var(--font-display);
-  font-size: var(--fs-20);
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  font-size: var(--fs-24);
+  font-weight: 750;
+  letter-spacing: -0.035em;
   line-height: 1.15;
 }
 .block__sub {
@@ -44,7 +44,7 @@
   transition: color var(--dur-1);
 }
 .block__all:hover {
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 
 /* ---------- Budget tiles ---------- */
@@ -65,7 +65,7 @@
   letter-spacing: -0.025em;
 }
 .budget h2 svg {
-  color: var(--ember-600);
+  color: var(--ember-ink);
 }
 .budget__tile {
   display: grid;
@@ -77,7 +77,7 @@
 }
 .budget__tile:hover {
   background: var(--surface-2);
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .budget__value {
   font-weight: 600;
@@ -157,7 +157,7 @@
   gap: 14px;
 }
 .reco__head {
-  padding: 8px 4px 0;
+  padding-top: 10px;
 }
 
 /* ---------- Empty and loading ---------- */
@@ -181,6 +181,12 @@
   margin-top: 6px;
 }
 @media (min-width: 720px) {
+  .home-empty.has-art { grid-template-columns: auto 1fr auto; }
+  .home-empty .dashed { grid-area: 1 / 1 / 3 / 2; margin-right: 8px; }
+  .home-empty.has-art > :is(h2, p) { grid-column: 2; }
+  .home-empty.has-art .btn { grid-column: 3; }
+  .home-empty.has-art h2 { align-self: end; }
+  .home-empty.has-art p { align-self: start; }
   .home-empty {
     grid-template-columns: 1fr auto;
     align-items: center;
@@ -188,11 +194,6 @@
   .home-empty > :is(h2, p) { grid-column: 1; }
   .home-empty .btn { grid-area: 1 / 2 / 3 / 3; margin: 0; }
 }
-.home-loading {
-  height: 320px;
-  border-radius: var(--r-lg);
-}
-
 @media (max-width: 1180px) {
   .budget {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -210,7 +211,7 @@
 }
 @media (max-width: 760px) {
   .home {
-    gap: 12px;
+    gap: 18px;
     padding-top: 12px;
   }
   .budget {
@@ -237,6 +238,6 @@
     border-radius: var(--r-md);
   }
   .block__title {
-    font-size: var(--fs-18);
+    font-size: 1.375rem;
   }
 }

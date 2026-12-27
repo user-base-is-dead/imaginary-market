@@ -74,11 +74,6 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun update(user: User) {
-        current.value = SessionState.LoggedIn(user)
-        Shop.checkAccount()
-    }
-
     fun logout(everywhere: Boolean) {
         if (leaving) return
         leaving = true

@@ -76,6 +76,10 @@ import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.Surface
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -90,6 +94,25 @@ data class ChatAction(
 private val timeFormat by lazy { SimpleDateFormat("HH:mm", Locale.getDefault()) }
 
 fun formatTime(ms: Long): String = timeFormat.format(Date(ms))
+
+private val weekdayFormat by lazy { SimpleDateFormat("EEE", Locale.ENGLISH) }
+private val dayFormat by lazy { SimpleDateFormat("d MMM", Locale.ENGLISH) }
+private val dateFormat by lazy { SimpleDateFormat("dd/MM/yy", Locale.getDefault()) }
+
+/** For a list of chats: the time today, then the day, then the date. */
+fun formatWhen(ms: Long): String {
+    val zone = ZoneId.systemDefault()
+    val day = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+    val today = LocalDate.now(zone)
+    val days = ChronoUnit.DAYS.between(day, today)
+    return when {
+        days <= 0 -> formatTime(ms)
+        days == 1L -> "Yesterday"
+        days < 7 -> weekdayFormat.format(Date(ms))
+        day.year == today.year -> dayFormat.format(Date(ms))
+        else -> dateFormat.format(Date(ms))
+    }
+}
 
 private val dateTimeFormat by lazy { SimpleDateFormat("dd/MM/yy HH:mm", Locale.getDefault()) }
 
@@ -188,7 +211,7 @@ fun tone(name: String): Color {
 }
 
 @Composable
-private fun remotePhoto(path: String): ImageBitmap? {
+internal fun remotePhoto(path: String): ImageBitmap? {
     val image by produceState(Photos.ready(path), path) { value = Photos.load(path) }
     return image
 }
@@ -315,7 +338,7 @@ fun ChatRow(
                         )
                     }
                 }
-                val time = chat.lastAt?.let { if (withDate) formatDateTime(it) else formatTime(it) }.orEmpty()
+                val time = chat.lastAt?.let { if (withDate) formatDateTime(it) else formatWhen(it) }.orEmpty()
                 if (chat.pinnedAt != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

@@ -9,6 +9,7 @@ import { categoryExists } from '../lib/categories.js'
 import { productsByIds, refreshPriceCache } from '../lib/catalog.js'
 import { body, fail, slugify, type AppEnv } from '../lib/http.js'
 import { itemFeedback } from '../lib/feedback.js'
+import { refundUndelivered } from '../lib/orders.js'
 import { itemPayouts, recordPayouts } from '../lib/payouts.js'
 import { getFees } from '../lib/market-settings.js'
 import { handleTaken } from '../lib/handles.js'
@@ -80,6 +81,8 @@ const productInput = z
           price: z.number().int().min(1, 'Price must be at least ₹1').max(10_000_000),
           mrp: z.number().int().min(1).max(10_000_000),
           stock: z.number().int().min(0).max(1_000_000),
+          /** the stock this seller was looking at when they changed it; orders may have taken some since */
+          stockWas: z.number().int().min(0).optional(),
         }),
       )
       .min(1, 'Add at least one option with a price')
@@ -88,6 +91,9 @@ const productInput = z
   .refine((p) => p.variants.every((v) => v.mrp >= v.price), { message: 'MRP can’t be lower than the price', path: ['variants'] })
 
 type ProductInput = z.infer<typeof productInput>
+
+/** How many of the `of` units of a paid item go back to the buyer. */
+export const refundInput = z.object({ qty: z.number().int().min(1), of: z.number().int().min(1), reason: z.string().trim().min(3, 'Tell the buyer why').max(300) })
 
 /** Never infer the target of an operation when an account owns several stores. */
 async function myStore(c: Context<AppEnv>, evenSuspended = false) {
@@ -161,10 +167,15 @@ async function saveVariants(productId: string, list: ProductInput['variants']) {
       if (used.size) await tx.update(V).set({ archived: true }).where(inArray(V.id, [...used]))
       if (unused.length) await tx.delete(V).where(inArray(V.id, unused))
     }
-    for (const [position, v] of list.entries()) {
-      const row = { label: v.label, price: v.price, mrp: v.mrp, stock: v.stock, position, archived: false }
-      if (v.id && currentIds.has(v.id)) await tx.update(V).set(row).where(eq(V.id, v.id))
-      else await tx.insert(V).values({ ...row, productId })
+    // Always in the same order, like orders do, so the two never wait for each other. New options come last.
+    const rows = list.map((v, position) => ({ ...v, position })).sort((a, b) => ((a.id ?? '~') < (b.id ?? '~') ? -1 : 1))
+    for (const v of rows) {
+      const row = { label: v.label, price: v.price, mrp: v.mrp, position: v.position, archived: false }
+      // Only the seller's own change is added. Writing the number from their form would put units back on sale that
+      // buyers reserved while it was open, and the same unit would be sold twice.
+      const stock = v.stockWas === undefined ? v.stock : v.stock === v.stockWas ? undefined : sql`greatest(0, ${V.stock} + ${v.stock - v.stockWas}::int)`
+      if (v.id && currentIds.has(v.id)) await tx.update(V).set({ ...row, stock }).where(eq(V.id, v.id))
+      else await tx.insert(V).values({ ...row, stock: v.stock, productId })
     }
   })
   await refreshPriceCache(productId)
@@ -384,5 +395,16 @@ export const seller = new Hono<AppEnv>()
       .returning({ id: OI.id })
     if (!done) fail(409, 'This item is not waiting for delivery')
     await recordPayouts() // a direct sale is owed to the seller from now on
+    return c.json({ ok: true })
+  })
+
+  /** The seller doesn't have it, or not all of it: that much goes back to the buyer. */
+  .post('/orders/items/:id/refund', async (c) => {
+    const store = await myStore(c, true)
+    const { qty, of, reason } = await body(c, refundInput)
+    const id = z.uuid().safeParse(c.req.param('id'))
+    if (!id.success) fail(404, 'Order item not found')
+    const problem = await refundUndelivered(id.data, { qty, of, note: reason, storeId: store.id })
+    if (problem) fail(409, problem)
     return c.json({ ok: true })
   })

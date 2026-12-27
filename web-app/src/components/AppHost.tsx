@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { setUnread } from '../chats/api/unread.js'
-import { closeTop, noteAside, tellApp, visitSupport } from '../lib/host'
+import { showTheme } from '../chats/utils/theme.js'
+import { closeTop, markAside, noteAside, tellApp, visitSupport } from '../lib/host'
 import { goodbye } from '../lib/leaving'
 import { sectionOf } from '../lib/sections'
 import { step } from '../lib/steps'
@@ -28,13 +29,14 @@ export default function AppHost() {
         return 'handled'
       },
       go(path, aside) {
-        void navigate(path)
         noteAside(aside)
+        void navigate(path)
       },
-      support(over, dark) {
-        visitSupport(over, dark)
+      support(over) {
+        visitSupport(over)
         if (over) openSupport()
       },
+      theme: showTheme,
       unread: setUnread,
       session: () => void refreshMe(),
       leave: goodbye,
@@ -42,6 +44,16 @@ export default function AppHost() {
     return () => void delete window.marketApp
   })
   useEffect(() => tellApp({ event: 'ready' }), [])
+  // The app's logo stays until there is a page to see: its shape is enough, the contents come in.
+  useEffect(() => {
+    const look = window.setInterval(() => {
+      if (!document.getElementById('main')) return
+      window.clearInterval(look)
+      tellApp({ event: 'shown' })
+    }, 50)
+    return () => window.clearInterval(look)
+  }, [])
+  useLayoutEffect(() => markAside(pathname), [pathname, key])
   useEffect(() => tellApp({ event: 'page' }), [key])
 
   const user = me?.user
@@ -49,6 +61,10 @@ export default function AppHost() {
   useEffect(() => {
     if (account !== undefined) tellApp({ event: 'account', account })
   }, [account])
+
+  const store = me?.stores?.find((s) => s.status === 'approved') ?? me?.stores?.[0]
+  const [cover, storeId, storeStatus] = [user?.cover ?? '', store ? String(store.id) : '', store?.status ?? '']
+  useEffect(() => tellApp({ event: 'profile', cover, store: storeId, storeStatus }), [cover, storeId, storeStatus])
 
   const names = partNames(t).join('\n')
   useEffect(() => tellApp({ event: 'labels', labels: names.split('\n') }), [names])

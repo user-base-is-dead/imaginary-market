@@ -4,6 +4,7 @@ import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type HttpServer, type Plugin } from 'vite'
 import { adminServer } from './admin-server.ts'
+import { hoverForMouse } from './vite.hover.js'
 import { walletProto } from './vite.walletProto.js'
 
 const MARKET = process.env.API_ORIGIN || 'http://127.0.0.1:8787'
@@ -110,6 +111,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     contentPolicy,
     bothLocalhosts,
   ],
+  css: { postcss: { plugins: [hoverForMouse] } },
   worker: { plugins: () => [walletProto()] },
   optimizeDeps: { include: LATER },
   build: {

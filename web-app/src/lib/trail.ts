@@ -11,7 +11,6 @@ const ASIDE = 'aside'
 
 /** One name for a page together with all its options. */
 export function pageOf(path: string, search: string) {
-  if (path === '/account' || path === '/profile' || path.startsWith('/profile/')) return 'profile'
   // the product editor is a page of its own; the rest of the seller center is one page
   if (path.startsWith('/sell/products/')) return path
   if (path === '/sell' || path.startsWith('/sell/')) return new URLSearchParams(search).get('store') === 'new' ? 'sell-new' : 'sell'

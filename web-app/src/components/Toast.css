@@ -1,0 +1,92 @@
+/* Right under the header: clear of the buy bar and of Support, on every page. */
+.toasts {
+  position: fixed;
+  top: calc(var(--header-h) + 10px);
+  right: var(--gutter);
+  z-index: 100;
+  display: grid;
+  gap: 8px;
+  width: min(380px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 8px 9px 12px;
+  border-radius: 12px;
+  background: #2b2924;
+  color: #faf8f4;
+  box-shadow: 0 14px 34px -12px rgb(20 15 8 / 0.5);
+  pointer-events: auto;
+  animation: toast-in 200ms var(--ease-out);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.toast__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+}
+.toast--success .toast__icon {
+  background: #2f7a4b;
+}
+.toast--error .toast__icon {
+  background: #b8402f;
+}
+.toast__text {
+  flex: 1;
+  min-width: 0;
+}
+.toast__text b {
+  display: block;
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.toast__text p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  color: #c9c3b8;
+  font-size: var(--fs-12);
+}
+.toast__act {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: #f5a27a;
+  font-size: var(--fs-13);
+  font-weight: 650;
+}
+.toast__x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  border-radius: 8px;
+  color: #c9c3b8;
+}
+.toast__act:hover,
+.toast__x:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+[data-theme='dark'] .toast {
+  background: #474642;
+}
+@media (max-width: 760px) {
+  .toasts {
+    right: 12px;
+  }
+}

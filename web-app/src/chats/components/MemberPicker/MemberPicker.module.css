@@ -87,12 +87,6 @@
     color: var(--text-muted);
 }
 
-.loading {
-    display: flex;
-    justify-content: center;
-    padding: 24px;
-    color: var(--accent);
-}
 
 .person {
     width: 100%;

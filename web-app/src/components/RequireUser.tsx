@@ -1,3 +1,4 @@
+import Loading from './Loading'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useLocale } from '../state/locale'
@@ -11,7 +12,7 @@ export default function RequireUser({ children, admin = false }: { children: Rea
   if (me === undefined)
     return (
       <main id="main" className="container page" aria-busy="true">
-        <div className="skel" style={{ height: 200, borderRadius: 10 }} />
+        <Loading />
       </main>
     )
   if (!me.user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />

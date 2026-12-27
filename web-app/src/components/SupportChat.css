@@ -33,8 +33,17 @@
     box-shadow 180ms,
     background 160ms;
 }
-.support-trigger:hover {
-  background: var(--ember-700);
+/* only for a mouse: on a phone the darker colour would stay on after the finger is gone */
+@media (hover: hover) and (pointer: fine) {
+  .support-trigger:hover {
+    background: var(--ember-700);
+  }
+}
+/* nor a dark ring around it */
+@media (hover: none) {
+  .support-trigger:focus-visible {
+    outline: none;
+  }
 }
 /* read from bottom to top, like the spine of a book */
 .support-trigger span {
@@ -51,7 +60,7 @@
   padding: 1px 6px;
   min-width: 21px;
   background: var(--ink-1);
-  color: white;
+  color: var(--on-ink);
   border-radius: 99px;
   font-size: 11.5px;
   line-height: 16px;
@@ -315,7 +324,7 @@
   height: 36px;
   border-radius: 11px;
   background: var(--ink-1);
-  color: #fff;
+  color: var(--on-ink);
 }
 .schat__head small {
   color: var(--ink-3);
@@ -460,7 +469,7 @@
   font-weight: 650;
 }
 .schat__chip--pending {
-  background: #fbf0dc;
+  background: var(--amber-50);
   color: var(--amber-500);
 }
 .schat__chip--open {
@@ -532,7 +541,7 @@
 .schat__head {
   border: 0;
   background: var(--ink-1);
-  color: #fff;
+  color: var(--on-ink);
 }
 .schat__head > button {
   color: #d9d3c8;
@@ -572,8 +581,8 @@
   margin: 14px 16px 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #fbf0dc;
-  color: #5f4309;
+  background: var(--amber-50);
+  color: var(--amber-500);
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -621,36 +630,19 @@
 }
 
 /* ---------- Over dark Chats and Wallet the panel is dark too ---------- */
-:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat {
-  --surface: #282725;
-  --surface-2: #32312e;
-  --surface-3: #3a3936;
-  --line: rgb(255 255 255 / 0.12);
-  --line-2: rgb(255 255 255 / 0.2);
-  --ink-1: #f7f6f3;
-  --ink-2: #c9c6bf;
-  --ink-3: #aba79f;
-  --ink-4: #8d8a83;
-  --green-50: rgb(93 190 133 / 0.16);
-  --green-600: #7fd3a2;
-  --amber-500: #e9bf6b;
-  --red-500: #f0907f;
-  color: var(--ink-1);
-  color-scheme: dark;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
-}
-:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat__head {
+[data-theme='dark'] .schat__head {
   background: #3a3936;
+  color: #f7f6f3;
 }
-:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) :is(.schat__away, .schat__chip--pending) {
+[data-theme='dark'] :is(.schat__away, .schat__chip--pending) {
   background: rgb(233 191 107 / 0.14);
 }
-:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat__away {
+[data-theme='dark'] .schat__away {
   color: #ecd3a0;
 }
-:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat .st-log {
+[data-theme='dark'] .schat .st-log {
   background: #1e1d1b;
 }
-:root:is([data-theme='dark']:has(.hdr--app), .support-over--dark) .schat .st-compose textarea {
+[data-theme='dark'] .schat .st-compose textarea {
   background: var(--surface-2);
 }

@@ -63,8 +63,8 @@
   color: var(--green-600);
 }
 .bmode__opt--direct .bmode__icon {
-  background: #fbf0dc;
-  color: #8a5a08;
+  background: var(--amber-50);
+  color: var(--amber-500);
 }
 .bmode__name {
   display: flex;
@@ -84,7 +84,7 @@
   color: var(--green-600);
 }
 .bmode__opt--direct .bmode__name em {
-  color: #8a5a08;
+  color: var(--amber-500);
 }
 .bmode__text {
   color: var(--ink-3);
@@ -187,10 +187,10 @@
   color: var(--green-600);
 }
 .escrow-note--disputed {
-  background: #fbf0dc;
+  background: var(--amber-50);
 }
 .escrow-note--disputed > svg {
-  color: #8a5a08;
+  color: var(--amber-500);
 }
 .escrow-note__quote {
   margin-top: 6px;

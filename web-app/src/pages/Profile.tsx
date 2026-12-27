@@ -1,12 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import Loading from '../components/Loading'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { profileApi } from '../api'
 import type { DealTotals, TradeSummary } from '../api/types'
 import { openSupport } from '../components/SupportChat'
 import Icon from '../components/Icon'
-import DeleteDialog from '../components/DeleteDialog'
-import Fold from '../components/Fold'
+import { currentUser, getPrivacy, saveBio, setPrivacy, type ChatUser } from '../chats/api/users.js'
+import { setThemeChoice } from '../chats/utils/theme.js'
+import { useThemeChoice } from '../lib/themeChoice'
+import { chatUserChanged } from '../lib/chatUser'
 import WalletForm from '../components/WalletForm'
+import ProfileCard from '../components/ProfileCard'
 import ProfileShell from '../components/ProfileShell'
 import { FeedbackList, Impression } from '../components/Feedback'
 import { useReconnects } from '../lib/connection'
@@ -39,10 +43,10 @@ const Waiting = ({ error }: { error: string }) =>
       {error}
     </p>
   ) : (
-    <div className="skel" style={{ height: 160, borderRadius: 10 }} />
+    <Loading />
   )
 
-function Deals({ title, deals, to, go, option }: { title: string; deals: DealTotals; to: string; go: string; option?: boolean }) {
+function Deals({ title, deals, to, go }: { title: string; deals: DealTotals; to: string; go: string }) {
   const { t, money } = useLocale()
   const n = num(deals.count)
   const rest = [
@@ -50,7 +54,7 @@ function Deals({ title, deals, to, go, option }: { title: string; deals: DealTot
     deals.disputed > 0 && t(`${num(deals.disputed)} disputed`, `${num(deals.disputed)} विवाद में`, `${num(deals.disputed)} 笔有争议`),
   ].filter(Boolean)
   return (
-    <Link className="panel profile__deals" to={to} replace={option}>
+    <Link className="panel profile__deals" to={to}>
       <h2>{title}</h2>
       <p>{deals.count === 1 ? t('1 finished deal', '1 पूरा सौदा', '1 笔已完成交易') : t(`${n} finished deals`, `${n} पूरे सौदे`, `${n} 笔已完成交易`)}</p>
       <b className="tnum">{money(deals.amount)}</b>
@@ -62,81 +66,138 @@ function Deals({ title, deals, to, go, option }: { title: string; deals: DealTot
   )
 }
 
+/** My profile: on a phone just the list, on a wide screen my deals beside it. */
 export default function Profile() {
+  const { t } = useLocale()
+  useTitle(t('Your profile', 'आपकी प्रोफ़ाइल', '我的资料'))
+  return (
+    <ProfileShell home title={t('Your profile', 'आपकी प्रोफ़ाइल', '我的资料')}>
+      <Trades />
+    </ProfileShell>
+  )
+}
+
+export function ProfileFeedback() {
+  const { t } = useLocale()
+  const title = t('Sales and feedback', 'बिक्री और फ़ीडबैक', '交易与评价')
+  useTitle(title)
+  return (
+    <ProfileShell title={title}>
+      <Trades />
+    </ProfileShell>
+  )
+}
+
+function Trades() {
   const { t } = useLocale()
   const { me } = useStore()
   const { summary, error } = useSummary()
-  useTitle(t('Your profile', 'आपकी प्रोफ़ाइल', '我的资料'))
-  const stores = me?.stores ?? []
-  const mainStore = stores.find((s) => s.status === 'approved') ?? stores[0]
-  // A single approved store needs no list: the "My store" tile is enough.
-  const listed = stores.length > 1 || stores.some((s) => s.status !== 'approved') ? stores : []
+  const username = me?.user?.username
+  // orders exist only once a store is approved
+  const store = me?.stores?.find((s) => s.status === 'approved') ?? me?.stores?.[0]
   const orders = t('See orders', 'ऑर्डर देखें', '查看订单')
-
+  if (!summary || !username) return <Waiting error={error} />
+  const { seller, buyer } = summary.feedback
   return (
-    <ProfileShell>
-      {!summary ? (
+    <>
+      <div className="profile__trade">
+        <Deals
+          title={t('You sold', 'आपने बेचा', '我卖出的')}
+          deals={summary.sold}
+          to={store ? (store.status === 'approved' ? `/sell/orders?store=${store.id}` : `/sell?store=${store.id}`) : '/sell?store=new'}
+          go={!store ? t('Start selling', 'बेचना शुरू करें', '开始出售') : store.status === 'approved' ? orders : t('My store', 'मेरा स्टोर', '我的店铺')}
+        />
+        <Deals title={t('You bought', 'आपने खरीदा', '我买到的')} deals={summary.bought} to="/account" go={orders} />
+      </div>
+      <p className="profile__private">
+        <Icon name="lock" size={13} /> {t('Only you see the amounts. Others see just the counts.', 'रकम सिर्फ़ आपको दिखती है। दूसरों को सिर्फ़ गिनती दिखती है।', '金额只有你能看到，别人只能看到笔数。')}
+      </p>
+      <Impression totals={summary.feedback} own />
+      {seller.up + seller.down + buyer.up + buyer.down > 0 && <FeedbackList username={username} totals={summary.feedback} />}
+    </>
+  )
+}
+
+export function ProfileWallet() {
+  const { t } = useLocale()
+  const title = t('Payout wallet', 'पेआउट वॉलेट', '收款钱包')
+  useTitle(title)
+  return (
+    <ProfileShell title={title}>
+      <WalletForm />
+    </ProfileShell>
+  )
+}
+
+/** Who sees when I was last here: Chats keeps it, and its Settings show the same switch. */
+export function ProfilePrivacy() {
+  const { t } = useLocale()
+  const { toast } = useStore()
+  const title = t('Privacy', 'प्राइवेसी', '隐私')
+  useTitle(title)
+  const [show, setShow] = useState<boolean | null>(null)
+  const [error, setError] = useState('')
+  const reconnects = useReconnects()
+  useEffect(() => {
+    getPrivacy().then(
+      (r) => {
+        setShow(r.showLastSeen)
+        setError('')
+      },
+      (e: Error) => setError(e.message),
+    )
+  }, [reconnects])
+  const change = async (next: boolean) => {
+    setShow(next)
+    try {
+      setShow((await setPrivacy(next)).showLastSeen)
+    } catch (e) {
+      setShow(!next)
+      toast({ title: (e as Error).message, tone: 'error' })
+    }
+  }
+  return (
+    <ProfileShell title={title}>
+      {show === null ? (
         <Waiting error={error} />
       ) : (
-        <>
-          <Impression totals={summary.feedback} own />
-          <div className="profile__trade">
-            <Deals
-              title={t('You sold', 'आपने बेचा', '我卖出的')}
-              deals={summary.sold}
-              to={mainStore ? `/sell/orders?store=${mainStore.id}` : '/sell?store=new'}
-              go={mainStore ? orders : t('Start selling', 'बेचना शुरू करें', '开始出售')}
+        <section className="panel">
+          <label className="switch profile__option">
+            <span>
+              <b>{t('Last seen and online', 'पिछली बार कब आए और ऑनलाइन', '上次上线与在线状态')}</b>
+              <small>{t('People in chats see when you are online and when you were last here.', 'चैट में लोग देख सकते हैं कि आप कब ऑनलाइन हैं और पिछली बार कब आए थे।', '聊天中的人可以看到你何时在线及上次上线时间。')}</small>
+            </span>
+            <input type="checkbox" checked={show} onChange={(e) => void change(e.target.checked)} />
+            <span className="switch__track" aria-hidden="true" />
+          </label>
+        </section>
+      )}
+    </ProfileShell>
+  )
+}
+
+/** Light or dark, for the whole site. In the Android app its own Settings have this. */
+export function ProfileAppearance() {
+  const { t } = useLocale()
+  const title = t('Appearance', 'थीम', '外观')
+  useTitle(title)
+  const { theme, choices } = useThemeChoice()
+  return (
+    <ProfileShell title={title}>
+      <section className="panel" role="radiogroup" aria-label={title}>
+        {choices.map(([id, name]) => (
+          <label key={id} className="profile__option">
+            <span>{name}</span>
+            <input
+              type="radio"
+              name="theme"
+              checked={theme === id}
+              onChange={() => setThemeChoice(id)}
             />
-            <Deals title={t('You bought', 'आपने खरीदा', '我买到的')} deals={summary.bought} to="/account" go={orders} option />
-          </div>
-          <p className="profile__private">
-            <Icon name="lock" size={13} /> {t('Only you see the amounts. Others see just the counts.', 'रकम सिर्फ़ आपको दिखती है। दूसरों को सिर्फ़ गिनती दिखती है।', '金额只有你能看到，别人只能看到笔数。')}
-          </p>
-        </>
-      )}
-
-      <nav className="profile__tiles" aria-label={t('Shortcuts', 'शॉर्टकट', '快捷入口')}>
-        <Link className="panel" to="/wishlist">
-          <Icon name="heart" size={22} />
-          {t('Wishlist', 'पसंदीदा', '心愿单')}
-        </Link>
-        {mainStore ? (
-          <Link className="panel" to={`/sell?store=${mainStore.id}`}>
-            <Icon name="store" size={22} />
-            {t('My store', 'मेरा स्टोर', '我的店铺')}
-          </Link>
-        ) : (
-          <Link className="panel" to="/sell?store=new">
-            <Icon name="plus" size={22} />
-            {t('Start selling', 'बेचना शुरू करें', '开始出售')}
-          </Link>
-        )}
-        {/* opens the live chat right here, no page change */}
-        <button type="button" className="panel" onClick={openSupport}>
-          <Icon name="headset" size={22} />
-          {t('Customer support', 'कस्टमर सपोर्ट', '客服')}
-        </button>
-      </nav>
-
-      {mainStore && (
-        <div className="panel profile__stores">
-          {listed.map((s) => (
-            <Link key={s.id} to={`/sell?store=${s.id}`}>
-              <Icon name="store" size={18} />
-              <span>
-                @{s.slug}
-                {s.status === 'pending' && (s.applicationMessages.at(-1)?.by === 'admin'
-                  ? t(' · Reply needed',' · जवाब दें',' · 等待回复') : t(' · Pending',' · समीक्षा जारी',' · 审核中'))}
-                {s.status === 'rejected' && t(' · Declined',' · अस्वीकृत',' · 未通过')}
-              </span>
-            </Link>
-          ))}
-          <Link to="/sell?store=new">
-            <Icon name="plus" size={18} />
-            <span>{t('Apply for another store', 'एक और स्टोर खोलें', '申请新店铺')}</span>
-          </Link>
-        </div>
-      )}
+          </label>
+        ))}
+      </section>
+      <p className="profile__private">{t('Used in Buy & Sell, Chats and Wallet.', 'ख़रीदें और बेचें, चैट और वॉलेट, तीनों में लागू होती है।', '用于买卖、聊天和钱包。')}</p>
     </ProfileShell>
   )
 }
@@ -145,15 +206,42 @@ export function ProfileDetails() {
   const { t } = useLocale()
   const { me, setMe, toast } = useStore()
   const user = me?.user
-  useTitle(t('My details', 'मेरी जानकारी', '我的信息'))
+  useTitle(t('My profile', 'मेरी प्रोफ़ाइल', '我的资料'))
   const [username, setUsername] = useState(user?.username ?? '')
   const [name, setName] = useState(user?.name ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [leaving, setLeaving] = useState(false)
+  // Chats keeps the bio. Without it the rest of the page still works.
+  const [chat, setChat] = useState<ChatUser | null>(null)
+  const [bio, setBio] = useState('')
+  useEffect(() => {
+    let active = true
+    currentUser().then(
+      (u) => {
+        if (!active) return
+        setChat(u)
+        setBio(u.bio)
+      },
+      () => undefined,
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+  // Changed on another device while this page is open: a field nobody touched here follows.
+  const last = useRef({ username: user?.username ?? '', name: user?.name ?? '' })
+  useEffect(() => {
+    const was = last.current
+    const now = { username: user?.username ?? '', name: user?.name ?? '' }
+    last.current = now
+    setUsername((v) => (v === was.username ? now.username : v))
+    setName((v) => (v === was.name ? now.name : v))
+  }, [user?.username, user?.name])
   if (!user) return null
 
-  const dirty = username !== user.username || name.trim() !== user.name
+  const renamed = username !== user.username || name.trim() !== user.name
+  const newBio = chat !== null && bio.trim() !== chat.bio
+  const dirty = renamed || newBio
   const validHandle = /^[a-z0-9_]{3,20}$/.test(username)
   const valid = validHandle && Boolean(name.trim())
 
@@ -163,11 +251,19 @@ export function ProfileDetails() {
     setBusy(true)
     setError('')
     try {
-      const r = await profileApi.save({ username, name: name.trim() })
-      setMe({ ...me, user: r.user, store: me?.store ?? null })
-      toast({ title: t('Profile updated', 'प्रोफ़ाइल बदल गई', '资料已更新'), body: `${r.user.name} · @${r.user.username}` })
-      setName(r.user.name)
-      setUsername(r.user.username)
+      if (renamed) {
+        const r = await profileApi.save({ username, name: name.trim() })
+        setMe({ ...me, user: r.user, store: me?.store ?? null })
+        setName(r.user.name)
+        setUsername(r.user.username)
+      }
+      if (newBio) {
+        const next = await saveBio(bio.trim())
+        setChat(next)
+        setBio(next.bio)
+        chatUserChanged(next)
+      }
+      toast({ title: t('Profile updated', 'प्रोफ़ाइल बदल गई', '资料已更新'), tone: 'success' })
     } catch (x) {
       setError((x as Error).message)
     } finally {
@@ -176,10 +272,9 @@ export function ProfileDetails() {
   }
 
   return (
-    <ProfileShell>
+    <ProfileShell title={t('My profile', 'मेरी प्रोफ़ाइल', '我的资料')}>
+      <ProfileCard edit />
       <form className="panel profile__form" onSubmit={save}>
-        <h2>{t('Your details', 'आपकी जानकारी', '你的信息')}</h2>
-
         <div className="profile__pair">
           <label className="field">
             <span>{t('Name', 'नाम', '姓名')}</span>
@@ -219,6 +314,14 @@ export function ProfileDetails() {
           </label>
         </div>
 
+        {chat && (
+          <label className="field">
+            <span>{t('Bio', 'बायो', '个人简介')}</span>
+            <input value={bio} onChange={(e) => setBio(e.target.value)} maxLength={140} />
+            <small>{t('A line about you, shown in chats.', 'आपके बारे में एक लाइन, चैट में दिखती है।', '一句话介绍自己，显示在聊天中。')}</small>
+          </label>
+        )}
+
         <div className="field">
           <label htmlFor="profile-email">{t('Email', 'ईमेल', '电子邮箱')}</label>
           <div className="profile__locked">
@@ -250,6 +353,7 @@ export function ProfileDetails() {
               onClick={() => {
                 setUsername(user.username)
                 setName(user.name)
+                setBio(chat?.bio ?? '')
                 setError('')
               }}
             >
@@ -259,83 +363,19 @@ export function ProfileDetails() {
         )}
       </form>
 
-      <WalletForm />
-
-      <Fold
-        icon="settings"
-        title={t('Account settings', 'अकाउंट सेटिंग्स', '账号设置')}
-        note={t('More options for your account', 'आपके अकाउंट के और विकल्प', '更多账号选项')}
-      >
-        <div className="danger-zone">
-          <div>
-            <h3>{t('Delete your account', 'अपना अकाउंट डिलीट करें', '删除账号')}</h3>
-            <p>{t('Removes your profile, your stores and everything in them.', 'आपकी प्रोफ़ाइल, आपके स्टोर और उनका सब कुछ हट जाएगा।', '删除你的资料、店铺及其全部内容。')}</p>
-          </div>
-          <button type="button" className="btn btn--danger" onClick={() => setLeaving(true)}>
-            <Icon name="trash" /> {t('Delete account', 'अकाउंट डिलीट करें', '删除账号')}
+      {chat && (
+        <section className="panel profile__form profile__copy">
+          <span>
+            {t('Account ID', 'अकाउंट ID', '账号 ID')} <b className="tnum">{chat.id}</b>
+          </span>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => void navigator.clipboard.writeText(chat.id).then(() => toast({ title: t('Copied', 'कॉपी हो गया', '已复制'), tone: 'success' }), () => undefined)}
+          >
+            {t('Copy', 'कॉपी करें', '复制')}
           </button>
-        </div>
-      </Fold>
-      {leaving && (
-        <DeleteDialog
-          title={t('Delete your account?', 'अपना अकाउंट डिलीट करें?', '删除你的账号？')}
-          points={[
-            t('Your name, email, wishlist, chats and stores are removed.', 'आपका नाम, ईमेल, विशलिस्ट, चैट और स्टोर हट जाएँगे।', '你的姓名、邮箱、心愿单、聊天和店铺都会被删除。'),
-            t('You lose access to codes in past orders. Save them first.', 'पुराने ऑर्डर के कोड फिर नहीं दिखेंगे। पहले उन्हें सेव कर लें।', '你将无法再查看以往订单中的兑换码，请先保存。'),
-            t('Order records and reviews stay, under the name “Deleted user”.', 'ऑर्डर के रिकॉर्ड और समीक्षाएँ “Deleted user” नाम से रहेंगी।', '订单记录和评价会以“Deleted user”的名义保留。'),
-            t('Unpaid orders are canceled. Paid ones must be finished first.', 'बिना भुगतान वाले ऑर्डर रद्द होंगे। भुगतान वाले पहले पूरे होने चाहिए।', '未付款订单会取消，已付款订单须先完成。'),
-          ]}
-          label={t('Enter your password to confirm', 'पक्का करने के लिए पासवर्ड लिखें', '输入密码以确认')}
-          password
-          confirm={t('Delete forever', 'हमेशा के लिए डिलीट करें', '永久删除')}
-          onClose={() => setLeaving(false)}
-          onConfirm={async (password) => {
-            await profileApi.remove(password)
-            localStorage.removeItem('im.cart')
-            window.location.assign('/')
-          }}
-        />
-      )}
-    </ProfileShell>
-  )
-}
-
-export function ProfileFeedback() {
-  const { t } = useLocale()
-  const { me } = useStore()
-  const { summary, error } = useSummary()
-  useTitle(t('Your feedback', 'आपका फ़ीडबैक', '我的评价'))
-  const username = me?.user?.username
-  // orders exist only once a store is approved
-  const store = me?.stores?.find((s) => s.status === 'approved') ?? me?.stores?.[0]
-  const open = store?.status === 'approved'
-  return (
-    <ProfileShell>
-      {!summary || !username ? (
-        <Waiting error={error} />
-      ) : (
-        <>
-          <Impression totals={summary.feedback} own />
-          <FeedbackList username={username} totals={summary.feedback} />
-          {summary.feedback.seller.up + summary.feedback.seller.down + summary.feedback.buyer.up + summary.feedback.buyer.down === 0 && (
-            <div className="profile__trade">
-              <Link className="panel profile__deals" to={store ? `/sell${open ? '/orders' : ''}?store=${store.id}` : '/sell?store=new'}>
-                <h2>{t('As a seller', 'विक्रेता के रूप में', '作为卖家')}</h2>
-                <small>{t('Sell and deliver a product, then the buyer can rate you.', 'प्रोडक्ट बेचकर डिलीवर करें, फिर खरीदार आपको रेट कर सकता है।', '卖出并交付商品后，买家可以评价你。')}</small>
-                <span>
-                  {open ? t('See orders', 'ऑर्डर देखें', '查看订单') : store ? t('My store', 'मेरा स्टोर', '我的店铺') : t('Start selling', 'बेचना शुरू करें', '开始出售')} <Icon name="chevronRight" size={14} />
-                </span>
-              </Link>
-              <Link className="panel profile__deals" to="/account" replace>
-                <h2>{t('As a buyer', 'खरीदार के रूप में', '作为买家')}</h2>
-                <small>{t('Buy something, then the seller can rate you.', 'कुछ खरीदें, फिर विक्रेता आपको रेट कर सकता है।', '购买商品后，卖家可以评价你。')}</small>
-                <span>
-                  {t('My orders', 'मेरे ऑर्डर', '我的订单')} <Icon name="chevronRight" size={14} />
-                </span>
-              </Link>
-            </div>
-          )}
-        </>
+        </section>
       )}
     </ProfileShell>
   )

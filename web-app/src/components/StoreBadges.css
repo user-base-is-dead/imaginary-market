@@ -15,7 +15,7 @@
 }
 .marks .mark--official,
 .badges .mark--official svg {
-  color: var(--ember-600);
+  color: var(--ember-ink);
 }
 .marks .mark--premium,
 .badges .mark--premium svg {

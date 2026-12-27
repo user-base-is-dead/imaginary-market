@@ -249,7 +249,7 @@ export async function setUserPhoto(id: string, kind: 'avatar' | 'cover', url: st
     await tx.update(U).set({ [kind]: url }).where(eq(U.id, id))
     return row?.url ?? null
   })
-  if (kind === 'avatar') await userChanged(id)
+  await userChanged(id)
   if (old !== url) await dropPhoto(old)
 }
 export async function setStorePhoto(id: string, kind: 'logo' | 'cover', url: string | null) {

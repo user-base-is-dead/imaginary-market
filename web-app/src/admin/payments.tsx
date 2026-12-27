@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { adminApi } from '../api'
-import type { AdminPayment, AdminPayout, PaymentBook } from '../api/types'
-import { ask } from '../components/confirm'
+import type { AdminPayment, AdminPayout, PaymentBook, StrayPayment } from '../api/types'
+import { ask, askReason } from '../components/confirm'
 import Icon from '../components/Icon'
 import { CopyRow, Qr } from '../components/PayParts'
 import { rupees } from '../lib/format'
@@ -57,11 +57,22 @@ export function Payments() {
     )
   const open = data.payouts.filter((p) => p.state !== 'sent')
   const sent = data.payouts.filter((p) => p.state === 'sent')
-  const checks = data.payments.filter((p) => p.state === 'review').length
+  const checks = data.payments.filter((p) => p.state === 'review').length + data.strays.length
   return (
     <main className="adm-page" id="main">
       {head}
       <WalletCard book={data} reload={reload} />
+      {data.missed && (
+        <p className="paynote paynote--warn">
+          <Icon name="alert" size={17} />
+          <span>
+            The site was off for so long that payments between {at(data.missed.from)} and {at(data.missed.to)} couldn’t be read. If a buyer paid then, ask them to paste their transaction ID on the order page: it still counts.
+          </span>
+          <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => void adminApi.missedSeen().then(reload, () => undefined)}>
+            Got it
+          </button>
+        </p>
+      )}
       <Books m={data.money} />
       <section className="adm-card">
         <div className="adm-toolbar">
@@ -76,8 +87,11 @@ export function Payments() {
           />
         </div>
         {tab === 'in' ? (
-          data.payments.length ? (
+          data.payments.length || data.strays.length ? (
             <ul className="paylist">
+              {data.strays.map((x) => (
+                <Stray key={x.id} x={x} reload={reload} />
+              ))}
               {data.payments.map((p) => (
                 <Incoming key={p.id} p={p} reload={reload} />
               ))}
@@ -534,7 +548,7 @@ function Payout({ p, site, reload }: { p: AdminPayout; site: string | null; relo
             {p.kind === 'refund' ? 'Refund to' : 'Sale by'} @{p.user}
           </b>
           <small>
-            {p.title ?? 'Payment for a canceled order'} · {p.code}
+            {p.title ?? (p.twice ? 'Extra payment' : 'Payment for a canceled order')} · {p.code}
             {p.kind === 'seller' && (p.mode === 'escrow' ? ' · escrow' : ' · direct buy')}
           </small>
           {p.to ? (
@@ -709,11 +723,69 @@ const paymentChip: Record<AdminPayment['state'], [Tone, string]> = {
   late: ['mute', 'Goes back'],
 }
 
+/** Money that fits no order by its amount. It stays out of "yours to take out" until you decide. */
+function Stray({ x, reload }: { x: StrayPayment; reload: () => unknown }) {
+  const { busy, run } = useAction(reload)
+  const sendBack = async () => {
+    const code = await askReason({
+      title: `Send ₮${x.amount} back to a buyer?`,
+      body: `Ask the buyer for their order code and the wallet they paid from, and compare it with ${shortAddress(x.from)}.${x.code ? ` The buyer of ${x.code} once said this transfer is theirs.` : ''} It goes to the USDT wallet in their profile.`,
+      reason: 'Order code',
+      confirm: 'Add to refunds',
+    })
+    if (code) await run('back', () => adminApi.decideStray(x.id, code), 'Refund added to your list')
+  }
+  const mine = async () => {
+    if (await ask({ title: `Is ₮${x.amount} your own money?`, body: 'Choose this for USDT you put into the wallet yourself. It then counts as yours to take out.', confirm: 'It’s mine' })) await run('mine', () => adminApi.decideStray(x.id, null), 'Counted as yours')
+  }
+  return (
+    <li className="pay1">
+      <div className="pay1__main">
+        <div className="pay1__amount">
+          <b>₮{x.amount}</b>
+          <small>No order asks for this</small>
+        </div>
+        <div className="pay1__who">
+          <b>From {shortAddress(x.from)}</b>
+          {x.code && <small>Named by the buyer of {x.code}</small>}
+          <a href={txLink(x.txHash)} target="_blank" rel="noreferrer">
+            See it on BscScan
+          </a>
+        </div>
+        <div className="pay1__side">
+          <Chip tone="wait">Check needed</Chip>
+          <small>{at(x.at)}</small>
+        </div>
+      </div>
+      <div className="pay1__send">
+        <p>A buyer may have sent a wrong amount. If they paste the transaction ID on their order page, you can accept it as paid there.</p>
+        <div className="pay1__do">
+          <button type="button" className="adm-btn adm-btn--primary" disabled={Boolean(busy)} onClick={sendBack}>
+            Send back to a buyer
+          </button>
+          <button type="button" className="adm-btn adm-btn--ghost" disabled={Boolean(busy)} onClick={mine}>
+            It’s my own money
+          </button>
+        </div>
+      </div>
+    </li>
+  )
+}
+
 function Incoming({ p, reload }: { p: AdminPayment; reload: () => unknown }) {
   const { busy, run } = useAction(reload)
+  const { toast } = useStore()
   const [tone, label] = paymentChip[p.state]
   const decide = async (d: 'accept' | 'refund' | 'dismiss', title: string, body: string, confirm: string, done: string) => {
-    if (await ask({ title, body, confirm })) await run(d, () => adminApi.reviewPayment(p.id, d), done)
+    if (!(await ask({ title, body, confirm }))) return
+    await run(
+      d,
+      async () => {
+        const { state } = await adminApi.reviewPayment(p.id, d)
+        if (d === 'accept' && state !== 'paid') toast({ title: 'The order was canceled and can’t be filled any more', body: 'The money goes back to the buyer instead.', tone: 'error' })
+      },
+      done,
+    )
   }
   return (
     <li className="pay1">
@@ -742,7 +814,7 @@ function Incoming({ p, reload }: { p: AdminPayment; reload: () => unknown }) {
             The order asks for ₮{p.amount}, but ₮{p.received} arrived. The buyer says this transfer is theirs, so check with them if you aren’t sure.
           </p>
           <div className="pay1__do">
-            <button type="button" className="adm-btn adm-btn--primary" disabled={Boolean(busy)} onClick={() => decide('accept', 'Accept this as full payment?', `₮${p.received} counts as the whole price, and the seller is told to deliver.`, 'Accept', 'Order marked as paid')}>
+            <button type="button" className="adm-btn adm-btn--primary" disabled={Boolean(busy)} onClick={() => decide('accept', 'Accept this as full payment?', `₮${p.received} counts as the whole price, and the seller is told to deliver.`, 'Accept', 'Decision saved')}>
               Accept as paid
             </button>
             <button type="button" className="adm-btn adm-btn--ghost" disabled={Boolean(busy)} onClick={() => decide('refund', 'Cancel the order and refund?', `₮${p.received} is added to your list of payments to send back to @${p.buyer}.`, 'Cancel and refund', 'Refund added to your list')}>

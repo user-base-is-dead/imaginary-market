@@ -32,14 +32,23 @@ fun LoadingSpinner(
     }
 }
 
+/** The ring that comes down with the finger: it closes while pulling, and turns while refreshing. Never another colour. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RefreshSpinner(state: PullToRefreshState, refreshing: Boolean, modifier: Modifier = Modifier) {
-    if (refreshing) {
-        PullToRefreshDefaults.IndicatorBox(state = state, isRefreshing = true, modifier = modifier) {
+    PullToRefreshDefaults.IndicatorBox(state = state, isRefreshing = refreshing, modifier = modifier, containerColor = Card) {
+        if (refreshing) {
             LoadingSpinner(Modifier.align(Alignment.Center).size(20.dp))
+        } else {
+            CircularProgressIndicator(
+                progress = { state.distanceFraction.coerceIn(0f, 1f) },
+                modifier = Modifier.align(Alignment.Center).size(20.dp),
+                color = Chroma,
+                strokeWidth = 2.dp,
+                trackColor = Color.Transparent,
+                strokeCap = StrokeCap.Round,
+                gapSize = 0.dp,
+            )
         }
-    } else {
-        PullToRefreshDefaults.Indicator(state = state, isRefreshing = false, modifier = modifier)
     }
 }

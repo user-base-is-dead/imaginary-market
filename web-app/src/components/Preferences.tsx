@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { currencies, languages, symbols, useLocale, useRateFeed, type Language } from '../state/locale'
+import { setThemeChoice } from '../chats/utils/theme.js'
+import { useThemeChoice } from '../lib/themeChoice'
 import Icon from './Icon'
 import './Preferences.css'
 
@@ -98,7 +100,8 @@ export default function Preferences() {
   const { t, language, preferredCurrency, save } = useLocale()
   const names = useNames()
   const { rates, pause } = useRateFeed()
-  const title = t('Language & currency', 'भाषा और मुद्रा', '语言和货币')
+  const { theme, choices } = useThemeChoice()
+  const title = t('Language, currency and theme', 'भाषा, मुद्रा और थीम', '语言、货币和外观')
   const warning = preferredCurrency !== 'INR' && (!rates || rates.stale)
   return (
     <>
@@ -137,6 +140,15 @@ export default function Preferences() {
                   <span>
                     <b>{symbols[code]}</b> {names[code]}
                   </span>
+                </label>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend>{t('Theme', 'थीम', '外观')}</legend>
+              {choices.map(([id, name]) => (
+                <label key={id}>
+                  <input type="radio" name="site-theme" checked={id === theme} onChange={() => setThemeChoice(id)} />
+                  {id === 'system' ? t('Device', 'डिवाइस', '跟随设备') : name}
                 </label>
               ))}
             </fieldset>

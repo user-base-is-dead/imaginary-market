@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import styles from './FindPanel.module.css'
 import BackIcon from '../Icons/BackIcon'
 import Avatar from '../Avatar/Avatar'
-import Spinner from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 import EmptyState from '../EmptyState/EmptyState'
 import SearchIcon from '../Icons/SearchIcon'
 import GroupsIcon from '../Icons/GroupsIcon'
@@ -107,7 +107,7 @@ function FindPanel({ kind, onStartChat, onOpenRoom, onOpenKey }) {
                 )}
                 {loading && (
                     <div className={styles.loading}>
-                        <Spinner size={36} />
+                        <Skeleton count={5} />
                     </div>
                 )}
                 {searching && !loading && list.length === 0 && <EmptyState top icon={kindIcons[kind]} title={text.empty} hint="Check the spelling and try again." />}

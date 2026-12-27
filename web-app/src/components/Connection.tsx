@@ -1,14 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { categoriesLoaded, loadCategories } from '../lib/categories'
-import { retry, useDown, useReconnects } from '../lib/connection'
+import { refreshPage, retry, useDown, useReconnects } from '../lib/connection'
+import Spinner from '../chats/components/Spinner/Spinner.jsx'
 import { useLocale } from '../state/locale'
 import './Connection.css'
 
-export function RetryButton({ className = 'btn btn--ink' }: { className?: string }) {
+/** "Try again": the same button and ring as in Chats, Wallet and the Android app. */
+export function RetryButton() {
   const { t } = useLocale()
+  const [busy, setBusy] = useState(false)
+  const here = useRef(true)
+  useEffect(() => {
+    here.current = true
+    return () => void (here.current = false)
+  }, [])
+  const again = async () => {
+    setBusy(true)
+    await refreshPage()
+    if (here.current) setBusy(false)
+  }
   return (
-    <button type="button" className={className} onClick={retry}>
-      {t('Try again', 'फिर कोशिश करें', '重试')}
+    <button type="button" className="btn btn--primary retry" data-filled disabled={busy} aria-busy={busy} onClick={() => void again()}>
+      {busy ? <Spinner size={20} /> : t('Try again', 'फिर कोशिश करें', '重试')}
     </button>
   )
 }

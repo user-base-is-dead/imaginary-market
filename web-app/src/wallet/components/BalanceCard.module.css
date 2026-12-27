@@ -101,12 +101,6 @@
     overflow-wrap: anywhere;
 }
 
-.loading {
-    display: flex;
-    align-items: center;
-    height: 1.1em;
-    color: var(--text-muted);
-}
 
 .change {
     display: flex;

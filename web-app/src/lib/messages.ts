@@ -14,6 +14,11 @@ const messages: Record<string, [string, string]> = {
   'Listing not found': ['लिस्टिंग नहीं मिली', '找不到商品'],
   'Store not found': ['स्टोर नहीं मिला', '找不到店铺'],
   'This order can no longer be paid': ['अब इस ऑर्डर का भुगतान नहीं हो सकता', '此订单已无法付款'],
+  'The time to pay for this order is over. Order again.': ['इस ऑर्डर के भुगतान का समय निकल गया। फिर से ऑर्डर करें।', '此订单的付款时间已过，请重新下单。'],
+  'A price changed while you were shopping. Check the new total and order again.': ['इस बीच कीमत बदल गई। नया कुल देखकर फिर ऑर्डर करें।', '价格已变动，请核对新的总额后重新下单。'],
+  'You have 5 unpaid orders. Pay or cancel one of them first.': ['आपके 5 ऑर्डर का भुगतान बाकी है। पहले किसी एक का भुगतान करें या उसे रद्द करें।', '你有 5 个未付款订单，请先付款或取消其中一个。'],
+  'This item is not waiting for delivery': ['इस आइटम की डिलीवरी बाकी नहीं है', '此商品不在待发货状态'],
+  'This order changed meanwhile. Load the page again.': ['इस बीच ऑर्डर बदल गया। पेज फिर से खोलें।', '订单已有变动，请刷新页面。'],
   'Only unpaid orders can be cancelled here': ['सिर्फ़ बकाया भुगतान वाले ऑर्डर रद्द कर सकते हैं', '仅可取消未付款订单'],
   'Images can be at most 10 MB': ['फ़ोटो अधिकतम 10 MB की हो सकती है', '图片不能超过 10 MB'],
   'The photo could not be saved. Try again in a moment.': ['फ़ोटो सेव नहीं हो पाई। थोड़ी देर में फिर कोशिश करें।', '图片保存失败，请稍后重试。'],
@@ -59,6 +64,11 @@ export function localizedMessage(text: string) {
   if (missing) return lang === 'hi-IN' ? `${missing} नाम का कोई यूज़र नहीं है` : lang === 'zh-CN' ? `没有名为 ${missing} 的用户` : text
   const [, there] = /^(@.+) is already here$/.exec(text) ?? []
   if (there) return lang === 'hi-IN' ? `${there} पहले से ग्रुप में हैं` : lang === 'zh-CN' ? `${there} 已在群中` : text
+  // the cart: somebody else was faster
+  const [, left, some] = /^Only (\d+) left of (.+)\. Lower the quantity and try again\.$/.exec(text) ?? []
+  if (left) return lang === 'hi-IN' ? `${some} के सिर्फ़ ${left} बचे हैं। मात्रा कम करके फिर कोशिश करें।` : lang === 'zh-CN' ? `${some} 仅剩 ${left} 件，请减少数量后重试。` : text
+  const [, gone] = /^(.+) just sold out\. Remove it and try again\.$/.exec(text) ?? []
+  if (gone) return lang === 'hi-IN' ? `${gone} अभी-अभी बिक गया। उसे हटाकर फिर कोशिश करें।` : lang === 'zh-CN' ? `${gone} 刚刚售罄，请移除后重试。` : text
   if (!Object.hasOwn(messages, text)) return text
   return lang === 'hi-IN' ? messages[text][0] : lang === 'zh-CN' ? messages[text][1] : text
 }

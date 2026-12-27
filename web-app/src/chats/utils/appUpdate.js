@@ -94,10 +94,6 @@ export async function checkVersion() {
     }
 }
 
-export function featureEnabled(name) {
-    return state.flags[name] !== false
-}
-
 export function useAppUpdate() {
     const [current, setCurrent] = useState(state)
 

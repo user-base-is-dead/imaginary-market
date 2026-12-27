@@ -51,7 +51,7 @@ export default function EscrowNote({ item, side }: { item: OrderItem | SellerOrd
         )}
         {item.settleNote && (
           <p className="escrow-note__quote">
-            <b>{t('Admin’s decision:', 'एडमिन का फ़ैसला:', '管理员决定：')}</b> {item.settleNote}
+            <b>{item.escrow === 'refunded' ? t('Reason:', 'वजह:', '原因：') : t('Admin’s decision:', 'एडमिन का फ़ैसला:', '管理员决定：')}</b> {item.settleNote}
           </p>
         )}
       </div>

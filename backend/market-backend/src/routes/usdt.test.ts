@@ -15,8 +15,8 @@ const SAM = '0x' + '11'.repeat(20)
 const ANNA = '0x' + '22'.repeat(20)
 const USDT = '0x55d398326f99059fF775485246999027B3197955'
 
-interface Tx { hash: string; block: number; ok: boolean; from: string; to: string; wei: bigint; gas: bigint; token: string; payer?: string }
-const chain = { head: 1000, down: false, lost: false, txs: [] as Tx[], raws: [] as string[], used: 0, usdt: 25n, bnb: 10n ** 16n }
+interface Tx { hash: string; block: number; ok: boolean; from: string; to: string; wei: bigint; gas: bigint; token: string; payer?: string; log?: number }
+const chain = { head: 1000, down: false, lost: false, txs: [] as Tx[], raws: [] as string[], used: 0, broken: '', usdt: 25n, bnb: 10n ** 16n }
 /** Puts a signed transfer on the pretend chain, the way a real node would read it. */
 async function mine(raw: string, ok = true) {
   const tx = parseTransaction(raw as Hex)
@@ -35,7 +35,7 @@ const put = (t: Partial<Tx> & Pick<Tx, 'to' | 'wei'>) => {
   return tx.hash
 }
 const wei = (amount: string) => BigInt(Math.round(Number(amount) * 1e6)) * 10n ** 12n
-const log = (t: Tx) => ({ address: t.token, topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', word(t.from), word(t.to)], data: '0x' + t.wei.toString(16), transactionHash: t.hash })
+const log = (t: Tx) => ({ address: t.token, topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', word(t.from), word(t.to)], data: '0x' + t.wei.toString(16), transactionHash: t.hash, logIndex: '0x' + (t.log ?? 0).toString(16) })
 function node(method: string, p: any[]): unknown {
   if (method === 'eth_blockNumber') return '0x' + chain.head.toString(16)
   if (method === 'eth_getBlockByNumber') return { number: '0x' + chain.head.toString(16), timestamp: '0x' + Math.floor(Date.now() / 1000).toString(16) }
@@ -44,8 +44,10 @@ function node(method: string, p: any[]): unknown {
     return chain.txs.filter((t) => t.ok && t.token === USDT && t.block >= Number(p[0].fromBlock) && t.block <= Number(p[0].toBlock) && (!from || from.includes(word(t.from))) && (!to || to.includes(word(t.to)))).map(log)
   }
   if (method === 'eth_getTransactionReceipt') {
+    if (p[0] === chain.broken) throw new Error('no answer about this one')
     const t = chain.txs.find((x) => x.hash === p[0])
-    return t ? { status: t.ok ? '0x1' : '0x0', blockNumber: '0x' + t.block.toString(16), from: t.payer ?? t.from, gasUsed: '0x7530', effectiveGasPrice: '0x' + t.gas.toString(16), logs: t.ok ? [log(t)] : [] } : null
+    const all = chain.txs.filter((x) => x.hash === p[0])
+    return t ? { status: t.ok ? '0x1' : '0x0', blockNumber: '0x' + t.block.toString(16), from: t.payer ?? t.from, gasUsed: '0x7530', effectiveGasPrice: '0x' + t.gas.toString(16), logs: t.ok ? all.map(log) : [] } : null
   }
   if (method === 'eth_getTransactionCount') return '0x' + chain.used.toString(16)
   if (method === 'eth_sendRawTransaction') {
@@ -111,6 +113,9 @@ test('USDT payments', async (t) => {
   const product = made.data.product
   await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
   const place = async (mode = 'direct') => {
+    // one person may have five unpaid orders: the oldest that nobody is paying makes room
+    const unpaid = (await call('anna', 'GET', '/orders')).data.orders.filter((o: any) => o.status === 'pending_payment')
+    if (unpaid.length >= 5) for (const o of unpaid.reverse()) if ((await call('anna', 'POST', `/orders/${o.code}/cancel`)).status === 200) break
     const o = (await call('anna', 'POST', '/orders', { lines: [{ variantId: product.variants[0].id, qty: 1, playerId: '' }], mode, checkNote: '' })).data.order
     const pay = (await call('anna', 'POST', `/orders/${o.code}/usdt`)).data.payment
     return { ...o, pay, item: o.items[0].id }
@@ -179,6 +184,18 @@ test('USDT payments', async (t) => {
     assert.equal((await order(b.code)).status, 'paid')
     assert.equal((await order(a.code)).status, 'pending_payment')
     assert.equal((await call('anna', 'POST', `/orders/${a.code}/usdt/claim`, { hash: theirs })).status, 409)
+  })
+
+  await t.test('a claim that can’t be checked doesn’t hold up other people’s money', async () => {
+    const [a, b] = [await place(), await place()]
+    chain.broken = '0x' + 'ab'.repeat(32)
+    assert.equal((await call('anna', 'POST', `/orders/${a.code}/usdt/claim`, { hash: chain.broken })).status, 200)
+    put({ to: OURS, wei: wei(b.pay.amount) })
+    await assert.rejects(watchChain()) // still reported
+    assert.equal((await order(b.code)).status, 'paid')
+    assert.equal((await order(a.code)).status, 'pending_payment')
+    chain.broken = ''
+    await call('anna', 'POST', `/orders/${a.code}/cancel`)
   })
 
   await t.test('a wrong amount waits for the admin and keeps the order open', async () => {

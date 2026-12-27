@@ -24,11 +24,15 @@ object Route {
     var section by mutableStateOf(Section.Shop)
         private set
     var link by mutableStateOf<ChatLink?>(null)
+    var settings by mutableStateOf<String?>(null)
+    var settingsFromShop = false
+        private set
     var asked = Section.Chats.path
         private set
     private var cameFrom = Section.Chats
 
     fun show(next: Section) {
+        settingsFromShop = false
         asked = next.path
         section = next
     }
@@ -37,7 +41,11 @@ object Route {
         val uri = Uri.parse(address)
         val path = uri.path.orEmpty()
         val wallet = path.startsWith("/wallet")
-        if (!wallet) link = linkOf(path, uri)
+        if (!wallet) {
+            link = linkOf(path, uri)
+            settings = uri.getQueryParameter("settings")
+        }
+        settingsFromShop = section == Section.Shop && settings != null
         asked = address
         section = if (wallet) Section.Wallet else Section.Chats
     }
@@ -50,6 +58,8 @@ object Route {
     }
 
     fun returnFromShop() = show(cameFrom)
+
+    fun openSettings() = follow("/chats?settings=Main")
 
     private fun linkOf(path: String, uri: Uri): ChatLink? {
         joinPath.find(path)?.let { return ChatLink.Join(it.groupValues[1]) }

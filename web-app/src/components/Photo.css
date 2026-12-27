@@ -155,5 +155,5 @@
   object-fit: cover;
 }
 .ask__cancel.photodlg__remove {
-  color: var(--red-600, #9a3412);
+  color: var(--red-600);
 }

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import Spinner from '../../chats/components/Spinner/Spinner'
+import Skeleton from '../../chats/components/Skeleton/Skeleton'
 import styles from './HistoryPage.module.css'
 import CoinLogo from '../components/CoinLogo'
 import ScreenHeader from '../components/ScreenHeader'
@@ -164,7 +165,7 @@ export default function HistoryPage({ wallet, networks, allNetworks = networks, 
                 </button>
             })}</section>)}
             {error && <p role="alert">{error}</p>}
-            {!error && !ready && <div className={styles.empty}><Spinner size={24} /></div>}
+            {!error && !ready && <Skeleton />}
             {!error && ready && !items.length && <p className={styles.empty}>{tab === 'All' ? 'No recorded transactions' : 'No recorded swaps'}</p>}
             {more && <button className={`${styles.explorer} ${styles.older}`} type="button" disabled={busy} aria-busy={busy} onClick={loadMore}>
                 {busy && <Spinner size={16} />}<span>Show older</span>

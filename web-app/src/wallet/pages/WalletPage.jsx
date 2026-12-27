@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './WalletPage.module.css'
-import Spinner from '../../chats/components/Spinner/Spinner'
+import Skeleton from '../../chats/components/Skeleton/Skeleton'
 import RetryButton from '../components/RetryButton'
 import { deleteWallet, getWallets, restoreWallet, getWalletOrder, saveWalletOrder } from '../api/wallets'
 import { dollarsOrDash } from '../crypto/amounts'
@@ -220,13 +220,13 @@ function WalletContents({ resume }) {
 
     if (!data) {
         return (
-            <div className={styles.center}>
+            <div className={error ? styles.center : styles.waiting}>
                 {error ? (
                     <>
                         <p>{error}</p>
                         <RetryButton onRetry={load} />
                     </>
-                ) : <Spinner size={28} />}
+                ) : <Skeleton kind="wallet" />}
             </div>
         )
     }

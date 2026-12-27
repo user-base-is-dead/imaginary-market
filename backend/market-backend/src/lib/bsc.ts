@@ -48,6 +48,13 @@ export async function everyNode<T>(method: string, params: unknown[]): Promise<T
   return answers
 }
 
+/** Does every job, also after one that failed, and only then says what went wrong first. */
+export async function eachAlone(jobs: (() => Promise<unknown>)[]) {
+  const failed: unknown[] = []
+  for (const job of jobs) await job().catch((e) => failed.push(e))
+  if (failed.length) throw failed[0]
+}
+
 /* -------------------------------- Addresses ------------------------------- */
 
 /** The EIP-55 spelling: the capital letters are a checksum. */
@@ -83,6 +90,8 @@ export const transferData = (to: string, units: number) => '0xa9059cbb' + word(t
 
 export interface Transfer {
   hash: string
+  /** its place among everything that happened in the block: one transaction can hold several transfers */
+  log: number
   from: string
   to: string
   units: number
@@ -94,6 +103,7 @@ interface Log {
   topics: string[]
   data: string
   transactionHash: string
+  logIndex: string
   removed?: boolean
 }
 
@@ -103,6 +113,7 @@ function parse(log: Log): Transfer | null {
   const units = wei / WEI
   return {
     hash: log.transactionHash.toLowerCase(),
+    log: Number(log.logIndex),
     from: checksum('0x' + log.topics[1].slice(26)),
     to: checksum('0x' + log.topics[2].slice(26)),
     units: Number(units > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : units),

@@ -2,7 +2,7 @@ import styles from './BalanceCard.module.css'
 import SettingsIcon from '../../chats/components/Icons/SettingsIcon'
 import RefreshButton from './RefreshButton'
 import RollingNumber from '../../chats/components/RollingNumber/RollingNumber'
-import Spinner from '../../chats/components/Spinner/Spinner'
+import { WordBone } from '../../chats/components/Skeleton/Skeleton'
 import { dollars, totalDollars, percentText } from '../crypto/amounts'
 
 function BalanceCard({ wallet, testnet, total, partial, change, refreshing, onRefresh, onSettings, children }) {
@@ -23,7 +23,7 @@ function BalanceCard({ wallet, testnet, total, partial, change, refreshing, onRe
                 <div className={styles.amounts}>
                     <span className={styles.caption}>{partial && total !== null ? 'Balance loaded so far' : 'Total balance'}</span>
                     <span className={styles.total}>
-                        {total === null ? <span className={styles.loading} aria-label="Loading balance"><Spinner size={24} /></span> : <RollingNumber text={totalDollars(total)} />}
+                        {total === null ? <WordBone w="4.5em" label="Loading balance" /> : <RollingNumber text={totalDollars(total)} />}
                     </span>
                     <span className={`${styles.change} ${shown ? (rising ? styles.up : styles.down) : ''}`} aria-hidden={!shown}>
                         {shown && (

@@ -21,7 +21,7 @@ export default function Categories() {
         <header className="page__head">
           <div>
             <h1>{title}</h1>
-            <p>{t(`${list.length} categories`, `${list.length} श्रेणियाँ`, `共 ${list.length} 个分类`)}</p>
+            <p>{t(`${list.length} ${list.length === 1 ? 'category' : 'categories'}`, `${list.length} श्रेणियाँ`, `共 ${list.length} 个分类`)}</p>
           </div>
           <input
             className="catmenu__filter"

@@ -20,6 +20,7 @@ import com.imaginarymarket.app.data.RoomChannel
 import com.imaginarymarket.app.data.RoomPreview
 import com.imaginarymarket.app.data.User
 import com.imaginarymarket.app.ui.chat.ChatRoom
+import com.imaginarymarket.app.ui.main.Shop
 import com.imaginarymarket.app.update.APP_PLATFORM
 import com.imaginarymarket.app.update.AppUpdate
 import kotlinx.coroutines.FlowPreview
@@ -352,7 +353,8 @@ class ChatsViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 action()
                 refresh()
-            } catch (_: ApiError) {
+            } catch (error: ApiError) {
+                notice = error.message
             }
         }
     }
@@ -426,6 +428,10 @@ class ChatsViewModel(application: Application) : AndroidViewModel(application) {
         realtime.events
             .filter { it.name == "ready" || (it.name == "app.version" && it.data?.optString("platform") == APP_PLATFORM) }
             .onEach { viewModelScope.launch { AppUpdate.check(app.http) } }
+            .launchIn(viewModelScope)
+        realtime.events
+            .filter { it.name == "me.changed" || it.name == "ready" }
+            .onEach { Shop.accountChanged() }
             .launchIn(viewModelScope)
         realtime.events
             .filter { it.name == "room.changed" }

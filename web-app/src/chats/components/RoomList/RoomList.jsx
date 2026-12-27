@@ -1,7 +1,7 @@
 import styles from './RoomList.module.css'
 import Avatar from '../Avatar/Avatar'
 import ChatListItem from '../ChatListItem/ChatListItem'
-import { LoadingSpinner } from '../Spinner/Spinner'
+import Skeleton from '../Skeleton/Skeleton'
 
 const PIN_LIMIT = 5
 
@@ -9,7 +9,7 @@ function RoomList({ rooms, loading, emptyPage, selectedChatId, pinnedCount, getL
     const invites = rooms.filter((room) => room.status === 'request')
     const joined = rooms.filter((room) => room.status === 'active')
 
-    if (loading) return <div className={styles.list}><LoadingSpinner /></div>
+    if (loading) return <div className={styles.list}><Skeleton /></div>
     if (rooms.length === 0) return emptyPage
 
     return (

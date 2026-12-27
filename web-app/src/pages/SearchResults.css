@@ -73,7 +73,7 @@
   height: 44px;
   border-radius: 10px;
   background: var(--ink-1);
-  color: #fff;
+  color: var(--on-ink);
   font-weight: 700;
   font-size: var(--fs-15);
 }
@@ -147,7 +147,7 @@
   color: var(--ink-2);
 }
 .sextras__block header a:hover {
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 
 /* The Stores / Users tab pages */

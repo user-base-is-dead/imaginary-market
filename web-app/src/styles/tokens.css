@@ -42,6 +42,16 @@
   --amber-500: #9a6408;
   --red-500: #b8402f;
   --blue-500: #48443d;
+  --red-50: #fff4f2;
+  --red-line: #f3c7c2;
+  --red-600: #9a3412;
+  --amber-50: #fcf2de;
+  /* Accent as text, and what is written on ink and on red */
+  --ember-ink: #bf5021;
+  --ink-hover: #34302a;
+  --on-ink: #ffffff;
+  --on-signal: #ffffff;
+
   /* Type */
   --font-ui: 'Inter Variable', 'Noto Sans Devanagari Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--font-ui);
@@ -61,10 +71,10 @@
 
   /* Radii */
   --r-xs: 5px;
-  --r-sm: 8px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 18px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
 
   /* Elevation */
   --shadow-1: 0 1px 2px rgba(40, 32, 20, 0.04);
@@ -79,10 +89,50 @@
   --dur-3: 420ms;
 
   /* Layout */
-  --container: 1440px;
+  /* The whole screen, like Chats and Wallet. */
+  --container: 100vw;
   --gutter: clamp(16px, 3.5vw, 48px);
   --header-h: 68px;
   --catnav-h: 47px;
+}
+
+/* Dark: the same charcoals as Chats, Wallet and the Android app. One-off spots are in dark.css. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1e1d1b;
+  --bg-deep: #171614;
+  --surface: #282725;
+  --surface-2: #2d2c2a;
+  --surface-3: #3a3936;
+  --surface-4: #474642;
+  --ink-1: #f7f6f3;
+  --ink-2: #c9c6bf;
+  --ink-3: #aba79f;
+  --ink-4: #8d8a83;
+  --line: #3b3a37;
+  --line-2: #4c4a46;
+  --line-strong: #76736c;
+  --night: #151412;
+  --ember-50: #3a2b23;
+  --ember-100: #4d3527;
+  --ember-300: #a8633f;
+  --ember-ink: #f0966a;
+  --focus: #f7f6f3;
+  --green-50: #26382d;
+  --green-500: #3a8659;
+  --green-600: #7fd3a2;
+  --amber-50: #3d3322;
+  --amber-500: #e9bf6b;
+  --red-50: #42292a;
+  --red-line: #6d413c;
+  --red-500: #f0907f;
+  --red-600: #f7b0a3;
+  --ink-hover: #dedbd3;
+  --on-ink: #1f1d1a;
+  --on-signal: #1f1d1a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-3: 0 20px 44px -22px rgb(0 0 0 / 0.7);
 }
 
 @media (max-width: 760px) {

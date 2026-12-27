@@ -1,15 +1,18 @@
+import Loading from '../components/Loading'
 import OrderChat from '../components/OrderChat'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ordersApi, wishlistApi } from '../api'
 import type { ItemFeedback, ItemStatus, Order, OrderItem, OrderStatus, Product } from '../api/types'
 import { ask } from '../components/confirm'
 import { rupees } from '../lib/format'
 import { useReconnects } from '../lib/connection'
+import { usePoll } from '../lib/usePoll'
 import { useTitle } from '../lib/useTitle'
 import Icon from '../components/Icon'
 import EscrowNote from '../components/EscrowNote'
-import UsdtPay, { LatePayment } from '../components/UsdtPay'
+import WalletForm from '../components/WalletForm'
+import UsdtPay, { LatePayment, PaidTwice } from '../components/UsdtPay'
 import { PayoutNote } from '../components/WalletForm'
 import ProfileShell from '../components/ProfileShell'
 import StatusTabs, { useStatusTab } from '../components/StatusTabs'
@@ -19,6 +22,7 @@ import ProductCard from '../components/ProductCard'
 import ProductImage, { stageTint } from '../components/ProductImage'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
+import Dashed from '../components/art/Dashed'
 import './Account.css'
 
 const orderTime: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
@@ -213,6 +217,9 @@ function OrderCard({ order, link, onChange, onRated }: { order: Order; link?: bo
   )
 }
 
+/** Paid, and something can still happen without me: a delivery, a decision, money on its way. */
+const moving = (o: Order) => ['active', 'disputed'].includes(buyerBucket(o)) || o.items.some((i) => i.payout && i.payout.state !== 'sent')
+
 /** Most urgent first: the tab that opens when none is asked for. */
 const urgency: readonly BuyerBucket[] = ['unpaid', 'disputed', 'active', 'completed', 'cancelled']
 
@@ -233,6 +240,7 @@ export function AccountPage() {
       })
       .catch((e: Error) => setError(e.message))
   }, [reconnects])
+  usePoll(() => ordersApi.list().then((r) => setOrders(r.orders), () => undefined), Boolean(orders?.some(moving)))
 
   const counts: Record<BuyerBucket, number> = { unpaid: 0, active: 0, completed: 0, disputed: 0, cancelled: 0 }
   for (const o of orders ?? []) counts[buyerBucket(o)]++
@@ -270,18 +278,19 @@ export function AccountPage() {
   const onRated = (id: string, f: ItemFeedback) => setOrders((all) => all && all.map((o) => rated(o, id, f)))
 
   return (
-    <ProfileShell>
+    <ProfileShell title={title}>
       {error ? (
         <p className="form-error" role="alert">
           {error}
         </p>
       ) : !orders ? (
-        <div className="skel" style={{ height: 160, borderRadius: 10 }} />
+        <Loading />
       ) : (
         <>
           <StatusTabs label={title} active={tab} onChange={setTab} tabs={(Object.keys(tabs) as BuyerBucket[]).map((key) => ({ key, name: tabs[key][0], count: counts[key] }))} />
           {!orders.length ? (
             <section className="panel page-empty">
+              <Dashed name="receipt" />
               <h2>{t('No orders yet', 'अभी कोई ऑर्डर नहीं है', '暂无订单')}</h2>
               <p>{t('Orders you place appear here, together with the codes sellers deliver.', 'आपके ऑर्डर और विक्रेताओं के भेजे कोड यहाँ दिखेंगे।', '你的订单和卖家发送的兑换码都会显示在这里。')}</p>
               <Link to="/" className="btn btn--primary">
@@ -332,8 +341,15 @@ export function OrderPage() {
       })
       .catch((e: Error) => setError(e.message))
   }, [code, reconnects])
+  // The seller delivers, money moves: the page shows it by itself.
+  const acts = useRef(0)
+  usePoll(() => {
+    const before = acts.current
+    return ordersApi.get(code).then((r) => before === acts.current && setOrder(r.order), () => undefined)
+  }, Boolean(order && moving(order)) && !busy)
 
   const act = async (fn: () => Promise<{ order: Order }>, done: string) => {
+    acts.current++
     setBusy(true)
     setError('')
     try {
@@ -355,8 +371,19 @@ export function OrderPage() {
       })
       .catch((e: Error) => setError(e.message))
   }
+  const cancel = async () => {
+    const sure =
+      paymentMode !== 'usdt' ||
+      (await ask({
+        title: t('Cancel this order?', 'यह ऑर्डर रद्द करें?', '取消此订单？'),
+        body: t('If you already sent the USDT, don’t cancel. Wait a minute and it shows up here.', 'अगर आप USDT भेज चुके हैं, तो रद्द न करें। एक मिनट रुकें, वह यहाँ दिख जाएगा।', '如果你已发送 USDT，请不要取消。稍等一分钟，这里就会显示。'),
+        confirm: t('Cancel order', 'ऑर्डर रद्द करें', '取消订单'),
+        cancel: t('Keep it', 'रहने दें', '保留'),
+      }))
+    if (sure) await act(() => ordersApi.cancel(code), t('Order canceled', 'ऑर्डर रद्द हो गया', '订单已取消'))
+  }
   const cancelButton = (
-    <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => act(() => ordersApi.cancel(code), t('Order canceled', 'ऑर्डर रद्द हो गया', '订单已取消'))}>
+    <button type="button" className="btn btn--ghost" disabled={busy} onClick={cancel}>
       {t('Cancel order', 'ऑर्डर रद्द करें', '取消订单')}
     </button>
   )
@@ -374,14 +401,18 @@ export function OrderPage() {
         </p>
       ) : null}
       {!order ? (
-        error ? null : <div className="skel" style={{ height: 200, borderRadius: 10 }} />
+        error ? null : <Loading />
       ) : (
         <>
-          {order.status === 'cancelled' && paymentMode === 'usdt' && <LatePayment code={order.code} />}
+          {order.status === 'cancelled' && paymentMode === 'usdt' && <LatePayment code={order.code} onPaid={refresh} />}
+          {order.status === 'paid' && paymentMode === 'usdt' && <PaidTwice code={order.code} />}
           {order.status === 'pending_payment' && paymentMode === 'usdt' ? (
-            <UsdtPay code={order.code} total={order.total} due={due} onPaid={refresh}>
-              {cancelButton}
-            </UsdtPay>
+            <>
+              <UsdtPay code={order.code} total={order.total} due={due} onPaid={refresh}>
+                {cancelButton}
+              </UsdtPay>
+              <WalletForm buying />
+            </>
           ) : order.status === 'pending_payment' && paymentMode ? (
             <section className="panel pay">
               <h2>
@@ -461,9 +492,10 @@ export function WishlistPage() {
           {error}
         </p>
       ) : !shown ? (
-        <div className="skel" style={{ height: 200, borderRadius: 10 }} />
+        <Loading />
       ) : !shown.length ? (
         <section className="panel page-empty">
+          <Dashed name="heart" />
           <h2>{t('Nothing saved yet', 'अभी कुछ सेव नहीं किया है', '心愿单还是空的')}</h2>
           <p>{t('Tap the heart on any product to keep it here.', 'किसी भी प्रोडक्ट को यहाँ सेव करने के लिए दिल के आइकन पर टैप करें।', '点击商品上的爱心即可加入心愿单。')}</p>
         </section>

@@ -117,7 +117,7 @@
 }
 .fb-entries a {
   font-weight: 600;
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .fb-more {
   justify-self: start;
@@ -158,7 +158,7 @@
 }
 .fb-choice[aria-pressed='true'].is-down {
   border-color: var(--red-500);
-  background: #fff4f2;
+  background: var(--red-50);
 }
 @media (max-width: 760px) {
   .fb-rate .btn,

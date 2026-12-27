@@ -6,6 +6,7 @@ import CoinLogo, { NetworkLogo } from './CoinLogo'
 import ChoicePicker from './ChoicePicker'
 import RollingNumber from '../../chats/components/RollingNumber/RollingNumber'
 import Spinner from '../../chats/components/Spinner/Spinner'
+import { WordBone } from '../../chats/components/Skeleton/Skeleton'
 import { balanceDollars, percentText, priceText } from '../crypto/amounts'
 import { coinName, labelOf } from '../crypto/coins'
 import { exactHoldings, holdingsOf } from '../crypto/holdings'
@@ -81,9 +82,9 @@ function CoinRow({ symbol, holdings, balances, price, dayPrice, favourite, onOpe
                 {moveText && <span className={move >= 0 ? styles.up : styles.down}>{moveText}</span>}
             </span>
             <span className={styles.end}>
-                <span className={styles.big}><span className={styles.amount}>{loading ? <Spinner size={13} /> : complete ? <RollingNumber text={listAmount(exactHoldings(held))} /> : hasBalance ? `${listAmount(exactHoldings(held))}+` : '–'}</span> <span className={styles.unit}>{labelOf(symbol)}</span></span>
+                <span className={styles.big}><span className={styles.amount}>{loading ? <WordBone /> : complete ? <RollingNumber text={listAmount(exactHoldings(held))} /> : hasBalance ? `${listAmount(exactHoldings(held))}+` : '–'}</span> <span className={styles.unit}>{labelOf(symbol)}</span></span>
                 <span className={styles.hint}>
-                    {loading ? <Spinner size={11} /> : hasBalance && price !== null ? <RollingNumber text={balanceDollars(total * price)} /> : '–'}
+                    {loading ? <WordBone w="3em" /> : hasBalance && price !== null ? <RollingNumber text={balanceDollars(total * price)} /> : '–'}
                 </span>
             </span>
         </button>

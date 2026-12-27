@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,9 +46,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.imaginarymarket.app.MarketApp
-import com.imaginarymarket.app.ui.theme.Ember
+import com.imaginarymarket.app.ui.theme.Appearance
+import com.imaginarymarket.app.ui.theme.Canvas
+import com.imaginarymarket.app.ui.theme.Chroma
+import com.imaginarymarket.app.ui.theme.Ink
+import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
-import com.imaginarymarket.app.ui.theme.Paper
+import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.pressClickable
 
 private class Picking {
@@ -93,13 +98,14 @@ fun ShopLayer(shown: Boolean) {
         if (shown) Shop.wake() else Shop.hide()
         onDispose {}
     }
+    LaunchedEffect(Appearance.theme, Appearance.dark) { Shop.showTheme() }
     LifecycleStartEffect(shown, Shop.generation) {
         if (shown) Shop.wake()
         onStopOrDispose { Shop.sleep() }
     }
 
-    val paper = if (Shop.supportOver) Color.Transparent else Paper
-    val bar = if (Shop.supportOver) Color.Transparent else Color.White
+    val paper = if (Shop.supportOver) Color.Transparent else Canvas
+    val bar = if (Shop.supportOver) Color.Transparent else Panel
     val sides = WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     val foot = WindowInsets.navigationBars.union(WindowInsets.imeAnimationTarget)
     Column(Modifier.fillMaxSize().background(paper)) {
@@ -112,7 +118,7 @@ fun ShopLayer(shown: Boolean) {
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            if (Shop.failed) CannotOpen(Shop.retrying, Paper, Color(0xFF1F1D1A), Color(0xFF6E695F), Ember, Shop::retry)
+            if (Shop.failed) CannotOpen(Shop.retrying, Canvas, Ink, InkMuted, Chroma, Shop::retry)
         }
         Box(Modifier.fillMaxWidth().windowInsetsBottomHeight(foot))
     }

@@ -4,7 +4,7 @@ import { bnbPrice } from './bsc.js'
 import { currentRates } from './rate-settings.js'
 import { owed } from './site-wallet.js'
 
-const { payments: P, payouts: T, walletSends: X } = schema
+const { payments: P, received: R, payouts: T, walletSends: X } = schema
 
 /** What one BNB costs in USDT right now, or null when a price can't be read. */
 async function bnbInUsdt() {
@@ -22,8 +22,9 @@ async function bnbInUsdt() {
  * paid in BNB. So the two are counted apart, and the admin changes USDT into BNB by hand.
  */
 export async function moneyBook() {
-  const [[got], [out], [taken], [site], [phone], debt, bnbUsdt] = await Promise.all([
+  const [[got], [twice], [out], [taken], [site], [phone], debt, bnbUsdt] = await Promise.all([
     db.select({ n: sql<number>`coalesce(sum(${P.received}) filter (where ${P.state} in ('paid', 'late')), 0)::float8` }).from(P),
+    db.select({ n: sql<number>`coalesce(sum(${R.units}), 0)::float8` }).from(R).where(eq(R.state, 'extra')),
     db
       .select({
         all: sql<number>`coalesce(sum(${T.units}), 0)::float8`,
@@ -46,15 +47,16 @@ export async function moneyBook() {
     bnbInUsdt(),
   ])
   const usdt = (units: number) => Math.round(units) / 1e6
-  const fees = got.n - out.all - debt.held
+  const came = got.n + twice.n
+  const fees = came - out.all - debt.held
   const gasBnb = (Number(site.wei) + Number(phone.wei)) / 1e18
   const gasUsdt = gasBnb === 0 ? 0 : bnbUsdt && gasBnb * bnbUsdt
   return {
-    received: usdt(got.n),
+    received: usdt(came),
     /** what has left for sellers and buyers, and what the admin took out */
     sent: usdt(out.sent),
     taken: usdt(taken.n),
-    left: usdt(got.n - out.sent - taken.n),
+    left: usdt(came - out.sent - taken.n),
     /** of what is left: owed right now, held for orders that aren't finished, and the marketplace's own */
     due: usdt(debt.due),
     held: usdt(debt.held),

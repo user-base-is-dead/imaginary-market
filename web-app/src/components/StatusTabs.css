@@ -22,6 +22,18 @@
   font-size: var(--fs-13);
 }
 @media (max-width: 760px) {
+  /* one row that slides, to the edges of the screen */
+  .ptabs {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ptabs__pill {
+    flex: none;
+  }
   .ptabs__pill {
     height: 44px;
   }

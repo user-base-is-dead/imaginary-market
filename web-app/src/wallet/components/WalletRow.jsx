@@ -1,6 +1,6 @@
 import styles from './WalletRow.module.css'
 import { WalletIcon } from './WalletIcons'
-import Spinner from '../../chats/components/Spinner/Spinner'
+import { WordBone } from '../../chats/components/Skeleton/Skeleton'
 
 function WalletRow({ wallet, total, active, onOpen }) {
     return (
@@ -10,7 +10,7 @@ function WalletRow({ wallet, total, active, onOpen }) {
                 <span className={styles.name}>{wallet.name}</span>
                 {wallet.note && <span className={styles.hint}>{wallet.note}</span>}
             </span>
-            <span className={styles.amounts}>{total ?? <Spinner size={16} />}</span>
+            <span className={styles.amounts}>{total ?? <WordBone />}</span>
         </button>
     )
 }

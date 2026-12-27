@@ -1,7 +1,6 @@
 package com.imaginarymarket.app.update
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -96,12 +95,6 @@ internal fun UpdateButton(label: String, modifier: Modifier = Modifier) {
         animationSpec = androidx.compose.animation.core.tween(300),
         label = "download",
     )
-    val shine = if (busy) androidx.compose.animation.core.rememberInfiniteTransition(label = "sweep").animateFloat(
-        initialValue = -0.4f,
-        targetValue = 1.4f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1400)),
-        label = "shine",
-    ) else null
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -110,17 +103,7 @@ internal fun UpdateButton(label: String, modifier: Modifier = Modifier) {
             .clip(CircleShape)
             .background(if (busy) Chroma.copy(alpha = 0.45f) else Chroma)
             .drawBehind {
-                if (shine == null) return@drawBehind
-                drawRect(Chroma, size = androidx.compose.ui.geometry.Size(size.width * filled, size.height))
-                val band = size.width * 0.4f
-                val x = size.width * shine.value
-                drawRect(
-                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
-                        startX = x - band,
-                        endX = x + band,
-                    ),
-                )
+                if (busy) drawRect(Chroma, size = androidx.compose.ui.geometry.Size(size.width * filled, size.height))
             }
             .pressClickable(enabled = !busy) { AppUpdate.updateNow(context, http) }
             .padding(horizontal = 18.dp, vertical = 10.dp),

@@ -94,3 +94,11 @@
         display: flex;
     }
 }
+
+.waiting {
+    height: 100%;
+    box-sizing: border-box;
+    padding: calc(16px + var(--app-top, 0px)) 16px 16px;
+    overflow: hidden;
+    background: var(--canvas);
+}

@@ -1,3 +1,4 @@
+import Loading from '../components/Loading'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getUser } from '../api'
@@ -13,6 +14,7 @@ import { useTitle } from '../lib/useTitle'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import NotFound from './NotFound'
+import { initialsOf } from './SearchResults'
 import './SearchResults.css'
 
 /** Someone's public page: username, join date, deal counts, feedback and stores. Never their name, email or amounts. */
@@ -51,7 +53,7 @@ function PublicProfile({ username }: { username: string }) {
           {error}
         </p>
       ) : !user ? (
-        <div className="skel" style={{ height: 180, borderRadius: 12 }} />
+        <Loading />
       ) : (
         <>
           <section className="panel upage__card">
@@ -85,7 +87,7 @@ function PublicProfile({ username }: { username: string }) {
                 <dd className="tnum">{num(user.stats.bought)}</dd>
               </div>
               <div>
-                <dt>{t('Reviews written', 'लिखी समीक्षाएँ', '发表评价')}</dt>
+                <dt>{t('Reviews', 'लिखी समीक्षाएँ', '发表评价')}</dt>
                 <dd className="tnum">{num(user.stats.reviews)}</dd>
               </div>
             </dl>
@@ -101,7 +103,7 @@ function PublicProfile({ username }: { username: string }) {
                 <div className="upage__row" key={store.slug}>
                   <Link to={`/store/${store.slug}`} className="hit">
                     <span className="hit__avatar">
-                      <Face src={store.logo}>{store.name.slice(0, 2).toUpperCase()}</Face>
+                      <Face src={store.logo}>{initialsOf(store.name)}</Face>
                     </span>
                     <span className="hit__body">
                       <b>

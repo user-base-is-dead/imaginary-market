@@ -18,9 +18,9 @@ function RetryButton({ onRetry }) {
     }
 
     return (
-        <button className={styles.retry} type="button" disabled={busy} aria-busy={busy} onClick={retry}>
+        <button className={styles.retry} type="button" data-filled disabled={busy} aria-busy={busy} onClick={retry}>
             <span className={busy ? styles.hidden : undefined}>Try again</span>
-            {busy && <span className={styles.spinner}><Spinner size={20} /></span>}
+            {busy && <span className={styles.ring}><Spinner size={20} /></span>}
         </button>
     )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Spinner from '../../chats/components/Spinner/Spinner'
+import { WordBone } from '../../chats/components/Skeleton/Skeleton'
 import styles from './CoinPage.module.css'
 import CoinLogo from '../components/CoinLogo'
 import MarketGraph from '../components/MarketGraph'
@@ -79,8 +80,8 @@ function CoinPage({ symbol, networks, balances, prices, marks, onMark, onOpen, o
                 <div className={styles.sum}>
                     <span className={styles.sumName}>{coinName(symbol)}</span>
                     <span className={styles.sumEnd}>
-                        <span className={styles.sumBig}>{isLoaded(balances) ? exactHoldings(holdings) : <Spinner size={14} />} {labelOf(symbol)}</span>
-                        <span className={styles.hint}>{!isLoaded(balances) ? <Spinner size={11} /> : price ? balanceDollars(total * price) : '–'}</span>
+                        <span className={styles.sumBig}>{isLoaded(balances) ? exactHoldings(holdings) : <WordBone />} {labelOf(symbol)}</span>
+                        <span className={styles.hint}>{!isLoaded(balances) ? <WordBone w="3em" /> : price ? balanceDollars(total * price) : '–'}</span>
                     </span>
                 </div>
                 {holdings.filter((item) => !many || item.amount > 0n || !item.network.extra).map(({ network, decimals, amount, number, known }) => (
@@ -88,8 +89,8 @@ function CoinPage({ symbol, networks, balances, prices, marks, onMark, onOpen, o
                         <CoinLogo symbol={symbol} network={network} size={36} />
                         <span className={styles.networkName}>{network.name}</span>
                         <span className={styles.sumEnd}>
-                            <span>{known ? fullAmount(amount, decimals) : balances?.[network.chainId]?.failed ? '–' : <Spinner size={13} />}</span>
-                            <span className={styles.hint}>{known && price ? balanceDollars(number * price) : !known && !balances?.[network.chainId]?.failed ? <Spinner size={11} /> : '–'}</span>
+                            <span>{known ? fullAmount(amount, decimals) : balances?.[network.chainId]?.failed ? '–' : <WordBone />}</span>
+                            <span className={styles.hint}>{known && price ? balanceDollars(number * price) : !known && !balances?.[network.chainId]?.failed ? <WordBone w="3em" /> : '–'}</span>
                         </span>
                     </div>
                 ))}

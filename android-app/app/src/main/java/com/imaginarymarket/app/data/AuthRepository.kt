@@ -36,9 +36,6 @@ class AuthRepository(
         session.clear()
     }
 
-    suspend fun saveBio(bio: String): User =
-        requireData(api.authorized("/users/me", "PATCH", JSONObject().put("bio", bio))).toUser()
-
     suspend fun privacy(): Boolean =
         api.authorized("/users/me/privacy")?.optBoolean("showLastSeen", true) ?: true
 

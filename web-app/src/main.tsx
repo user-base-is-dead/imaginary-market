@@ -6,6 +6,7 @@ import { BrowserRouter } from 'react-router'
 import '@fontsource-variable/jetbrains-mono'
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/dark.css'
 import App from './App'
 import { LocaleProvider } from './state/locale'
 import { StoreProvider } from './state/store'
@@ -26,7 +27,7 @@ const seed = payload ? JSON.parse(payload.textContent || '{}') : undefined
 payload?.remove()
 // The server-rendered admin page brings the categories along; elsewhere they are fetched before the first paint.
 if (seed?.categories) setCategories(seed.categories)
-// Light or dark for Chats and Wallet, set before anything is drawn.
+// Light or dark, set before anything is drawn.
 if (!seed) initTheme()
 const AdminApp = seed ? (await import('./admin/AdminApp')).default : lazy(() => import('./admin/AdminApp'))
 const tree = (

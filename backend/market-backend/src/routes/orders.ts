@@ -5,7 +5,7 @@ import { db, schema } from '../db/client.js'
 import { env } from '../env.js'
 import { limit, requireUser, requireVerified } from '../lib/auth.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
-import { cancelUnpaid, markPaid, orderCode, orderView, settle } from '../lib/orders.js'
+import { cancelUnpaid, inStockOrder, markPaid, MAX_UNPAID, orderCode, orderView, settle } from '../lib/orders.js'
 import { isRatable } from '../lib/feedback.js'
 import { feesFor } from '../lib/fees.js'
 import { orderChat, orderOfChat, writeAsBuyer } from '../lib/order-chats.js'
@@ -19,7 +19,7 @@ class CheckoutError extends Error {}
 
 async function ownOrder(userId: string, code: string) {
   const [o] = await db
-    .select({ id: O.id, status: O.status, total: O.total })
+    .select({ id: O.id, status: O.status, total: O.total, createdAt: O.createdAt })
     .from(O)
     .where(and(eq(O.code, code), eq(O.buyerId, userId)))
   if (!o) fail(404, 'Order not found')
@@ -56,7 +56,7 @@ export const orders = new Hono<AppEnv>()
   /** Places an order from cart lines. Stock is reserved now and released if it isn't paid in time. */
   .post('/orders', async (c) => {
     const user = requireVerified(c)
-    const { lines, currency, mode, checkNote } = await body(
+    const { lines, currency, mode, checkNote, key, expect } = await body(
       c,
       z.object({
         lines: z.array(cartLine).min(1, 'Your cart is empty').max(50),
@@ -64,6 +64,10 @@ export const orders = new Hono<AppEnv>()
         /** required, so nobody ends up in the risky mode without choosing it */
         mode: z.enum(['direct', 'escrow'], { message: 'Choose escrow or direct buy' }),
         checkNote: z.string().trim().max(1000).default(''),
+        /** the same for every try of one checkout: asking again gives the same order */
+        key: z.uuid().optional(),
+        /** the total the buyer saw, in rupees */
+        expect: z.number().int().optional(),
       }),
     )
     // No wallet to pay into, so an order could never be paid.
@@ -73,6 +77,14 @@ export const orders = new Hono<AppEnv>()
     let orderId: string
     try {
       orderId = await db.transaction(async (tx) => {
+        // One checkout at a time for each person, so two tabs can't both slip through the checks below.
+        await tx.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.id, user.id)).for('update')
+        if (key) {
+          const [same] = await tx.select({ id: O.id }).from(O).where(and(eq(O.buyerId, user.id), eq(O.requestKey, key)))
+          if (same) return same.id
+        }
+        const [{ unpaid }] = await tx.select({ unpaid: sql<number>`count(*)::int` }).from(O).where(and(eq(O.buyerId, user.id), eq(O.status, 'pending_payment')))
+        if (unpaid >= MAX_UNPAID) throw new CheckoutError(`You have ${MAX_UNPAID} unpaid orders. Pay or cancel one of them first.`)
         const rows = await tx
           .select({ v: V, p: P, ownerId: S.ownerId, storeStatus: S.status })
           .from(V)
@@ -90,15 +102,21 @@ export const orders = new Hono<AppEnv>()
           return { ...l, r, ...feesFor(r.v.price * l.qty, mode, fees) }
         })
         const total = items.reduce((n, it) => n + it.r.v.price * it.qty + it.fee + it.escrowFee, 0)
-        const [order] = await tx.insert(O).values({ code: orderCode(), buyerId: user.id, total, currency, mode, checkNote: mode === 'escrow' ? checkNote : '' }).returning({ id: O.id })
-        for (const it of items) {
+        if (expect !== undefined && expect !== total) throw new CheckoutError('A price changed while you were shopping. Check the new total and order again.')
+        const [order] = await tx.insert(O).values({ code: orderCode(), requestKey: key, buyerId: user.id, total, currency, mode, checkNote: mode === 'escrow' ? checkNote : '' }).returning({ id: O.id })
+        for (const it of inStockOrder(items)) {
           // conditional decrement: two buyers can't both take the last unit
           const [left] = await tx
             .update(V)
             .set({ stock: sql`${V.stock} - ${it.qty}` })
             .where(and(eq(V.id, it.variantId), gte(V.stock, it.qty)))
             .returning({ id: V.id })
-          if (!left) throw new CheckoutError(`Only ${it.r.v.stock} left of ${it.r.p.title} · ${it.r.v.label}. Lower the quantity and try again.`)
+          if (!left) {
+            // as it is now, not as it was a moment ago when this checkout began
+            const [now] = await tx.select({ stock: V.stock }).from(V).where(eq(V.id, it.variantId))
+            const name = `${it.r.p.title} · ${it.r.v.label}`
+            throw new CheckoutError(now?.stock ? `Only ${now.stock} left of ${name}. Lower the quantity and try again.` : `${name} just sold out. Remove it and try again.`)
+          }
           await tx.insert(OI).values({
             orderId: order.id,
             productId: it.r.p.id,
@@ -139,7 +157,7 @@ export const orders = new Hono<AppEnv>()
   .post('/orders/:code/usdt', async (c) => {
     const o = await ownOrder(requireUser(c).id, c.req.param('code'))
     const payment = o.status === 'pending_payment' ? await openPayment(o) : await getPayment(o.id)
-    return c.json({ payment: payment ? await paymentView(payment, o.total) : null })
+    return c.json({ payment: payment ? await paymentView(payment, o) : null })
   })
 
   /** Paid, but not recognized by itself: the buyer names the transaction. */
@@ -151,7 +169,7 @@ export const orders = new Hono<AppEnv>()
     const payment = await getPayment(o.id)
     if (!payment) fail(404, 'Order not found')
     await claimPayment(payment, hash)
-    return c.json({ payment: await paymentView((await getPayment(o.id))!, o.total) })
+    return c.json({ payment: await paymentView((await getPayment(o.id))!, await ownOrder(user.id, c.req.param('code'))) })
   })
 
   /** Escrow: the buyer has what they paid for, so the seller gets the held money. */

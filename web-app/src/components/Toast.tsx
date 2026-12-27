@@ -2,6 +2,7 @@ import { localizedMessage } from '../lib/messages'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import Icon from './Icon'
+import './Toast.css'
 
 export default function Toasts() {
   const { t: translate } = useLocale()
@@ -17,6 +18,18 @@ export default function Toasts() {
             <b>{localizedMessage(t.title)}</b>
             {t.body ? <p>{localizedMessage(t.body)}</p> : null}
           </div>
+          {t.action ? (
+            <button
+              type="button"
+              className="toast__act"
+              onClick={() => {
+                dismissToast(t.id)
+                t.action!.run()
+              }}
+            >
+              {t.action.label}
+            </button>
+          ) : null}
           <button type="button" className="toast__x" onClick={() => dismissToast(t.id)} aria-label={translate('Dismiss', 'बंद करें', '关闭')}>
             <Icon name="x" size={15} />
           </button>

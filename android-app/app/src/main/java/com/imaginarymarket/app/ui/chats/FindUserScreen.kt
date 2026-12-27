@@ -48,7 +48,7 @@ import com.imaginarymarket.app.ui.main.PageFoot
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.Surface
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
@@ -164,7 +164,7 @@ fun FindUserScreen(
                 LinkRow(pastedKey) { onOpenKey(pastedKey) }
             }
             !searching -> EmptyState(findIcon, kind.title, kind.hint, atTop = true)
-            loading -> Centered { LoadingSpinner(modifier = Modifier.size(24.dp)) }
+            loading -> SkeletonRows(count = 5)
             people.isEmpty() && rooms.isEmpty() -> EmptyState(findIcon, kind.empty, "Check the spelling and try again.", atTop = true)
             else -> LazyColumn(contentPadding = PaddingValues(bottom = PageFoot), modifier = Modifier.fillMaxSize().padding(top = 8.dp)) {
                 if (exact.isNotEmpty()) {

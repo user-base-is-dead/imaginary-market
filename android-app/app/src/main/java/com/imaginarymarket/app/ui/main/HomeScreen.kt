@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -63,7 +64,8 @@ import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.SkeletonRows
+import com.imaginarymarket.app.ui.theme.SkeletonWallet
 import com.imaginarymarket.app.update.AppUpdate
 import com.imaginarymarket.app.update.NotificationsPage
 import kotlinx.coroutines.delay
@@ -269,8 +271,8 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
                         }
                     }
                     if (loader > 0f) {
-                        Box(Modifier.fillMaxSize().graphicsLayer { alpha = loader }.background(Canvas), contentAlignment = Alignment.Center) {
-                            if (shown) LoadingSpinner()
+                        Box(Modifier.fillMaxSize().graphicsLayer { alpha = loader }.background(Canvas).padding(top = headerHeight)) {
+                            if (shown) SkeletonWallet()
                         }
                     }
                 }
@@ -301,7 +303,7 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
 
 @Composable
 private fun ChatsHome(user: com.imaginarymarket.app.data.User, chats: ChatsViewModel, session: SessionViewModel) {
-    MainScreen(user, chats, onUserChange = session::update, onLogout = session::logout)
+    MainScreen(user, chats, onLogout = session::logout)
 }
 
 @Composable
@@ -310,5 +312,6 @@ private fun Waiting(state: SessionState, onRetry: () -> Unit) {
         Box(Modifier.fillMaxSize().background(Canvas).systemBarsPadding()) { CannotOpen(false, Canvas, Ink, InkMuted, Chroma, onRetry) }
         return
     }
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().background(Canvas)) { LoadingSpinner() }
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + HeaderBarHeight
+    Box(Modifier.fillMaxSize().background(Canvas).padding(top = top + 10.dp)) { SkeletonRows() }
 }

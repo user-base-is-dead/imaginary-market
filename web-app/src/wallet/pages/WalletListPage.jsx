@@ -4,6 +4,7 @@ import SettingsIcon from '../../chats/components/Icons/SettingsIcon'
 import PlusIcon from '../../chats/components/Icons/PlusIcon'
 import DeleteIcon from '../../chats/components/Icons/DeleteIcon'
 import BackIcon from '../../chats/components/Icons/BackIcon'
+import Dashed from '../../components/art/Dashed'
 import AddOptions from '../components/AddOptions'
 import WalletRow from '../components/WalletRow'
 
@@ -243,7 +244,7 @@ function WalletListPage({ wallets, testnet, totalOf, list, activeId, onSettings,
                     </div>
                 ))}
                 {shown.length === 0 && <div className={styles.emptyState}>
-                    <span className={styles.emptyIcon} aria-hidden="true">{showDeleted ? <DeleteIcon /> : <PlusIcon />}</span>
+                    <span className={styles.emptyIcon} aria-hidden="true">{showDeleted ? <DeleteIcon /> : <Dashed name="wallet" />}</span>
                     <p className={styles.empty}>{showDeleted ? 'No deleted wallets' : 'No wallets yet'}</p>
                     <p className={styles.emptyHint}>{showDeleted ? 'Wallets you delete stay here, so you can bring them back later.' : 'Create a new wallet or add one you already have.'}</p>
                 </div>}

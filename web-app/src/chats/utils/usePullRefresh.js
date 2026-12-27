@@ -22,7 +22,8 @@ export function usePullRefresh(section) {
     useEffect(() => {
         const start = (event) => {
             gesture.current = null
-            if (event.touches.length !== 1 || inFlight.current || !(event.target instanceof Element) || event.target.closest('input, textarea, select, dialog, [role="dialog"], [role="menu"], [data-reordering], .hdr')) return
+            if (window.scrollY > 1) return
+            if (event.touches.length !== 1 || inFlight.current || !(event.target instanceof Element) || event.target.closest('input, textarea, select, dialog, [role="dialog"], [role="menu"], [data-reordering], .hdr, .schat')) return
             for (let element = event.target; element && element !== document.body; element = element.parentElement) {
                 if (element.scrollTop > 1 && /auto|scroll/.test(getComputedStyle(element).overflowY)) return
             }

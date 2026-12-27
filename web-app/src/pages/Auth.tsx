@@ -9,7 +9,14 @@ import './Profile.css' // the "@" box in front of the username
 
 /** Only same-site paths, so a crafted link can't bounce someone to another site after sign-in. */
 export function safeNext(raw: string | null) {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/'
+  if (!raw?.startsWith('/')) return '/'
+  try {
+    // Read the way the browser will: "/\\evil.com" is another site to it too.
+    const to = new URL(raw, window.location.origin)
+    return to.origin === window.location.origin && !to.pathname.startsWith('//') ? to.pathname + to.search + to.hash : '/'
+  } catch {
+    return '/'
+  }
 }
 
 export const verifyPath = (next: string) => `/verify${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`

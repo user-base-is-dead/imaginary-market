@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { bigint, bigserial, boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 const id = () => uuid('id').primaryKey().defaultRandom()
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
@@ -306,10 +306,14 @@ export const orders = pgTable(
     paymentRef: text('payment_ref'),
     /** the currency the shopper was viewing prices in; the order itself is always charged in INR */
     currency: text('currency').notNull().default('INR'),
+    /** made by the cart, so that asking twice (a lost answer, a double press) makes one order */
+    requestKey: uuid('request_key'),
+    /** cancelled because time ran out, not by a person: money that still comes may bring it back */
+    expired: boolean('expired').notNull().default(false),
     createdAt: createdAt(),
     paidAt: timestamp('paid_at', { withTimezone: true }),
   },
-  (t) => [index('orders_buyer_idx').on(t.buyerId)],
+  (t) => [index('orders_buyer_idx').on(t.buyerId), uniqueIndex('orders_request_idx').on(t.buyerId, t.requestKey)],
 )
 
 export const orderItems = pgTable(
@@ -524,12 +528,37 @@ export const payments = pgTable('usdt_payments', {
   claimedAt: timestamp('claimed_at', { withTimezone: true }),
   note: text('note').$type<PaymentNote>().notNull().default(''),
   /** the transfer that counted */
-  txHash: text('tx_hash').unique(),
+  txHash: text('tx_hash'),
   sender: text('sender'),
   received: bigint('received', { mode: 'number' }),
   createdAt: createdAt(),
   doneAt: timestamp('done_at', { withTimezone: true }),
-})
+}, (t) => [index('usdt_payments_tx_idx').on(t.txHash)])
+
+/**
+ * counted: it is the payment of its order. extra: the order had its money already, so it goes back to the buyer.
+ * unknown: nobody can tell whose it is, an admin decides. ours: the admin said it is no buyer's money.
+ */
+export type ReceivedState = 'counted' | 'extra' | 'unknown' | 'ours'
+
+/** Every USDT transfer that arrived where buyers pay. Each one counts once, whatever happens. */
+export const received = pgTable(
+  'usdt_received',
+  {
+    id: id(),
+    txHash: text('tx_hash').notNull(),
+    /** its place in the block; -1 for payments from before this list */
+    logIndex: integer('log_index').notNull(),
+    sender: text('sender').notNull(),
+    address: text('address').notNull(),
+    units: bigint('units', { mode: 'number' }).notNull(),
+    state: text('state').$type<ReceivedState>().notNull(),
+    /** whose it is; on an unknown one, the order whose buyer once said so */
+    paymentId: uuid('payment_id').references(() => payments.id, { onDelete: 'set null' }),
+    seenAt: timestamp('seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('usdt_received_transfer').on(t.txHash, t.logIndex), index('usdt_received_state_idx').on(t.state)],
+)
 
 /** due: owed. sending: the admin's wallet was asked to pay. sent: seen on the chain. */
 export type PayoutState = 'due' | 'sending' | 'sent'
@@ -546,6 +575,10 @@ export const payouts = pgTable(
     itemId: uuid('item_id')
       .unique()
       .references(() => orderItems.id),
+    /** set when this sends back one transfer that came on top of a paid order */
+    receivedId: uuid('received_id')
+      .unique()
+      .references(() => received.id),
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id),
@@ -570,7 +603,7 @@ export const payouts = pgTable(
     createdAt: createdAt(),
     sentAt: timestamp('sent_at', { withTimezone: true }),
   },
-  (t) => [index('payouts_state_idx').on(t.state, t.createdAt), uniqueIndex('payouts_late_idx').on(t.paymentId).where(sql`${t.itemId} is null`)],
+  (t) => [index('payouts_state_idx').on(t.state, t.createdAt), uniqueIndex('payouts_late_idx').on(t.paymentId).where(sql`${t.itemId} is null and ${t.receivedId} is null`)],
 )
 
 /** Where each person wants their USDT: sales and refunds. */

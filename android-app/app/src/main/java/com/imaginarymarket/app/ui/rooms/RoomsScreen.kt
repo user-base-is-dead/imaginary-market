@@ -37,12 +37,10 @@ import com.imaginarymarket.app.data.Chat
 import com.imaginarymarket.app.data.RoomChannel
 import com.imaginarymarket.app.data.roomLabel
 import com.imaginarymarket.app.ui.chats.Avatar
-import com.imaginarymarket.app.ui.chats.Centered
 import com.imaginarymarket.app.ui.chats.ChatAction
 import com.imaginarymarket.app.ui.chats.ChatRow
 import com.imaginarymarket.app.ui.chats.ChatsViewModel
 import com.imaginarymarket.app.ui.chats.JoinState
-import com.imaginarymarket.app.ui.chats.ScreenTitle
 import com.imaginarymarket.app.ui.chats.SearchBox
 import com.imaginarymarket.app.ui.chats.SearchResults
 import com.imaginarymarket.app.ui.chats.SectionTitle
@@ -52,7 +50,7 @@ import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.rememberIntro
@@ -80,14 +78,13 @@ fun RoomsScreen(
     val invites = rooms.filter { it.status == "request" }
     val joined = rooms.filter { it.status == "active" }
     Column(modifier = Modifier.fillMaxSize().scrollable(rememberScrollableState { 0f }, Orientation.Vertical)) {
-        ScreenTitle(title, model)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(10.dp))
         SearchBox(model.search, "Search your ${title.lowercase()}") { model.search = it }
         com.imaginarymarket.app.ui.chats.SyncFailure(model)
         when {
             model.syncError.isNotEmpty() && rooms.isEmpty() -> Unit
             model.search.isNotBlank() -> SearchResults(model, bottomSpace, onOpenChat, onOpenMessage, kind)
-            model.loading -> Centered { LoadingSpinner() }
+            model.loading -> SkeletonRows()
             rooms.isEmpty() -> com.imaginarymarket.app.ui.chats.EmptyState(
                 icon,
                 emptyText,

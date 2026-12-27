@@ -15,21 +15,6 @@ function stamp(ms) {
     return `${pad(day.getDate())}/${pad(day.getMonth() + 1)}/${String(day.getFullYear()).slice(2)} · ${pad(day.getHours())}:${pad(day.getMinutes())}`
 }
 
-export function AlertButtons({ onOpen }) {
-    const { available, unread } = useAppUpdate()
-    return (
-        <div className={styles.buttons}>
-            {available && (
-                <button className={styles.update} type="button" onClick={reload}>Update</button>
-            )}
-            <button className={styles.bell} type="button" aria-label="Notifications" onClick={onOpen}>
-                <BellIcon />
-                {unread > 0 && <span className={styles.badge}>{unread > 9 ? '9+' : unread}</span>}
-            </button>
-        </div>
-    )
-}
-
 export function AlertsPage({ onBack }) {
     const { alerts, seenAt, latest } = useAppUpdate()
     const [seenBefore] = useState(seenAt)

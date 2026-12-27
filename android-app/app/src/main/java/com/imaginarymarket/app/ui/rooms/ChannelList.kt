@@ -56,7 +56,6 @@ import com.imaginarymarket.app.data.can
 import com.imaginarymarket.app.data.cleanChannelName
 import com.imaginarymarket.app.ui.chat.MenuItem
 import com.imaginarymarket.app.ui.chats.Avatar
-import com.imaginarymarket.app.ui.chats.Centered
 import com.imaginarymarket.app.ui.chats.formatCount
 import com.imaginarymarket.app.ui.theme.BorderStrong
 import com.imaginarymarket.app.ui.theme.BubbleBorder
@@ -66,7 +65,7 @@ import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.DockPill
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
@@ -191,7 +190,7 @@ fun ChannelColumn(
             }
         }
         if (list == null) {
-            Centered { LoadingSpinner() }
+            SkeletonRows()
             return@Column
         }
         val intro = rememberIntro(group.id)

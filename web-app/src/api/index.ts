@@ -3,7 +3,7 @@
  * same origin (Vite proxies it to the API server in development), so the
  * session cookie travels with it.
  */
-import { isDown, reportDown, reportUp } from '../lib/connection'
+import { isDown, reportDown, reportUp, track } from '../lib/connection'
 import { localizedMessage } from '../lib/messages'
 import type { ModGroup, Moderation, StoreBadge } from './types'
 import type {
@@ -137,7 +137,7 @@ async function once<T>(method: string, path: string, data?: unknown, signal?: Ab
   return json as T
 }
 
-const get = <T>(path: string, signal?: AbortSignal) => call<T>('GET', path, undefined, signal)
+const get = <T>(path: string, signal?: AbortSignal) => track(call<T>('GET', path, undefined, signal))
 const post = <T>(path: string, data?: unknown) => call<T>('POST', path, data ?? {})
 const put = <T>(path: string, data?: unknown) => call<T>('PUT', path, data ?? {})
 
@@ -280,7 +280,8 @@ export const ordersApi = {
   config: () => get<{ paymentMode: 'usdt' | 'test' | 'off'; fees: Fees }>('/config'),
   list: () => get<{ orders: Order[] }>('/orders'),
   get: (code: string) => get<{ order: Order }>(`/orders/${encodeURIComponent(code)}`),
-  place: (lines: CartLine[], currency: string, mode: BuyMode, checkNote: string) => post<{ order: Order }>('/orders', { lines, currency, mode, checkNote }),
+  /** `key` is the same for every try of one checkout, so it makes one order; `expect` is the total the buyer saw */
+  place: (o: { lines: CartLine[]; currency: string; mode: BuyMode; checkNote: string; key?: string; expect: number }) => post<{ order: Order }>('/orders', o),
   confirm: (itemId: string) => post<{ order: Order }>(`/orders/items/${itemId}/confirm`),
   dispute: (itemId: string, reason: string) => post<{ order: Order }>(`/orders/items/${itemId}/dispute`, { reason }),
   /** the exact USDT amount and address for this order, and how far the payment is */
@@ -322,6 +323,8 @@ export function sellerFor(storeId?: string) {
     removePhoto: (kind: 'logo' | 'cover') => call<{ url: null }>('DELETE', path('photos/' + kind)),
     orders: () => get<{ items: SellerOrderItem[] }>(path('orders')),
     deliver: (itemId: string, note: string) => post<{ ok: true }>(path(`orders/items/${itemId}/deliver`), { note }),
+    /** the seller doesn't have `qty` of the `of` units: they go back to the buyer */
+    refund: (itemId: string, r: { qty: number; of: number; reason: string }) => post<{ ok: true }>(path(`orders/items/${itemId}/refund`), r),
   }
 }
 
@@ -390,7 +393,11 @@ export const adminApi = {
   startPayout: (id: string) => post<{ to: string; amount: string; data: string }>(`/admin/payments/payouts/${id}/start`),
   payoutSent: (id: string, hash: string) => post<{ ok: true }>(`/admin/payments/payouts/${id}/sent`, { hash }),
   undoPayout: (id: string, checked = false) => post<{ ok: true }>(`/admin/payments/payouts/${id}/undo`, { checked }),
-  reviewPayment: (id: string, decision: 'accept' | 'refund' | 'dismiss') => post<{ ok: true }>(`/admin/payments/review/${id}`, { decision }),
+  reviewPayment: (id: string, decision: 'accept' | 'refund' | 'dismiss') => post<{ state: UsdtPayment['state'] }>(`/admin/payments/review/${id}`, { decision }),
+  /** with an order's code it goes back to that buyer; null means it was no buyer's money */
+  decideStray: (id: string, code: string | null) => post<{ ok: true }>(`/admin/payments/strays/${id}`, { code }),
+  missedSeen: () => post<{ ok: true }>('/admin/payments/missed/seen'),
+  refundItem: (id: string, r: { qty: number; of: number; reason: string }) => post<{ ok: true }>(`/admin/orders/items/${id}/refund`, r),
   settleEscrow: (id: string, decision: 'release' | 'refund', note: string) => post<{ ok: true }>(`/admin/escrow/${id}/settle`, { decision, note }),
   createCategory: (c: CategoryInput & { id?: string }) => post<AdminCategories>('/admin/categories', c),
   updateCategory: (id: string, c: CategoryInput) => call<AdminCategories>('PATCH', `/admin/categories/${encodeURIComponent(id)}`, c),

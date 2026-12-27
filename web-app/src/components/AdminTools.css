@@ -16,7 +16,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 700;
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .atools-inline__state {
   margin-right: 4px;
@@ -40,10 +40,10 @@
   background: var(--surface-3);
 }
 .atools-inline button.is-bad {
-  color: #b3261a;
+  color: var(--red-500);
 }
 .atools-inline button.is-good {
-  color: #11794c;
+  color: var(--green-600);
 }
 .atools-inline button:disabled {
   opacity: 0.6;

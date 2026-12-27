@@ -1,43 +1,31 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { profileApi } from '../api'
 import type { Transfer } from '../api/types'
-import { useReconnects } from '../lib/connection'
+import { useMyWallet } from '../lib/payoutWallet'
 import { txLink } from '../lib/wallet'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
+import { WordBone } from '../chats/components/Skeleton/Skeleton.jsx'
 import Icon from './Icon'
 import './UsdtPay.css'
 
-/** Where the person's USDT goes: undefined while loading, null when none is saved. */
-export function useMyWallet() {
-  const [address, setAddress] = useState<string | null | undefined>(undefined)
-  const reconnects = useReconnects()
-  useEffect(() => {
-    profileApi
-      .wallet()
-      .then((r) => setAddress(r.address))
-      .catch(() => undefined)
-  }, [reconnects])
-  return [address, setAddress] as const
-}
-
-export default function WalletForm() {
+/** My payout wallet, and changing it. `buying`: beside a purchase, where it stays closed until asked for. */
+export default function WalletForm({ buying = false }: { buying?: boolean }) {
   const { t } = useLocale()
   const { toast } = useStore()
-  const [saved, setSaved] = useMyWallet()
+  const [saved, store] = useMyWallet()
   const [editing, setEditing] = useState(false)
   const [address, setAddress] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const open = editing || saved === null
+  const open = editing || (saved === null && !buying)
   const save = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setError('')
     try {
-      setSaved((await profileApi.saveWallet(address, password)).address)
+      await store(address, password)
       setEditing(false)
       setAddress('')
       toast({ title: t('Wallet saved', 'वॉलेट सेव हो गया', '钱包已保存'), tone: 'success' })
@@ -51,14 +39,31 @@ export default function WalletForm() {
   return (
     <section className="panel mywallet" id="wallet">
       <div>
-        <h2>{t('Your USDT wallet', 'आपका USDT वॉलेट', '你的 USDT 钱包')}</h2>
-        <p>{t('Money from your sales, and refunds, are sent here.', 'बिक्री का पैसा और रिफ़ंड यहीं भेजे जाते हैं।', '销售收入和退款都会发送到这里。')}</p>
+        {/* on its own page the title already says it */}
+        {buying && <h2>{t('Payout wallet', 'पेआउट वॉलेट', '收款钱包')}</h2>}
+        <p>
+          {buying
+            ? t('If this purchase is refunded, the money comes to this address.', 'इस ख़रीद का रिफ़ंड हुआ तो पैसा इसी पते पर आएगा।', '如果此次购买退款，款项会退到这个地址。')
+            : t('Money from your sales, and refunds, are sent here.', 'बिक्री का पैसा और रिफ़ंड यहीं भेजे जाते हैं।', '销售收入和退款都会发送到这里。')}
+        </p>
       </div>
       {saved && !editing && (
         <div className="mywallet__now">
-          <b>{saved}</b>
+          <b className="mywallet__address tnum">
+            <span>{saved.slice(0, 21)}</span>
+            <span>{saved.slice(21)}</span>
+          </b>
           <button type="button" className="btn btn--ghost" onClick={() => setEditing(true)}>
             {t('Change', 'बदलें', '更改')}
+          </button>
+        </div>
+      )}
+      {saved === undefined && <WordBone w="100%" />}
+      {saved === null && !open && (
+        <div className="mywallet__now">
+          <b>{t('No wallet added yet', 'अभी कोई वॉलेट नहीं जोड़ा', '尚未添加钱包')}</b>
+          <button type="button" className="btn btn--ghost" onClick={() => setEditing(true)}>
+            {t('Add wallet', 'वॉलेट जोड़ें', '添加钱包')}
           </button>
         </div>
       )}
@@ -83,7 +88,12 @@ export default function WalletForm() {
               {busy ? t('Saving…', 'सहेज रहे हैं…', '保存中…') : t('Save wallet', 'वॉलेट सेव करें', '保存钱包')}
             </button>
             {editing && (
-              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setEditing(false)}>
+              <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => {
+                setEditing(false)
+                setAddress('')
+                setPassword('')
+                setError('')
+              }}>
                 {t('Cancel', 'रद्द करें', '取消')}
               </button>
             )}
@@ -116,7 +126,7 @@ export function PayoutNote({ transfer: p }: { transfer: Transfer | null }) {
       ) : (
         <>
           <span>{refund ? t(`₮${p.amount} will be refunded to your wallet, minus the network fee`, `₮${p.amount} में से नेटवर्क फ़ीस काटकर आपके वॉलेट में लौटाए जाएँगे`, `₮${p.amount} 扣除网络费后将退回你的钱包`) : t(`₮${p.amount} will be sent to your wallet, minus the network fee`, `₮${p.amount} में से नेटवर्क फ़ीस काटकर आपके वॉलेट में भेजे जाएँगे`, `₮${p.amount} 扣除网络费后将发送到你的钱包`)}</span>
-          <Link className="pay__tx" to="/profile/details">
+          <Link className="pay__tx" to="/profile/wallet">
             {t('My wallet', 'मेरा वॉलेट', '我的钱包')} <Icon name="chevronRight" size={14} />
           </Link>
         </>

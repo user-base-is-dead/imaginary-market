@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import styles from './ActionBubble.module.css'
-import SearchIcon from '../Icons/SearchIcon'
+import EditIcon from '../Icons/EditIcon'
 import CloseIcon from '../Icons/CloseIcon'
 import GroupsIcon from '../Icons/GroupsIcon'
 import ChannelsIcon from '../Icons/ChannelsIcon'
@@ -68,12 +68,12 @@ function ActionBubble({ tab = 'chats', onSelect }) {
             <button
                 className={styles.button}
                 type="button"
-                aria-label="Global search"
-                title="Global search"
+                aria-label="Find or create"
+                title="Find or create"
                 aria-expanded={open}
                 onClick={() => setOpen((value) => !value)}
             >
-                {open ? <CloseIcon /> : <SearchIcon />}
+                {open ? <CloseIcon /> : <EditIcon />}
             </button>
         </div>
     )

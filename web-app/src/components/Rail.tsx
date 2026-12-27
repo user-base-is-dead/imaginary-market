@@ -24,8 +24,8 @@ export default function Rail({ title, sub, to, tone = 'light', children }: Props
     setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
   }, [])
 
+  useEffect(update, [children, update])
   useEffect(() => {
-    update()
     const el = track.current
     if (!el) return
     const ro = new ResizeObserver(update)

@@ -107,7 +107,7 @@ class RealtimeClient(
                 }
 
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                    webSocket.close(code, null)
+                    webSocket.close(NORMAL_CLOSE, null)
                     if (result.isActive) result.resume(code)
                 }
 

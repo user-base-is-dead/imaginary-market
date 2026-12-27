@@ -115,7 +115,7 @@
 }
 .sel-opt__check {
   flex: none;
-  color: var(--ember-600);
+  color: var(--ember-ink);
   opacity: 0;
   transform: scale(0.6);
   transition:
@@ -195,7 +195,7 @@
 }
 .sel-sheet .sel-opt.is-selected {
   background: var(--ember-50);
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 @keyframes sel-fade {
   from {

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "apk": "node build.mjs apk",
-    "phone": "node build.mjs phone"
+    "phone": "node build.mjs phone",
+    "wifi": "node wifi.mjs"
   }
 }

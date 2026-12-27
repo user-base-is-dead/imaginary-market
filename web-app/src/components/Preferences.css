@@ -108,7 +108,7 @@ html:has(.prefs[open]) {
   border-color: var(--line-strong);
 }
 .prefs label:has(input:checked) {
-  color: var(--ember-700);
+  color: var(--ember-ink);
   font-weight: 650;
   background: var(--ember-50);
   border-color: var(--ember-500);
@@ -166,7 +166,7 @@ html:has(.prefs[open]) {
   margin-top: 12px;
 }
 .fx .fx__warning {
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .prefs__note {
   line-height: 1.55;
@@ -196,7 +196,7 @@ html:has(.prefs[open]) {
 }
 
 .fx__live {
-  color: #087453;
+  color: var(--green-600);
   font-size: var(--fs-12);
   font-weight: 600;
 }
@@ -229,7 +229,7 @@ html:has(.prefs[open]) {
   white-space: pre-wrap;
 }
 .fx__pause strong {
-  color: var(--ember-700);
+  color: var(--ember-ink);
 }
 .fx__pause p[dir] {
   color: var(--ink-1);

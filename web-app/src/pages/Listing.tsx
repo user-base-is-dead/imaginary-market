@@ -1,3 +1,4 @@
+import Loading from '../components/Loading'
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { categories, categoryById, getFollowing, listProducts } from '../api'
@@ -11,7 +12,8 @@ import CategoryIcon from '../components/art/CategoryIcon'
 import { RetryButton } from '../components/Connection'
 import { useReconnects } from '../lib/connection'
 import Icon from '../components/Icon'
-import ProductCard, { CardSkeleton } from '../components/ProductCard'
+import ProductCard from '../components/ProductCard'
+import Dashed from '../components/art/Dashed'
 import Select from '../components/Select'
 import { BesideBack } from '../components/Back'
 import NotFound from './NotFound'
@@ -77,9 +79,9 @@ function Section({ title, children, extra }: { title: string; children: ReactNod
   )
 }
 
-function Check({ checked, onChange, label, count, radio }: { checked: boolean; onChange: () => void; label: ReactNode; count?: number; radio?: boolean }) {
+function Check({ checked, onChange, label, count, radio, round }: { checked: boolean; onChange: () => void; label: ReactNode; count?: number; radio?: boolean; round?: boolean }) {
   return (
-    <label className={`check${radio ? ' check--radio' : ''}`}>
+    <label className={`check${radio || round ? ' check--radio' : ''}`}>
       <input type="checkbox" checked={checked} onChange={onChange} />
       <span className="check__box" aria-hidden="true">
         <Icon name="check" size={12} strokeWidth={2.6} />
@@ -90,14 +92,20 @@ function Check({ checked, onChange, label, count, radio }: { checked: boolean; o
   )
 }
 
+/** How many names a filter shows before "Show more". */
+const SHORT = 20
+
 function FacetList({ facets, selected, onToggle, searchable }: { facets: Facet[]; selected: string[]; onToggle: (v: string) => void; searchable?: boolean }) {
   const [term, setTerm] = useState('')
   const [all, setAll] = useState(false)
   const { t } = useLocale()
-  const searchBrands = t('Search brands', 'ब्रांड खोजें', '搜索品牌')
+  const searchBrands = t('Type to filter', 'नाम लिखकर खोजें', '输入名称筛选')
   const needle = term.trim().toLowerCase()
-  const match = facets.filter((f) => f.name.toLowerCase().includes(needle))
-  const head = all || needle ? match : match.slice(0, 7)
+  // A to Z, so a buyer finds a name by where it stands
+  const match = facets
+    .filter((f) => f.name.toLowerCase().includes(needle))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }))
+  const head = all || needle ? match : match.slice(0, SHORT)
   const shown = [...head, ...match.filter((f) => selected.includes(f.name) && !head.includes(f))]
   return (
     <>
@@ -109,13 +117,13 @@ function FacetList({ facets, selected, onToggle, searchable }: { facets: Facet[]
       ) : null}
       <div className="checks">
         {shown.map((f) => (
-          <Check key={f.name} checked={selected.includes(f.name)} onChange={() => onToggle(f.name)} label={f.name} count={f.count} />
+          <Check key={f.name} round checked={selected.includes(f.name)} onChange={() => onToggle(f.name)} label={f.name} count={f.count} />
         ))}
         {!shown.length ? <p className="fsec__none">{t('No matches', 'कुछ नहीं मिला', '无匹配项')}</p> : null}
       </div>
-      {!needle && match.length > 7 ? (
+      {!needle && match.length > SHORT ? (
         <button type="button" className="fsec__more" onClick={() => setAll((a) => !a)}>
-          {all ? t('Show less', 'कम दिखाएँ', '收起') : t(`+ ${match.length - 7} more`, `+ ${match.length - 7} और`, `再显示 ${match.length - 7} 项`)}
+          {all ? t('Show less', 'कम दिखाएँ', '收起') : t('Show more', 'और दिखाएँ', '显示更多')}
         </button>
       ) : null}
     </>
@@ -359,7 +367,7 @@ export default function Listing({ mode }: { mode: Mode }) {
     const next = new URLSearchParams()
     if (q) next.set('q', q)
     if (mode !== 'category' && catId) next.set('cat', catId)
-    if (params.get('sort')) next.set('sort', params.get('sort')!)
+    for (const k of ['in', 'store', 'sort']) if (params.get(k)) next.set(k, params.get(k)!)
     setParams(next)
   }
   const goPage = (n: number) => {
@@ -386,6 +394,7 @@ export default function Listing({ mode }: { mode: Mode }) {
     const next = new URLSearchParams()
     for (const k of ['min', 'max', 'instant', 'rating', 'off', 'sort']) if (params.get(k)) next.set(k, params.get(k)!)
     if (mode === 'category') return `${id ? `/c/${id}` : '/search'}${next.size ? `?${next}` : ''}`
+    for (const k of ['in', 'store']) if (params.get(k)) next.set(k, params.get(k)!)
     if (q) next.set('q', q)
     if (id) next.set('cat', id)
     const qs = next.toString()
@@ -409,6 +418,12 @@ export default function Listing({ mode }: { mode: Mode }) {
           <Icon name="x" size={18} />
         </button>
       </div>
+
+      {facets && facets.brands.length > 0 ? (
+        <Section title={t('Brands', 'ब्रांड', '品牌')}>
+          <FacetList key={key.split('|').slice(0, 2).join('|')} facets={facets.brands} selected={brands} onToggle={(b) => toggleIn('brand', b)} searchable />
+        </Section>
+      ) : null}
 
       <Section title={t('Category', 'श्रेणी', '类别')} extra={cat ? <span className="fsec__pick">{cat.name}</span> : undefined}>
         <ul className="lcats">
@@ -447,12 +462,6 @@ export default function Listing({ mode }: { mode: Mode }) {
           </span>
         </label>
       </Section>
-
-      {facets && facets.brands.length > 1 ? (
-        <Section title={t('Brand', 'ब्रांड', '品牌')}>
-          <FacetList key={key.split('|').slice(0, 2).join('|')} facets={facets.brands} selected={brands} onToggle={(b) => toggleIn('brand', b)} searchable />
-        </Section>
-      ) : null}
 
       <Section title={t('Customer rating', 'ग्राहकों की रेटिंग', '买家评分')}>
         <div className="checks">
@@ -582,7 +591,8 @@ export default function Listing({ mode }: { mode: Mode }) {
             </>
           )}
 
-          {!error && <div className="lbar">
+          {/* with nothing here and nothing picked there is nothing to filter */}
+          {!error && (!data || total > 0 || chips.length > 0 || q) && <div className="lbar">
             <div className="lbar__count">
               {data && total ? (
                 <span className="tnum">
@@ -592,9 +602,7 @@ export default function Listing({ mode }: { mode: Mode }) {
                     `共 ${num(total)} 个结果，显示第 ${num(start)}–${num(end)} 个`,
                   )}
                 </span>
-              ) : loading ? (
-                <span className="skel" style={{ display: 'inline-block', width: 180, height: 12 }} />
-              ) : (
+              ) : loading ? null : (
                 t('No results', 'कोई नतीजा नहीं मिला', '暂无结果')
               )}
             </div>
@@ -669,13 +677,7 @@ export default function Listing({ mode }: { mode: Mode }) {
               </div>
             </div>
           ) : !data ? (
-            <div className="pgrid">
-              <div className="pgrid__inner">
-                {Array.from({ length: 12 }, (_, i) => (
-                  <CardSkeleton key={i} />
-                ))}
-              </div>
-            </div>
+            <Loading kind="cards" />
           ) : data.items.length ? (
             <div className={`pgrid${loading ? ' is-loading' : ''}`} aria-busy={loading}>
               <div className="pgrid__inner">
@@ -686,7 +688,7 @@ export default function Listing({ mode }: { mode: Mode }) {
             </div>
           ) : data.similar ? null : (
             <div className="empty">
-              <Icon name="search" className="empty__art" size={38} strokeWidth={1.5} />
+              <Dashed name={chips.length || q ? 'search' : 'shop'} />
               <h2>
                 {chips.length || q
                   ? t('No products found', 'कोई प्रोडक्ट नहीं मिला', '暂时没有匹配的商品')

@@ -2,6 +2,7 @@ package com.imaginarymarket.app
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -31,10 +32,9 @@ import com.imaginarymarket.app.ui.main.PageSizes
 import com.imaginarymarket.app.ui.main.Route
 import com.imaginarymarket.app.ui.main.Section
 import com.imaginarymarket.app.ui.main.Shop
-import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.DragOnlyOverscroll
 import com.imaginarymarket.app.ui.theme.MarketTheme
-import com.imaginarymarket.app.ui.theme.Paper
+import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.update.AppUpdate
 import com.imaginarymarket.app.update.UpdateAnnouncement
 import com.imaginarymarket.app.update.UpdateRequiredScreen
@@ -42,7 +42,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-private const val LOGO_LIMIT = 2_500L
+private const val LOGO_LIMIT = 10_000L
 
 class MainActivity : ComponentActivity() {
     override fun onStart() {
@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }
         AppUpdate.attach(this)
         Shop.load(this)
         if (savedInstanceState != null) Route.restore(savedInstanceState) else routeFrom(intent)
@@ -110,7 +111,7 @@ private fun LaunchLogo() {
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer { alpha = fade.value }
-            .background(if (Route.section == Section.Shop) Paper else Canvas),
+            .background(Canvas),
     ) {
         PageSizes { Image(painterResource(R.drawable.splash), null, Modifier.requiredSize(288.dp)) }
     }

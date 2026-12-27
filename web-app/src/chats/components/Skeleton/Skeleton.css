@@ -1,0 +1,96 @@
+/* What shows where contents are still on their way, in the shop, Chats and Wallet: their shape, with a light passing from left to right. */
+.sk {
+  --sk-base: #e9e5de;
+  --sk-light: #f7f4ef;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+[data-theme='dark'] :is(.sk, .sk__b) {
+  --sk-base: #34322f;
+  --sk-light: #45423e;
+}
+.sk__b {
+  display: block;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--sk-base, #e9e5de) 35%, var(--sk-light, #f7f4ef) 50%, var(--sk-base, #e9e5de) 65%);
+  background-size: 300% 100%;
+  animation: sk-pass 1.3s linear infinite;
+}
+.sk__b--round {
+  border-radius: 50%;
+}
+.sk__b--word {
+  display: inline-block;
+  height: 0.8em;
+  vertical-align: -0.05em;
+}
+.sk__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.sk__card {
+  display: grid;
+  gap: 10px;
+  padding: 10px 10px 16px;
+  border-radius: var(--r-lg, 12px);
+  background: var(--surface, #fff);
+}
+.sk__card > :first-child {
+  aspect-ratio: 5 / 4;
+}
+.sk__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px 9px 10px;
+}
+.sk__row > span:first-child {
+  flex: none;
+}
+.sk__lines {
+  display: grid;
+  flex: 1;
+  gap: 9px;
+}
+.sk__panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.capp .sk__panel {
+  background: var(--panel);
+}
+.sk__talk {
+  gap: 10px;
+  padding: 16px;
+}
+.sk__talk > :nth-child(even) {
+  justify-self: end;
+}
+.sk__talk > span {
+  border-radius: 16px;
+}
+@keyframes sk-pass {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (max-width: 760px) {
+  .sk__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk__b {
+    background: var(--sk-base, #e9e5de);
+    animation: none;
+  }
+}

@@ -55,16 +55,16 @@
 }
 .ask__ok {
   background: var(--ink-1, #1f1d1a);
-  color: #fff;
+  color: var(--on-ink);
 }
 .ask__ok:hover {
-  background: #34302a;
+  background: var(--ink-hover);
 }
 .ask__ok--danger {
   background: var(--red-500, #c2410c);
 }
 .ask__ok--danger:hover {
-  background: var(--red-600, #9a3412);
+  background: var(--red-600);
 }
 .ask__actions button:focus-visible {
   outline: 2px solid var(--ink-1, #1f1d1a);

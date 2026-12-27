@@ -51,9 +51,6 @@ function open(opts: AskOptions): Promise<Answer> {
   })
 }
 
-/** For messages built with a "danger" wording, e.g. deletes. */
-export const askDanger = (title: string, body?: string, confirm = 'Delete') => ask({ title, body, confirm, danger: true })
-
 function AskBox({ title, body, confirm = 'OK', cancel = 'Cancel', danger, other, reason, done }: AskOptions & { done: (ok: Answer) => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const answered = useRef(false)

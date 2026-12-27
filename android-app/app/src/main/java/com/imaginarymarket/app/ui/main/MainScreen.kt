@@ -109,7 +109,6 @@ import com.imaginarymarket.app.ui.chats.ChatsViewModel
 import com.imaginarymarket.app.ui.chats.FindKind
 import com.imaginarymarket.app.ui.chats.FindUserScreen
 import com.imaginarymarket.app.ui.chats.RequestsScreen
-import com.imaginarymarket.app.ui.chats.ScreenTitle
 import com.imaginarymarket.app.ui.rooms.ChannelPermissionsScreen
 import com.imaginarymarket.app.ui.rooms.JoinPrompt
 import com.imaginarymarket.app.ui.rooms.PermissionTarget
@@ -159,7 +158,6 @@ private val FindFoot = 156.pageDp
 fun MainScreen(
     user: User,
     model: ChatsViewModel,
-    onUserChange: (User) -> Unit,
     onLogout: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
@@ -236,6 +234,17 @@ fun MainScreen(
         if (missing) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
+    LaunchedEffect(Route.settings) {
+        val asked = Route.settings ?: return@LaunchedEffect
+        Route.settings = null
+        model.closeChat()
+        requestsOpen = false
+        findKind = null
+        createKind = null
+        permissionsFor = null
+        settingsView = SettingsView.entries.firstOrNull { it.name == asked } ?: SettingsView.Main
+        tab = Tab.Settings
+    }
     LaunchedEffect(Route.link, model.loading) {
         val link = Route.link ?: return@LaunchedEffect
         if (model.loading && link !is ChatLink.Join) return@LaunchedEffect
@@ -420,9 +429,10 @@ fun MainScreen(
                         user = user,
                         view = settingsView,
                         bottomSpace = bottomSpace,
-                        header = { ScreenTitle("Settings", model) },
-                        onViewChange = { settingsView = it },
-                        onUserChange = onUserChange,
+                        onViewChange = {
+                            if (it == SettingsView.Main && Route.settingsFromShop) Route.show(Section.Shop)
+                            settingsView = it
+                        },
                         onLogout = onLogout,
                     )
                 }
@@ -576,8 +586,8 @@ private fun FindButton(tab: Tab, onChoose: (FindKind) -> Unit, onCreate: (String
                 .clickable(interactionSource = source, indication = null) { menu.targetState = !menu.targetState },
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_search),
-                contentDescription = "Global search",
+                painter = painterResource(R.drawable.ic_edit),
+                contentDescription = "Find or create",
                 tint = OnFab,
                 modifier = Modifier.size(24.dp).graphicsLayer { alpha = 1f - turn; rotationZ = turn * 90f; scaleX = 1f - turn * 0.4f; scaleY = 1f - turn * 0.4f },
             )

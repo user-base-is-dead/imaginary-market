@@ -17,6 +17,7 @@ class MarketApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Appearance.load(this)
+        getExternalFilesDir(null)
     }
 
     val session by lazy { Session(this) }

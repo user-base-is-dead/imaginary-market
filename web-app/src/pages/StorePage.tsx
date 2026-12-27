@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import Loading from '../components/Loading'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { followStore, getStore, listProducts } from '../api'
 import type { ProductPage, PublicStore, SortKey } from '../api/types'
@@ -47,21 +48,29 @@ function StoreView({ slug }: { slug: string }) {
   const [sort, setSort] = useState<SortKey>('popular')
   const [q, setQ] = useState('')
   const [error, setError] = useState('')
+  const [infoError, setInfoError] = useState('')
+  const [moreBusy, setMoreBusy] = useState(false)
+  /** goes up with every new list, so that a late "show more" isn't added to another one */
+  const list = useRef(0)
   useTitle(info?.store.name ?? t('Store', 'स्टोर', '店铺'))
 
   useEffect(() => {
     const ctrl = new AbortController()
     getStore(slug, ctrl.signal)
-      .then(setInfo)
+      .then((i) => {
+        setInfo(i)
+        setInfoError('')
+      })
       .catch((e: Error & { status?: number }) => {
         if (e.name === 'AbortError') return
         if (e.status === 404) setMissing(true)
-        else setError(e.message)
+        else setInfoError(e.message)
       })
     return () => ctrl.abort()
   }, [slug, reconnects])
 
   useEffect(() => {
+    list.current++
     const ctrl = new AbortController()
     const timer = setTimeout(
       () => {
@@ -81,6 +90,21 @@ function StoreView({ slug }: { slug: string }) {
       ctrl.abort()
     }
   }, [slug, sort, q, reconnects])
+
+  const showMore = async () => {
+    if (!page) return
+    const mine = list.current
+    setMoreBusy(true)
+    try {
+      const next = await listProducts({ store: slug, sort, q: q.trim() || undefined, page: page.page + 1 })
+      if (mine !== list.current) return
+      setPage((p) => p && { ...next, items: [...p.items, ...next.items.filter((n) => !p.items.some((x) => x.product.id === n.product.id))] })
+    } catch (x) {
+      toast({ title: (x as Error).message, tone: 'error' })
+    } finally {
+      setMoreBusy(false)
+    }
+  }
 
   if (missing) return <NotFound />
   const store = info?.store
@@ -124,7 +148,7 @@ function StoreView({ slug }: { slug: string }) {
           </span>
           <div className="spage__who">
             <h1>
-              {store?.name ?? <span className="skel" style={{ display: 'inline-block', width: 220, height: 28 }} />}
+              {store?.name ?? '\u00a0'}
             </h1>
             {store && (
               <p>
@@ -187,15 +211,15 @@ function StoreView({ slug }: { slug: string }) {
               <dd>{stats.followers}</dd>
             </div>
             <div>
-              <dt>{t('Products on sale', 'बिक्री पर प्रोडक्ट', '在售商品')}</dt>
+              <dt>{t('On sale', 'बिक्री पर प्रोडक्ट', '在售商品')}</dt>
               <dd>{stats.live}</dd>
             </div>
             <div>
-              <dt>{t('Items sold', 'बिके आइटम', '已售')}</dt>
+              <dt>{t('Sold', 'बिके आइटम', '已售')}</dt>
               <dd>{stats.sold}</dd>
             </div>
             <div>
-              <dt>{t('Orders delivered', 'डिलीवर हुए ऑर्डर', '已完成订单')}</dt>
+              <dt>{t('Delivered', 'डिलीवर हुए ऑर्डर', '已完成订单')}</dt>
               <dd>{stats.delivered}</dd>
             </div>
           </dl>
@@ -238,12 +262,12 @@ function StoreView({ slug }: { slug: string }) {
             ]}
           />
         </header>
-        {error ? (
+        {infoError || error ? (
           <p className="form-error" role="alert">
-            {error}
+            {infoError || error}
           </p>
         ) : !page ? (
-          <div className="skel" style={{ height: 300, borderRadius: 12 }} />
+          <Loading kind="cards" />
         ) : page.items.length ? (
           <div className="pgrid">
             <div className="pgrid__inner">
@@ -251,6 +275,11 @@ function StoreView({ slug }: { slug: string }) {
                 <ProductCard key={h.product.id} product={h.product} variantIndex={h.vi} />
               ))}
             </div>
+            {page.page < page.pages && (
+              <button type="button" className="btn btn--ghost spage__more" onClick={showMore} disabled={moreBusy}>
+                {moreBusy ? t('Loading…', 'लोड हो रहा है…', '加载中…') : t('Show more', 'और दिखाएँ', '显示更多')}
+              </button>
+            )}
           </div>
         ) : (
           <p className="panel spage__empty">
