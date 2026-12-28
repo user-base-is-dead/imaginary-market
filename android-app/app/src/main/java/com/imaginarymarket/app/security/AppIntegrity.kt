@@ -59,15 +59,6 @@ object AppIntegrity {
     }
 
     private fun hasTamperArtifacts(): Boolean {
-        val suPaths = arrayOf(
-            "/system/bin/su",
-            "/system/xbin/su",
-            "/sbin/su",
-            "/system/app/Superuser.apk",
-            "/data/local/xbin/su",
-            "/data/local/bin/su",
-        )
-        if (suPaths.any { File(it).exists() }) return true
         return try {
             val maps = File("/proc/self/maps").readText()
             val markers = arrayOf("frida", "xposed", "lsposed", "libsubstrate")
