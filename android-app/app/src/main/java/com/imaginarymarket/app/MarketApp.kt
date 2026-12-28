@@ -1,6 +1,7 @@
 package com.imaginarymarket.app
 
 import android.app.Application
+import com.imaginarymarket.app.security.AppIntegrity
 import com.imaginarymarket.app.data.ApiClient
 import com.imaginarymarket.app.data.AuthRepository
 import com.imaginarymarket.app.data.ChannelRepository
@@ -16,6 +17,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 class MarketApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        if (!AppIntegrity.isClean(this)) {
+            throw SecurityException("Integrity check failed")
+        }
         Appearance.load(this)
         getExternalFilesDir(null)
     }

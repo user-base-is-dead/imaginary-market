@@ -12,6 +12,9 @@ val appVersionName = providers.gradleProperty("imVersionName").getOrElse("1.0")
 
 val signingFile = rootProject.file("signing.properties")
 val signingKey = if (signingFile.exists()) Properties().apply { signingFile.inputStream().use(::load) } else null
+val releaseCertSha256 = providers.gradleProperty("imCertSha256").orNull
+    ?: signingKey?.getProperty("certSha256")
+    ?: ""
 
 val firebaseFile = file("google-services.json")
 val firebase: Map<String, String> = if (firebaseFile.exists()) {
@@ -46,6 +49,7 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "SITE_URL", "\"$siteUrl\"")
+        buildConfigField("String", "RELEASE_CERT_SHA256", "\"$releaseCertSha256\"")
         listOf("FCM_APP_ID", "FCM_API_KEY", "FCM_PROJECT_ID", "FCM_SENDER_ID").forEach { name ->
             buildConfigField("String", name, "\"${firebase[name].orEmpty()}\"")
         }
