@@ -21,6 +21,7 @@ export default function ProductCard({ product: p, variantIndex = 0 }: { product:
   const { t, language, moneyShort: money } = useLocale()
   const { wishlist, toggleWish, toast } = useStore()
   const v = p.variants[variantIndex] ?? p.variants[0]
+  if (!v) return null
   const off = offPct(v.price, v.mrp)
   const wished = wishlist.includes(p.id)
   const soldOut = p.variants.every((x) => x.stock <= 0)

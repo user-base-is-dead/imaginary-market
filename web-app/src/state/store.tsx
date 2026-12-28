@@ -60,6 +60,22 @@ function loadGuestCart(): CartLine[] {
   }
 }
 
+function saveGuestCart(lines: CartLine[]) {
+  try {
+    localStorage.setItem(GUEST_CART, JSON.stringify(lines))
+  } catch {
+    /* storage blocked or full: keep cart in memory for this session */
+  }
+}
+
+function clearGuestCart() {
+  try {
+    localStorage.removeItem(GUEST_CART)
+  } catch {
+    /* storage blocked */
+  }
+}
+
 const same = (l: CartLine, variantId: string, playerId: string) => l.variantId === variantId && l.playerId === playerId
 
 function mergeLines(a: CartLine[], b: CartLine[]) {
@@ -132,7 +148,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (mine !== turn.current) return
           const extra = [...loadGuestCart(), ...early.current]
           early.current = []
-          localStorage.removeItem(GUEST_CART)
+          clearGuestCart()
           // If the guest lines can't be saved, keep the account's own cart rather than failing.
           const saved = extra.length ? await cartApi.put(mergeLines(server.lines, extra)).then((r) => r.lines, () => server.lines) : server.lines
           if (mine !== turn.current) return
@@ -211,7 +227,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (account === undefined) return
     if (!signedIn) {
-      localStorage.setItem(GUEST_CART, JSON.stringify(cart))
+      saveGuestCart(cart)
       return
     }
     const text = JSON.stringify(cart)
@@ -268,7 +284,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const removeLine = useCallback((variantId: string, playerId: string) => setCart((c) => c.filter((l) => !same(l, variantId, playerId))), [])
   const clearCart = useCallback(() => {
-    localStorage.removeItem(GUEST_CART)
+    clearGuestCart()
     setCart([])
   }, [])
 

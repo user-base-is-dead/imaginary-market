@@ -337,10 +337,10 @@ function SearchBox() {
       <span>
         <span className="suggest__title">{p.title}</span>
         <span className="suggest__sub">
-          {p.store.name} · {p.variants[0].label}
+          {p.variants[0] ? `${p.store.name} · ${p.variants[0].label}` : p.store.name}
         </span>
       </span>
-      <span className="suggest__price tnum">{money(p.variants[0].price)}</span>
+      <span className="suggest__price tnum">{p.variants[0] ? money(p.variants[0].price) : ''}</span>
     </Link>
   )
   const storeRow = (s: StoreHit, i: number) => (

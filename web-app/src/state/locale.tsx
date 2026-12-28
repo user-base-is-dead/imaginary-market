@@ -45,6 +45,14 @@ function cachedQuote() {
   return null
 }
 
+function safeParse<T = unknown>(raw: string): T | null {
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return null
+  }
+}
+
 function useRates() {
   const [rates, setRates] = useState<ExchangeRates | null>(cachedQuote)
   const [pause, setPause] = useState<string | null>(null)
@@ -72,17 +80,23 @@ function useRates() {
       }
       watch()
       // The same stream says when support goes online or offline.
-      feed.addEventListener('support', (e) => setSupportStatus(JSON.parse((e as MessageEvent<string>).data)))
+      feed.addEventListener('support', (e) => {
+        const parsed = safeParse<Parameters<typeof setSupportStatus>[0]>((e as MessageEvent<string>).data)
+        if (parsed) setSupportStatus(parsed)
+      })
       // ... and when a device signed in or out, this one included.
       feed.addEventListener('session', (e) => {
-        if (JSON.parse((e as MessageEvent<string>).data).ok) window.dispatchEvent(new Event(DEVICES_CHANGED))
+        const parsed = safeParse<{ ok?: boolean }>((e as MessageEvent<string>).data)
+        if (!parsed) return
+        if (parsed.ok) window.dispatchEvent(new Event(DEVICES_CHANGED))
         else signedOutElsewhere()
       })
       feed.onerror = stale // EventSource retries automatically.
       feed.onmessage = ({ data }) => {
         watch()
-        const result = JSON.parse(data)
-        if (result?.paused === true) {
+        const result = safeParse<ExchangeRates & { paused?: boolean; message?: string }>(data)
+        if (!result) return stale()
+        if (result.paused === true) {
           setPause(result.message || '')
           setRates(null)
           setLoading(false)

@@ -46,6 +46,7 @@ function BudgetTiles({ budgets }: { budgets: HomeData['budgets'] }) {
 
 function MiniTile({ p }: { p: Product }) {
   const { t, money } = useLocale()
+  if (!p.variants.length) return null
   const from = Math.min(...p.variants.map((v) => v.price))
   return (
     <Link to={`/p/${p.slug}`} className="mini" data-item={p.id}>
