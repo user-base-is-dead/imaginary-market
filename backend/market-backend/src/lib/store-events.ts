@@ -24,8 +24,9 @@ export function watchAdminEvents(fn: Listener<string>) {
   return () => adminWatchers.delete(fn)
 }
 
-export function notifyAdminEvents(kind: string) {
+/** A seller applied for a store, or answered a question about it. */
+export function notifyAdminEvents(news: { kind: 'application' | 'reply'; storeId: string; storeName: string; text: string }) {
   if (!adminWatchers.size) return
-  const data = JSON.stringify({ kind, at: Date.now() })
+  const data = JSON.stringify(news)
   for (const fn of adminWatchers) fn(data)
 }

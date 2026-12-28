@@ -300,9 +300,19 @@
 }
 @media (max-width: 920px) {
   .desk-start > a span,
-  .desk-start button span,
-  .desk-count {
+  .desk-start button span {
     display: none;
+  }
+  .desk-start button {
+    position: relative;
+  }
+  .desk-start .desk-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    border-radius: 99px;
+    background: var(--red-500);
+    color: #fff;
   }
   .desk-nav .desk-start > a,
   .desk-start button {

@@ -39,7 +39,7 @@ export async function addReviewMessage(c: Context<AppEnv>, by: 'admin' | 'seller
     notifyStoreUser(sent.ownerId, { kind: 'question', storeId: sent.id, storeName: sent.name, message })
     void userChanged(sent.ownerId)
   } else {
-    notifyAdminEvents('stores')
+    notifyAdminEvents({ kind: 'reply', storeId: sent.id, storeName: sent.name, text: message })
   }
   return c.json({ ok: true })
 }

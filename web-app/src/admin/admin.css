@@ -1207,6 +1207,12 @@ a.adm-strong:hover {
   font-size: 14px;
   line-height: 1.5;
 }
+.adm-apps__text.is-new {
+  background: var(--ember-50);
+}
+.adm-table tr.is-waiting .adm-strong {
+  font-weight: 700;
+}
 .adm-apps__about {
   margin: 0;
   color: var(--ink-3);

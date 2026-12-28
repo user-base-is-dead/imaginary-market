@@ -210,7 +210,7 @@ export function Shop() {
         </span>
         <span>
           <b>{num(counts?.store_applications ?? 0)}</b> {counts?.store_applications === 1 ? 'store application' : 'store applications'}
-          {counts?.store_applications ? <Link to="/admin/stores?f=applications"> Review</Link> : null}
+          {counts?.store_applications ? <Link to="/admin/applications"> Review</Link> : null}
         </span>
       </div>
 

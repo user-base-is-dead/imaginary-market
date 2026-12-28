@@ -393,7 +393,13 @@ html:has(.adm-detail[open]) {
   .adm-table :is(.adm-person b, .adm-person small) {
     white-space: normal;
   }
-  .adm-table[data-view='stores'] td:nth-child(2) {
+  .adm-expand-row td {
+    flex-basis: 100%;
+  }
+  .adm-expand-box {
+    padding-left: 20px;
+  }
+  .adm-table:is([data-view='stores'], [data-view='applications']) td:nth-child(2) {
     flex-basis: 100%;
   }
   .adm-table[data-view='stores'] td:nth-child(4)::after {

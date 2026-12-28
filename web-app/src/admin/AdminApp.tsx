@@ -19,7 +19,7 @@ import { MainSite } from './site'
 import { Groups } from './groups'
 import { SupportInbox } from './SupportInbox'
 import { LayoutEditor } from './layout-editor'
-import { Listings, Orders, Overview, Settings, Stores, Users } from './sections'
+import { Applications, Listings, Orders, Overview, Settings, Stores, Users } from './sections'
 import './admin.css'
 import './insights.css'
 import './desk.css'
@@ -142,6 +142,7 @@ export default function AdminApp() {
             {/* the old address of the Products page */}
             <Route path="store" element={<ToProducts />} />
             <Route path="stores" element={<Stores />} />
+            <Route path="applications" element={<Applications />} />
             <Route path="listings" element={<Listings />} />
             <Route path="orders" element={<Orders />} />
             <Route path="users" element={<Users />} />

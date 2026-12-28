@@ -202,7 +202,7 @@ export const seller = new Hono<AppEnv>()
     if (await handleTaken(input.handle, { store: input.retryId })) fail(409, 'That store username is taken. Pick another')
     const values = { name: input.name, slug: input.handle, country: input.country, region: input.region, city: input.city, about: input.about, application: input.application, status: 'pending' as const, reviewNote: '', reviewedAt: null }
     const [store] = input.retryId
-      ? await db.update(S).set(values)
+      ? await db.update(S).set({ ...values, applicationMessages: sql`${S.applicationMessages} || ${JSON.stringify([{ by: 'seller', text: 'Changed the application and sent it again.', at: new Date().toISOString() }])}::jsonb` })
           .where(and(eq(S.id,input.retryId), eq(S.ownerId,user.id), eq(S.status,'rejected')))
           .returning().catch((error: unknown) => {
             if ((error as {cause?: {code?: string}})?.cause?.code === '23505') fail(409, 'That store username is taken. Pick another')
@@ -210,7 +210,7 @@ export const seller = new Hono<AppEnv>()
           })
       : await db.insert(S).values({ ...values, ownerId: user.id }).onConflictDoNothing({target:S.slug}).returning()
     if (!store) fail(409, input.retryId ? 'This application cannot be changed' : 'That store username is taken. Pick another')
-    notifyAdminEvents('stores')
+    notifyAdminEvents({ kind: 'application', storeId: store.id, storeName: store.name, text: store.application })
     return c.json({ store }, 201)
   })
 

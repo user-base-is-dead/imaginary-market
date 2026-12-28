@@ -15,7 +15,8 @@ const NAV: { to: string; label: string; hint: string; icon: IconName; group: 'Da
   { to: '/admin/listings', label: 'Listings', hint: 'Take offers down or put them back', icon: 'tag', group: 'Shop' },
   { to: '/admin/categories', label: 'Categories', hint: 'Add categories, answer requests', icon: 'layers', group: 'Shop' },
   { to: '/admin/layout', label: 'Home layout', hint: 'Arrange the front page', icon: 'sliders', group: 'Shop' },
-  { to: '/admin/stores', label: 'Stores', hint: 'Applications, badges, suspensions', icon: 'store', group: 'People' },
+  { to: '/admin/applications', label: 'Store applications', hint: 'Approve sellers, read their replies', icon: 'inbox', group: 'People' },
+  { to: '/admin/stores', label: 'Stores', hint: 'Badges and suspensions', icon: 'store', group: 'People' },
   { to: '/admin/users', label: 'Users', hint: 'Accounts, admins, mutes', icon: 'users', group: 'People' },
   { to: '/admin/reviews', label: 'Reviews', hint: 'What buyers wrote', icon: 'star', group: 'People' },
   { to: '/admin/support', label: 'Support chat', hint: 'Answer customers, set your hours', icon: 'headset', group: 'Messages' },
@@ -340,14 +341,14 @@ function Shell() {
 function DeskSidebar() {
   const { badge, counts } = useLive()
   const manage = NAV.filter((n) => n.group === 'Shop' || n.group === 'People' || n.group === 'System')
-  const count = manage.reduce((sum, n) => sum + badge(n.to), 0)
+  const count = (group: string) => manage.reduce((sum, n) => sum + (n.group === group ? badge(n.to) : 0), 0)
   return (
     <aside className="desk-side" aria-label="Manage">
       {(['Shop', 'People', 'System'] as const).map((group) => (
         <section key={group} className="desk-side__group">
           <h2>
             {group}
-            {group === 'Shop' && count > 0 && <b className="desk-count">{count > 99 ? '99+' : count}</b>}
+            {count(group) > 0 && <b className="desk-count">{count(group) > 99 ? '99+' : count(group)}</b>}
           </h2>
           <nav aria-label={group}>
             {manage

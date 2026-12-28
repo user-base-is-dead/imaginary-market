@@ -140,6 +140,7 @@ export const admin = new Hono<AppEnv>()
       (select count(*)::int from ${schema.categoryRequests} where ${schema.categoryRequests.status} = 'pending') as category_requests,
       (select count(*)::int from ${I} where ${I.escrow} = 'disputed') as escrow_disputes,
       (select count(*)::int from ${S} where ${S.status} = 'pending') as store_applications,
+      (select count(*)::int from ${S} where ${S.status} = 'pending' and ${S.applicationMessages} -> -1 ->> 'by' is distinct from 'admin') as store_waiting,
       (select count(*)::int from ${schema.supportThreads} where ${schema.supportThreads.adminUnread} > 0) as support_unread,
       (select coalesce(max(${schema.supportMessages.id}), 0)::int from ${schema.supportMessages}) as support_last,
       (select count(*)::int from ${P}) as listings,

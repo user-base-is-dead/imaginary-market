@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { adminApi } from '../api'
+import { useNavigate } from 'react-router'
+import { useStore } from '../state/store'
 import { useAdmin } from './AdminApp'
 
 /*
@@ -16,8 +18,8 @@ const STORAGE = 'adm-seen'
 /** Which section each badge belongs to, and which counter feeds it. */
 export const BADGES: Record<string, { counter: string; mode: 'new' | 'now'; plus?: string }> = {
   '/admin/orders': { counter: 'orders', mode: 'new' },
-  // applications waiting for a decision, right now
-  '/admin/stores': { counter: 'store_applications', mode: 'now' },
+  // applications where the seller wrote last: new ones, and replies to your questions
+  '/admin/applications': { counter: 'store_waiting', mode: 'now' },
   // conversations with unread messages
   '/admin/support': { counter: 'support_unread', mode: 'now' },
   '/admin/users': { counter: 'users', mode: 'new' },
@@ -46,6 +48,8 @@ interface LiveCtx {
   /** call when a section is opened, so its badge clears */
   markSeen: (path: string) => void
   online: boolean
+  /** asks for the counters now, after something was done here that changes them */
+  refresh: () => Promise<void>
 }
 
 const Ctx = createContext<LiveCtx>({
@@ -55,6 +59,7 @@ const Ctx = createContext<LiveCtx>({
   fresh: new Set(),
   markSeen: () => undefined,
   online: true,
+  refresh: async () => undefined,
 })
 
 export const useLive = () => useContext(Ctx)
@@ -82,6 +87,8 @@ const readSeen = (): Counts => {
 
 export function LiveProvider({ children }: { children: ReactNode }) {
   const { handle } = useAdmin()
+  const { toast } = useStore()
+  const navigate = useNavigate()
   const [counts, setCounts] = useState<Counts | null>(null)
   const [tick, setTick] = useState(0)
   const [seen, setSeen] = useState<Counts>({})
@@ -135,7 +142,13 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     let events: EventSource | undefined
     if (window.EventSource) {
       events = new EventSource('/api/admin/events')
-      events.addEventListener('update', () => {
+      events.addEventListener('update', (e) => {
+        const { kind, storeId, storeName, text } = JSON.parse((e as MessageEvent<string>).data)
+        toast({
+          title: kind === 'reply' ? `${storeName} replied` : `New store application: ${storeName}`,
+          body: text,
+          action: { label: 'Open', run: () => void navigate('/admin/applications?store=' + storeId) },
+        })
         setTick((t) => t + 1)
         void poll()
       })
@@ -151,7 +164,9 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('online', wake)
       timers.current.forEach(window.clearTimeout)
     }
-  }, [poll])
+    // navigate changes with every page; the stream must not start over for it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [poll, toast])
 
   const markSeen = useCallback((path: string) => {
     const b = BADGES[path]
@@ -182,6 +197,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       fresh,
       online,
       markSeen,
+      refresh: poll,
       badge: (path) => {
         const b = BADGES[path]
         if (!b || !counts) return 0
@@ -189,7 +205,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         return (b.mode === 'now' ? now : Math.max(0, now - (seen[b.counter] ?? now))) + (b.plus ? (counts[b.plus] ?? 0) : 0)
       },
     }),
-    [counts, tick, fresh, online, markSeen, seen],
+    [counts, tick, fresh, online, markSeen, poll, seen],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
