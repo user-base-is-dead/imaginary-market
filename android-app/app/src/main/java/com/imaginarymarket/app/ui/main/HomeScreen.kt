@@ -8,10 +8,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
@@ -71,8 +73,8 @@ import com.imaginarymarket.app.update.NotificationsPage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
-private const val APPEAR = 160
-private const val LINGER = 170
+private const val APPEAR = 220
+private const val LINGER = 220
 private const val QUIET = 1_200L
 private const val WALLET_SHADE = 0.34f
 
@@ -93,9 +95,15 @@ private fun rememberBack(): LayerOwner {
 
 @Composable
 private fun Transition<Section>.shownAlpha(isShown: (Section) -> Boolean) = animateFloat(
-    transitionSpec = { if (isShown(targetState)) tween(APPEAR) else snap(LINGER) },
+    transitionSpec = { if (isShown(targetState)) tween(APPEAR, easing = FastOutSlowInEasing) else snap(LINGER) },
     label = "layer",
 ) { if (isShown(it)) 1f else 0f }
+
+@Composable
+private fun Transition<Section>.shownLift(isShown: (Section) -> Boolean) = animateFloat(
+    transitionSpec = { spring(dampingRatio = 0.88f, stiffness = 420f) },
+    label = "layerLift",
+) { if (isShown(it)) 0f else 1f }
 
 @Composable
 private fun Layer(
@@ -108,12 +116,21 @@ private fun Layer(
     content: @Composable () -> Unit,
 ) {
     val alpha = transition.shownAlpha { it == section }
+    val lift = transition.shownLift { it == section }
     val active = over || transition.targetState == section
     Box(
         Modifier
             .fillMaxSize()
             .zIndex(order)
-            .graphicsLayer { this.alpha = if (over) 1f else if (prime) maxOf(alpha.value, 0.01f) else alpha.value }
+            .graphicsLayer {
+                this.alpha = if (over) 1f else if (prime) maxOf(alpha.value, 0.01f) else alpha.value
+                if (!over && alpha.value > 0f && lift.value > 0f) {
+                    translationY = lift.value * 18f
+                    val s = 1f - lift.value * 0.015f
+                    scaleX = s
+                    scaleY = s
+                }
+            }
             .layout { measurable, constraints ->
                 val placed = measurable.measure(constraints)
                 layout(placed.width, placed.height) {

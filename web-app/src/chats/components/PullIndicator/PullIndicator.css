@@ -1,6 +1,6 @@
 .pullRefreshIndicator {
     position: fixed;
-    z-index: 30;
+    z-index: 65;
     top: var(--app-header-height, var(--pull-top, 0px));
     left: 50%;
     transform: translateX(-50%);

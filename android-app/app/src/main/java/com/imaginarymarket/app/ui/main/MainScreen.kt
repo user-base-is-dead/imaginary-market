@@ -224,11 +224,15 @@ fun MainScreen(
 
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    LaunchedEffect(user.id) { Push.register(context) }
+    LaunchedEffect(user.id) {
+        Push.register(context)
+        com.imaginarymarket.app.alerts.MessageAlerts.scheduleBackgroundSync(context)
+        com.imaginarymarket.app.alerts.MessageNotifier(context).sync(needBaseline = true)
+    }
 
     val shown = Route.section == Section.Chats
     LaunchedEffect(shown) {
-        if (!shown || !Push.configured || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@LaunchedEffect
+        if (!shown || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@LaunchedEffect
         val missing = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         if (missing) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)

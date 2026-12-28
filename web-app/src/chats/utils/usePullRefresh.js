@@ -22,10 +22,11 @@ export function usePullRefresh(section) {
     useEffect(() => {
         const start = (event) => {
             gesture.current = null
-            if (window.scrollY > 1) return
+            const scrollTop = document.scrollingElement?.scrollTop ?? window.scrollY
+            if (scrollTop > 2) return
             if (event.touches.length !== 1 || inFlight.current || !(event.target instanceof Element) || event.target.closest('input, textarea, select, dialog, [role="dialog"], [role="menu"], [data-reordering], .hdr, .schat')) return
-            for (let element = event.target; element && element !== document.body; element = element.parentElement) {
-                if (element.scrollTop > 1 && /auto|scroll/.test(getComputedStyle(element).overflowY)) return
+            for (let element = event.target; element && element !== document.body && element !== document.documentElement; element = element.parentElement) {
+                if (element.scrollTop > 2 && /auto|scroll/.test(getComputedStyle(element).overflowY)) return
             }
             const touch = event.touches[0]
             gesture.current = { x: touch.clientX, y: touch.clientY, pull: 0 }
@@ -40,15 +41,15 @@ export function usePullRefresh(section) {
                 setDistance(0)
                 return
             }
-            if (dy <= 12) return
-            start.pull = Math.min(80, (dy - 12) * 0.55)
+            if (dy <= 8) return
+            start.pull = Math.min(80, (dy - 8) * 0.65)
             setDistance(start.pull)
         }
         const end = (event) => {
             const pull = gesture.current?.pull ?? 0
             gesture.current = null
             setDistance(0)
-            if (pull >= 56 && event.type === 'touchend') void refresh()
+            if (pull >= 42 && event.type === 'touchend') void refresh()
         }
         document.addEventListener('touchstart', start, { passive: true })
         document.addEventListener('touchmove', move, { passive: true })

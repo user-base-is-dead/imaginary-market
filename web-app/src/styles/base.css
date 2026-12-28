@@ -158,6 +158,18 @@ a:where(:not(.capp *)) {
 
 #main {
   min-height: 60vh;
+  animation: page-in 220ms var(--ease-out);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main {
+    animation: none;
+  }
 }
 .shop-ftr {
   padding-block: 16px 28px;

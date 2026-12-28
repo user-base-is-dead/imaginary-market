@@ -6,6 +6,10 @@ import android.webkit.WebChromeClient.FileChooserParams
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -133,8 +137,20 @@ fun ShopLayer(shown: Boolean) {
                     modifier = Modifier.fillMaxSize(),
                 )
             }
-            if (loadingShown && !Shop.failed) Box(Modifier.fillMaxSize().background(Canvas).clipToBounds()) { SkeletonShop() }
-            if (Shop.failed) CannotOpen(Shop.retrying, Canvas, Ink, InkMuted, Chroma, Shop::retry)
+            androidx.compose.animation.AnimatedVisibility(
+                visible = loadingShown && !Shop.failed,
+                enter = fadeIn(tween(160)),
+                exit = fadeOut(tween(220)),
+            ) {
+                Box(Modifier.fillMaxSize().background(Canvas).clipToBounds()) { SkeletonShop() }
+            }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = Shop.failed,
+                enter = fadeIn(tween(200)),
+                exit = fadeOut(tween(160)),
+            ) {
+                CannotOpen(Shop.retrying, Canvas, Ink, InkMuted, Chroma, Shop::retry)
+            }
         }
         Box(Modifier.fillMaxWidth().windowInsetsBottomHeight(foot))
     }

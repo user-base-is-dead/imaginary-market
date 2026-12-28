@@ -419,6 +419,14 @@ class ChatsViewModel(application: Application) : AndroidViewModel(application) {
             .onEach { refresh() }
             .launchIn(viewModelScope)
         realtime.events
+            .filter { it.name == "message.new" }
+            .onEach {
+                if (!com.imaginarymarket.app.alerts.AppState.visible) {
+                    viewModelScope.launch { com.imaginarymarket.app.alerts.MessageNotifier(app).sync(needBaseline = true) }
+                }
+            }
+            .launchIn(viewModelScope)
+        realtime.events
             .filter { it.name == "presence" }
             .onEach { event ->
                 val data = event.data ?: return@onEach

@@ -37,6 +37,10 @@
 }
 .hdr__action:hover {
   background: var(--surface-3);
+  transform: translateY(-1px);
+}
+.hdr__action:active {
+  transform: translateY(0) scale(0.97);
 }
 .hdr__action svg {
   width: 22px;
