@@ -1,6 +1,6 @@
 .adm-page {
-  max-width: 1680px;
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
   grid-template-columns: minmax(0, 1fr);
 }
 .adm-side {

@@ -13,9 +13,9 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  max-width: var(--container, 100vw);
-  margin: auto;
-  padding-inline: var(--gutter, clamp(16px, 3.5vw, 48px));
+  max-width: none;
+  margin: 0;
+  padding-inline: clamp(12px, 1.8vw, 24px);
 }
 .work-top {
   height: 66px;
