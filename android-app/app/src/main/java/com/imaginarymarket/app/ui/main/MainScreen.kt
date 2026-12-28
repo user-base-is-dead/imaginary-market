@@ -213,7 +213,6 @@ fun MainScreen(
     DisposableEffect(lifecycle, model) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) model.start()
-            if (event == Lifecycle.Event.ON_STOP) model.stop()
         }
         lifecycle.addObserver(observer)
         onDispose {

@@ -4,7 +4,7 @@ import { ApiError, auth, cartApi, securityApi, wishlistApi } from '../api'
 import type { CartLine, Me } from '../api/types'
 import { ask, askEither } from '../components/confirm'
 import { useReconnects } from '../lib/connection'
-import { goodbye, leave, ME_CHANGED, SESSION_CHANGED, stay } from '../lib/leaving'
+import { goodbye, leave, ME_CHANGED, SESSION_CHANGED, stay, STORE_CHANGED } from '../lib/leaving'
 import { useLocale } from './locale'
 
 export interface Toast {
@@ -212,6 +212,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', back)
     return () => document.removeEventListener('visibilitychange', back)
   }, [pullCart])
+
+  useEffect(() => {
+    const onStore = (e: Event) => {
+      const detail = (e as CustomEvent<{ kind?: string; storeId?: string; storeName?: string; message?: string; note?: string }>).detail
+      void refreshMe()
+      if (!detail?.kind) return
+      const name = detail.storeName || t('your store', 'आपका स्टोर', '你的店铺')
+      const to = detail.storeId ? `/sell?store=${encodeURIComponent(detail.storeId)}` : '/sell'
+      if (detail.kind === 'question') {
+        toast({
+          title: t(`New question for ${name}`, `${name} के लिए एडमिन का सवाल`, `${name} 收到管理员提问`),
+          body: detail.message,
+          action: { label: t('Reply', 'जवाब दें', '去回复'), run: () => void navigate(to) },
+        })
+      } else if (detail.kind === 'approve') {
+        toast({
+          title: t(`${name} is approved!`, `${name} मंज़ूर हो गया!`, `${name} 已通过审核！`),
+          tone: 'success',
+          action: { label: t('Open store', 'स्टोर खोलें', '打开店铺'), run: () => void navigate(to) },
+        })
+      } else if (detail.kind === 'reject') {
+        toast({
+          title: t(`${name} application update`, `${name} आवेदन अपडेट`, `${name} 申请状态更新`),
+          body: detail.note,
+          tone: 'error',
+          action: { label: t('View', 'देखें', '查看'), run: () => void navigate(to) },
+        })
+      }
+    }
+    window.addEventListener(STORE_CHANGED, onStore)
+    return () => window.removeEventListener(STORE_CHANGED, onStore)
+  }, [refreshMe, toast, navigate, t])
 
   const signedIn = Boolean(me?.user)
 

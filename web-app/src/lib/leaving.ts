@@ -30,3 +30,6 @@ export const ME_CHANGED = 'im:me'
 
 /** Fired when the list of signed-in devices changed. */
 export const DEVICES_CHANGED = 'im:devices'
+
+/** Fired when a seller's store application gets a question, approval, or rejection in real time. */
+export const STORE_CHANGED = 'im:store-update'

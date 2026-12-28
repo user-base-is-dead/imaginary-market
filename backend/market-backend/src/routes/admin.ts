@@ -18,7 +18,10 @@ import { clientIp as ip } from '../lib/geo.js'
 import { getSettings, setSettings } from '../lib/rate-settings.js'
 import { and, desc, eq, isNull, ne, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
+import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
+import { userChanged } from '../lib/chat-server.js'
+import { notifyStoreUser, watchAdminEvents } from '../lib/store-events.js'
 import { db, schema } from '../db/client.js'
 import { rowsOf } from '../db/raw.js'
 import { endSession, limit, refuseSuspended, requireAdmin, startSession, toUser, verifyNothing, verifyPassword } from '../lib/auth.js'
@@ -109,6 +112,23 @@ export const admin = new Hono<AppEnv>()
     if (bucketKeys(from, to, bucket).length > MAX_POINTS) fail(400, `That range has more than ${MAX_POINTS} points at this interval. Pick a shorter range or a longer interval.`)
     c.header('Cache-Control', 'no-store')
     return c.json(await series(from, to, bucket))
+  })
+  /** Real-time admin event stream so store applications and replies update without polling delay. */
+  .get('/events', (c) => {
+    c.header('X-Accel-Buffering', 'no')
+    return streamSSE(
+      c,
+      (stream) =>
+        new Promise<void>((resolve) => {
+          const unwatch = watchAdminEvents((data) => {
+            void stream.writeSSE({ event: 'update', data }).catch(() => undefined)
+          })
+          stream.onAbort(() => {
+            unwatch()
+            resolve()
+          })
+        }),
+    )
   })
   /** Cheap counters the admin panel polls to light up badges and refresh itself. */
   .get('/live', async (c) => {
@@ -291,8 +311,10 @@ export const admin = new Hono<AppEnv>()
       .set({ status: input.decision === 'approve' ? 'approved' : 'rejected', reviewNote: input.note, reviewedAt: new Date() })
       .where(and(eq(S.id, uuidParam(c.req.param('id'))),eq(S.status,'pending'),
         input.version === undefined ? undefined : sql`jsonb_array_length(${S.applicationMessages}) = ${input.version}`))
-      .returning({ id: S.id })
+      .returning({ id: S.id, ownerId: S.ownerId, name: S.name })
     if (!s) fail(409, 'The application has changed. Refresh the list to review it.')
+    notifyStoreUser(s.ownerId, { kind: input.decision, storeId: s.id, storeName: s.name, note: input.note })
+    void userChanged(s.ownerId)
     return c.json({ ok: true })
   })
 

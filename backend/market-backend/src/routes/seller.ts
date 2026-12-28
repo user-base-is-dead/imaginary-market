@@ -9,6 +9,7 @@ import { addReviewMessage } from '../lib/store-review.js'
 import { categoryExists } from '../lib/categories.js'
 import { productsByIds, refreshPriceCache } from '../lib/catalog.js'
 import { body, fail, slugify, type AppEnv } from '../lib/http.js'
+import { notifyAdminEvents } from '../lib/store-events.js'
 import { itemFeedback } from '../lib/feedback.js'
 import { refundUndelivered } from '../lib/orders.js'
 import { itemPayouts, recordPayouts } from '../lib/payouts.js'
@@ -209,6 +210,7 @@ export const seller = new Hono<AppEnv>()
           })
       : await db.insert(S).values({ ...values, ownerId: user.id }).onConflictDoNothing({target:S.slug}).returning()
     if (!store) fail(409, input.retryId ? 'This application cannot be changed' : 'That store username is taken. Pick another')
+    notifyAdminEvents('stores')
     return c.json({ store }, 201)
   })
 

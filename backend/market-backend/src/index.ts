@@ -10,6 +10,7 @@ import { closeDb } from './db/client.js'
 import { env } from './env.js'
 import { loadAdmin, loadUser, pruneSessions, stillSignedIn } from './lib/auth.js'
 import { watchSignIns } from './lib/sign-ins.js'
+import { watchStoreUser } from './lib/store-events.js'
 import { security } from './routes/security.js'
 import { pruneGuests } from './lib/guests.js'
 import { pruneCodes } from './lib/email-codes.js'
@@ -77,7 +78,13 @@ app.get('/api/exchange-rates/stream', loadUser, (c) => {
               void stillSignedIn(c).then((ok) => stream.writeSSE({ event: 'session', data: JSON.stringify({ ok }) })).catch(() => undefined)
             })
           : () => undefined
+        const unstore = user
+          ? watchStoreUser(user.id, (data) => {
+              void stream.writeSSE({ event: 'store', data }).catch(() => undefined)
+            })
+          : () => undefined
         stream.onAbort(() => {
+          unstore()
           alone()
           unwatch()
           unsubscribe()

@@ -10,7 +10,7 @@ import { useAdmin } from './AdminApp'
 
 export type Counts = Record<string, number>
 
-const POLL_MS = 5000
+const POLL_MS = 2500
 const STORAGE = 'adm-seen'
 
 /** Which section each badge belongs to, and which counter feeds it. */
@@ -132,10 +132,19 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     const wake = () => {
       if (!document.hidden) void poll()
     }
+    let events: EventSource | undefined
+    if (window.EventSource) {
+      events = new EventSource('/api/admin/events')
+      events.addEventListener('update', () => {
+        setTick((t) => t + 1)
+        void poll()
+      })
+    }
     document.addEventListener('visibilitychange', wake)
     window.addEventListener('focus', wake)
     window.addEventListener('online', wake)
     return () => {
+      events?.close()
       window.clearInterval(every)
       document.removeEventListener('visibilitychange', wake)
       window.removeEventListener('focus', wake)

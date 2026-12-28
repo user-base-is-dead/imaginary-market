@@ -11,7 +11,7 @@ import {
   loadOrders,
   loadUsers,
 } from './Insights'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { adminApi, categories, categoryOf, modApi, type RateSettings } from '../api'
 import type { AdminOrder, AdminOverview, AdminStore, AdminUser, OrderStatus, Product, SetupTask } from '../api/types'
@@ -495,155 +495,28 @@ const useFilter = <K extends string>(keys: readonly K[], fallback: K) => {
 /** The search box, kept in the address bar as ?q= */
 const useSearchBox = () => useUrlValue('q', '')
 
-/** Review each application independently, including any follow-up with its owner. */
-function Applications({ stores, onDone }: { stores: AdminStore[]; onDone: () => void }) {
-  const { handle } = useAdmin()
-  const { toast } = useStore()
-  const [busy, setBusy] = useState('')
-  const pending = stores.filter((s) => s.status === 'pending')
-  const approved = new Map<string, number>()
-  for (const s of stores) {
-    if (s.status === 'approved') approved.set(s.ownerUsername, (approved.get(s.ownerUsername) ?? 0) + 1)
-  }
-  const [draft, setDraft] = useState<{ id: string; kind: 'reject' | 'ask' } | null>(null)
-  const [note, setNote] = useState('')
-  const decide = async (s: AdminStore, decision: 'approve' | 'reject' | 'ask') => {
-    setBusy(s.id)
-    try {
-      if (decision === 'ask') await adminApi.askStore(s.id, note, s.applicationMessages.length)
-      else await adminApi.reviewStore(s.id, decision, decision === 'reject' ? note : '', s.applicationMessages.length)
-      toast({
-        title: decision === 'ask' ? 'Question sent' : decision === 'approve' ? `${s.name} is open` : `${s.name} was turned down`,
-        tone: 'success',
-      })
-      setDraft(null)
-      setNote('')
-      onDone()
-    } catch (e) {
-      toast({ title: handle(e), tone: 'error' })
-    } finally {
-      setBusy('')
-    }
-  }
-  return (
-    <section className="adm-card adm-apps" aria-label="Store applications">
-      <header className="adm-card__head">
-        <h2>
-          Store applications <span className="adm-apps__n">{pending.length}</span>
-        </h2>
-        <button className="adm-btn adm-btn--ghost adm-btn--sm" type="button" onClick={onDone}>
-          Refresh
-        </button>
-      </header>
-      <ul>
-        {pending.map((s) => (
-          <li key={s.id}>
-            <div className="adm-apps__who">
-              <b>{s.name}</b>
-              <small>
-                /store/{s.slug} · by {s.owner} (@{s.ownerUsername}) · {dayTime(s.createdAt)}
-              </small>
-              <small>Location: {[s.city, s.region, countryName(s.country, 'en')].filter(Boolean).join(', ') || 'not given'}</small>
-              <small>
-                Approved stores · {approved.get(s.ownerUsername) ?? 0} ·{' '}
-                <a href={`/u/${s.ownerUsername}`} target="_blank" rel="noreferrer">
-                  View seller profile
-                </a>
-              </small>
-            </div>
-            <p className="adm-apps__text">{s.application || <i>No message</i>}</p>
-            {s.about && <p className="adm-apps__about">About: {s.about}</p>}
-            {s.applicationMessages.map((m, i) => (
-              <div key={i} className="adm-apps__text">
-                <strong>{m.by === 'admin' ? 'Admin' : '@' + s.ownerUsername}</strong> · {dayTime(m.at)}
-                <p>{m.text}</p>
-              </div>
-            ))}
-            {draft?.id === s.id ? (
-              <form
-                className="adm-apps__reject"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  void decide(s, draft.kind)
-                }}
-              >
-                <input
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  required
-                  maxLength={draft.kind === 'ask' ? 1000 : 500}
-                  aria-label={draft.kind === 'ask' ? 'Question for the seller' : 'Reason for rejection'}
-                  placeholder={draft.kind === 'ask' ? 'What else would you like to know?' : 'What should the applicant change?'}
-                  autoFocus
-                />
-                <button
-                  type="submit"
-                  className={`adm-btn adm-btn--${draft.kind === 'ask' ? 'primary' : 'danger'} adm-btn--sm`}
-                  disabled={!!busy || !note.trim()}
-                >
-                  {draft.kind === 'ask' ? 'Send question' : 'Reject'}
-                </button>
-                <button
-                  type="button"
-                  className="adm-btn adm-btn--ghost adm-btn--sm"
-                  disabled={!!busy}
-                  onClick={() => setDraft(null)}
-                >
-                  Cancel
-                </button>
-              </form>
-            ) : (
-              <div className="adm-apps__actions">
-                <button
-                  type="button"
-                  className="adm-btn adm-btn--primary adm-btn--sm"
-                  disabled={!!busy}
-                  onClick={() => decide(s, 'approve')}
-                >
-                  <Icon name="check" size={15} /> Approve
-                </button>
-                <button
-                  type="button"
-                  className="adm-btn adm-btn--ghost adm-btn--sm"
-                  disabled={!!busy}
-                  onClick={() => {
-                    setDraft({ id: s.id, kind: 'ask' })
-                    setNote('')
-                  }}
-                >
-                  Ask a question
-                </button>
-                <button
-                  type="button"
-                  disabled={!!busy}
-                  className="adm-btn adm-btn--ghost adm-btn--sm"
-                  onClick={() => {
-                    setDraft({ id: s.id, kind: 'reject' })
-                    setNote('')
-                  }}
-                >
-                  Reject…
-                </button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
+/** Stores table with inline expandable application review and details in the same row. */
 export function Stores() {
   useTitle('Admin · Stores')
+  const { handle } = useAdmin()
+  const { toast } = useStore()
   const { data, error, reload } = useLoad(adminApi.stores)
   const [f, setF] = useFilter(['all', 'applications', 'verified', 'badges', 'suspended', 'rejected'] as const, 'all')
   const [q, setQ] = useSearchBox()
   const { report } = useInsights()
   const act = useAct()
   const [badges, setBadges] = useState<AdminStore>()
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const [busy, setBusy] = useState('')
+  const [draft, setDraft] = useState<{ id: string; kind: 'reject' | 'ask' } | null>(null)
+  const [note, setNote] = useState('')
   const [params] = useSearchParams()
   const storeId = params.get('store')
   const stores = data?.stores ?? []
+  const approvedCount = new Map<string, number>()
+  for (const s of stores) {
+    if (s.status === 'approved') approvedCount.set(s.ownerUsername, (approvedCount.get(s.ownerUsername) ?? 0) + 1)
+  }
   const shown = stores.filter(
     (s) =>
       (!storeId || s.id === storeId) &&
@@ -656,6 +529,28 @@ export function Stores() {
       has(q, s.name, countryName(s.country, 'en'), s.region, s.city, s.slug, s.owner, s.ownerUsername, s.ownerEmail),
   )
 
+  const isOpen = (s: AdminStore) => expanded[s.id] ?? s.status === 'pending'
+  const toggleRow = (s: AdminStore) => setExpanded((old) => ({ ...old, [s.id]: !(old[s.id] ?? s.status === 'pending') }))
+
+  const decide = async (s: AdminStore, decision: 'approve' | 'reject' | 'ask') => {
+    setBusy(s.id)
+    try {
+      if (decision === 'ask') await adminApi.askStore(s.id, note, s.applicationMessages.length)
+      else await adminApi.reviewStore(s.id, decision, decision === 'reject' ? note : '', s.applicationMessages.length)
+      toast({
+        title: decision === 'ask' ? 'Question sent' : decision === 'approve' ? `${s.name} is open` : `${s.name} was turned down`,
+        tone: 'success',
+      })
+      setDraft(null)
+      setNote('')
+      reload()
+    } catch (e) {
+      toast({ title: handle(e), tone: 'error' })
+    } finally {
+      setBusy('')
+    }
+  }
+
   return (
     <main className="adm-page" id="main">
       {storeId && (
@@ -663,8 +558,15 @@ export function Stores() {
           View all stores
         </Link>
       )}
-      <PageHead title="Stores" sub="Approving a store lets it sell, nothing more. Give the Verified tick and the other badges only to stores that earned them." />
-      {data && stores.some((s) => s.status === 'pending') && <Applications stores={stores} onDone={reload} />}
+      <PageHead
+        title="Stores"
+        sub="Approving a store lets it sell, nothing more. Give the Verified tick and the other badges only to stores that earned them."
+        actions={
+          <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={reload}>
+            Refresh
+          </button>
+        }
+      />
       {error && <Failed error={error} retry={reload} />}
       {!data ? (
         !error && <Loading />
@@ -700,70 +602,183 @@ export function Stores() {
                   </tr>
                 </thead>
                 <tbody>
-                  {shown.map((s: AdminStore) => (
-                    <tr key={s.id}>
-                      <td>
-                        <a
-                          className="adm-strong"
-                          href={`/store/${encodeURIComponent(s.slug)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {s.name}
-                        </a>{' '}
-                        <StoreBadges store={s} />
-                      </td>
-                      <td>
-                        <Person name={s.owner} email={`@${s.ownerUsername} · ${s.ownerEmail}`} />
-                      </td>
-                      <td>{s.country ? <span title={[s.city, s.region].filter(Boolean).join(', ')}>{countryName(s.country, 'en')}</span> : <span className="adm-no-store">Not given</span>}</td>
-                      <td className="num">{num(s.listings)}</td>
-                      <td>{dayTime(s.createdAt)}</td>
-                      <td>
-                        {s.status === 'pending' ? (
-                          <Chip tone="wait">Application</Chip>
-                        ) : s.status === 'rejected' ? (
-                          <Chip tone="bad">Rejected</Chip>
-                        ) : s.status === 'suspended' ? (
-                          <Chip tone="bad">Suspended</Chip>
-                        ) : (
-                          <Chip tone="good">Open</Chip>
-                        )}
-                      </td>
-                      <td className="actions">
-                        <StoreDetails store={s} report={report} />
-                        {(s.status === 'approved' || s.status === 'suspended') && (
-                          <>
+                  {shown.map((s: AdminStore) => {
+                    const open = isOpen(s)
+                    return (
+                      <Fragment key={s.id}>
+                        <tr>
+                          <td>
                             <button
                               type="button"
-                              className={'adm-btn adm-btn--sm ' + (s.verified ? 'adm-btn--primary' : 'adm-btn--ghost')}
-                              disabled={act.busy}
-                              onClick={async () =>
-                                (await act.act(
-                                  () => modApi.panel.badges(s.id, { verified: !s.verified, badges: s.badges }),
-                                  s.verified ? `Removed Verified from ${s.name}` : `${s.name} is now Verified`,
-                                )) && reload()
-                              }
+                              className="adm-expand-btn"
+                              aria-expanded={open}
+                              onClick={() => toggleRow(s)}
+                              title={open ? 'Collapse row' : 'Expand row'}
                             >
-                              <Icon name="verified" size={14} />
-                              {s.verified ? 'Verified' : 'Verify'}
+                              <Icon name={open ? 'chevronDown' : 'chevronRight'} size={15} />
                             </button>
-                            <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => setBadges(s)}>
-                              Badges
-                            </button>
-                            <button
-                              type="button"
-                              className={'adm-btn adm-btn--sm ' + (s.status === 'suspended' ? 'adm-btn--primary' : 'adm-btn--danger')}
-                              disabled={act.busy}
-                              onClick={async () => (await suspendStore(modApi.panel, act.act, s)) && reload()}
+                            <a
+                              className="adm-strong"
+                              href={`/store/${encodeURIComponent(s.slug)}`}
+                              target="_blank"
+                              rel="noreferrer"
                             >
-                              {s.status === 'suspended' ? 'Open again' : 'Suspend'}
+                              {s.name}
+                            </a>{' '}
+                            <StoreBadges store={s} />
+                          </td>
+                          <td>
+                            <Person name={s.owner} email={`@${s.ownerUsername} · ${s.ownerEmail}`} />
+                          </td>
+                          <td>{s.country ? <span title={[s.city, s.region].filter(Boolean).join(', ')}>{countryName(s.country, 'en')}</span> : <span className="adm-no-store">Not given</span>}</td>
+                          <td className="num">{num(s.listings)}</td>
+                          <td>{dayTime(s.createdAt)}</td>
+                          <td>
+                            {s.status === 'pending' ? (
+                              <Chip tone="wait">Application</Chip>
+                            ) : s.status === 'rejected' ? (
+                              <Chip tone="bad">Rejected</Chip>
+                            ) : s.status === 'suspended' ? (
+                              <Chip tone="bad">Suspended</Chip>
+                            ) : (
+                              <Chip tone="good">Open</Chip>
+                            )}
+                          </td>
+                          <td className="actions">
+                            <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => toggleRow(s)}>
+                              {open ? 'Hide' : 'Expand'}
                             </button>
-                          </>
+                            <StoreDetails store={s} report={report} />
+                            {(s.status === 'approved' || s.status === 'suspended') && (
+                              <>
+                                <button
+                                  type="button"
+                                  className={'adm-btn adm-btn--sm ' + (s.verified ? 'adm-btn--primary' : 'adm-btn--ghost')}
+                                  disabled={act.busy}
+                                  onClick={async () =>
+                                    (await act.act(
+                                      () => modApi.panel.badges(s.id, { verified: !s.verified, badges: s.badges }),
+                                      s.verified ? `Removed Verified from ${s.name}` : `${s.name} is now Verified`,
+                                    )) && reload()
+                                  }
+                                >
+                                  <Icon name="verified" size={14} />
+                                  {s.verified ? 'Verified' : 'Verify'}
+                                </button>
+                                <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => setBadges(s)}>
+                                  Badges
+                                </button>
+                                <button
+                                  type="button"
+                                  className={'adm-btn adm-btn--sm ' + (s.status === 'suspended' ? 'adm-btn--primary' : 'adm-btn--danger')}
+                                  disabled={act.busy}
+                                  onClick={async () => (await suspendStore(modApi.panel, act.act, s)) && reload()}
+                                >
+                                  {s.status === 'suspended' ? 'Open again' : 'Suspend'}
+                                </button>
+                              </>
+                            )}
+                          </td>
+                        </tr>
+                        {open && (
+                          <tr className="adm-expand-row">
+                            <td colSpan={7}>
+                              <div className="adm-expand-box">
+                                <div className="adm-apps__who">
+                                  <small>
+                                    /store/{s.slug} · Location: {[s.city, s.region, countryName(s.country, 'en')].filter(Boolean).join(', ') || 'not given'} · Approved stores: {approvedCount.get(s.ownerUsername) ?? 0} ·{' '}
+                                    <a href={`/u/${s.ownerUsername}`} target="_blank" rel="noreferrer">
+                                      View seller profile
+                                    </a>
+                                  </small>
+                                </div>
+                                {s.application && <p className="adm-apps__text">{s.application}</p>}
+                                {s.about && <p className="adm-apps__about">About: {s.about}</p>}
+                                {s.reviewNote && s.status !== 'pending' && (
+                                  <p className="adm-apps__about">Review note: {s.reviewNote}</p>
+                                )}
+                                {s.applicationMessages.map((m, i) => (
+                                  <div key={i} className="adm-apps__text">
+                                    <strong>{m.by === 'admin' ? 'Admin' : '@' + s.ownerUsername}</strong> · {dayTime(m.at)}
+                                    <p>{m.text}</p>
+                                  </div>
+                                ))}
+                                {s.status === 'pending' && (
+                                  draft?.id === s.id ? (
+                                    <form
+                                      className="adm-apps__reject"
+                                      onSubmit={(e) => {
+                                        e.preventDefault()
+                                        void decide(s, draft.kind)
+                                      }}
+                                    >
+                                      <input
+                                        value={note}
+                                        onChange={(e) => setNote(e.target.value)}
+                                        required
+                                        maxLength={draft.kind === 'ask' ? 1000 : 500}
+                                        aria-label={draft.kind === 'ask' ? 'Question for the seller' : 'Reason for rejection'}
+                                        placeholder={draft.kind === 'ask' ? 'What else would you like to know?' : 'What should the applicant change?'}
+                                        autoFocus
+                                      />
+                                      <button
+                                        type="submit"
+                                        className={`adm-btn adm-btn--${draft.kind === 'ask' ? 'primary' : 'danger'} adm-btn--sm`}
+                                        disabled={!!busy || !note.trim()}
+                                      >
+                                        {draft.kind === 'ask' ? 'Send question' : 'Reject'}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="adm-btn adm-btn--ghost adm-btn--sm"
+                                        disabled={!!busy}
+                                        onClick={() => setDraft(null)}
+                                      >
+                                        Cancel
+                                      </button>
+                                    </form>
+                                  ) : (
+                                    <div className="adm-apps__actions">
+                                      <button
+                                        type="button"
+                                        className="adm-btn adm-btn--primary adm-btn--sm"
+                                        disabled={!!busy}
+                                        onClick={() => decide(s, 'approve')}
+                                      >
+                                        <Icon name="check" size={15} /> Approve
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="adm-btn adm-btn--ghost adm-btn--sm"
+                                        disabled={!!busy}
+                                        onClick={() => {
+                                          setDraft({ id: s.id, kind: 'ask' })
+                                          setNote('')
+                                        }}
+                                      >
+                                        Ask a question
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={!!busy}
+                                        className="adm-btn adm-btn--ghost adm-btn--sm"
+                                        onClick={() => {
+                                          setDraft({ id: s.id, kind: 'reject' })
+                                          setNote('')
+                                        }}
+                                      >
+                                        Reject…
+                                      </button>
+                                    </div>
+                                  )
+                                )}
+                              </div>
+                            </td>
+                          </tr>
                         )}
-                      </td>
-                    </tr>
-                  ))}
+                      </Fragment>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>

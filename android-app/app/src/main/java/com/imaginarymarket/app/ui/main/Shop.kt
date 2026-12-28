@@ -102,6 +102,8 @@ object Shop {
         private set
     var storeStatus by mutableStateOf("")
         private set
+    var storeNeedsReply by mutableStateOf(false)
+        private set
     var supportOver by mutableStateOf(false)
         private set
 
@@ -278,6 +280,13 @@ object Shop {
                 cover = message.optString("cover")
                 storeId = message.optString("store")
                 storeStatus = message.optString("storeStatus")
+                storeNeedsReply = message.optBoolean("storeReply", false)
+            }
+            "storeAlert" -> {
+                val title = message.optString("title").ifEmpty { "Store update" }
+                val body = message.optString("body")
+                com.imaginarymarket.app.alerts.MessageNotifier.postStoreAlert(context, title, body)
+                checkAccount()
             }
             "page" -> {
                 val landing = arrival ?: return

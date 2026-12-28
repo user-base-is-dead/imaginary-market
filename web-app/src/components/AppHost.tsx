@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { setUnread } from '../chats/api/unread.js'
 import { showTheme } from '../chats/utils/theme.js'
 import { closeTop, markAside, noteAside, tellApp, visitSupport } from '../lib/host'
-import { goodbye } from '../lib/leaving'
+import { goodbye, STORE_CHANGED } from '../lib/leaving'
 import { sectionOf } from '../lib/sections'
 import { step } from '../lib/steps'
 import { useLocale } from '../state/locale'
@@ -63,8 +63,28 @@ export default function AppHost() {
   }, [account])
 
   const store = me?.stores?.find((s) => s.status === 'approved') ?? me?.stores?.[0]
+  const waitingStore = me?.stores?.find((s) => s.status === 'pending' && s.applicationMessages.at(-1)?.by === 'admin')
+  const storeNeedsReply = Boolean(waitingStore)
   const [cover, storeId, storeStatus] = [user?.cover ?? '', store ? String(store.id) : '', store?.status ?? '']
-  useEffect(() => tellApp({ event: 'profile', cover, store: storeId, storeStatus }), [cover, storeId, storeStatus])
+  useEffect(() => tellApp({ event: 'profile', cover, store: storeId, storeStatus, storeReply: storeNeedsReply }), [cover, storeId, storeStatus, storeNeedsReply])
+
+  useEffect(() => {
+    const onStore = (e: Event) => {
+      const d = (e as CustomEvent<{ kind?: string; storeId?: string; storeName?: string; message?: string; note?: string }>).detail
+      if (!d?.kind) return
+      const name = d.storeName || 'Your store'
+      const title =
+        d.kind === 'question'
+          ? `Question for ${name}`
+          : d.kind === 'approve'
+            ? `${name} is approved!`
+            : `Store update: ${name}`
+      const body = d.message || d.note || 'Open Store Center to view the update.'
+      tellApp({ event: 'storeAlert', title, body, storeId: d.storeId })
+    }
+    window.addEventListener(STORE_CHANGED, onStore)
+    return () => window.removeEventListener(STORE_CHANGED, onStore)
+  }, [])
 
   const names = partNames(t).join('\n')
   useEffect(() => tellApp({ event: 'labels', labels: names.split('\n') }), [names])

@@ -25,7 +25,9 @@ import kotlinx.coroutines.launch
 
 private val OLD_STATUS_CHANNELS = listOf("connection", "connection_quiet")
 private const val MESSAGE_CHANNEL = "messages"
+private const val STORE_CHANNEL = "store_updates"
 private const val MESSAGE_ID = 2
+private const val STORE_ID = 3
 private const val PREFS = "alerts"
 private const val BASELINE = "baseline"
 private const val SETTINGS = "alert_settings"
@@ -33,6 +35,7 @@ private const val ENABLED = "enabled"
 private const val SYNC_JOB_ID = 4102
 private const val SYNC_INTERVAL_MS = 15 * 60_000L
 const val EXTRA_CHAT_ID = "chatId"
+const val EXTRA_OPEN_PATH = "openPath"
 
 object AppState {
     var visible = false
@@ -168,6 +171,37 @@ class MessageNotifier(private val context: Context) {
             manager.createNotificationChannel(
                 NotificationChannel(MESSAGE_CHANNEL, "Messages", NotificationManager.IMPORTANCE_HIGH),
             )
+            manager.createNotificationChannel(
+                NotificationChannel(STORE_CHANNEL, "Store updates", NotificationManager.IMPORTANCE_HIGH),
+            )
+        }
+
+        fun postStoreAlert(context: Context, title: String, body: String) {
+            createChannels(context)
+            val manager = NotificationManagerCompat.from(context)
+            if (!manager.areNotificationsEnabled() || !MessageAlerts.enabled(context)) return
+            val open = Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_OPEN_PATH, "/sell")
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val tap = PendingIntent.getActivity(
+                context,
+                STORE_ID,
+                open,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val notification = NotificationCompat.Builder(context, STORE_CHANNEL)
+                .setSmallIcon(R.drawable.ic_row_store)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(tap)
+                .build()
+            try {
+                manager.notify("store", STORE_ID, notification)
+            } catch (_: SecurityException) {
+            }
         }
     }
 }

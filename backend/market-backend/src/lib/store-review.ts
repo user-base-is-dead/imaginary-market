@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { db, schema } from '../db/client.js'
 import { limit, requireAdmin, requireVerified } from './auth.js'
 import { body, fail, type AppEnv } from './http.js'
+import { userChanged } from './chat-server.js'
+import { notifyAdminEvents, notifyStoreUser } from './store-events.js'
 
 /** Pending store applications are private between their applicant and staff. */
 export async function addReviewMessage(c: Context<AppEnv>, by: 'admin' | 'seller') {
@@ -31,7 +33,13 @@ export async function addReviewMessage(c: Context<AppEnv>, by: 'admin' | 'seller
         by === 'seller' ? and(eq(S.ownerId, person.id), sql`${S.applicationMessages} -> -1 ->> 'by' = 'admin'`) : undefined,
       ),
     )
-    .returning({ id: S.id })
+    .returning({ id: S.id, ownerId: S.ownerId, name: S.name })
   if (!sent) fail(409, 'The review has changed. Refresh this application and try again.')
+  if (by === 'admin') {
+    notifyStoreUser(sent.ownerId, { kind: 'question', storeId: sent.id, storeName: sent.name, message })
+    void userChanged(sent.ownerId)
+  } else {
+    notifyAdminEvents('stores')
+  }
   return c.json({ ok: true })
 }

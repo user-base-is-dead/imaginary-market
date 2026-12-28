@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { CategoryId, ExchangeRates } from '../api/types'
 import { localizedCategory } from '../lib/categories'
 import { setSupportStatus } from '../lib/support'
-import { DEVICES_CHANGED, SESSION_CHANGED, signedOutElsewhere } from '../lib/leaving'
+import { DEVICES_CHANGED, SESSION_CHANGED, STORE_CHANGED, signedOutElsewhere } from '../lib/leaving'
 import { zone, zoneMark } from '../lib/zone'
 
 export const languages = { 'en-US': 'English (US)', 'hi-IN': 'हिन्दी', 'zh-CN': '简体中文' } as const
@@ -90,6 +90,10 @@ function useRates() {
         if (!parsed) return
         if (parsed.ok) window.dispatchEvent(new Event(DEVICES_CHANGED))
         else signedOutElsewhere()
+      })
+      feed.addEventListener('store', (e) => {
+        const parsed = safeParse<{ kind?: string; storeId?: string; storeName?: string; message?: string; note?: string }>((e as MessageEvent<string>).data)
+        if (parsed) window.dispatchEvent(new CustomEvent(STORE_CHANGED, { detail: parsed }))
       })
       feed.onerror = stale // EventSource retries automatically.
       feed.onmessage = ({ data }) => {

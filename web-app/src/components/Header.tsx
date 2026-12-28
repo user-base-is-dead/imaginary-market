@@ -729,6 +729,7 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
   const { cartCount, wishlist, me } = useStore()
   const androidApp = useAndroidRelease()
   const user = me?.user
+  const storeNeedsReply = Boolean(me?.stores?.some((s) => s.status === 'pending' && s.applicationMessages.at(-1)?.by === 'admin'))
   const signedInAs = user && (user.guest ? t('Your orders', 'आपके ऑर्डर', '我的订单') : user.name.trim() || `@${user.username}`)
   const accountLabel = me ? t('Sign in', 'साइन इन', '登录') : t('Account', 'खाता', '账户')
   return (
@@ -768,6 +769,7 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
               <Link to="/sell" className="hdr__action hdr__action--sell" title={me?.store ? undefined : t('Sell on Imaginary Market', 'Imaginary Market पर बेचें', '在 Imaginary Market 出售')} aria-label={me?.store ? t('My store: Seller Center', 'मेरा स्टोर: सेलर सेंटर', '我的店铺：卖家中心') : t('Sell', 'बेचें', '出售')}>
                 <Icon name="store" />
                 <span>{me?.store ? t('My store', 'मेरा स्टोर', '我的店铺') : t('Sell', 'बेचें', '出售')}</span>
+                {storeNeedsReply && <span className="hdr__badge hdr__badge--dot" aria-label={t('Reply needed', 'जवाब ज़रूरी है', '需要回复')}>!</span>}
               </Link>
             )}
             {/* While the session is still being checked it says neither a name nor "Sign in". */}

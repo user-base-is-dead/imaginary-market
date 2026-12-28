@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.imaginarymarket.app.alerts.AppState
 import com.imaginarymarket.app.alerts.EXTRA_CHAT_ID
+import com.imaginarymarket.app.alerts.EXTRA_OPEN_PATH
 import com.imaginarymarket.app.ui.main.HomeScreen
 import com.imaginarymarket.app.ui.main.PageSizes
 import com.imaginarymarket.app.ui.main.Route
@@ -74,6 +75,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun routeFrom(intent: Intent?) {
+        intent?.getStringExtra(EXTRA_OPEN_PATH)?.let { Shop.open(it); return }
         intent?.getStringExtra(EXTRA_CHAT_ID)?.let(Route::openChat)
     }
 
