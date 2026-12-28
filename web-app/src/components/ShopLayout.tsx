@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import { getLayout } from '../api'
 import { useReconnects } from '../lib/connection'
 import type { HomeLayout, Device, Crop, CardArea } from '../api/types'
+import { AppFooterBanner } from './AppDownload'
 
 declare global {
   interface Window {
@@ -88,6 +89,7 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
       <div style={{ display: 'contents' }} data-area={area}>
         {children}
       </div>
+      <AppFooterBanner />
     </ShopContext.Provider>
   )
 }

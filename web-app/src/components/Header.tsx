@@ -16,6 +16,7 @@ import { Face } from './Photo'
 import ProductImage, { stageTint } from './ProductImage'
 import { useCategories } from '../lib/categories'
 import { avatarTone } from '../lib/avatarTone'
+import { useAndroidRelease } from './AppDownload'
 import './Header.css'
 
 const AppTools = lazy(() => import('./AppTools'))
@@ -726,6 +727,7 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
   const app = section !== 'shop'
   const { t } = useLocale()
   const { cartCount, wishlist, me } = useStore()
+  const androidApp = useAndroidRelease()
   const user = me?.user
   const signedInAs = user && (user.guest ? t('Your orders', 'आपके ऑर्डर', '我的订单') : user.name.trim() || `@${user.username}`)
   const accountLabel = me ? t('Sign in', 'साइन इन', '登录') : t('Account', 'खाता', '账户')
@@ -750,6 +752,18 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
             ) : (
               !app && <Preferences />
             )}
+            {!app && androidApp && (
+              <a
+                href={androidApp.downloadUrl}
+                download
+                className="hdr__action hdr__action--app"
+                title={t(`Download Android app (v${androidApp.versionName})`, `Android ऐप डाउनलोड करें (v${androidApp.versionName})`, `下载 Android 应用 (v${androidApp.versionName})`)}
+                aria-label={t('Download Android app', 'Android ऐप डाउनलोड करें', '下载 Android 应用')}
+              >
+                <Icon name="phone" />
+                <span>{t('App', 'ऐप', '应用')}</span>
+              </a>
+            )}
             {!app && (
               <Link to="/sell" className="hdr__action hdr__action--sell" title={me?.store ? undefined : t('Sell on Imaginary Market', 'Imaginary Market पर बेचें', '在 Imaginary Market 出售')} aria-label={me?.store ? t('My store: Seller Center', 'मेरा स्टोर: सेलर सेंटर', '我的店铺：卖家中心') : t('Sell', 'बेचें', '出售')}>
                 <Icon name="store" />
@@ -761,6 +775,18 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
               <Icon name="user" />
               {(app || !user) && <span className="hdr__label">{signedInAs || accountLabel}</span>}
             </Link>
+            {!app && androidApp && (
+              <a
+                href={androidApp.downloadUrl}
+                download
+                className="hdr__action hdr__action--app"
+                title={t(`Download Android app (v${androidApp.versionName})`, `Android ऐप डाउनलोड करें (v${androidApp.versionName})`, `下载 Android 应用 (v${androidApp.versionName})`)}
+                aria-label={t('Download Android app', 'Android ऐप डाउनलोड करें', '下载 Android 应用')}
+              >
+                <Icon name="phone" />
+                <span>{t('App', 'ऐप', '应用')}</span>
+              </a>
+            )}
             {!app && (
               <>
                 <Link to="/wishlist" className="hdr__action hdr__action--saved" title={t('Wishlist', 'पसंदीदा', '心愿单')} aria-label={`${t('Wishlist', 'पसंदीदा', '心愿单')}, ${wishlist.length}`}>

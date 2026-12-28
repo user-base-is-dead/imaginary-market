@@ -159,6 +159,43 @@ a:where(:not(.capp *)) {
 #main {
   min-height: 60vh;
 }
+.shop-ftr {
+  padding-block: 16px 28px;
+}
+.shop-ftr__card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+}
+.shop-ftr__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shop-ftr__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  background: var(--ember-50);
+  color: var(--ember-ink);
+  flex: none;
+}
+.shop-ftr__info > div {
+  display: grid;
+  gap: 2px;
+}
+.shop-ftr__info b {
+  font-size: var(--fs-14);
+}
+.shop-ftr__info small {
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+}
 
 /* ---------- Utilities ---------- */
 .container {

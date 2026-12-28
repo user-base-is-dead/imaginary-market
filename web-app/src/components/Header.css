@@ -443,6 +443,7 @@
 /* The search box needs the room more than the pictures need their names. */
 @media (max-width: 1320px) {
   .hdr__action--sell span,
+  .hdr__action--app span,
   .hdr:not(.hdr--app) .hdr__label {
     display: none;
   }
@@ -481,7 +482,8 @@
   .hdr__action--saved {
     grid-area: 2 / 3;
   }
-  .hdr__action--sell {
+  .hdr__action--sell,
+  .hdr__action--app {
     display: none;
   }
   .search input {
