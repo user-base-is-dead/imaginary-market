@@ -7,6 +7,7 @@ import type { Section } from '../lib/sections'
 import { useLocale } from '../state/locale'
 import Preferences from './Preferences'
 import { useStore } from '../state/store'
+import { needsReply } from '../lib/storeNews'
 import CategoryIcon, { type RailId } from './art/CategoryIcon'
 import { Logo, Mark } from './Brand'
 import StoreBadges from './StoreBadges'
@@ -671,6 +672,7 @@ export function CategoryNav() {
               </Link>
             ))}
         </div>
+        <SellLink className="catnav__sell" />
       </div>
 
       {open && (
@@ -722,6 +724,21 @@ export function CategoryNav() {
   )
 }
 /** `signingIn`: the part isn't open yet, so its tools stay away. */
+/** The way to my store, or to opening one. On a phone it sits in the category bar: the header has no room for it. */
+function SellLink({ className }: { className: string }) {
+  const { t } = useLocale()
+  const { me } = useStore()
+  const waiting = needsReply(me?.stores)
+  const label = me?.store ? t('My store', 'मेरा स्टोर', '我的店铺') : t('Sell', 'बेचें', '出售')
+  return (
+    <Link to={waiting ? '/sell?store=' + waiting.id : '/sell'} className={className} title={label}>
+      <Icon name="store" />
+      <span className="sell__name">{label}</span>
+      {waiting && <span className="hdr__badge hdr__badge--dot" role="img" aria-label={t('Reply needed', 'जवाब ज़रूरी है', '需要回复')}>!</span>}
+    </Link>
+  )
+}
+
 export default function Header({ section = 'shop', signingIn = false }: { section?: Section; signingIn?: boolean }) {
   // Chats and Wallet have a slim header of their own: no search, no cart.
   const app = section !== 'shop'
@@ -729,7 +746,6 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
   const { cartCount, wishlist, me } = useStore()
   const androidApp = useAndroidRelease()
   const user = me?.user
-  const storeNeedsReply = Boolean(me?.stores?.some((s) => s.status === 'pending' && s.applicationMessages.at(-1)?.by === 'admin'))
   const signedInAs = user && (user.guest ? t('Your orders', 'आपके ऑर्डर', '我的订单') : user.name.trim() || `@${user.username}`)
   const accountLabel = me ? t('Sign in', 'साइन इन', '登录') : t('Account', 'खाता', '账户')
   return (
@@ -765,30 +781,12 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
                 <span>{t('App', 'ऐप', '应用')}</span>
               </a>
             )}
-            {!app && (
-              <Link to="/sell" className="hdr__action hdr__action--sell" title={me?.store ? undefined : t('Sell on Imaginary Market', 'Imaginary Market पर बेचें', '在 Imaginary Market 出售')} aria-label={me?.store ? t('My store: Seller Center', 'मेरा स्टोर: सेलर सेंटर', '我的店铺：卖家中心') : t('Sell', 'बेचें', '出售')}>
-                <Icon name="store" />
-                <span>{me?.store ? t('My store', 'मेरा स्टोर', '我的店铺') : t('Sell', 'बेचें', '出售')}</span>
-                {storeNeedsReply && <span className="hdr__badge hdr__badge--dot" aria-label={t('Reply needed', 'जवाब ज़रूरी है', '需要回复')}>!</span>}
-              </Link>
-            )}
+            {!app && <SellLink className="hdr__action hdr__action--sell" />}
             {/* While the session is still being checked it says neither a name nor "Sign in". */}
             <Link to={me && !user ? '/login' : user?.guest ? '/account' : '/profile'} className="hdr__action hdr__action--me" title={signedInAs || accountLabel} aria-label={user?.guest ? signedInAs! : user ? `${t('Your profile', 'आपकी प्रोफ़ाइल', '我的资料')}, ${signedInAs}` : accountLabel}>
               <Icon name="user" />
               {(app || !user) && <span className="hdr__label">{signedInAs || accountLabel}</span>}
             </Link>
-            {!app && androidApp && (
-              <a
-                href={androidApp.downloadUrl}
-                download
-                className="hdr__action hdr__action--app"
-                title={t(`Download Android app (v${androidApp.versionName})`, `Android ऐप डाउनलोड करें (v${androidApp.versionName})`, `下载 Android 应用 (v${androidApp.versionName})`)}
-                aria-label={t('Download Android app', 'Android ऐप डाउनलोड करें', '下载 Android 应用')}
-              >
-                <Icon name="phone" />
-                <span>{t('App', 'ऐप', '应用')}</span>
-              </a>
-            )}
             {!app && (
               <>
                 <Link to="/wishlist" className="hdr__action hdr__action--saved" title={t('Wishlist', 'पसंदीदा', '心愿单')} aria-label={`${t('Wishlist', 'पसंदीदा', '心愿单')}, ${wishlist.length}`}>

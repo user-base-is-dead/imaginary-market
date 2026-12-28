@@ -1251,7 +1251,6 @@ a.adm-strong:hover {
   display: grid;
   gap: 8px;
   padding: 12px 20px 16px 46px;
-  animation: adm-enter 160ms var(--ease-out);
 }
 
 /* ---------- Take action: what still has to be set up ---------- */

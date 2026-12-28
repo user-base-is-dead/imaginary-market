@@ -129,8 +129,6 @@ fun SiteHeader(section: Section, unread: Int, shade: Float, modifier: Modifier =
                 }
             }
             Spacer(Modifier.weight(1f))
-            StoreChip(hasStore = Shop.storeId.isNotEmpty(), alert = Shop.storeNeedsReply) { Shop.open("/sell") }
-            Spacer(Modifier.width(4.dp))
             HeaderTool(R.drawable.ic_header_bell, "Notifications", 21.dp, AppUpdate.unread) { AppUpdate.pageOpen = !AppUpdate.pageOpen }
             Spacer(Modifier.width(2.dp))
             HeaderTool(R.drawable.ic_header_user, "Account", 20.dp) { if (section == Section.Chats) Route.openSettings() else Shop.open("/profile") }
@@ -178,43 +176,6 @@ private fun HeaderCount(text: String, modifier: Modifier = Modifier) {
         modifier = modifier.height(19.dp).widthIn(min = 19.dp).background(CountRed, CircleShape).padding(horizontal = 5.dp),
     ) {
         Text(text, color = Color.White, fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
-    }
-}
-
-@Composable
-private fun StoreChip(hasStore: Boolean, alert: Boolean, onClick: () -> Unit) {
-    val label = if (hasStore) "Store" else "Sell"
-    Box {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .height(34.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Ember.copy(alpha = 0.14f))
-                .pressClickable(onClick = onClick)
-                .padding(horizontal = 10.dp),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_row_store),
-                contentDescription = label,
-                tint = Ember,
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = label,
-                color = Ember,
-                fontSize = 12.5.sp,
-                lineHeight = 16.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                softWrap = false,
-                style = LocalTextStyle.current.merge(HeaderText),
-            )
-        }
-        if (alert) {
-            HeaderCount("!", Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-5).dp))
-        }
     }
 }
 

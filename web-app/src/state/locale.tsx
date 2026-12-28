@@ -91,10 +91,8 @@ function useRates() {
         if (parsed.ok) window.dispatchEvent(new Event(DEVICES_CHANGED))
         else signedOutElsewhere()
       })
-      feed.addEventListener('store', (e) => {
-        const parsed = safeParse<{ kind?: string; storeId?: string; storeName?: string; message?: string; note?: string }>((e as MessageEvent<string>).data)
-        if (parsed) window.dispatchEvent(new CustomEvent(STORE_CHANGED, { detail: parsed }))
-      })
+      // ... and when my store got a question or a decision.
+      feed.addEventListener('store', () => window.dispatchEvent(new Event(STORE_CHANGED)))
       feed.onerror = stale // EventSource retries automatically.
       feed.onmessage = ({ data }) => {
         watch()

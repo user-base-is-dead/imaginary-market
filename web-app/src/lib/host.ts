@@ -18,7 +18,7 @@ type Message =
   /** Who is signed in, as one text that changes with anything the app shows about them. */
   | { event: 'account'; account: string | null }
   /** What the app's Settings show beyond the account: the background, and my store ('' when there is none). */
-  | { event: 'profile'; cover: string; store: string; storeStatus: string; storeReply?: boolean }
+  | { event: 'profile'; cover: string; store: string; storeStatus: string }
   /** Real-time notification when an admin asks a question or decides on a store application. */
   | { event: 'storeAlert'; title: string; body: string; storeId?: string }
   /** The Support button of the app's own screens looks like the page's. */

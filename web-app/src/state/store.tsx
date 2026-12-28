@@ -4,7 +4,9 @@ import { ApiError, auth, cartApi, securityApi, wishlistApi } from '../api'
 import type { CartLine, Me } from '../api/types'
 import { ask, askEither } from '../components/confirm'
 import { useReconnects } from '../lib/connection'
+import { tellApp } from '../lib/host'
 import { goodbye, leave, ME_CHANGED, SESSION_CHANGED, stay, STORE_CHANGED } from '../lib/leaving'
+import { takeStoreNews } from '../lib/storeNews'
 import { useLocale } from './locale'
 
 export interface Toast {
@@ -202,48 +204,47 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (me === undefined) void refreshMe()
     // the account is known, but its cart never arrived
     else if (me.user && !synced.current) setMe(me)
-    else if (me.user) void pullCart()
+    else if (me.user) void refreshMe()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reconnects])
   useEffect(() => {
     const back = () => {
-      if (document.visibilityState === 'visible') void pullCart()
+      // The live feed rests while the page is hidden, so what it missed is asked for here.
+      if (document.visibilityState === 'visible' && known.current) void refreshMe()
     }
     document.addEventListener('visibilitychange', back)
     return () => document.removeEventListener('visibilitychange', back)
-  }, [pullCart])
+  }, [refreshMe])
 
   useEffect(() => {
-    const onStore = (e: Event) => {
-      const detail = (e as CustomEvent<{ kind?: string; storeId?: string; storeName?: string; message?: string; note?: string }>).detail
-      void refreshMe()
-      if (!detail?.kind) return
-      const name = detail.storeName || t('your store', 'आपका स्टोर', '你的店铺')
-      const to = detail.storeId ? `/sell?store=${encodeURIComponent(detail.storeId)}` : '/sell'
-      if (detail.kind === 'question') {
-        toast({
-          title: t(`New question for ${name}`, `${name} के लिए एडमिन का सवाल`, `${name} 收到管理员提问`),
-          body: detail.message,
-          action: { label: t('Reply', 'जवाब दें', '去回复'), run: () => void navigate(to) },
-        })
-      } else if (detail.kind === 'approve') {
-        toast({
-          title: t(`${name} is approved!`, `${name} मंज़ूर हो गया!`, `${name} 已通过审核！`),
-          tone: 'success',
-          action: { label: t('Open store', 'स्टोर खोलें', '打开店铺'), run: () => void navigate(to) },
-        })
-      } else if (detail.kind === 'reject') {
-        toast({
-          title: t(`${name} application update`, `${name} आवेदन अपडेट`, `${name} 申请状态更新`),
-          body: detail.note,
-          tone: 'error',
-          action: { label: t('View', 'देखें', '查看'), run: () => void navigate(to) },
-        })
-      }
-    }
+    const onStore = () => void refreshMe()
     window.addEventListener(STORE_CHANGED, onStore)
     return () => window.removeEventListener(STORE_CHANGED, onStore)
-  }, [refreshMe, toast, navigate, t])
+  }, [refreshMe])
+
+  const stores = me?.stores
+  useEffect(() => {
+    if (!stores?.length) return
+    for (const { kind, store, text } of takeStoreNews(stores)) {
+      const name = store.name
+      const title = {
+        question: t(`Question about ${name}`, `${name} के बारे में सवाल`, `关于 ${name} 的提问`),
+        approved: t(`${name} is open`, `${name} खुल गया है`, `${name} 已开放`),
+        rejected: t(`${name} was turned down`, `${name} का आवेदन अस्वीकृत हुआ`, `${name} 未通过审核`),
+        suspended: t(`${name} was suspended`, `${name} रोक दिया गया है`, `${name} 已被停用`),
+      }[kind]
+      toast({
+        title,
+        body: text || undefined,
+        tone: kind === 'approved' ? 'success' : kind === 'question' ? 'default' : 'error',
+        action: {
+          label: kind === 'question' ? t('Reply', 'जवाब दें', '去回复') : t('Open', 'खोलें', '打开'),
+          run: () => void navigate('/sell?store=' + store.id),
+        },
+      })
+      tellApp({ event: 'storeAlert', title, body: text || t('Open your store to see it.', 'देखने के लिए अपना स्टोर खोलें।', '打开你的店铺查看。'), storeId: store.id })
+    }
+  }, [stores, t, toast, navigate])
 
   const signedIn = Boolean(me?.user)
 

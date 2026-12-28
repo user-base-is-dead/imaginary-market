@@ -9,6 +9,7 @@ import { userChanged } from '../lib/chat-server.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 import { setStorePhoto, setUserPhoto } from '../lib/photos.js'
 import { endSessions } from '../lib/sign-ins.js'
+import { notifyStoreUser } from '../lib/store-events.js'
 
 /*
  * What an admin can do right where they see a problem. The same routes answer in two places:
@@ -75,8 +76,9 @@ export const mod = new Hono<AppEnv>()
       .update(S)
       .set({ verified: input.verified, badges })
       .where(and(eq(S.id, uuid(c.req.param('id'))), inArray(S.status, ['approved', 'suspended'])))
-      .returning({ id: S.id })
+      .returning({ ownerId: S.ownerId })
     if (!s) fail(404, 'Store not found')
+    notifyStoreUser(s.ownerId, { kind: 'changed' })
     return c.json({ verified: input.verified, badges })
   })
 
@@ -108,8 +110,9 @@ export const mod = new Hono<AppEnv>()
           suspended ? undefined : sql`not exists (select 1 from ${U} where ${U.id} = ${S.ownerId} and ${U.suspendedAt} is not null)`,
         ),
       )
-      .returning({ id: S.id })
+      .returning({ ownerId: S.ownerId })
     if (!s) fail(409, suspended ? 'This store is not open' : 'This store is not suspended, or its owner’s account still is')
+    notifyStoreUser(s.ownerId, { kind: 'changed' })
     return c.json({ ok: true })
   })
 
