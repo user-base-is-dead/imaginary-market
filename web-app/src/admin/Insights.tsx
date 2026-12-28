@@ -355,11 +355,12 @@ export function StoreDetails({ store, report }: { store: AdminStore; report?: In
   const t = report && totals(report, undefined, store.id)
   return (
     <Inspect title={store.name}>
-      <p>{store.about || 'No description provided.'}</p>
+      <p>{store.about || store.application || 'No description provided.'}</p>
       <Metrics
         values={{
           Owner: store.owner,
           Email: store.ownerEmail,
+          ...(store.about && store.application ? { Application: store.application } : {}),
           From: [store.city, store.region, countryName(store.country, 'en')].filter(Boolean).join(', ') || 'Not given',
           Status: { approved: 'Open', pending: 'Application', rejected: 'Rejected', suspended: 'Suspended: ' + store.reviewNote }[store.status],
           Badges: [store.verified && 'Verified', ...store.badges.map((b) => ({ official: 'Official seller', premium: 'Premium seller', best: 'Best seller' })[b])].filter(Boolean).join(', ') || 'None',
