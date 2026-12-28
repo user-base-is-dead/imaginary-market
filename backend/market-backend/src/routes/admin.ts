@@ -1,4 +1,5 @@
 import {workspace} from './workspace.js'
+import { env } from '../env.js'
 import { adminCategories } from './admin-categories.js'
 import { adminUsers } from './admin-users.js'
 import { adminPayments } from './admin-payments.js'
@@ -137,7 +138,11 @@ export const admin = new Hono<AppEnv>()
       (select count(*)::int from ${schema.visits}) as visits
     `)])
     const [row] = rowsOf<Record<string, unknown>>(result)
-    return c.json({ ...Object.fromEntries(Object.entries(row).map(([k, v]) => [k, Number(v)])), users_unconfirmed: unconfirmed })
+    return c.json({
+      ...Object.fromEntries(Object.entries(row).map(([k, v]) => [k, Number(v)])),
+      users_unconfirmed: unconfirmed,
+      mail_unconfigured: !env.smtp || !process.env.IMAP_HOST?.trim() ? 1 : 0,
+    })
   })
   .get('/reviews', async (c) => {
     const rows = await reviewPage(offset(c))

@@ -11,6 +11,7 @@ import { FeedbackList, Impression } from '../components/Feedback'
 import { useReconnects } from '../lib/connection'
 import { num } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
+import { avatarTone } from '../lib/avatarTone'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import NotFound from './NotFound'
@@ -62,7 +63,7 @@ function PublicProfile({ username }: { username: string }) {
                 <Photo sources={[user.cover]} />
               </div>
             )}
-            <span className="hit__avatar is-user upage__avatar">
+            <span className="hit__avatar is-user upage__avatar" style={user.avatar ? undefined : { background: avatarTone(user.username), color: '#fff' }}>
               <Face src={user.avatar}>{user.username.slice(0, 1).toUpperCase()}</Face>
             </span>
             <div className="upage__who">

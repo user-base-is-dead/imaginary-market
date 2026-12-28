@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
+import { avatarTone } from '../lib/avatarTone'
 import { useAdmin } from './AdminApp'
 import { LiveProvider, useLive } from './live'
 import { Wordmark } from './Login'
@@ -115,7 +116,19 @@ export default function Layout() {
 
 /** The little number on a nav item. It pulses while it is there, and blinks harder for a few seconds after a new arrival. */
 function Badge({ path }: { path: string }) {
-  const { badge, fresh } = useLive()
+  const { badge, fresh, counts } = useLive()
+  if (path === '/admin/mail' && counts?.mail_unconfigured) {
+    return (
+      <b
+        className="adm-badge adm-badge--alert"
+        role="status"
+        aria-label="Action required: Mail not configured"
+        title="Action required: Mail not configured"
+      >
+        <Icon name="alert" size={11} strokeWidth={2.5} />
+      </b>
+    )
+  }
   const n = badge(path)
   if (!n) return null
   return (
@@ -179,7 +192,7 @@ function DeskNavigation() {
     <div className="desk-nav">
       <nav className="desk-start" aria-label="Admin sections">
         {NAV.filter((n) => n.group === 'Daily').map(tab)}
-        <div ref={menu}>
+        <div ref={menu} className="desk-manage-wrap">
           <button
             ref={trigger}
             type="button"
@@ -291,9 +304,17 @@ function Shell() {
             <span>Main site</span>
           </Link>
           <details className="work-account">
-            <summary aria-label="Admin account">{initials(admin?.name ?? '')}</summary>
+            <summary
+              aria-label="Admin account"
+              style={admin?.name ? { background: avatarTone(admin.name), color: '#fff' } : undefined}
+            >
+              {initials(admin?.name ?? '')}
+            </summary>
             <div>
-              <b>{admin?.name}</b>
+              <b className="adm-account__name">
+                {admin?.name}
+                <Icon name="verified" size={14} className="adm-verified" aria-label="Verified admin" />
+              </b>
               <small>{admin?.email}</small>
               <Link className="adm-btn adm-btn--ghost" to="/profile/security">
                 Devices and password
@@ -306,10 +327,48 @@ function Shell() {
         </div>
         <DeskNavigation />
       </header>
-      <div className="adm-main">
-        <Outlet />
+      <div className="desk-shell">
+        <DeskSidebar />
+        <div className="adm-main">
+          <Outlet />
+        </div>
       </div>
     </div>
+  )
+}
+
+function DeskSidebar() {
+  const { badge, counts } = useLive()
+  const manage = NAV.filter((n) => n.group === 'Shop' || n.group === 'People' || n.group === 'System')
+  const count = manage.reduce((sum, n) => sum + badge(n.to), 0)
+  return (
+    <aside className="desk-side" aria-label="Manage">
+      {(['Shop', 'People', 'System'] as const).map((group) => (
+        <section key={group} className="desk-side__group">
+          <h2>
+            {group}
+            {group === 'Shop' && count > 0 && <b className="desk-count">{count > 99 ? '99+' : count}</b>}
+          </h2>
+          <nav aria-label={group}>
+            {manage
+              .filter((n) => n.group === group)
+              .map((n) => (
+                <NavLink key={n.to} to={n.to} className="desk-side__link" title={n.hint}>
+                  <Icon name={n.icon} size={17} />
+                  <span>{n.label}</span>
+                  <Badge path={n.to} />
+                </NavLink>
+              ))}
+          </nav>
+        </section>
+      ))}
+      {counts?.mail_unconfigured ? (
+        <NavLink to="/admin/mail" className="desk-side__alert">
+          <Icon name="alert" size={15} />
+          <span>Mail: Action required</span>
+        </NavLink>
+      ) : null}
+    </aside>
   )
 }
 

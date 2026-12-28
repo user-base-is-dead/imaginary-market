@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { profileApi } from '../api'
+import { avatarTone } from '../lib/avatarTone'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import Photo, { Face, PhotoButton } from './Photo'
@@ -34,7 +35,7 @@ export default function ProfileCard({ edit = false }: { edit?: boolean }) {
           remove={() => profileApi.removePhoto('cover')}
         />}
       </div>
-      <div className="profile__avatar">
+      <div className="profile__avatar" style={user.avatar ? undefined : { background: avatarTone(user.name), color: '#fff' }}>
         <Face src={user.avatar}>
           <span aria-hidden="true">{initials(user.name)}</span>
         </Face>

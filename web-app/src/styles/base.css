@@ -204,6 +204,19 @@ a:where(:not(.capp *)) {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+dialog[open] {
+  animation: dialog-in 180ms var(--ease-out);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
 }
 
 /* Leans like the "im" of the logo. */
@@ -253,8 +266,23 @@ a:where(:not(.capp *)) {
     transform var(--dur-1) var(--ease-out),
     border-color var(--dur-1) var(--ease-out);
 }
-.btn:active {
-  transform: translateY(1px);
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .panel,
+  dialog[open] {
+    transition: none;
+    animation: none;
+  }
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
 }
 .btn svg {
   flex: none;

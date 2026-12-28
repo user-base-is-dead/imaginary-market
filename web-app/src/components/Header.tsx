@@ -15,6 +15,7 @@ import ModeSwitch from './ModeSwitch'
 import { Face } from './Photo'
 import ProductImage, { stageTint } from './ProductImage'
 import { useCategories } from '../lib/categories'
+import { avatarTone } from '../lib/avatarTone'
 import './Header.css'
 
 const AppTools = lazy(() => import('./AppTools'))
@@ -479,7 +480,7 @@ function SearchBox() {
               {hits.users.length > 0 && heading(labels.users)}
               {hits.users.map((u, i) => (
                 <Link key={u.username} {...option(nProducts + nStores + i)} className="suggest__row">
-                  <span className="suggest__avatar is-user">
+                  <span className="suggest__avatar is-user" style={u.avatar ? undefined : { background: avatarTone(u.username), color: '#fff' }}>
                     <Face src={u.avatar}>{u.username.slice(0, 1).toUpperCase()}</Face>
                   </span>
                   <span>

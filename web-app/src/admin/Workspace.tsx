@@ -335,11 +335,16 @@ export function Mail() {
       <PageHead
         title="Mail"
         sub={
-          data
-            ? (data.from || 'Outgoing SMTP not configured') +
-              ' · ' +
-              (data.imap ? 'IMAP configured' : 'Incoming IMAP not configured')
-            : undefined
+          data ? (
+            <>
+              {(data.from || 'Outgoing SMTP not configured') +
+                ' · ' +
+                (data.imap ? 'IMAP configured' : 'Incoming IMAP not configured')}
+              {(!data.imap || !data.smtp) && (
+                <span className="adm-action-req"> · Action required</span>
+              )}
+            </>
+          ) : undefined
         }
         actions={
           <div className="work-actions">

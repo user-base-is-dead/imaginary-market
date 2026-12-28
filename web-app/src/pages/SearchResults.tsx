@@ -9,6 +9,7 @@ import Icon from '../components/Icon'
 import { Face } from '../components/Photo'
 import { BesideBack } from '../components/Back'
 import { num } from '../lib/format'
+import { avatarTone } from '../lib/avatarTone'
 import { useReconnects } from '../lib/connection'
 import { useTitle } from '../lib/useTitle'
 import { useLocale } from '../state/locale'
@@ -82,7 +83,7 @@ export function UserCard({ u }: { u: UserHit }) {
   const { t, date } = useLocale()
   return (
     <Link to={`/u/${u.username}`} className="hit">
-      <span className="hit__avatar is-user">
+      <span className="hit__avatar is-user" style={u.avatar ? undefined : { background: avatarTone(u.username), color: '#fff' }}>
         <Face src={u.avatar}>{u.username.slice(0, 1).toUpperCase()}</Face>
       </span>
       <span className="hit__body">

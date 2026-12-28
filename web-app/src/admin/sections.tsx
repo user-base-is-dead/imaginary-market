@@ -734,6 +734,20 @@ export function Stores() {
                         <StoreDetails store={s} report={report} />
                         {(s.status === 'approved' || s.status === 'suspended') && (
                           <>
+                            <button
+                              type="button"
+                              className={'adm-btn adm-btn--sm ' + (s.verified ? 'adm-btn--primary' : 'adm-btn--ghost')}
+                              disabled={act.busy}
+                              onClick={async () =>
+                                (await act.act(
+                                  () => modApi.panel.badges(s.id, { verified: !s.verified, badges: s.badges }),
+                                  s.verified ? `Removed Verified from ${s.name}` : `${s.name} is now Verified`,
+                                )) && reload()
+                              }
+                            >
+                              <Icon name="verified" size={14} />
+                              {s.verified ? 'Verified' : 'Verify'}
+                            </button>
                             <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => setBadges(s)}>
                               Badges
                             </button>
@@ -1180,7 +1194,9 @@ export function Users() {
                       </td>
                       <td>
                         {u.role === 'admin' ? (
-                          <Chip tone="info">Admin</Chip>
+                          <Chip tone="info">
+                            <Icon name="verified" size={12} /> Admin
+                          </Chip>
                         ) : u.store ? (
                           <Chip tone="mute">Seller</Chip>
                         ) : (
