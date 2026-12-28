@@ -4,7 +4,7 @@
         "fcm_key_file": "",
         "wallet_network": "mainnet",
         "wallet_gasless": true,
-        "wallet_local_only": true
+        "wallet_local_only": false
     },
     "app": {
         "number_of_threads": 0,
