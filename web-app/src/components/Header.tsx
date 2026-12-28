@@ -621,6 +621,7 @@ export function CategoryNav() {
     ...(me?.user && !me.user.guest ? [{ id: 'following' as RailId, label: t('Following', 'फ़ॉलो किए', '关注'), to: '/following', icon: 'store' as const }] : []),
     { id: 'popular', label: t('Most purchased', 'सबसे ज़्यादा ख़रीदे', '热销'), to: '/popular', icon: 'bolt' },
   ]
+  const androidApp = useAndroidRelease()
   const needle = filter.trim().toLowerCase()
   const shown = needle ? list.filter((c) => `${c.name} ${category(c.id).name} ${c.blurb}`.toLowerCase().includes(needle)) : list
   const allLabel = t('All categories', 'सभी श्रेणियाँ', '全部分类')
@@ -649,6 +650,11 @@ export function CategoryNav() {
             )
           })}
           {chips.length > 0 && <span className="catnav__sep" aria-hidden="true" />}
+          {androidApp && (
+            <a href={androidApp.downloadUrl} download className="catnav__link catnav__link--special catnav__app" aria-label={t('Download Android app', 'Android ऐप डाउनलोड करें', '下载 Android 应用')}>
+              <Icon name="phone" size={15} /> {t('App', 'ऐप', '应用')}
+            </a>
+          )}
           {special.map((it) => {
             const on = !!matchPath(it.to, pathname)
             return (

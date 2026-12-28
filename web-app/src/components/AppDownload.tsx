@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 import { inApp } from '../lib/host'
-import { useLocale } from '../state/locale'
-import Icon from './Icon'
 
 interface ReleaseInfo {
   versionName: string
@@ -44,29 +42,4 @@ export function useAndroidRelease(): ReleaseInfo | null {
     }
   }, [])
   return inApp ? null : release
-}
-
-export function AppFooterBanner() {
-  const { t } = useLocale()
-  const release = useAndroidRelease()
-  if (!release) return null
-  return (
-    <footer className="container shop-ftr">
-      <div className="panel shop-ftr__card">
-        <div className="shop-ftr__info">
-          <span className="shop-ftr__icon">
-            <Icon name="phone" size={18} />
-          </span>
-          <div>
-            <b>{t('Imaginary Market for Android', 'Imaginary Market Android ऐप', 'Imaginary Market Android 应用')}</b>
-            <small>{t(`Version ${release.versionName} · Direct APK download`, `वर्ज़न ${release.versionName} · सीधा APK डाउनलोड`, `版本 ${release.versionName} · 官方 APK 下载`)}</small>
-          </div>
-        </div>
-        <a href={release.downloadUrl} download className="btn btn--primary btn--sm">
-          <Icon name="phone" size={16} />
-          {t('Download APK', 'ऐप डाउनलोड करें', '下载 APK')}
-        </a>
-      </div>
-    </footer>
-  )
 }

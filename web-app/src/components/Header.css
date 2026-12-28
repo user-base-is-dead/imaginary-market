@@ -613,7 +613,8 @@
 .catnav__link--special svg {
   color: var(--ember-ink);
 }
-.catnav__sell {
+.catnav__sell,
+.catnav__app {
   display: none;
 }
 /* A picked category: its name opens it, the cross takes it off the bar. */
@@ -766,6 +767,9 @@
   .catnav__link {
     padding: 0 10px;
     font-size: var(--fs-13);
+  }
+  .catnav__app {
+    display: inline-flex;
   }
   .catnav__sell {
     position: relative;
