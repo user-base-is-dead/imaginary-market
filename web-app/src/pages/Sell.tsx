@@ -191,6 +191,9 @@ export function SellShell({ title, sub, action, children }: { title: string; sub
           <NavLink to={link('/sell/products')} replace>
             <Icon name="tag" size={18} /> {t('My products', 'मेरे प्रोडक्ट', '我的商品')}
           </NavLink>
+          <NavLink to={link('/sell/categories')} replace>
+            <Icon name="grid" size={18} /> {t('Categories', 'श्रेणियाँ', '分类')}
+          </NavLink>
           <NavLink to={link('/sell/orders')} replace>
             <Icon name="bag" size={18} /> {t('Orders', 'ऑर्डर', '订单')}
           </NavLink>
@@ -865,11 +868,6 @@ function SellProductsPanel() {
   const soldLabel = t('Sold', 'बिके', '已售')
   const onSale = t('On sale', 'बिक्री पर', '上架')
   const add = t('Add product', 'प्रोडक्ट जोड़ें', '添加商品')
-  const requests = (
-    <Link to={link('/sell/categories')} className="slink sproducts__more">
-      {t('Category requests', 'श्रेणी के आवेदन', '分类申请')}
-    </Link>
-  )
 
   return (
     <NeedStore>
@@ -877,11 +875,16 @@ function SellProductsPanel() {
         title={t('My products', 'मेरे प्रोडक्ट', '我的商品')}
         sub={all.length ? t('Switch a product on to sell it, off to pause it.', 'बेचने के लिए प्रोडक्ट चालू करें, रोकने के लिए बंद करें।', '打开开关即上架，关闭即暂停。') : undefined}
         action={
-          all.length > 0 && (
-            <Link to={link('/sell/products/new')} className="btn btn--primary">
-              <Icon name="plus" size={16} /> {add}
+          <div className="sform__actions">
+            <Link to={link('/sell/categories')} className="btn btn--ghost">
+              <Icon name="grid" size={16} /> {t('Categories', 'श्रेणियाँ', '分类')}
             </Link>
-          )
+            {all.length > 0 && (
+              <Link to={link('/sell/products/new')} className="btn btn--primary">
+                <Icon name="plus" size={16} /> {add}
+              </Link>
+            )}
+          </div>
         }
       >
         {error ? (
@@ -994,7 +997,6 @@ function SellProductsPanel() {
             )}
           </section>
         )}
-        {list && !error && requests}
       </SellShell>
     </NeedStore>
   )
@@ -1391,8 +1393,13 @@ function ProductEditorPanel() {
           >
             <div className="oeditor__main">
               <section className="panel sform">
-                <h2 className="ssub">{t('What are you selling?', 'आप क्या बेच रहे हैं?', '你要卖什么？')}</h2>
                 <div className="ofield" data-field="category">
+                  <div className="ocategory-head">
+                    <h2 className="ssub">{t('Category', 'श्रेणी', '分类')}</h2>
+                    <button type="button" className="btn btn--ghost" disabled={disabled} onClick={() => leave('/sell/categories?new=1')}>
+                      <Icon name="plus" size={16} /> {t('Request a category', 'नई श्रेणी माँगें', '申请新分类')}
+                    </button>
+                  </div>
                   {note('category')}
                   {cats.length ? (
                     <div className="ocats" role="radiogroup" aria-label={t('Category', 'श्रेणी', '分类')} aria-describedby={errors.category ? 'err-category' : undefined}>
@@ -1422,16 +1429,6 @@ function ProductEditorPanel() {
                       {t(`“${category(draft.category).name}” no longer exists. Pick another one.`, `“${category(draft.category).name}” अब मौजूद नहीं है। दूसरी चुनें।`, `“${category(draft.category).name}”分类已不存在，请另选。`)}
                     </p>
                   )}
-                  <a
-                    className="slink"
-                    href={link('/sell/categories?new=1')}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      void leave('/sell/categories?new=1')
-                    }}
-                  >
-                    {t('Can’t find yours? Ask for a new category', 'आपकी श्रेणी नहीं मिली? नई श्रेणी माँगें', '没有合适的？申请新分类')}
-                  </a>
                 </div>
                 <label className="field">
                   <span>{t('Product title', 'प्रोडक्ट का नाम', '商品标题')}</span>

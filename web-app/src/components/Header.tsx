@@ -546,7 +546,6 @@ export function CategoryNav() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { t, category } = useLocale()
-  const { me } = useStore()
   const list = useCategories()
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -616,9 +615,8 @@ export function CategoryNav() {
     }
   }, [open])
 
-  // Picked chips, then Following (signed-in shoppers only), Most purchased, and the categories not picked yet.
   const special: { id: RailId; label: string; to: string; icon: 'store' | 'bolt' }[] = [
-    ...(me?.user && !me.user.guest ? [{ id: 'following' as RailId, label: t('Following', 'फ़ॉलो किए', '关注'), to: '/following', icon: 'store' as const }] : []),
+    { id: 'following', label: t('Following', 'फ़ॉलो किए', '关注'), to: '/following', icon: 'store' },
     { id: 'popular', label: t('Most purchased', 'सबसे ज़्यादा ख़रीदे', '热销'), to: '/popular', icon: 'bolt' },
   ]
   const androidApp = useAndroidRelease()

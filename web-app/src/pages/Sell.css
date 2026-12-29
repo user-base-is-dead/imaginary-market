@@ -461,9 +461,8 @@ a.sstat:hover {
   .scenter__side {
     position: static;
   }
-  /* four equal tabs, so nothing scrolls sideways */
   .scenter__nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: 1fr 1.3fr 1.6fr 1fr 1fr;
   }
   .scenter__nav a {
     flex-direction: column;
@@ -706,6 +705,14 @@ a.sstat:hover {
 .ofields {
   display: grid;
   gap: 18px;
+}
+.ocategory-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .ocats {
   display: grid;
@@ -1018,9 +1025,6 @@ td .smoney {
   color: var(--ember-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.sproducts__more {
-  font-size: var(--fs-13);
 }
 .sapply__names {
   align-items: start;
