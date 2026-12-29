@@ -1,3 +1,5 @@
+import { conversation } from './listing-review.js'
+import { deposit } from '../lib/delivery-units.js'
 import { randomBytes } from 'node:crypto'
 import { and, desc, eq, inArray, notInArray, or, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
@@ -65,16 +67,15 @@ const productInput = z
     description: z.string().trim().max(5000).default(''),
     highlights: z.array(line(200)).max(10).default([]),
     redeem: z.array(line(300)).max(12).default([]),
-    specs: z.array(z.tuple([line(60), line(200)])).max(20).default([]),
+    specs: z
+      .array(z.tuple([line(60), line(200)]))
+      .max(20)
+      .default([]),
     playerId: z
       .object({ label: line(40), servers: z.array(line(40)).max(30).optional() })
       .nullable()
       .default(null),
-    image: z
-      .string()
-      .regex(photoUrl, 'Upload the image again')
-      .nullable()
-      .default(null),
+    image: z.string().regex(photoUrl, 'Upload the image again').nullable().default(null),
     variants: z
       .array(
         z.object({
@@ -84,6 +85,7 @@ const productInput = z
           mrp: z.number().int().min(1).max(10_000_000),
           stock: z.number().int().min(0).max(1_000_000),
           /** the stock this seller was looking at when they changed it; orders may have taken some since */
+          entries: z.array(z.string().trim().min(1).max(4000)).max(100).default([]),
           stockWas: z.number().int().min(0).optional(),
         }),
       )
@@ -95,7 +97,11 @@ const productInput = z
 type ProductInput = z.infer<typeof productInput>
 
 /** How many of the `of` units of a paid item go back to the buyer. */
-export const refundInput = z.object({ qty: z.number().int().min(1), of: z.number().int().min(1), reason: z.string().trim().min(3, 'Tell the buyer why').max(300) })
+export const refundInput = z.object({
+  qty: z.number().int().min(1),
+  of: z.number().int().min(1),
+  reason: z.string().trim().min(3, 'Tell the buyer why').max(300),
+})
 
 /** Never infer the target of an operation when an account owns several stores. */
 async function myStore(c: Context<AppEnv>, evenSuspended = false) {
@@ -112,10 +118,7 @@ async function myStore(c: Context<AppEnv>, evenSuspended = false) {
   if (evenSuspended && store.status === 'suspended') return store
   if (store.status === 'suspended') fail(403, `This store is suspended: ${store.note}`)
   if (store.status !== 'approved')
-    fail(
-      403,
-      store.status === 'pending' ? 'Your store application is still being reviewed' : 'Your store application was not approved',
-    )
+    fail(403, store.status === 'pending' ? 'Your store application is still being reviewed' : 'Your store application was not approved')
   return store
 }
 
@@ -124,7 +127,7 @@ async function ownProduct(storeId: string, productId: string) {
   const [p] = await db
     .select()
     .from(P)
-    .where(and(eq(P.id, productId), eq(P.storeId, storeId)))
+    .where(and(eq(P.id, productId), eq(P.storeId, storeId), eq(P.retired, false)))
   if (!p) fail(404, 'Listing not found')
   return p
 }
@@ -157,30 +160,59 @@ const fields = (p: ProductInput) => ({
 })
 
 /** Saves the option list: updates the ones sent back, adds new ones, removes or archives the rest. */
-async function saveVariants(productId: string, list: ProductInput['variants']) {
-  await db.transaction(async (tx) => {
-    const current = await tx.select({ id: V.id }).from(V).where(eq(V.productId, productId))
-    const currentIds = new Set(current.map((v) => v.id))
-    const keptIds = list.flatMap((v) => (v.id && currentIds.has(v.id) ? [v.id] : []))
-    const dropped = current.map((v) => v.id).filter((id) => !keptIds.includes(id))
-    if (dropped.length) {
-      const used = new Set((await tx.select({ id: OI.variantId }).from(OI).where(inArray(OI.variantId, dropped))).map((r) => r.id))
-      const unused = dropped.filter((id) => !used.has(id))
-      if (used.size) await tx.update(V).set({ archived: true }).where(inArray(V.id, [...used]))
-      if (unused.length) await tx.delete(V).where(inArray(V.id, unused))
-    }
-    // Always in the same order, like orders do, so the two never wait for each other. New options come last.
-    const rows = list.map((v, position) => ({ ...v, position })).sort((a, b) => ((a.id ?? '~') < (b.id ?? '~') ? -1 : 1))
-    for (const v of rows) {
-      const row = { label: v.label, price: v.price, mrp: v.mrp, position: v.position, archived: false }
-      // Only the seller's own change is added. Writing the number from their form would put units back on sale that
-      // buyers reserved while it was open, and the same unit would be sold twice.
-      const stock = v.stockWas === undefined ? v.stock : v.stock === v.stockWas ? undefined : sql`greatest(0, ${V.stock} + ${v.stock - v.stockWas}::int)`
-      if (v.id && currentIds.has(v.id)) await tx.update(V).set({ ...row, stock }).where(eq(V.id, v.id))
-      else await tx.insert(V).values({ ...row, stock: v.stock, productId })
-    }
-  })
-  await refreshPriceCache(productId)
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
+async function saveVariants(tx: Tx, productId: string, input: ProductInput) {
+  const list = input.variants
+  const instant = input.delivery === 'instant'
+  const current = await tx
+    .select({ id: V.id, label: V.label })
+    .from(V)
+    .where(and(eq(V.productId, productId), eq(V.archived, false)))
+    .orderBy(V.position)
+    .for('update')
+  const currentIds = new Set(current.map((v) => v.id))
+  const keptIds = list.flatMap((v) => (v.id && currentIds.has(v.id) ? [v.id] : []))
+  if (keptIds.length !== list.filter((v) => v.id).length || new Set(keptIds).size !== keptIds.length) fail(409, 'Options changed. Reload this listing.')
+  const changed = current.length !== list.length || current.some((v, i) => v.id !== list[i].id || v.label !== list[i].label)
+  const dropped = current.map((v) => v.id).filter((id) => !keptIds.includes(id))
+  if (dropped.length) {
+    if (instant && current.some((v) => dropped.includes(v.id)))
+      fail(409, 'Keep existing instant options to protect saved units. Pause the listing instead.')
+    const used = new Set((await tx.select({ id: OI.variantId }).from(OI).where(inArray(OI.variantId, dropped))).map((r) => r.id))
+    const unused = dropped.filter((id) => !used.has(id))
+    if (used.size)
+      await tx
+        .update(V)
+        .set({ archived: true })
+        .where(inArray(V.id, [...used]))
+    if (unused.length) await tx.delete(V).where(inArray(V.id, unused))
+  }
+  // Always in the same order, like orders do, so the two never wait for each other. New options come last.
+  const rows = list.map((v, position) => ({ ...v, position })).sort((a, b) => ((a.id ?? '~') < (b.id ?? '~') ? -1 : 1))
+  for (const v of rows) {
+    const row = { label: v.label, price: v.price, mrp: v.mrp, position: v.position, archived: false }
+    // Only the seller's own change is added. Writing the number from their form would put units back on sale that
+    // buyers reserved while it was open, and the same unit would be sold twice.
+    const stock = v.stockWas === undefined ? v.stock : v.stock === v.stockWas ? undefined : sql`greatest(0, ${V.stock} + ${v.stock - v.stockWas}::int)`
+    if (!instant && v.entries.length) fail(422, 'Choose instant delivery for saved units')
+    const count = v.entries.length
+    let id = v.id
+    if (id)
+      await tx
+        .update(V)
+        .set({ ...row, stock: instant ? sql`${V.stock} + ${count}::int` : stock })
+        .where(eq(V.id, id))
+    else
+      id = (
+        await tx
+          .insert(V)
+          .values({ ...row, stock: instant ? count : v.stock, productId })
+          .returning({ id: V.id })
+      )[0].id
+    await deposit(tx, id, v.entries)
+  }
+  await refreshPriceCache(productId, tx)
+  return changed
 }
 
 /** An uploaded photo that never got into an offer is removed after a day, so it may be gone when a form stayed open. */
@@ -189,6 +221,7 @@ async function checkImage(url: string | null) {
 }
 
 export const seller = new Hono<AppEnv>()
+  .route('/listing-review', conversation(false))
   /* --------------------------------- Store -------------------------------- */
   /**
    * Applies for a store. It opens only after an admin approves it. A turned-down
@@ -200,15 +233,36 @@ export const seller = new Hono<AppEnv>()
     const input = await body(c, applicationInput)
     // Usernames are shared with people, so @name is never two things.
     if (await handleTaken(input.handle, { store: input.retryId })) fail(409, 'That store username is taken. Pick another')
-    const values = { name: input.name, slug: input.handle, country: input.country, region: input.region, city: input.city, about: input.about, application: input.application, status: 'pending' as const, reviewNote: '', reviewedAt: null }
+    const values = {
+      name: input.name,
+      slug: input.handle,
+      country: input.country,
+      region: input.region,
+      city: input.city,
+      about: input.about,
+      application: input.application,
+      status: 'pending' as const,
+      reviewNote: '',
+      reviewedAt: null,
+    }
     const [store] = input.retryId
-      ? await db.update(S).set({ ...values, applicationMessages: sql`${S.applicationMessages} || ${JSON.stringify([{ by: 'seller', text: 'Changed the application and sent it again.', at: new Date().toISOString() }])}::jsonb` })
-          .where(and(eq(S.id,input.retryId), eq(S.ownerId,user.id), eq(S.status,'rejected')))
-          .returning().catch((error: unknown) => {
-            if ((error as {cause?: {code?: string}})?.cause?.code === '23505') fail(409, 'That store username is taken. Pick another')
+      ? await db
+          .update(S)
+          .set({
+            ...values,
+            applicationMessages: sql`${S.applicationMessages} || ${JSON.stringify([{ by: 'seller', text: 'Changed the application and sent it again.', at: new Date().toISOString() }])}::jsonb`,
+          })
+          .where(and(eq(S.id, input.retryId), eq(S.ownerId, user.id), eq(S.status, 'rejected')))
+          .returning()
+          .catch((error: unknown) => {
+            if ((error as { cause?: { code?: string } })?.cause?.code === '23505') fail(409, 'That store username is taken. Pick another')
             throw error
           })
-      : await db.insert(S).values({ ...values, ownerId: user.id }).onConflictDoNothing({target:S.slug}).returning()
+      : await db
+          .insert(S)
+          .values({ ...values, ownerId: user.id })
+          .onConflictDoNothing({ target: S.slug })
+          .returning()
     if (!store) fail(409, input.retryId ? 'This application cannot be changed' : 'That store username is taken. Pick another')
     notifyAdminEvents({ kind: 'application', storeId: store.id, storeName: store.name, text: store.application })
     return c.json({ store }, 201)
@@ -221,7 +275,11 @@ export const seller = new Hono<AppEnv>()
     const { place: where, ...input } = await body(c, storeInput.extend({ place: z.object(place).optional() }))
     // Stores from before this was asked can add it once. A later move goes through Support.
     if (where && store.country) fail(409, 'To change your country, write to Support')
-    const [updated] = await db.update(S).set({ ...input, ...where }).where(eq(S.id, store.id)).returning()
+    const [updated] = await db
+      .update(S)
+      .set({ ...input, ...where })
+      .where(eq(S.id, store.id))
+      .returning()
     return c.json({ store: updated })
   })
 
@@ -229,7 +287,12 @@ export const seller = new Hono<AppEnv>()
   .delete('/store/:id', async (c) => {
     const user = requireUser(c)
     const id = z.uuid().safeParse(c.req.param('id'))
-    const [store] = id.success ? await db.select({ id: S.id, slug: S.slug, status: S.status }).from(S).where(and(eq(S.id, id.data), eq(S.ownerId, user.id))) : []
+    const [store] = id.success
+      ? await db
+          .select({ id: S.id, slug: S.slug, status: S.status })
+          .from(S)
+          .where(and(eq(S.id, id.data), eq(S.ownerId, user.id)))
+      : []
     if (!store || store.status === 'closed') fail(404, 'Store not found')
     if (store.status === 'suspended') fail(409, 'A suspended store can’t be deleted. Write to Support.')
     const { confirm } = await body(c, z.object({ confirm: z.string().trim().max(60) }))
@@ -257,7 +320,11 @@ export const seller = new Hono<AppEnv>()
   /* ------------------------------- Products ------------------------------- */
   .get('/products', async (c) => {
     const store = await myStore(c)
-    const rows = await db.select({ id: P.id }).from(P).where(eq(P.storeId, store.id)).orderBy(desc(P.updatedAt))
+    const rows = await db
+      .select({ id: P.id })
+      .from(P)
+      .where(and(eq(P.storeId, store.id), eq(P.retired, false)))
+      .orderBy(desc(P.updatedAt))
     return c.json({ products: await productsByIds(rows.map((r) => r.id)) })
   })
 
@@ -273,11 +340,15 @@ export const seller = new Hono<AppEnv>()
     const input = await body(c, productInput)
     if (!(await categoryExists(input.category))) fail(422, 'Pick a category')
     await checkImage(input.image)
-    const [p] = await db
-      .insert(P)
-      .values({ ...fields(input), storeId: store.id, slug: await uniqueSlug(`${input.title}`, P), status: 'draft' })
-      .returning({ id: P.id })
-    await saveVariants(p.id, input.variants)
+    const slug = await uniqueSlug(input.title, P)
+    const p = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(P)
+        .values({ ...fields(input), storeId: store.id, slug, status: 'draft' })
+        .returning({ id: P.id })
+      await saveVariants(tx, row.id, input)
+      return row
+    })
     const [product] = await productsByIds([p.id])
     return c.json({ product }, 201)
   })
@@ -289,8 +360,28 @@ export const seller = new Hono<AppEnv>()
     // A listing may keep a category that was since removed, but can only move into one that exists.
     if (input.category !== p.category && !(await categoryExists(input.category))) fail(422, 'Pick a category')
     if (input.image !== p.image) await checkImage(input.image)
-    await db.update(P).set(fields(input)).where(eq(P.id, p.id))
-    await saveVariants(p.id, input.variants)
+    await db.transaction(async (tx) => {
+      const [old] = await tx
+        .select()
+        .from(P)
+        .where(and(eq(P.id, p.id), eq(P.retired, false)))
+        .for('update')
+      if (!old || old.status === 'hidden') fail(409, 'Listing unavailable')
+      if (old.delivery !== input.delivery) fail(409, 'Create a separate listing for a different delivery method')
+      const optionsChanged = await saveVariants(tx, p.id, input)
+      const reset =
+        optionsChanged ||
+        old.category !== input.category ||
+        old.title !== input.title ||
+        old.brand !== input.brand ||
+        old.platform !== (input.platform || null) ||
+        old.region !== input.region
+      if (!reset && old.reviewState === 'approved' && !input.description) fail(422, 'Describe your product')
+      await tx
+        .update(P)
+        .set({ ...fields(input), reviewVersion: old.reviewVersion + 1, ...(reset ? { status: 'draft' as const, reviewState: 'new' as const } : {}) })
+        .where(eq(P.id, p.id))
+    })
     if (p.image !== input.image) await dropPhoto(p.image)
     const [product] = await productsByIds([p.id])
     return c.json({ product })
@@ -301,8 +392,21 @@ export const seller = new Hono<AppEnv>()
     const p = await ownProduct(store.id, c.req.param('id'))
     const { status } = await body(c, z.object({ status: z.enum(['draft', 'active']) }))
     if (p.status === 'hidden') fail(403, 'An admin took this listing down. Contact support to restore it.')
-    if (status === 'active' && !(await categoryExists(p.category))) fail(422, 'Pick a category before publishing. This listing’s category no longer exists.')
-    await db.update(P).set({ status, updatedAt: new Date() }).where(eq(P.id, p.id))
+    if (status === 'active' && !(await categoryExists(p.category)))
+      fail(422, 'Pick a category before publishing. This listing’s category no longer exists.')
+    if (status === 'active' && !p.description.trim()) fail(422, 'Describe the product before submitting it')
+    const submit = status === 'active' && p.reviewState !== 'approved'
+    const [updated] = await db
+      .update(P)
+      .set({
+        status: submit ? 'draft' : status,
+        reviewState: submit ? 'pending' : p.reviewState,
+        reviewVersion: p.reviewVersion + 1,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(P.id, p.id), eq(P.reviewVersion, p.reviewVersion), eq(P.retired, false), eq(P.status, p.status)))
+      .returning({ id: P.id })
+    if (!updated) fail(409, 'Listing changed. Reload it first.')
     const [product] = await productsByIds([p.id])
     return c.json({ product })
   })
@@ -310,9 +414,14 @@ export const seller = new Hono<AppEnv>()
   .delete('/products/:id', async (c) => {
     const store = await myStore(c)
     const p = await ownProduct(store.id, c.req.param('id'))
-    const [sold] = await db.select({ id: OI.id }).from(OI).where(eq(OI.productId, p.id)).limit(1)
-    if (sold) fail(409, 'This listing has orders, so it can’t be deleted. Unpublish it instead.')
-    await db.delete(P).where(eq(P.id, p.id))
+    await db.transaction(async (tx) => {
+      await tx.update(P).set({ retired: true, status: 'draft', reviewState: 'new', image: null }).where(eq(P.id, p.id))
+      const [sold] = await tx.select({ id: OI.id }).from(OI).where(eq(OI.productId, p.id)).limit(1)
+      if (!sold) await tx.delete(P).where(eq(P.id, p.id))
+      else
+        await tx.execute(sql`delete from delivery_units d where item_id is null and variant_id in (select id from variants where product_id=${p.id})
+        and not exists(select 1 from order_items i where i.variant_id=d.variant_id and i.status='pending')`)
+    })
     await dropPhoto(p.image)
     return c.json({ ok: true })
   })
@@ -342,7 +451,17 @@ export const seller = new Hono<AppEnv>()
   .get('/orders', async (c) => {
     const store = await myStore(c, true)
     const rows = await db
-      .select({ item: OI, code: O.code, mode: O.mode, checkNote: O.checkNote, paidAt: O.paidAt, buyer: U.name, buyerId: U.id, buyerUsername: U.username, buyerGone: U.deletedAt })
+      .select({
+        item: OI,
+        code: O.code,
+        mode: O.mode,
+        checkNote: O.checkNote,
+        paidAt: O.paidAt,
+        buyer: U.name,
+        buyerId: U.id,
+        buyerUsername: U.username,
+        buyerGone: U.deletedAt,
+      })
       .from(OI)
       .innerJoin(O, eq(O.id, OI.orderId))
       .innerJoin(U, eq(U.id, O.buyerId))
@@ -350,8 +469,17 @@ export const seller = new Hono<AppEnv>()
       // what is still to deliver comes oldest first, everything else newest first
       .orderBy(sql`${OI.status} = 'to_deliver' desc`, sql`case when ${OI.status} = 'to_deliver' then ${O.paidAt} end asc`, desc(O.paidAt))
       .limit(200)
-    const rated = await itemFeedback(rows.map((r) => ({ ...r.item, gone: Boolean(r.buyerGone) })), 'buyer')
-    const [payouts, mail] = await Promise.all([itemPayouts(rows.map((r) => r.item.id), 'seller'), emailsOf(rows.map((r) => r.buyerId))])
+    const rated = await itemFeedback(
+      rows.map((r) => ({ ...r.item, gone: Boolean(r.buyerGone) })),
+      'buyer',
+    )
+    const [payouts, mail] = await Promise.all([
+      itemPayouts(
+        rows.map((r) => r.item.id),
+        'seller',
+      ),
+      emailsOf(rows.map((r) => r.buyerId)),
+    ])
     return c.json({
       items: rows.map((r) => ({
         id: r.item.id,
@@ -393,7 +521,12 @@ export const seller = new Hono<AppEnv>()
     const [done] = await db
       .update(OI)
       // Held money waits for the buyer from now on; a disputed one waits for an admin.
-      .set({ status: 'delivered', deliveryNote: note, deliveredAt: new Date(), releaseAt: sql`case when ${OI.escrow} = 'held' then ${releaseAt}::timestamptz end` })
+      .set({
+        status: 'delivered',
+        deliveryNote: note,
+        deliveredAt: new Date(),
+        releaseAt: sql`case when ${OI.escrow} = 'held' then ${releaseAt}::timestamptz end`,
+      })
       .where(and(eq(OI.id, id.data), eq(OI.storeId, store.id), eq(OI.status, 'to_deliver')))
       .returning({ id: OI.id })
     if (!done) fail(409, 'This item is not waiting for delivery')

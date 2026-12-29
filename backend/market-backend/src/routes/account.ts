@@ -1,3 +1,4 @@
+import { notices } from './listing-review.js'
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { parseAddress } from '../lib/bsc.js'
@@ -27,6 +28,7 @@ export const cartLine = z.object({
 const PW = schema.payoutWallets
 
 export const account = new Hono<AppEnv>()
+  .route('/notices', notices)
   /* ------------------------------- Profile -------------------------------- */
   /** Username and display name. The email can only be changed by customer support. */
   .patch('/profile', async (c) => {

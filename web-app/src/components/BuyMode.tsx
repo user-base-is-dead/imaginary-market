@@ -34,7 +34,7 @@ export function useBuyMode() {
   ] as const
 }
 
-let cached: { fees: Fees } | undefined
+let cached: { fees: Fees; paymentMode:string } | undefined
 /** The current fees, asked for once per visit. The server works out the final amount again at checkout. */
 export function useMarket() {
   const [data, setData] = useState(cached)
@@ -52,7 +52,7 @@ export function useMarket() {
       live = false
     }
   }, [reconnects])
-  return { fees: data?.fees }
+  return { fees: data?.fees, paymentMode:data?.paymentMode }
 }
 
 /** What the buyer pays for these lines: the same rounding as backend/src/lib/fees.ts, line by line. */

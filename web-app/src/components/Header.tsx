@@ -1,3 +1,4 @@
+import Notices from './Notices'
 import Loading from './Loading'
 import { Suspense, lazy, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import { Link, matchPath, useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -786,6 +787,7 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
               </a>
             )}
             {!app && <SellLink className="hdr__action hdr__action--sell" />}
+            {user && !user.guest && <Notices key={user.id}/>}
             {/* While the session is still being checked it says neither a name nor "Sign in". */}
             <Link to={me && !user ? '/login' : user?.guest ? '/account' : '/profile'} className="hdr__action hdr__action--me" title={signedInAs || accountLabel} aria-label={user?.guest ? signedInAs! : user ? `${t('Your profile', 'आपकी प्रोफ़ाइल', '我的资料')}, ${signedInAs}` : accountLabel}>
               <Icon name="user" />

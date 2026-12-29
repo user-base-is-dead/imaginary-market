@@ -1,3 +1,4 @@
+import { adminAction } from '../lib/admin-action.js'
 import { and, eq, ne, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { z } from 'zod'
@@ -18,7 +19,12 @@ import { endSessions } from '../lib/sign-ins.js'
 const { users: U } = schema
 const { accounts: A, sessions: Sess } = loginSchema
 
-const email = z.string().trim().toLowerCase().max(254).pipe(z.email({ message: 'Enter a valid email address' }))
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .pipe(z.email({ message: 'Enter a valid email address' }))
 const password = z.string().min(8, 'Password must be at least 8 characters').max(200, 'Password is too long')
 // Admins may use any handle, reserved ones included (e.g. "support" for a staff account).
 const handle = z
@@ -98,18 +104,26 @@ export const adminUsers = new Hono<AppEnv>()
       emailVerifiedAt: input.confirmed === undefined ? login.emailVerifiedAt : input.confirmed ? (login.emailVerifiedAt ?? new Date()) : null,
       ...(input.password !== undefined && { passwordHash: await hashPassword(input.password) }),
     }
-    const row = await db
-      .transaction(async (tx) => {
-        const [person] = await tx
-          .update(U)
-          .set({ name: input.name ?? old.name, username: input.username ?? old.username, role: input.role ?? old.role })
-          .where(eq(U.id, old.id))
-          .returning()
-        // Last, so that a taken email leaves the name and the role as they were too.
-        await logins.update(A).set(signs).where(eq(A.id, old.id))
-        return { ...person, ...signs }
-      })
-      .catch(uniqueError)
+    const row = await adminAction(me.id, async (tx) => {
+      const [person] = await tx
+        .update(U)
+        .set({ name: input.name ?? old.name, username: input.username ?? old.username, role: input.role ?? old.role })
+        .where(eq(U.id, old.id))
+        .returning()
+      const actions = [
+        input.password !== undefined && 'Password reset',
+        input.email !== undefined && input.email !== login.email && 'Email changed',
+        input.confirmed !== undefined && input.confirmed !== Boolean(login.emailVerifiedAt) && 'Email verification updated',
+        input.name !== undefined && input.name !== old.name && 'Name updated',
+      ].filter(Boolean)
+      if (actions.length)
+        await tx.execute(
+          sql`insert into activity_log(recipient,actor,subject,target,detail) values(${old.id},${me.id},'Account',${old.id},${actions.join(' · ')})`,
+        )
+      // Last, so that a taken email leaves the name and the role as they were too.
+      await logins.update(A).set(signs).where(eq(A.id, old.id))
+      return { ...person, ...signs }
+    }).catch(uniqueError)
     // A new password ends every session, so whoever had the old one is out. Your own current admin session stays.
     if (input.password !== undefined) await endSessions(and(eq(Sess.userId, old.id), old.id === me.id ? eq(Sess.kind, 'shop') : undefined))
     // Losing admin access ends the admin panel sessions at once.

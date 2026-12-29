@@ -1,3 +1,5 @@
+import { adminAction } from '../lib/admin-action.js'
+import { reviewAdmin } from './listing-review.js'
 import {workspace} from './workspace.js'
 import { env } from '../env.js'
 import { adminCategories } from './admin-categories.js'
@@ -81,6 +83,7 @@ export const admin = new Hono<AppEnv>()
   .route('/category-requests', adminCategoryRequests)
   .route('/users', adminUsers)
   .route('/mod', mod)
+  .route('/listing-review', reviewAdmin)
   .route('/photos', adminPhotos)
   /** Marketplace and escrow percentages, split equally between buyer and seller. */
   .get('/fees', async (c) => c.json(await getFees()))
@@ -143,7 +146,8 @@ export const admin = new Hono<AppEnv>()
       (select count(*)::int from ${S} where ${S.status} = 'pending' and ${S.applicationMessages} -> -1 ->> 'by' is distinct from 'admin') as store_waiting,
       (select count(*)::int from ${schema.supportThreads} where ${schema.supportThreads.adminUnread} > 0) as support_unread,
       (select coalesce(max(${schema.supportMessages.id}), 0)::int from ${schema.supportMessages}) as support_last,
-      (select count(*)::int from ${P}) as listings,
+      (select count(*)::int from ${P} where not ${P.retired}) as listings,
+      (select count(*)::int from ${P} where ${P.reviewState}='pending' and ${P.status}='draft') as pending_listings,
       (select count(*)::int from ${P} where ${P.status} = 'hidden') as listings_down,
       (select count(*)::int from ${P} where ${P.status} = 'active') as listings_live,
       (select count(*)::int from ${O}) as orders,
@@ -307,12 +311,12 @@ export const admin = new Hono<AppEnv>()
       z.object({ decision: z.enum(['approve', 'reject']), note: z.string().trim().max(500).default(''), version: z.number().int().min(0).optional() }),
     )
     if (input.decision === 'reject' && !input.note) fail(400, 'Say why, so the applicant knows what to change')
-    const [s] = await db
+    const [s] = await adminAction(requireAdmin(c).id,async tx=>tx
       .update(S)
       .set({ status: input.decision === 'approve' ? 'approved' : 'rejected', reviewNote: input.note, reviewedAt: new Date() })
       .where(and(eq(S.id, uuidParam(c.req.param('id'))),eq(S.status,'pending'),
         input.version === undefined ? undefined : sql`jsonb_array_length(${S.applicationMessages}) = ${input.version}`))
-      .returning({ id: S.id, ownerId: S.ownerId, name: S.name })
+      .returning({ id: S.id, ownerId: S.ownerId, name: S.name }))
     if (!s) fail(409, 'The application has changed. Refresh the list to review it.')
     notifyStoreUser(s.ownerId, { kind: input.decision, storeId: s.id, storeName: s.name, note: input.note })
     void userChanged(s.ownerId)
@@ -323,7 +327,7 @@ export const admin = new Hono<AppEnv>()
     const category = c.req.query('category')
     const store = c.req.query('store')
     const rows = await db.select({ id: P.id }).from(P)
-      .where(and(sql`exists (select 1 from ${S} where ${S.id} = ${P.storeId} and ${S.status} <> 'closed')`, category ? eq(P.category, category) : undefined, store ? eq(P.storeId, uuidParam(store)) : undefined))
+      .where(and(eq(P.retired,false),sql`exists (select 1 from ${S} where ${S.id} = ${P.storeId} and ${S.status} <> 'closed')`, category ? eq(P.category, category) : undefined, store ? eq(P.storeId, uuidParam(store)) : undefined))
       .orderBy(desc(P.updatedAt), P.id).limit(101).offset(offset(c))
     return c.json({ more: rows.length > 100, products: await productsByIds(rows.slice(0,100).map((r) => r.id)) })
   })

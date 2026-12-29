@@ -1,3 +1,5 @@
+import { Entries } from '../components/Feedback'
+import { getUser } from '../api'
 import Loading from '../components/Loading'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -151,18 +153,12 @@ function StoreView({ slug }: { slug: string }) {
               {store?.name ?? '\u00a0'}
             </h1>
             {store && (
-              <p>
+              <div className="store-facts">
                 <b className="spage__handle">@{store.slug}</b>
-                {' · '}
-                {store.country && countryName(store.country, language) + ' · '}
-                {t('Selling since', 'बेच रहे हैं', '入驻于')} {date(store.createdAt, { month: 'long', year: 'numeric' })}
-                {store.owner && (
-                  <>
-                    {' · '}
-                    {t('Owner', 'मालिक', '店主')} <Link to={`/u/${store.owner}`}>@{store.owner}</Link>
-                  </>
-                )}
-              </p>
+                {store.country && <span><Icon name="globe" size={15}/>{countryName(store.country,language)}</span>}
+                <span><Icon name="calendar" size={15}/>{t('Selling since','बेच रहे हैं','入驻于')} {date(store.createdAt,{month:'short',year:'numeric'})}</span>
+                {store.owner && <Link to={`/u/${store.owner}`}><Icon name="user" size={15}/>{t('Owner','मालिक','店主')} @{store.owner}</Link>}
+              </div>
             )}
             {store && <BadgeList store={store} />}
           </div>
@@ -234,6 +230,7 @@ function StoreView({ slug }: { slug: string }) {
         />
       )}
 
+      {store?.owner && <SellerReviews key={store.owner} owner={store.owner}/>}
       <section className="spage__offers">
         <header className="spage__bar">
           <h2>
@@ -295,4 +292,19 @@ function StoreView({ slug }: { slug: string }) {
       </section>
     </main>
   )
+}
+
+function SellerReviews({owner}:{owner:string}){
+  const [counts,setCounts]=useState<{up:number;down:number}>()
+  const [open,setOpen]=useState(false)
+  useEffect(()=>{
+    const ctrl=new AbortController()
+    getUser(owner,ctrl.signal).then(r=>setCounts(r.user.feedback.seller)).catch(()=>{})
+    return ()=>ctrl.abort()
+  },[owner])
+  if(!counts)return null
+  return <details className="panel seller-reviews" onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary><b>Seller feedback</b><span>{counts.up} likes</span><span>{counts.down} dislikes</span></summary>
+    {open && <Entries username={owner} side="seller"/>}
+  </details>
 }

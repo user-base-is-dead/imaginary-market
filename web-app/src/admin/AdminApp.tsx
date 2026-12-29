@@ -1,3 +1,4 @@
+import { ListingDesk } from './ListingDesk'
 import { Initial } from './seed'
 import { Mail } from './Workspace'
 import { Escrow } from './market'
@@ -143,6 +144,8 @@ export default function AdminApp() {
             <Route path="store" element={<ToProducts />} />
             <Route path="stores" element={<Stores />} />
             <Route path="applications" element={<Applications />} />
+            <Route path="listing-review" element={<ListingDesk key="review" />} />
+            <Route path="activity" element={<ListingDesk key="activity" history />} />
             <Route path="listings" element={<Listings />} />
             <Route path="orders" element={<Orders />} />
             <Route path="users" element={<Users />} />

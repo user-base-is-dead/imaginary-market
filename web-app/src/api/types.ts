@@ -25,7 +25,7 @@ export interface AdminCategories {
 
 /** INR per unit of each display currency, with a Unix timestamp in milliseconds. */
 export interface ExchangeRates {
-  inrPerUnit: { INR: 1; USD: number; USDT: number }
+  inrPerUnit: { INR: 1; USD: number; USDT: number; CNY?: number }
   asOf: number
   source: 'Coinbase' | 'CoinGecko'
   stale: boolean
@@ -72,6 +72,7 @@ export interface Product {
   redeem: string[]
   specs: [string, string][]
   playerId: { label: string; servers?: string[] } | null
+  reviewState?: 'new' | 'pending' | 'changes' | 'approved'
   status: ProductStatus
   isNew: boolean
   createdAt: string
@@ -506,7 +507,7 @@ export interface ProductInput {
   playerId: { label: string; servers?: string[] } | null
   image: string | null
   /** `stockWas` is the stock the seller was looking at: only their own change counts, not units reserved meanwhile */
-  variants: { id?: string; label: string; price: number; mrp: number; stock: number; stockWas?: number }[]
+  variants: { id?: string; label: string; price: number; mrp: number; stock: number; stockWas?: number; entries?: string[] }[]
 }
 
 export interface AdminStore {

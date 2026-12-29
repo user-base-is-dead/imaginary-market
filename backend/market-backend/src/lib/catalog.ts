@@ -64,6 +64,7 @@ export function shapeProduct(p: ProductRow, store: StoreRow, vs: VariantRow[]) {
     specs: p.specs,
     playerId: p.playerId,
     status: p.status,
+    reviewState: p.reviewState,
     isNew: Date.now() - p.createdAt.getTime() < NEW_DAYS * 86_400_000,
     createdAt: p.createdAt.toISOString(),
     store: { id: store.id, name: store.name, slug: store.slug, verified: store.verified, badges: store.badges },
@@ -492,7 +493,7 @@ export async function homeShelves(userId?: string) {
 /* ---------------------------- Cached columns ----------------------------- */
 
 /** Recomputes the price columns a product keeps for fast sorting and filtering. */
-export async function refreshPriceCache(productId: string, tx = db) {
+export async function refreshPriceCache(productId: string, tx: Pick<typeof db, "select" | "update"> = db) {
   const vs = await tx
     .select()
     .from(V)

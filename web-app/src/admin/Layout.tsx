@@ -1,3 +1,4 @@
+import { AdminAreas } from './ListingDesk'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
@@ -331,6 +332,7 @@ function Shell() {
       <div className="desk-shell">
         <DeskSidebar />
         <div className="adm-main">
+          <AdminAreas />
           <Outlet />
         </div>
       </div>

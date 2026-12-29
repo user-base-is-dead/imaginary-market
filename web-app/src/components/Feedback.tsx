@@ -97,7 +97,7 @@ export function Impression({ totals, own }: { totals: FeedbackTotals; own?: bool
   )
 }
 
-function Entries({ username, side }: { username: string; side: FeedbackSide }) {
+export function Entries({ username, side }: { username: string; side: FeedbackSide }) {
   const { t, date } = useLocale()
   const [list, setList] = useState<FeedbackEntry[] | null>(null)
   const [page, setPage] = useState(1)

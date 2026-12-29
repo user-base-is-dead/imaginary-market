@@ -1,3 +1,4 @@
+import { adminAction } from '../lib/admin-action.js'
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
@@ -24,7 +25,14 @@ const suspension = z
 /** Someone an admin may act on. Admins are out of reach, so one can't lock out the others. */
 async function person(c: Context<AppEnv>) {
   const [row] = await db
-    .select({ id: U.id, role: U.role, muted: U.muted, suspendedAt: U.suspendedAt, reason: U.suspendReason, photos: sql<boolean>`coalesce(${U.avatar}, ${U.cover}) is not null` })
+    .select({
+      id: U.id,
+      role: U.role,
+      muted: U.muted,
+      suspendedAt: U.suspendedAt,
+      reason: U.suspendReason,
+      photos: sql<boolean>`coalesce(${U.avatar}, ${U.cover}) is not null`,
+    })
     .from(U)
     .where(and(eq(U.username, c.req.param('username')!.toLowerCase()), isNull(U.deletedAt)))
   if (!row) fail(404, 'No one has that username')
@@ -46,11 +54,13 @@ export const mod = new Hono<AppEnv>()
   /** Takes a product off the shop, or gives it back to its seller as a draft. */
   .post('/products/:id/hide', async (c) => {
     const { hidden } = await body(c, z.object({ hidden: z.boolean() }))
-    const [p] = await db
-      .update(P)
-      .set({ status: hidden ? 'hidden' : 'draft', updatedAt: new Date() })
-      .where(eq(P.id, uuid(c.req.param('id'))))
-      .returning({ id: P.id })
+    const [p] = await adminAction(requireAdmin(c).id, async (tx) =>
+      tx
+        .update(P)
+        .set({ status: hidden ? 'hidden' : 'draft', updatedAt: new Date() })
+        .where(and(eq(P.retired, false), eq(P.id, uuid(c.req.param('id')))))
+        .returning({ id: P.id }),
+    )
     if (!p) fail(404, 'Product not found')
     return c.json({ ok: true })
   })
@@ -59,11 +69,13 @@ export const mod = new Hono<AppEnv>()
   .post('/stores/:id/badges', async (c) => {
     const input = await body(c, z.object({ verified: z.boolean(), badges: z.array(z.enum(BADGES)).max(BADGES.length) }))
     const badges = BADGES.filter((b) => input.badges.includes(b))
-    const [s] = await db
-      .update(S)
-      .set({ verified: input.verified, badges })
-      .where(and(eq(S.id, uuid(c.req.param('id'))), inArray(S.status, ['approved', 'suspended'])))
-      .returning({ ownerId: S.ownerId })
+    const [s] = await adminAction(requireAdmin(c).id, async (tx) =>
+      tx
+        .update(S)
+        .set({ verified: input.verified, badges })
+        .where(and(eq(S.id, uuid(c.req.param('id'))), inArray(S.status, ['approved', 'suspended'])))
+        .returning({ ownerId: S.ownerId }),
+    )
     if (!s) fail(404, 'Store not found')
     notifyStoreUser(s.ownerId, { kind: 'changed' })
     return c.json({ verified: input.verified, badges })
@@ -87,17 +99,19 @@ export const mod = new Hono<AppEnv>()
   .post('/stores/:id/suspend', async (c) => {
     const { suspended, reason } = await body(c, suspension)
     const id = uuid(c.req.param('id'))
-    const [s] = await db
-      .update(S)
-      .set(suspended ? { status: 'suspended', suspendedAt: new Date(), reviewNote: reason } : { status: 'approved', suspendedAt: null, reviewNote: '' })
-      .where(
-        and(
-          eq(S.id, id),
-          eq(S.status, suspended ? 'approved' : 'suspended'),
-          suspended ? undefined : sql`not exists (select 1 from ${U} where ${U.id} = ${S.ownerId} and ${U.suspendedAt} is not null)`,
-        ),
-      )
-      .returning({ ownerId: S.ownerId })
+    const [s] = await adminAction(requireAdmin(c).id, async (tx) =>
+      tx
+        .update(S)
+        .set(suspended ? { status: 'suspended', suspendedAt: new Date(), reviewNote: reason } : { status: 'approved', suspendedAt: null, reviewNote: '' })
+        .where(
+          and(
+            eq(S.id, id),
+            eq(S.status, suspended ? 'approved' : 'suspended'),
+            suspended ? undefined : sql`not exists (select 1 from ${U} where ${U.id} = ${S.ownerId} and ${U.suspendedAt} is not null)`,
+          ),
+        )
+        .returning({ ownerId: S.ownerId }),
+    )
     if (!s) fail(409, suspended ? 'This store is not open' : 'This store is not suspended, or its owner’s account still is')
     notifyStoreUser(s.ownerId, { kind: 'changed' })
     return c.json({ ok: true })
@@ -110,15 +124,28 @@ export const mod = new Hono<AppEnv>()
       .from(I)
       .innerJoin(O, eq(O.id, I.orderId))
       .innerJoin(S, eq(S.id, I.storeId))
-      .where(and(eq(O.status, 'paid'), or(eq(O.buyerId, row.id), eq(S.ownerId, row.id)), or(eq(I.status, 'to_deliver'), inArray(I.escrow, ['held', 'disputed']))))
-    return c.json({ admin: row.role === 'admin', muted: row.muted, suspended: row.suspendedAt !== null, reason: row.reason, openOrders: open, photos: row.photos })
+      .where(
+        and(
+          eq(O.status, 'paid'),
+          or(eq(O.buyerId, row.id), eq(S.ownerId, row.id)),
+          or(eq(I.status, 'to_deliver'), inArray(I.escrow, ['held', 'disputed'])),
+        ),
+      )
+    return c.json({
+      admin: row.role === 'admin',
+      muted: row.muted,
+      suspended: row.suspendedAt !== null,
+      reason: row.reason,
+      openOrders: open,
+      photos: row.photos,
+    })
   })
 
   /** Someone muted can't write in private chats, groups or channels. Order chats and Support stay open to them. */
   .post('/users/:username/mute', async (c) => {
     const { muted } = await body(c, z.object({ muted: z.boolean() }))
     const { id } = await target(c)
-    await db.update(U).set({ muted }).where(eq(U.id, id))
+    await adminAction(requireAdmin(c).id, async (tx) => tx.update(U).set({ muted }).where(eq(U.id, id)))
     await userChanged(id)
     return c.json({ ok: true })
   })
@@ -127,7 +154,7 @@ export const mod = new Hono<AppEnv>()
   .post('/users/:username/suspend', async (c) => {
     const { suspended, reason } = await body(c, suspension)
     const { id } = await target(c)
-    await db.transaction(async (tx) => {
+    await adminAction(requireAdmin(c).id, async (tx) => {
       const at = new Date()
       const [now] = await tx.select({ since: U.suspendedAt }).from(U).where(eq(U.id, id)).for('update')
       if ((now.since !== null) === suspended) fail(409, suspended ? 'This account is already suspended' : 'This account is not suspended')

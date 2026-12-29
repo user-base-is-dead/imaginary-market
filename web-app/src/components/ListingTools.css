@@ -1,0 +1,130 @@
+.quote-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(118px, 100%), 1fr));
+  gap: 8px;
+  grid-column: 1/-1;
+}
+.quote-fields label,
+.unit-controls label {
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 650;
+  display: grid;
+  gap: 5px;
+}
+.quote-fields input,
+.unit-controls input,
+.listing-chat textarea {
+  font: inherit;
+  font-size: 14px;
+  min-width: 0;
+  width: 100%;
+  padding: 11px;
+  background: var(--surface, #fff);
+  color: var(--ink-1, #211f1c);
+  border: 1px solid var(--line-2, #ccc);
+  border-radius: 9px;
+}
+.quote-fields input:focus,
+.listing-chat textarea:focus {
+  outline: 2px solid #df7946;
+}
+.units,
+.listing-chat {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.unit-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.unit-controls input {
+  max-width: 100px;
+}
+.unit-scroll,
+.listing-log {
+  display: grid;
+  gap: 10px;
+  max-height: 50dvh;
+  overflow: auto;
+  padding: 2px;
+}
+.unit-scroll textarea,
+.listing-chat textarea {
+  resize: vertical;
+  min-height: 82px;
+  field-sizing: content;
+}
+.listing-chat button {
+  justify-self: start;
+}
+.listing-log article {
+  background: var(--surface-3, #f5f5f5);
+  padding: 10px 14px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.listing-log .staff,
+.review-help {
+  background: var(--ember-50, #fff2e6);
+}
+.listing-log small {
+  opacity: 0.75;
+}
+.review-help {
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--ember-ink);
+}
+.scenter .scenter__store {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.seller-summary {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.seller-summary p {
+  white-space: pre-wrap;
+  max-height: 115px;
+  overflow: auto;
+}
+.seller-summary .badges {
+  flex-wrap: wrap;
+}
+.scenter__side > .btn {
+  margin-block: 6px;
+}
+.scenter .svariants__row {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+.scenter .svariants__row .quote-fields {
+  grid-column: 1/-1;
+}
+.scenter .svariants__row .quote-fields input {
+  grid-column: auto;
+  width: 100%;
+}
+
+.store-summary-facts {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.store-summary-facts a {
+  font-weight: 600;
+}

@@ -290,6 +290,7 @@ export function Overview() {
                 <Todo n={counts?.support_unread ?? 0} to="/admin/support" icon="headset" text="support chats waiting for a reply" done="Every support chat is answered" />
                 <Todo n={counts?.escrow_disputes ?? 0} to="/admin/escrow?f=disputed" icon="shieldCheck" text="escrow problems to decide" done="No escrow problems" />
                 <Todo n={counts?.payments_due ?? 0} to="/admin/payments" icon="wallet" text="payments to send or check" done="No payments to send" />
+                <Todo n={counts?.pending_listings ?? 0} to="/admin/listing-review" icon="tag" text="listings to review" done="No listings waiting for review" />
                 <Todo n={counts?.store_waiting ?? 0} to="/admin/applications" icon="store" text="store applications waiting for you" done="Every store application is answered" />
                 <Todo n={counts?.category_requests ?? 0} to="/admin/categories" icon="layers" text="category requests to review" done="Every category request is answered" />
                 <Todo
@@ -1340,6 +1341,7 @@ export function Users() {
                             Manage
                           </button>
                           <UserDetails user={u}>
+                            <Link className="adm-btn adm-btn--ghost adm-btn--sm" to={'/admin/activity?q='+u.id}>History</Link>
                             {u.username && <AdminUserActions username={u.username} plain={modApi.panel} onChange={reload} />}
                           </UserDetails>
                         </span>

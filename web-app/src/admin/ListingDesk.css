@@ -1,0 +1,78 @@
+.area-switch,
+.review-desk {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.area-switch {
+  margin: 0 0 22px;
+}
+.area-switch > div,
+.review-filter,
+.decision > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.area-switch a {
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: #515760;
+  font-size: 13px;
+  font-weight: 600;
+}
+.area-switch > div:first-child a {
+  flex: 1;
+  text-align: center;
+  background: #f2f3f5;
+}
+.area-switch > div a.selected {
+  background: #22201e;
+  color: white;
+}
+.area-switch a:hover,
+.area-switch a[aria-current] {
+  background: #ffede1;
+  color: #a43a06;
+}
+.review-desk > article,
+.review-desk > details {
+  border: 1px solid #e5e3df;
+  border-radius: 12px;
+  background: white;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.review-desk summary {
+  cursor: pointer;
+  line-height: 1.8;
+}
+.review-desk strong {
+  color: #a43a06;
+  margin-left: 8px;
+}
+.review-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+.review-desk p {
+  white-space: pre-wrap;
+  margin: 8px 0;
+  color: #58534e;
+}
+.review-filter input,
+.decision textarea {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.decision textarea {
+  min-height: 84px;
+  margin: 12px 0;
+}

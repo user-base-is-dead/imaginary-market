@@ -178,3 +178,14 @@
   color: var(--ink-1);
   font-weight: 600;
 }
+
+.store-facts,.store-facts>* , .seller-reviews summary{display:flex;align-items:center;gap:6px}
+.store-facts,.seller-reviews summary{flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink-2);margin-top:7px}
+.store-facts a:hover{text-decoration:underline}
+.store-facts svg{color:var(--ink-3)}
+.seller-reviews{padding:16px 20px}
+.seller-reviews summary{cursor:pointer;margin:0}
+.seller-reviews summary b{color:var(--ink-1)}
+.seller-reviews summary span:first-of-type{color:var(--green-600)}
+.seller-reviews summary:after{content:'+';margin-left:auto;font-size:20px}
+.seller-reviews[open] summary:after{content:'−'}

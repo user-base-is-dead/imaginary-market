@@ -38,19 +38,21 @@ async function ownItem(userId: string, id: string) {
   return row
 }
 
+const paymentMode = () => process.env.NODE_ENV === 'test' ? env.paymentMode : 'off'
+
 export const orders = new Hono<AppEnv>()
-  .get('/config', async (c) => c.json({ paymentMode: (await getPay()).on ? 'usdt' : env.paymentMode, fees: await getFees() }))
+  .get('/config', async (c) => c.json({ paymentMode: (await getPay()).on ? 'usdt' : paymentMode(), fees: await getFees() }))
 
   .get('/orders', async (c) => {
     const user = requireUser(c)
     const rows = await db.select({ id: O.id }).from(O).where(eq(O.buyerId, user.id)).orderBy(desc(O.createdAt)).limit(100)
-    return c.json({ orders: await orderView(rows.map((r) => r.id)) })
+    return c.json({ orders: await orderView(rows.map((r) => r.id), true) })
   })
 
   .get('/orders/:code', async (c) => {
     const user = requireUser(c)
     const o = await ownOrder(user.id, c.req.param('code'))
-    const [order] = await orderView([o.id])
+    const [order] = await orderView([o.id], true)
     return c.json({ order })
   })
 
@@ -75,7 +77,7 @@ export const orders = new Hono<AppEnv>()
       }),
     )
     // No wallet to pay into, so an order could never be paid.
-    if (env.paymentMode === 'off' && !(await getPay()).on) fail(503, 'This shop can’t take payments yet. Your cart is kept, so try again later.')
+    if (paymentMode() === 'off' && !(await getPay()).on) fail(503, 'This shop can’t take payments yet. Your cart is kept, so try again later.')
     const ids = [...new Set(lines.map((l) => l.variantId))]
     const fees = await getFees()
     let orderId: string
@@ -145,7 +147,7 @@ export const orders = new Hono<AppEnv>()
       if (e instanceof CheckoutError) fail(409, e.message)
       throw e
     }
-    const [order] = await orderView([orderId])
+    const [order] = await orderView([orderId], true)
     // Nobody waits for the mail server.
     if (user.guest && made) void mailGuestOrder(user.id, order.code).catch((e) => console.error('Could not email a guest their order', e))
     return c.json({ order }, 201)
@@ -154,10 +156,10 @@ export const orders = new Hono<AppEnv>()
   /** Test payments only: marks the order paid without charging anyone. Refused as soon as real payments are on. */
   .post('/orders/:code/pay-test', async (c) => {
     const user = requireUser(c)
-    if (env.paymentMode !== 'test' || (await getPay()).on) fail(403, 'Test payments are turned off')
+    if (paymentMode() !== 'test' || (await getPay()).on) fail(403, 'Test payments are turned off')
     const o = await ownOrder(user.id, c.req.param('code'))
     if (o.status !== 'pending_payment' || !(await markPaid(o.id, `test-${Date.now()}`))) fail(409, 'This order can no longer be paid')
-    const [order] = await orderView([o.id])
+    const [order] = await orderView([o.id], true)
     return c.json({ order })
   })
 
@@ -185,7 +187,7 @@ export const orders = new Hono<AppEnv>()
     const { item, order } = await ownItem(requireUser(c).id, c.req.param('id'))
     if (item.status !== 'delivered') fail(409, 'The seller hasn’t delivered this yet')
     if (!(await settle(item.id, ['held', 'disputed'], 'released', null))) fail(409, 'This payment is already settled')
-    return c.json({ order: (await orderView([order]))[0] })
+    return c.json({ order: (await orderView([order], true))[0] })
   })
 
   /** Escrow: stops the money and calls an admin in. */
@@ -203,7 +205,7 @@ export const orders = new Hono<AppEnv>()
     // Buyer, seller and the team talk about it in one place, starting with what the buyer wrote. The money is stopped and the
     // reason kept with the order either way, so chats that are off don't stand in the way.
     await writeAsBuyer(item.id, user.id, reason).catch(() => undefined)
-    return c.json({ order: (await orderView([order]))[0] })
+    return c.json({ order: (await orderView([order], true))[0] })
   })
 
   /** What the chat about a bought item shows of the order, to its buyer and its seller. */
@@ -254,6 +256,6 @@ export const orders = new Hono<AppEnv>()
     const o = await ownOrder(user.id, c.req.param('code'))
     if (await isPaymentBusy(o.id)) fail(409, 'We’re checking your payment, so this order can’t be canceled now')
     if (!(await cancelUnpaid(o.id))) fail(409, 'Only unpaid orders can be cancelled here')
-    const [order] = await orderView([o.id])
+    const [order] = await orderView([o.id], true)
     return c.json({ order })
   })

@@ -43,9 +43,10 @@ test('feedback', async (t) => {
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys', blurb: '', icon: 'box', tint: '#aa7755', position: 0 })
   await db.insert(s.stores).values({ ownerId: user.sam.id, name: 'Sam', slug: 'samstore', status: 'approved' })
   await call('boss', 'PUT', '/admin/fees', { marketPct: 2, escrowPct: 5, releaseHours: 72 })
-  const listing = { title: 'Game key', brand: 'Acme', category: 'keys', delivery: 'instant', eta: 'Instant', variants: [{ label: 'One', price: 1000, mrp: 1000, stock: 10 }] }
+  const listing = { title: 'Game key', brand: 'Acme', category: 'keys', description: 'Game key for PC', delivery: 'manual', eta: '10 min', variants: [{ label: 'One', price: 1000, mrp: 1000, stock: 10 }] }
   const product = (await call('sam', 'POST', '/seller/products', listing)).data.product
   await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
+  assert.equal((await call('boss','POST',`/admin/listing-review/${product.id}`,{approve:true,version:1,message:''})).status,200)
   const line = { variantId: product.variants[0].id, qty: 1, playerId: '' }
   const buy = async (mode: string) => {
     const o = await call('anna', 'POST', '/orders', { lines: [line], mode })

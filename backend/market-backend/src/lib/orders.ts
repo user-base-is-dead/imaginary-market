@@ -1,3 +1,4 @@
+import { deliveries, fulfill } from './delivery-units.js'
 import { randomBytes } from 'node:crypto'
 import type { EscrowState } from '../db/schema.js'
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, or, sql } from 'drizzle-orm'
@@ -32,7 +33,7 @@ export function orderCode(now = new Date()) {
   return `IM-${d}-${tail}`
 }
 
-export async function orderView(orderIds: string[]) {
+export async function orderView(orderIds: string[], buyerView = false) {
   if (!orderIds.length) return []
   const [orders, items] = await Promise.all([
     db.select().from(O).where(inArray(O.id, orderIds)).orderBy(desc(O.createdAt)),
@@ -47,6 +48,7 @@ export async function orderView(orderIds: string[]) {
   ])
   // as the buyer sees it: what they said about each seller
   const rated = await itemFeedback(items.map((r) => ({ ...r.item, gone: Boolean(r.sellerGone) })), 'seller')
+  const units = await deliveries(buyerView ? items.filter(r=>r.item.status === 'delivered').map(r=>r.item.id) : [])
   const refunds = await itemPayouts(items.map((r) => r.item.id), 'refund')
   return orders.map((o) => ({
     code: o.code,
@@ -79,7 +81,7 @@ export async function orderView(orderIds: string[]) {
         seller: sellerGone ? null : seller,
         feedback: rated.get(item.id)!,
         // the code or handover note is shown only once the seller has delivered
-        deliveryNote: item.status === 'delivered' ? item.deliveryNote : null,
+        deliveryNote: item.status === 'delivered' ? units.get(item.id)?.join('\n\n') ?? item.deliveryNote : null,
         deliveredAt: item.deliveredAt?.toISOString() ?? null,
         escrow: item.escrow,
         releaseAt: item.releaseAt?.toISOString() ?? null,
@@ -174,7 +176,8 @@ export async function markPaid(orderId: string, paymentRef: string, on: Tx | typ
       .where(and(eq(O.id, orderId), eq(O.status, 'pending_payment')))
       .returning({ id: O.id, mode: O.mode })
     if (!o) return false
-    const items = await tx.update(OI).set({ status: 'to_deliver', escrow: o.mode === 'escrow' ? 'held' : null }).where(eq(OI.orderId, orderId)).returning({ productId: OI.productId, qty: OI.qty })
+    const items = await tx.update(OI).set({ status: 'to_deliver', escrow: o.mode === 'escrow' ? 'held' : null }).where(eq(OI.orderId, orderId)).returning({ id: OI.id, variantId: OI.variantId, productId: OI.productId, qty: OI.qty })
+    for (const it of inStockOrder(items)) await fulfill(tx, it)
     for (const it of items.sort((a, b) => (a.productId < b.productId ? -1 : 1))) await tx.update(P).set({ soldCount: sql`${P.soldCount} + ${it.qty}` }).where(eq(P.id, it.productId))
     return true
   })

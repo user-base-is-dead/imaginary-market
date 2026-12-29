@@ -166,4 +166,15 @@ test('search', async (t) => {
     assert.equal((await get('/search/recommended', 'anna')).products[0].title, 'Quiet Item')
     assert.deepEqual((await get('/search/recommended?scope=users')), { products: [], stores: [] })
   })
+
+  await t.test('four independent sellers appear for one product name',async()=>{
+    const traders=await addAccounts(['kiroa','kirob','kiroc','kirod'].map(username=>({username,name:username,email:username+'@example.test',passwordHash:'x'})))
+    for(const owner of traders){
+      const [store]=await db.insert(s.stores).values({ownerId:owner.id,name:owner.username,slug:owner.username,status:'approved'}).returning()
+      await add('Kiro '+owner.username,'Kiro','subs','Standard',0,store.id)
+    }
+    forgetWords()
+    const page=await search('kiro')
+    assert.equal(new Set(page.items.map((i:any)=>i.product.store.id)).size,4)
+  })
 })

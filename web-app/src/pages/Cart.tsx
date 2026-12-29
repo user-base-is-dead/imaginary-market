@@ -64,7 +64,7 @@ export default function Cart() {
   const [error, setError] = useState('')
   const [mode, setMode] = useBuyMode()
   const [checkNote, setCheckNote] = useState('')
-  const { fees } = useMarket()
+  const { fees, paymentMode } = useMarket()
   // The same key until the cart changes: a second press, or a try after a lost answer, gets the same order.
   const attempt = useRef({ of: '', key: undefined as string | undefined })
   const cartTitle = t('Cart', 'कार्ट', '购物车')
@@ -125,6 +125,7 @@ export default function Cart() {
 
   /** `form`: a guest's contact and wallet, saved first. */
   const placeOrder = async (form?: HTMLFormElement) => {
+    if(paymentMode==='off')return
     if (!form && me?.user && !me.user.emailVerified) {
       navigate('/verify?next=/cart')
       return
@@ -370,7 +371,7 @@ export default function Cart() {
             ) : null}
             {me?.user === null && !guest ? (
               <>
-                <button ref={setPayButton} type="button" className="btn btn--primary btn--lg btn--block" onClick={buyAsGuest} disabled={blocked || !count || !fees}>
+                <button ref={setPayButton} type="button" className="btn btn--primary btn--lg btn--block" onClick={buyAsGuest} disabled={blocked || !count || !fees || paymentMode==='off'}>
                   {t('Continue as guest', 'गेस्ट के रूप में जारी रखें', '以访客身份继续')}
                 </button>
                 <Link className="btn btn--ghost btn--lg btn--block summary__signin" to="/login?next=/cart">
@@ -385,7 +386,7 @@ export default function Cart() {
                 form={guest ? 'guest-form' : undefined}
                 className="btn btn--primary btn--lg btn--block"
                 onClick={guest ? undefined : () => void placeOrder()}
-                disabled={!me || placing || blocked || !count || !fees}
+                disabled={!me || placing || blocked || !count || !fees || paymentMode==='off'}
               >
                 {placing
                   ? t('Placing order…', 'ऑर्डर किया जा रहा है…', '正在提交订单…')
@@ -394,6 +395,7 @@ export default function Cart() {
                     : `${t('Place order', 'ऑर्डर करें', '提交订单')} · ${money(due)}`}
               </button>
             )}
+            {paymentMode==='off' && <p role="status" className="summary__note">USDT checkout is unavailable. Your cart is saved.</p>}
             {me?.user === null && guest && (
               <p className="summary__note">
                 {t('Have an account?', 'पहले से खाता है?', '已有账号？')} <Link to="/login?next=/cart">{t('Sign in', 'साइन इन करें', '登录')}</Link>

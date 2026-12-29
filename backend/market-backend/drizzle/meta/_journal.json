@@ -197,6 +197,7 @@
       "when": 1798440000000,
       "tag": "0027_guests",
       "breakpoints": true
-    }
+    },
+    { "idx": 28, "version": "7", "when": 1798500000000, "tag": "0028_listing_review", "breakpoints": true }
   ]
 }

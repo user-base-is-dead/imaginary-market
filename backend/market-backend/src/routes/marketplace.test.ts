@@ -11,7 +11,13 @@ import { addAccounts } from '../test/accounts.js'
 // Escrow and direct orders, category requests, support names, and deleting stores and accounts.
 test('marketplace rules', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-market-'))
-  Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
+  Object.assign(process.env, {
+    NODE_ENV: 'test',
+    WALLET_SECRET: 'test-only-secret-of-32-characters-1234',
+    PGLITE_DIR: dir,
+    PAYMENT_MODE: 'test',
+    SMTP_HOST: '',
+  })
   const { db, schema: s, closeDb } = await import('../db/client.js')
   t.after(async () => {
     await closeDb()
@@ -26,7 +32,16 @@ test('marketplace rules', async (t) => {
   const { releaseDue } = await import('../lib/orders.js')
 
   const passwordHash = await hashPassword('test-only-pass')
-  const people = await addAccounts(['anna', 'sam', 'boss', 'newbie'].map((n) => ({ username: n, name: n, email: `${n}@example.test`, passwordHash, emailVerifiedAt: new Date(), role: n === 'boss' ? ('admin' as const) : ('buyer' as const) })))
+  const people = await addAccounts(
+    ['anna', 'sam', 'boss', 'newbie'].map((n) => ({
+      username: n,
+      name: n,
+      email: `${n}@example.test`,
+      passwordHash,
+      emailVerifiedAt: new Date(),
+      role: n === 'boss' ? ('admin' as const) : ('buyer' as const),
+    })),
+  )
   const user = Object.fromEntries(people.map((p) => [p.username, p]))
   const site = new Hono<AppEnv>()
   site.use('*', async (c, next) => {
@@ -43,10 +58,19 @@ test('marketplace rules', async (t) => {
 
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys', blurb: '', icon: 'box', tint: '#aa7755', position: 0 })
   const [store] = await db.insert(s.stores).values({ ownerId: user.sam.id, name: 'Sam', slug: 'samstore', status: 'approved' }).returning()
-  const listing = { title: 'Game key', brand: 'Acme', category: 'keys', delivery: 'instant', eta: 'Instant', variants: [{ label: 'One', price: 1000, mrp: 1000, stock: 10 }] }
+  const listing = {
+    title: 'Game key',
+    brand: 'Acme',
+    category: 'keys',
+    description: 'Game key for PC',
+    delivery: 'manual',
+    eta: '10 min',
+    variants: [{ label: 'One', price: 1000, mrp: 1000, stock: 10 }],
+  }
   const made = await call('sam', 'POST', '/seller/products', listing)
   const product = made.data.product
   await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
+  assert.equal((await call('boss', 'POST', `/admin/listing-review/${product.id}`, { approve: true, version: 1, message: '' })).status, 200)
   const line = { variantId: product.variants[0].id, qty: 1, playerId: '' }
   const buy = async (mode: string, checkNote = '') => {
     const o = await call('anna', 'POST', '/orders', { lines: [line], mode, checkNote })
@@ -54,6 +78,58 @@ test('marketplace rules', async (t) => {
     return (await call('anna', 'GET', `/orders/${o.data.order.code}`)).data.order
   }
   const deliver = (id: string) => call('sam', 'POST', `/seller/orders/items/${id}/deliver`, { note: 'CODE-1' })
+
+  await t.test('each listing has its own review, private conversation, notice and one-use stock', async () => {
+    const offer = { ...listing, title: 'Kiro', delivery: 'instant', variants: [{ ...listing.variants[0], entries: ['one\nline two', 'two'], stock: 100 }] }
+    const p = (await call('sam', 'POST', '/seller/products', offer)).data.product
+    assert.equal(p.variants[0].stock, 2)
+    assert.equal((await call('sam', 'POST', '/seller/products', offer)).status, 409)
+    const path = '/seller/products/' + p.id
+    const review = '/admin/listing-review/' + p.id
+    const thread = '/seller/listing-review/' + p.id
+    const status = (status: string) => call('sam', 'POST', path + '/status', { status })
+    const decide = (version: number) => call('boss', 'POST', review, { approve: true, version, message: 'Approved' })
+    assert.equal((await status('active')).data.product.status, 'draft')
+    assert.equal((await call('boss', 'GET', '/admin/listing-review')).data.rows[0].title, 'Kiro')
+    assert.equal((await call('anna', 'GET', thread)).status, 404)
+    assert.equal((await call('boss', 'POST', '/admin/listing-review/messages/' + p.id, { message: 'Which edition?' })).status, 200)
+    assert.equal((await call('sam', 'GET', thread)).data.messages[0].message, 'Which edition?')
+    assert.equal((await call('sam', 'POST', thread, { message: 'Standard' })).status, 200)
+    assert.equal((await decide(0)).status, 409)
+    assert.equal((await decide(1)).status, 200)
+    assert.equal((await status('draft')).data.product.status, 'draft')
+    assert.equal((await status('active')).data.product.status, 'active')
+    const notices = (await call('sam', 'GET', '/notices')).data.rows
+    assert.ok(notices.some((r: any) => r.detail.includes('Approved')))
+    assert.equal((await call('sam', 'POST', '/notices', { through: String(notices[0].id) })).status, 200)
+    assert.equal((await call('sam', 'GET', '/notices')).data.rows[0].seen, true)
+    assert.ok((await call('boss', 'GET', '/admin/listing-review/activity?q=kiro')).data.rows.length)
+    const order = (
+      await call('anna', 'POST', '/orders', { lines: [{ ...line, variantId: p.variants[0].id, qty: 2 }], mode: 'escrow', checkNote: 'Check both' })
+    ).data.order
+    assert.equal(order.items[0].deliveryNote, null)
+    const paid = (await call('anna', 'POST', '/orders/' + order.code + '/pay-test')).data.order
+    assert.equal(paid.items[0].deliveryNote, 'one\nline two\n\ntwo')
+    assert.ok(paid.items[0].releaseAt)
+    assert.equal((await call('anna', 'POST', '/orders/' + order.code + '/pay-test')).status, 409)
+    assert.equal((await call('anna', 'POST', '/orders/items/' + paid.items[0].id + '/confirm')).status, 200)
+    const updated = (await call('sam', 'PUT', path, { ...offer, variants: [{ ...offer.variants[0], id: p.variants[0].id, entries: ['three'] }] })).data
+      .product
+    assert.equal(updated.status, 'active')
+    assert.equal(updated.variants[0].stock, 1)
+    assert.equal((await call('sam', 'DELETE', path)).status, 200)
+    assert.equal((await status('active')).status, 404)
+    const again = (await call('sam', 'POST', '/seller/products', { ...listing, title: 'Kiro' })).data.product
+    assert.equal(again.reviewState, 'new')
+    const other = await call('sam', 'POST', '/seller/products/' + again.id + '/status', { status: 'active' })
+    assert.equal(other.data.product.reviewState, 'pending')
+    assert.equal(
+      (await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: 1, message: 'Clarify the region' })).status,
+      200,
+    )
+    assert.equal((await call('sam', 'GET', '/seller/products/' + again.id)).data.product.reviewState, 'changes')
+    assert.equal((await call('sam', 'DELETE', '/seller/products/' + again.id)).status, 200)
+  })
 
   await t.test('a listing needs a category that exists', async () => {
     assert.equal((await call('sam', 'POST', '/seller/products', { ...listing, category: '' })).status, 422)
@@ -92,7 +168,10 @@ test('marketplace rules', async (t) => {
     await releaseDue()
     const state = async () => (await db.select().from(s.orderItems).where(eq(s.orderItems.id, id)))[0].escrow
     assert.equal(await state(), 'held')
-    await db.update(s.orderItems).set({ releaseAt: new Date(Date.now() - 1000) }).where(eq(s.orderItems.id, id))
+    await db
+      .update(s.orderItems)
+      .set({ releaseAt: new Date(Date.now() - 1000) })
+      .where(eq(s.orderItems.id, id))
     await releaseDue()
     assert.equal(await state(), 'released')
   })
@@ -114,7 +193,12 @@ test('marketplace rules', async (t) => {
     assert.equal(await stock(), before + 1)
   })
 
-  const ask = { name: 'Vinyl', reason: 'Collectors keep asking me for digital vinyl rips and sleeves.', sells: 'Sleeve art packs and licensed audio files.', process: 'Bought from labels, delivered as a download link.' }
+  const ask = {
+    name: 'Vinyl',
+    reason: 'Collectors keep asking me for digital vinyl rips and sleeves.',
+    sells: 'Sleeve art packs and licensed audio files.',
+    process: 'Bought from labels, delivered as a download link.',
+  }
   await t.test('category requests: described, approved for everyone, or declined with a reason', async () => {
     assert.equal((await call('sam', 'POST', '/seller/category-requests', { ...ask, reason: 'please' })).status, 422)
     assert.equal((await call('sam', 'POST', '/seller/category-requests', { ...ask, name: 'keys' })).status, 409)
@@ -145,7 +229,13 @@ test('marketplace rules', async (t) => {
   })
 
   await t.test('every support chat gets its own agent name', async () => {
-    const open = (subject: string) => call('anna', 'POST', '/support/chat/request', { subject, reason: 'Something went wrong here.', contactEmail: 'anna@example.test', phone: '+911234567890' })
+    const open = (subject: string) =>
+      call('anna', 'POST', '/support/chat/request', {
+        subject,
+        reason: 'Something went wrong here.',
+        contactEmail: 'anna@example.test',
+        phone: '+911234567890',
+      })
     const a = (await open('First')).data.thread.id
     const b = (await open('Second')).data.thread.id
     const name = async (id: string) => (await call('boss', 'GET', `/admin/support/${id}`)).data.thread.agentName
@@ -156,7 +246,14 @@ test('marketplace rules', async (t) => {
     const messages = (await call('anna', 'GET', `/support/chat?thread=${a}`)).data.messages
     assert.equal(messages.at(-1).author, 'Custom Name')
     assert.notEqual(await name(a), 'Custom Name')
-    const set = await call('boss', 'PUT', '/admin/support/settings', { mode: 'manual', online: true, from: '08:00', to: '21:00', repliesFrom: '08:30', showHours: false })
+    const set = await call('boss', 'PUT', '/admin/support/settings', {
+      mode: 'manual',
+      online: true,
+      from: '08:00',
+      to: '21:00',
+      repliesFrom: '08:30',
+      showHours: false,
+    })
     assert.equal(set.status, 200)
     assert.deepEqual((await call('anna', 'GET', '/support/status')).data, { online: true, showHours: false, hours: null })
   })
@@ -183,6 +280,9 @@ test('marketplace rules', async (t) => {
     assert.equal(gone.name, 'Deleted user')
     assert.ok(gone.deletedAt)
     const { logins, loginSchema: l } = await import('../db/client.js')
-    assert.deepEqual((await logins.select({ id: l.accounts.id }).from(l.accounts)).filter((a) => [user.anna.id, user.newbie.id].includes(a.id)), []) // no login stays behind
+    assert.deepEqual(
+      (await logins.select({ id: l.accounts.id }).from(l.accounts)).filter((a) => [user.anna.id, user.newbie.id].includes(a.id)),
+      [],
+    ) // no login stays behind
   })
 })

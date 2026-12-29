@@ -107,9 +107,10 @@ test('USDT payments', async (t) => {
   }
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys', blurb: '', icon: 'box', tint: '#aa7755', position: 0 })
   await db.insert(s.stores).values({ ownerId: user.sam.id, name: 'Sam', slug: 'samstore', status: 'approved' })
-  const made = await call('sam', 'POST', '/seller/products', { title: 'Game key', brand: 'Acme', category: 'keys', delivery: 'instant', eta: 'Instant', variants: [{ label: 'One', price: 1000, mrp: 1000, stock: 50 }] })
+  const made = await call('sam', 'POST', '/seller/products', { title: 'Game key', brand: 'Acme', category: 'keys', description: 'Game key for PC', delivery: 'manual', eta: '10 min', variants: [{ label: 'One', price: 1000, mrp: 1000, stock: 50 }] })
   const product = made.data.product
   await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
+  assert.equal((await call('boss','POST',`/admin/listing-review/${product.id}`,{approve:true,version:1,message:''})).status,200)
   const place = async (mode = 'direct') => {
     // one person may have five unpaid orders: the oldest that nobody is paying makes room
     const unpaid = (await call('anna', 'GET', '/orders')).data.orders.filter((o: any) => o.status === 'pending_payment')

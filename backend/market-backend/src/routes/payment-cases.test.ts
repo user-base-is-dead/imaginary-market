@@ -95,10 +95,11 @@ test('worst cases of paying', async (t) => {
   await db.insert(s.stores).values({ ownerId: user.sam.id, name: 'Sam', slug: 'samstore', status: 'approved' })
   await savePay({ on: true, address: OURS })
 
-  const listing = (stock: number, options = 1) => ({ title: 'Game key', brand: 'Acme', category: 'keys', delivery: 'instant', eta: 'Instant', variants: Array.from({ length: options }, (_, i) => ({ label: 'Option ' + i, price: 1000, mrp: 1000, stock })) })
+  const listing = (stock: number, options = 1) => ({ title: 'Game key', brand: 'Acme', category: 'keys', description: 'Game key for PC', delivery: 'manual', eta: '10 min', variants: Array.from({ length: options }, (_, i) => ({ label: 'Option ' + i, price: 1000, mrp: 1000, stock })) })
   const sell = async (stock: number, options = 1) => {
     const { product } = (await call('sam', 'POST', '/seller/products', listing(stock, options))).data
     await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
+    assert.equal((await call('boss','POST',`/admin/listing-review/${product.id}`,{approve:true,version:1,message:''})).status,200)
     return { id: product.id as string, variants: product.variants.map((v: any) => v.id) as string[] }
   }
   const stock = async (variant: string) => (await db.select({ n: s.variants.stock }).from(s.variants).where(eq(s.variants.id, variant)))[0].n

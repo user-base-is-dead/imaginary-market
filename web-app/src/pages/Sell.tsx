@@ -1,3 +1,6 @@
+import { getStore } from '../api'
+import type { PublicStore } from '../api/types'
+import { PriceEntry, StockBoxes, ReviewChat } from '../components/ListingTools'
 import Loading from '../components/Loading'
 import OrderChat from '../components/OrderChat'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
@@ -14,7 +17,7 @@ import type { CategoryId, Delivery, Product, ProductInput, SellerOrderItem } fro
 import { useLocale } from '../state/locale'
 import { useTitle } from '../lib/useTitle'
 import PlaceFields, { countryName } from '../components/PlaceFields'
-import StoreBadges, { BadgeList } from '../components/StoreBadges'
+import { BadgeList } from '../components/StoreBadges'
 import Icon from '../components/Icon'
 import ProductImage, { stageTint } from '../components/ProductImage'
 import { useStore } from '../state/store'
@@ -161,8 +164,25 @@ function ApplicationReview({ store }: { store: MyStore }) {
  * The Seller Center: a sidebar for the store's own pages, and the page on the right.
  * Your personal account lives apart, on /profile; this is only about the store.
  */
+function StoreFacts({slug}:{slug:string}){
+  const {date}=useLocale()
+  const [details,setDetails]=useState<PublicStore>()
+  useEffect(()=>{
+    const ctrl=new AbortController()
+    getStore(slug,ctrl.signal).then(setDetails).catch(()=>{})
+    return ()=>ctrl.abort()
+  },[slug])
+  if(!details)return null
+  const {store,stats}=details
+  return <div className="store-summary-facts">
+    {store.owner && <Link to={'/u/'+store.owner}>Owner @{store.owner}</Link>}
+    <span>Selling since {date(store.createdAt,{month:'short',year:'numeric'})}</span>
+    <span>{stats.followers} followers · {stats.sold} sold · {stats.delivered} delivered</span>
+  </div>
+}
+
 export function SellShell({ title, sub, action, children }: { title: string; sub?: ReactNode; action?: ReactNode; children: ReactNode }) {
-  const { t } = useLocale()
+  const { t,language } = useLocale()
   const { store, link } = useSeller()
   useTitle(title)
   return (
@@ -175,15 +195,18 @@ export function SellShell({ title, sub, action, children }: { title: string; sub
             </span>
             <span>
               <b>
-                {store.name} <StoreBadges store={store} />
+                {store.name}
               </b>
+              <small>@{store.slug} · {countryName(store.country,language)}</small>
               <Link to={`/store/${store.slug}`} className="slink">
                 {t('View my store', 'मेरा स्टोर देखें', '查看我的店铺')}
               </Link>
             </span>
+            <div className="seller-summary"><BadgeList store={store}/><StoreFacts key={store.slug} slug={store.slug}/>{store.about && <p>{store.about}</p>}</div>
           </div>
         )}
         <SwitchStore />
+        <Link className="btn btn--primary" to={link('/sell/products/new')}><Icon name="plus" size={17}/>{t('Sell','बेचें','出售')}</Link>
         <nav className="scenter__nav">
           <NavLink to={link('/sell')} end replace>
             <Icon name="home" size={18} /> {t('Home', 'होम', '首页')}
@@ -830,8 +853,8 @@ function SellProductsPanel() {
     const live = p.status === 'active'
     setBusy(p.id)
     try {
-      await sellerApi.setStatus(p.id, live ? 'draft' : 'active')
-      toast({ title: live ? t('Product is off sale', 'प्रोडक्ट बिक्री से हटा दिया गया', '商品已下架') : t('Product is on sale', 'प्रोडक्ट बिक्री पर है', '商品已上架'), tone: 'success' })
+      const result=await sellerApi.setStatus(p.id, live ? 'draft' : 'active')
+      toast({ title: result.product.reviewState==='pending'?'Submitted for review': live ? t('Product is off sale', 'प्रोडक्ट बिक्री से हटा दिया गया', '商品已下架') : t('Product is on sale', 'प्रोडक्ट बिक्री पर है', '商品已上架'), tone: 'success' })
       await load()
     } catch (e) {
       toast({ title: (e as Error).message, tone: 'error' })
@@ -971,7 +994,10 @@ function SellProductsPanel() {
                           <td className={'tnum' + (live && !stock ? ' is-warn' : '')} data-label={stockLabel}>{live && !stock ? t('Sold out', 'स्टॉक ख़त्म', '已售罄') : stock}</td>
                           <td className="tnum" data-label={soldLabel}>{p.sold}</td>
                           <td>
-                            {p.status === 'hidden' ? (
+                            {p.status!=='hidden' && p.reviewState!=='approved' ? (
+                              p.reviewState==='pending'? <Link className="slink" to={link('/sell/products/'+p.id)}>In review · Chat</Link> :
+                              <button className="btn btn--ghost btn--sm" disabled={busy===p.id} onClick={()=>toggle(p)}>{p.reviewState==='changes'?'Resubmit':'Submit for review'}</button>
+                            ) : p.status === 'hidden' ? (
                               <span className={`status ${cls}`}>{label}</span>
                             ) : (
                               <label className="sswitch" title={live ? t('On sale: click to pause', 'बिक्री पर: रोकने के लिए क्लिक करें', '在售：点击暂停') : t('Draft: click to put on sale', 'ड्राफ़्ट: बिक्री पर लगाने के लिए क्लिक करें', '草稿：点击上架')}>
@@ -1022,7 +1048,7 @@ interface Draft {
   servers: string
   image: string | null
   /** `was`: the stock when this form was filled in */
-  variants: { id?: string; label: string; price: string; mrp: string; stock: string; was?: number }[]
+  variants: { id?: string; label: string; price: string; mrp: string; stock: string; was?: number; entries?: string[] }[]
 }
 
 const blank: Draft = {
@@ -1094,7 +1120,7 @@ function toInput(d: Draft): ProductInput {
     region: d.region,
     platform: d.platform.trim() || null,
     delivery: d.delivery,
-    eta: d.eta,
+    eta: d.delivery==='instant'?'Instant':d.eta,
     variantLabel: d.variantLabel.trim() || 'Option',
     description: d.description,
     highlights: lines(d.highlights),
@@ -1111,6 +1137,7 @@ function toInput(d: Draft): ProductInput {
       mrp: Number(v.mrp || v.price),
       stock: Number(v.stock || 0),
       stockWas: v.was,
+      entries: d.delivery==='instant'?v.entries?.filter(x=>x.trim()):undefined,
     })),
   }
 }
@@ -1122,7 +1149,7 @@ const needsTable = (d: Draft) =>
 /** A field and what is wrong with it, in the order the fields appear on the page. */
 type Problem = [string, string]
 
-const MORE_FIELDS = ['region', 'platform', 'description', 'highlights', 'redeem', 'specs']
+const MORE_FIELDS = ['region', 'platform', 'highlights', 'redeem', 'specs']
 
 function findProblems(d: Draft, t: ReturnType<typeof useLocale>['t']): Problem[] {
   const found: Problem[] = []
@@ -1139,9 +1166,9 @@ function findProblems(d: Draft, t: ReturnType<typeof useLocale>['t']): Problem[]
     need(d.variants.length > 1 && !v.label.trim(), `v${i}.label`, t('Give this option a name.', 'इस विकल्प का नाम लिखें।', '请给这个选项起个名称。'))
     need(price < 1 || price > 10_000_000, `v${i}.price`, t('Enter a price from ₹1 to ₹1,00,00,000.', '₹1 से ₹1,00,00,000 के बीच कीमत लिखें।', '请输入 1 到 10,000,000 之间的价格。'))
     need(Boolean(v.mrp) && (Number(v.mrp) < price || Number(v.mrp) > 10_000_000), `v${i}.mrp`, t('MRP can’t be lower than the price. Or leave it empty.', 'MRP कीमत से कम नहीं हो सकती। या इसे खाली छोड़ें।', '原价不能低于售价，也可以留空。'))
-    need(!v.stock || Number(v.stock) > 1_000_000, `v${i}.stock`, t('Enter how many you have, 0 or more.', 'लिखें कि आपके पास कितने हैं, 0 या ज़्यादा।', '请填写库存数量，0 或以上。'))
+    need(d.delivery==='manual' && (!v.stock || Number(v.stock) > 1_000_000), `v${i}.stock`, t('Enter how many you have, 0 or more.', 'लिखें कि आपके पास कितने हैं, 0 या ज़्यादा।', '请填写库存数量，0 或以上。'))
   })
-  need(!d.eta.trim(), 'eta', t('Say how fast you will send it.', 'लिखें कि आप कितनी जल्दी भेजेंगे।', '请填写发货时间。'))
+  need(d.delivery==='manual' && !d.eta.trim(), 'eta', t('Say how fast you will send it.', 'लिखें कि आप कितनी जल्दी भेजेंगे।', '请填写发货时间。'))
   need(d.needsPlayerId && !d.playerIdLabel.trim(), 'playerIdLabel', t('Write what the ID is called.', 'लिखें कि आईडी को क्या कहते हैं।', '请填写 ID 名称。'))
   need(d.needsPlayerId && tooMany(d.servers.split(',').map((s) => s.trim()).filter(Boolean), 30, 40), 'servers', t('Up to 30 servers, 40 letters each.', 'ज़्यादा से ज़्यादा 30 सर्वर, हर एक 40 अक्षर तक।', '最多 30 个服务器，每个不超过 40 个字符。'))
   need(!d.region.trim(), 'region', t('Write where it works, for example India.', 'लिखें कि यह कहाँ चलता है, जैसे भारत।', '请填写适用地区，例如印度。'))
@@ -1215,7 +1242,7 @@ function ProductEditorPanel() {
   useEffect(() => {
     if (!focusKey) return
     const box = form.current?.querySelector<HTMLElement>(`[data-field="${focusKey}"]`)
-    const el = box?.matches('input, textarea') ? box : box?.querySelector<HTMLElement>('input, textarea, button')
+    const el = box?.matches('input, textarea') ? box : box?.querySelector<HTMLElement>('input:enabled, textarea, button')
     el?.focus({ preventScroll: true })
     ;(el ?? box)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     setFocusKey('')
@@ -1265,6 +1292,7 @@ function ProductEditorPanel() {
     setTried(true)
     setRefused(null)
     setError('')
+    if(mode==='publish' && !draft.description.trim()){ setError('Describe the product before submitting it.');return show('description') }
     if (problems.length) return show(problems[0][0])
     setBusy(mode)
     try {
@@ -1273,14 +1301,14 @@ function ProductEditorPanel() {
       let item = saved ? (await sellerApi.update(saved, input)).product : (await sellerApi.create(input)).product
       made.current = item.id
       // Saved. Should the next step fail, a second try must not count the same change of stock again.
-      setDraft((d) => d && { ...d, variants: d.variants.map((v, i) => (item.variants[i] ? { ...v, id: item.variants[i].id, stock: String(item.variants[i].stock), was: item.variants[i].stock } : v)) })
+      setDraft((d) => d && { ...d, variants: d.variants.map((v, i) => (item.variants[i] ? { ...v, entries:undefined, id: item.variants[i].id, stock: String(item.variants[i].stock), was: item.variants[i].stock } : v)) })
       if (mode === 'publish' && item.status === 'draft') item = (await sellerApi.setStatus(item.id, 'active')).product
       if (mode === 'unpublish' && item.status === 'active') item = (await sellerApi.setStatus(item.id, 'draft')).product
       setSaved(JSON.stringify(draft))
       const title = {
         draft: t('Draft saved', 'ड्राफ़्ट सेव हुआ', '草稿已保存'),
-        publish: t('Product is on sale', 'प्रोडक्ट बिक्री पर है', '商品已上架'),
-        save: t('Changes saved', 'बदलाव सेव हुए', '更改已保存'),
+        publish: item.reviewState==='pending'?'Submitted for review':t('Product is on sale', 'प्रोडक्ट बिक्री पर है', '商品已上架'),
+        save: item.reviewState==='new'?'Saved as a draft. Submit the changed product for review.':t('Changes saved', 'बदलाव सेव हुए', '更改已保存'),
         unpublish: t('Taken off sale and saved as a draft', 'बिक्री से हटाकर ड्राफ़्ट में सेव किया', '已下架并存为草稿'),
       }[mode]
       toast({ title, body: item.title, tone: 'success' })
@@ -1333,7 +1361,7 @@ function ProductEditorPanel() {
     if (!product) return
     const ok = await ask({
       title: t(`Delete “${product.title}”?`, `“${product.title}” को मिटाएँ?`, `删除“${product.title}”？`),
-      body: t('This can’t be undone.', 'इसे वापस नहीं लाया जा सकेगा।', '此操作无法撤销。'),
+      body: t('A replacement needs a new review. Pause the listing to keep its approval.', 'इसे वापस नहीं लाया जा सकेगा।', '此操作无法撤销。'),
       confirm: t('Delete', 'मिटाएँ', '删除'),
       cancel: t('Cancel', 'रद्द करें', '取消'),
       danger: true,
@@ -1366,7 +1394,6 @@ function ProductEditorPanel() {
   const prices = draft?.variants.map((v) => Number(v.price)).filter((n) => n > 0) ?? []
   const disabled = Boolean(busy) || uploading
   const saving = t('Saving…', 'सेव हो रहा है…', '正在保存…')
-  const priceLabel = t('Price (₹)', 'कीमत (₹)', '售价 (₹)')
 
   return (
     <NeedStore>
@@ -1392,6 +1419,11 @@ function ProductEditorPanel() {
             }}
           >
             <div className="oeditor__main">
+              {product && product.reviewState!=='new' && <section className="panel sform">
+                <h2 className="ssub">Listing review · {product.reviewState}</h2>
+                <ReviewChat key={product.id} id={product.id}/>
+              </section>}
+              <p className="review-help">Each new listing needs approval. You can pause, restock and change prices after approval. Changing the product or its options requires a fresh review.</p>
               <section className="panel sform">
                 <div className="ofield" data-field="category">
                   <div className="ocategory-head">
@@ -1440,6 +1472,11 @@ function ProductEditorPanel() {
                   <input {...mark('brand')} value={draft.brand} onChange={(e) => set('brand', e.target.value)} required maxLength={60} placeholder="Steam, BGMI, Netflix…" />
                   {note('brand')}
                 </label>
+                  <label className="field">
+                    <span>{t('Description · required for review', 'विवरण', '商品描述')}</span>
+                    <textarea {...mark('description')} value={draft.description} onChange={(e) => set('description', e.target.value)} rows={4} placeholder="What does the buyer receive? Include restrictions, validity and redemption steps. Never put private codes here." maxLength={5000} />
+                    {note('description')}
+                  </label>
                 <div className="simage">
                   <span className="simage__preview" style={stageTint(draft.category)}>
                     <ProductImage image={draft.image} category={draft.category} size="sm" seed={draft.brand || '?'} />
@@ -1467,17 +1504,15 @@ function ProductEditorPanel() {
 
               <section className="panel sform">
                 <h2 className="ssub">{t('Price', 'कीमत', '价格')}</h2>
+                <small className="muted">Enter a price in any currency. Listings are saved to the nearest rupee. Other amounts follow the current rate.</small>
                 {!table ? (
                   <>
+                    <PriceEntry field="v0.price" value={draft.variants[0].price} change={v=>setVariant(0,'price',v)}/>
+                    {note('v0.price')}
                     <div className="sgrid">
                       <label className="field">
-                        <span>{priceLabel}</span>
-                        <input {...mark('v0.price')} inputMode="numeric" value={draft.variants[0].price} onChange={(e) => setVariant(0, 'price', e.target.value.replace(/\D/g, ''))} required />
-                        {note('v0.price')}
-                      </label>
-                      <label className="field">
                         <span>{t('How many do you have?', 'आपके पास कितने हैं?', '你有多少件？')}</span>
-                        <input {...mark('v0.stock')} inputMode="numeric" value={draft.variants[0].stock} onChange={(e) => setVariant(0, 'stock', e.target.value.replace(/\D/g, ''))} required />
+                        <input {...mark('v0.stock')} inputMode="numeric" readOnly={draft.delivery==='instant'} value={draft.delivery==='instant'?(draft.variants[0].was??0)+(draft.variants[0].entries?.filter(x=>x.trim()).length??0):draft.variants[0].stock} onChange={(e) => setVariant(0, 'stock', e.target.value.replace(/\D/g, ''))} required />
                         {note('v0.stock')}
                       </label>
                     </div>
@@ -1494,7 +1529,6 @@ function ProductEditorPanel() {
                     <div className="svariants">
                       <div className="svariants__head" aria-hidden="true">
                         <span>{draft.variantLabel || t('Option', 'विकल्प', '选项')}</span>
-                        <span>{priceLabel}</span>
                         <span>{t('MRP (₹)', 'MRP (₹)', '原价 (₹)')}</span>
                         <span>{t('Stock', 'स्टॉक', '库存')}</span>
                         <span />
@@ -1502,18 +1536,18 @@ function ProductEditorPanel() {
                       {draft.variants.map((v, i) => (
                         <div key={v.id ?? `new-${i}`} className="svariants__row">
                           <input {...mark(`v${i}.label`)} aria-label={t('Option', 'विकल्प', '选项')} value={v.label} onChange={(e) => setVariant(i, 'label', e.target.value)} maxLength={60} placeholder={draft.variants.length === 1 ? 'Standard' : t('₹500 card, 660 UC…', '₹500 का कार्ड, 660 UC…', '₹500 礼品卡、660 UC…')} />
-                          <input {...mark(`v${i}.price`)} aria-label={t('Price in rupees', 'कीमत रुपये में', '售价（印度卢比）')} inputMode="numeric" value={v.price} onChange={(e) => setVariant(i, 'price', e.target.value.replace(/\D/g, ''))} placeholder="₹" required />
                           <input {...mark(`v${i}.mrp`)} aria-label={t('MRP in rupees', 'MRP रुपये में', '原价（印度卢比）')} inputMode="numeric" value={v.mrp} onChange={(e) => setVariant(i, 'mrp', e.target.value.replace(/\D/g, ''))} placeholder="MRP" />
-                          <input {...mark(`v${i}.stock`)} aria-label={t('Stock', 'स्टॉक', '库存')} inputMode="numeric" value={v.stock} onChange={(e) => setVariant(i, 'stock', e.target.value.replace(/\D/g, ''))} placeholder={t('Stock', 'स्टॉक', '库存')} required />
+                          <input {...mark(`v${i}.stock`)} aria-label={t('Stock', 'स्टॉक', '库存')} inputMode="numeric" readOnly={draft.delivery==='instant'} value={draft.delivery==='instant'?(v.was??0)+(v.entries?.filter(x=>x.trim()).length??0):v.stock} onChange={(e) => setVariant(i, 'stock', e.target.value.replace(/\D/g, ''))} placeholder={t('Stock', 'स्टॉक', '库存')} required />
                           <button
                             type="button"
                             className="svariants__x"
                             aria-label={t('Remove option', 'विकल्प हटाएँ', '删除选项')}
-                            disabled={draft.variants.length === 1}
+                            disabled={draft.variants.length === 1 || Boolean(v.id && draft.delivery==='instant')}
                             onClick={() => set('variants', draft.variants.filter((_, j) => j !== i))}
                           >
                             <Icon name="x" size={16} />
                           </button>
+                          <PriceEntry field={`v${i}.price`} value={v.price} change={price=>setVariant(i,'price',price)}/>
                           {note(`v${i}.label`)}
                           {note(`v${i}.price`)}
                           {note(`v${i}.mrp`)}
@@ -1534,17 +1568,19 @@ function ProductEditorPanel() {
                 <div className="odelivery" role="radiogroup" aria-label={t('How you send it', 'आप कैसे भेजेंगे', '发货方式')}>
                   {(
                     [
-                      ['instant', t('Right away', 'तुरंत', '立即发货'), t('The buyer gets it within minutes of paying', 'खरीदार को भुगतान के कुछ ही मिनट में मिल जाता है', '买家付款后几分钟内收到')],
+                      ['instant', t('Right away', 'तुरंत', '立即发货'), t('Saved units are released automatically after payment confirmation', 'खरीदार को भुगतान के कुछ ही मिनट में मिल जाता है', '买家付款后几分钟内收到')],
                       ['manual', t('I send it myself', 'मैं खुद भेजूँगा', '我手动发货'), t('You send it within the time you say', 'आप बताए गए समय के अंदर भेजेंगे', '在你说的时间内发货')],
                     ] as const
                   ).map(([k, name, hint]) => (
-                    <button key={k} type="button" role="radio" aria-checked={draft.delivery === k} className={'odelivery__opt' + (draft.delivery === k ? ' is-on' : '')} onClick={() => set('delivery', k)}>
+                    <button key={k} type="button" role="radio" aria-checked={draft.delivery === k} className={'odelivery__opt' + (draft.delivery === k ? ' is-on' : '')} disabled={Boolean((product || made.current) && draft.delivery!==k)} onClick={() => set('delivery', k)}>
                       <Icon name={k === 'instant' ? 'boltLine' : 'clock'} size={20} />
                       <b>{name}</b>
                       <small>{hint}</small>
                     </button>
                   ))}
                 </div>
+                {product && <small className="muted">Delivery method is fixed after the first save. Create a new listing to change it.</small>}
+                {draft.delivery==='instant'?draft.variants.map((v,i)=><StockBoxes key={v.id??i} name={v.label||'Standard'} entries={v.entries??['']} change={entries=>set('variants',draft.variants.map((r,j)=>i===j?{...r,entries}:r))}/>):(
                 <label className="field sform__narrow">
                   <span>{t('How fast will you send it?', 'आप कितनी जल्दी भेजेंगे?', '多久能发货？')}</span>
                   <input {...mark('eta')} value={draft.eta} onChange={(e) => set('eta', e.target.value)} required maxLength={40} list="eta-options" />
@@ -1557,7 +1593,7 @@ function ProductEditorPanel() {
                     <option value="1–3 days" />
                   </datalist>
                   {note('eta')}
-                </label>
+                </label>)}
                 <label className="scheck">
                   <input type="checkbox" checked={draft.needsPlayerId} onChange={(e) => set('needsPlayerId', e.target.checked)} />
                   {t('Buyers must enter an account ID (for top-ups)', 'खरीदार को अकाउंट आईडी भरनी होगी (टॉप-अप के लिए)', '买家必须填写账号 ID（用于充值）')}
@@ -1582,7 +1618,7 @@ function ProductEditorPanel() {
                 icon="sliders"
                 title={t('More details (optional)', 'और जानकारी (वैकल्पिक)', '更多详情（选填）')}
                 note={t(
-                  `Works in ${draft.region || '–'}. Add a description, steps to redeem and more.`,
+                  `Works in ${draft.region || '–'}. Add redemption steps and other details.`,
                   `इस्तेमाल का क्षेत्र: ${draft.region || '–'}। विवरण, रिडीम करने का तरीका और बाकी जानकारी जोड़ें।`,
                   `适用地区：${draft.region || '–'}。可添加描述、兑换步骤等。`,
                 )}
@@ -1602,11 +1638,7 @@ function ProductEditorPanel() {
                       {note('platform')}
                     </label>
                   </div>
-                  <label className="field">
-                    <span>{t('Description', 'विवरण', '商品描述')}</span>
-                    <textarea {...mark('description')} value={draft.description} onChange={(e) => set('description', e.target.value)} rows={5} maxLength={5000} />
-                    {note('description')}
-                  </label>
+
                   <label className="field">
                     <span>{t('Highlights (one per line)', 'खास बातें (हर लाइन में एक)', '亮点（每行一条）')}</span>
                     <textarea {...mark('highlights')} value={draft.highlights} onChange={(e) => set('highlights', e.target.value)} rows={3} />
@@ -1647,11 +1679,9 @@ function ProductEditorPanel() {
                     <button type="button" className="btn btn--ghost" disabled={disabled} onClick={copy}>
                       <Icon name="copy" /> {t('Make a copy', 'कॉपी बनाएँ', '复制一份')}
                     </button>
-                    {product.sold === 0 && (
                       <button type="button" className="btn btn--danger" disabled={disabled} onClick={remove}>
                         <Icon name="trash" /> {t('Delete', 'मिटाएँ', '删除')}
                       </button>
-                    )}
                   </div>
                 </Fold>
               )}
@@ -1703,7 +1733,7 @@ function ProductEditorPanel() {
                     {busy === 'draft' ? saving : t('Save draft', 'ड्राफ़्ट सेव करें', '保存草稿')}
                   </button>
                   <button type="button" className="btn btn--primary" disabled={disabled} onClick={() => save('publish')}>
-                    {busy === 'publish' ? saving : t('Put on sale', 'बिक्री पर लगाएँ', '上架')}
+                    {busy === 'publish' ? saving : product?.reviewState==='pending'?'Update submission':product?.reviewState!=='approved'?'Submit for review':t('Put on sale', 'बिक्री पर लगाएँ', '上架')}
                   </button>
                 </>
               )}

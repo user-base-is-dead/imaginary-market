@@ -4,9 +4,9 @@ import { createRateCache, createRateFeed, fetchQuote } from './exchange-rates.js
 
 test('uses separate fiat and token prices', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({
-    data: { currency: 'USD', rates: { INR: '90', USDT: '1.125' } },
+    data: { currency: 'USD', rates: { INR: '90', USDT: '1.125', CNY:'7.5' } },
   }))
-  assert.deepEqual((await fetchQuote()).inrPerUnit, { INR: 1, USD: 90, USDT: 80 })
+  assert.deepEqual((await fetchQuote()).inrPerUnit, { INR: 1, USD: 90, USDT: 80, CNY:12 })
 })
 
 test('falls back on invalid prices and rejects outdated backup quotes', async (t) => {

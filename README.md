@@ -101,7 +101,7 @@ Notifications while the app is closed need a Firebase project of your own: `goog
 | Accounts | Email and password. Passwords are hashed with scrypt; sessions are an httpOnly cookie that lasts 30 days. Sign-up emails a 6-digit code (10 minutes, 5 tries) that must be entered before ordering or selling. The same session counts in the shop, in chats, in the wallet and in the Android app. |
 | Selling | Any account can open a store at `/sell`, add listings with options, prices, stock and an image, and publish them. Listings start as drafts. |
 | Buying | The cart is kept on the server once you sign in. Placing an order holds the stock for 30 minutes; unpaid orders are cancelled after that and the stock goes back. |
-| Payment | USDT on BNB Smart Chain (BEP20), straight into the wallet set in **Admin → Payments**. No wallet is filled in by default, and until one is set nobody can pay. While it is off, `PAYMENT_MODE=test` shows a test-payment button: no money moves. The market refuses to start with test payments when `NODE_ENV=production`. |
+| Payment | USDT on BNB Smart Chain (BEP20), straight into the wallet set in **Admin → Payments**. No wallet is filled in by default, and until one is set nobody can pay. Simulated payments are available only with `NODE_ENV=test` and `PAYMENT_MODE=test`. The market refuses to start with test payments when `NODE_ENV=production`. |
 | Delivery | Paid items appear under **Orders** in the seller dashboard. The seller enters the code or handover details, and only that buyer sees them. |
 | Reviews | Only buyers whose item was delivered can review, once per product. |
 | Admin | Approves stores, gives badges, takes down listings, suspends stores and accounts, answers support and order chats, closes groups, and sees every order. |
@@ -141,7 +141,7 @@ This wallet has nothing to do with the marketplace's own payout wallet in **Admi
 | `IM_DATABASE_CONNECTIONS` | `6` | How many connections the chat server may open. The market opens up to 8 |
 | `POSTGRES_BIN` | found by itself | The folder with PostgreSQL's programs |
 | `PAYMENT_MODE` | `test` | `test` or `off`; used only while USDT is off |
-| `WALLET_SECRET` | empty | 32+ random characters that lock the key of the marketplace's payout wallet. Needed before that wallet can be made; never change or lose it while the wallet holds money |
+| `WALLET_SECRET` | empty | 32+ random characters protecting the payout wallet and encrypted instant delivery stock. Keep this secret backed up for the lifetime of all orders. |
 | `PROXY_HOPS` | `1` | Public proxies in front of the site that add to `X-Forwarded-For`: 1 for your own web server, 2 with a service such as Cloudflare before it. Wrong, and every visitor shows the proxy’s address |
 | `BSC_RPC` | public nodes | BNB Smart Chain nodes, separated by commas. The first must allow `eth_getLogs` |
 | `IM_WALLET_NETWORK` | `mainnet` | `testnet` for a wallet with worthless coins |
@@ -291,7 +291,10 @@ Configure SMTP in `backend/.env` for outbound mail. Set `IMAP_HOST` and optional
 ### Badges, suspensions and moderation
 
 - A store application asks for the country, state and city. Buyers see only the country. Stores that opened before this can add it once under **My store → Profile**.
-- Approving a store only lets it sell. **Verified**, **Official seller**, **Premium seller** and **Best seller** are given by an admin, by hand, from **Stores → Badges** or from the store's page.
+- Seller Center → Sell creates an individual listing. The first submission requires a description. Admin → Shop → Approvals has the review conversation and decision for each listing. Listings already live at migration keep their approval. Changing the title, brand, region, platform, category or option identity returns a listing to draft. Pausing, changing the price and restocking keep approval. Deleted offers with orders retain their receipts.
+- One shared USDT receiving address is configured under Admin → Wallet → Payments. Checkout requires payments enabled with a configured address. Instant delivery also requires the stable server-side `WALLET_SECRET`. One box holds one complete delivery. The server encrypts units and assigns them only when the payment transaction succeeds. Existing listings without saved units still need manual delivery. Prices are rounded to whole INR and converted for display.
+- Account notices show recent changes. Admin → Users → Action history lists account, badge, store and listing changes recorded after migration.
+- Approving a store only lets it sell. **Verified**, **Official seller**, **Premium seller** and **Best seller** are given by an admin, by hand, from **Stores → Badges** or the store page inside the signed-in panel.
 - A storefront login gives no moderation access, even for an admin account. Sign in separately to the admin panel to manage products, stores, users and groups. The **Main site** view inside the panel uses the panel session.
 - A suspended store and its products disappear, but it can still deliver the orders already paid for. A suspended account is signed out everywhere and its stores go with it; lifting it brings those stores back.
 - Admin accounts can't be muted or suspended.
