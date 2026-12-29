@@ -9,7 +9,7 @@ import type { AppEnv } from '../lib/http.js'
 import { addAccounts } from '../test/accounts.js'
 import { pretendChatServer } from '../test/chat-server.js'
 
-test('store places and badges, and what an admin can do from the main site', async (t) => {
+test('store places and badges, and panel-only moderation', async (t) => {
   const dir = await mkdtemp(join(tmpdir(), 'imaginary-mod-'))
   Object.assign(process.env, { NODE_ENV: 'test', PGLITE_DIR: dir, PAYMENT_MODE: 'test', SMTP_HOST: '' })
   const chats = await pretendChatServer()
@@ -21,7 +21,6 @@ test('store places and badges, and what an admin can do from the main site', asy
   })
   const { hashPassword, loadAdmin, loadUser } = await import('../lib/auth.js')
   const { auth } = await import('./auth.js')
-  const { mod } = await import('./mod.js')
   const { admin } = await import('./admin.js')
   const { internal } = await import('./internal.js')
   const { account } = await import('./account.js')
@@ -33,7 +32,7 @@ test('store places and badges, and what an admin can do from the main site', asy
   const site = new Hono<AppEnv>()
   site.use('/api/*', loadUser)
   site.use('/api/admin/*', loadAdmin)
-  site.route('/api/auth', auth).route('/api/mod', mod).route('/api/admin', admin).route('/api/seller', seller)
+  site.route('/api/auth', auth).route('/api/admin', admin).route('/api/seller', seller)
   for (const r of [catalog, orders, account]) site.route('/api', r)
   site.route('/internal', internal)
 
@@ -76,8 +75,8 @@ test('store places and badges, and what an admin can do from the main site', asy
     const made = await call('sam', 'POST', '/seller/store', apply)
     assert.equal(made.status, 201)
     store = made.data.store.id
-    assert.equal((await call('boss', 'POST', `/mod/stores/${store}/badges`, { verified: true, badges: [] })).status, 404) // still an application
     assert.equal((await login('chief', '/admin/login')).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/mod/stores/${store}/badges`, { verified: true, badges: [] })).status, 404) // still an application
     const row = (await call('chief', 'GET', '/admin/stores')).data.stores[0]
     assert.deepEqual([row.country, row.region, row.city], ['IN', 'Maharashtra', 'Mumbai'])
     assert.equal((await call('chief', 'POST', `/admin/stores/${store}/review`, { decision: 'approve' })).status, 200)
@@ -100,42 +99,44 @@ test('store places and badges, and what an admin can do from the main site', asy
   const { order } = (await buy()).data
   await call('anna', 'POST', `/orders/${order.code}/pay-test`)
 
-  await t.test('only admins get in: an admin’s shop session works, a buyer’s or a stolen one does not', async () => {
+  await t.test('only a separate admin panel session can moderate', async () => {
     const paths: [string, string, unknown?][] = [
-      ['POST', `/mod/products/${product.id}/hide`, { hidden: true }],
-      ['POST', `/mod/stores/${store}/badges`, { verified: true, badges: [] }],
-      ['POST', `/mod/stores/${store}/suspend`, { suspended: true, reason: 'because' }],
-      ['GET', '/mod/users/anna'],
-      ['POST', '/mod/users/anna/mute', { muted: true }],
-      ['POST', '/mod/users/anna/suspend', { suspended: true, reason: 'because' }],
-      ['DELETE', '/mod/messages/1'],
-      ['GET', '/mod/groups'],
-      ['POST', `/mod/groups/${store}/close`, { closed: true }],
-      ['DELETE', `/mod/groups/${store}/messages/1`],
+      ['POST', `/admin/mod/products/${product.id}/hide`, { hidden: true }],
+      ['POST', `/admin/mod/stores/${store}/badges`, { verified: true, badges: [] }],
+      ['POST', `/admin/mod/stores/${store}/suspend`, { suspended: true, reason: 'because' }],
+      ['GET', '/admin/mod/users/anna'],
+      ['POST', '/admin/mod/users/anna/mute', { muted: true }],
+      ['POST', '/admin/mod/users/anna/suspend', { suspended: true, reason: 'because' }],
+      ['DELETE', '/admin/mod/messages/1'],
+      ['GET', '/admin/mod/groups'],
+      ['POST', `/admin/mod/groups/${store}/close`, { closed: true }],
+      ['DELETE', `/admin/mod/groups/${store}/messages/1`],
     ]
     for (const [method, path, data] of paths) {
-      assert.equal((await call('sam', method, path, data)).status, 403, path)
+      assert.equal((await call('sam', method, path, data)).status, 401, path)
+      assert.equal((await call('boss', method, path, data)).status, 401, path)
+      const oldPath = path.replace('/admin/mod/', '/mod/')
+      const old = await site.request('/api' + oldPath, { method, headers: { cookie: cookies.boss, 'user-agent': AGENT } })
+      assert.equal(old.status, 404, oldPath)
       assert.equal((await call('nobody', method, path, data)).status, 401, path)
     }
-    assert.equal((await call('boss', 'GET', '/mod/users/anna')).status, 200)
-    // the shop session of an admin opens nothing else of the admin panel
     assert.equal((await call('boss', 'GET', '/admin/users')).status, 401)
     assert.equal((await call('chief', 'GET', '/admin/mod/users/anna')).status, 200)
-    // a copied admin cookie in another browser ends that session; a buyer who switches browsers stays in
-    const kept = cookies.boss
-    assert.equal((await call('boss', 'GET', '/mod/users/anna', undefined, 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')).status, 401)
-    cookies.boss = kept
-    assert.equal((await call('boss', 'GET', '/mod/users/anna')).status, 401)
-    await login('boss')
-    // taking the role away works at once
-    await db.update(s.users).set({ role: 'buyer' }).where(eq(s.users.id, id.boss))
-    assert.equal((await call('boss', 'GET', '/mod/users/anna')).status, 403)
-    await db.update(s.users).set({ role: 'admin' }).where(eq(s.users.id, id.boss))
+    // A copied panel cookie in another browser ends that session.
+    const kept = cookies.chief
+    assert.equal((await call('chief', 'GET', '/admin/mod/users/anna', undefined, 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')).status, 401)
+    cookies.chief = kept
+    assert.equal((await call('chief', 'GET', '/admin/mod/users/anna')).status, 401)
+    await login('chief', '/admin/login')
+    await db.update(s.users).set({ role: 'buyer' }).where(eq(s.users.id, id.chief))
+    assert.equal((await call('chief', 'GET', '/admin/mod/users/anna')).status, 401)
+    await db.update(s.users).set({ role: 'admin' }).where(eq(s.users.id, id.chief))
+    await login('chief', '/admin/login')
   })
 
   await t.test('badges are given one by one and show wherever the store does', async () => {
-    assert.equal((await call('boss', 'POST', `/mod/stores/${store}/badges`, { verified: false, badges: ['gold'] })).status, 422)
-    assert.deepEqual((await call('boss', 'POST', `/mod/stores/${store}/badges`, { verified: true, badges: ['best', 'official', 'best'] })).data, { verified: true, badges: ['official', 'best'] })
+    assert.equal((await call('chief', 'POST', `/admin/mod/stores/${store}/badges`, { verified: false, badges: ['gold'] })).status, 422)
+    assert.deepEqual((await call('chief', 'POST', `/admin/mod/stores/${store}/badges`, { verified: true, badges: ['best', 'official', 'best'] })).data, { verified: true, badges: ['official', 'best'] })
     assert.deepEqual((await call('anna', 'GET', '/stores/samgames')).data.store.badges, ['official', 'best'])
     assert.deepEqual((await call('anna', 'GET', '/products/key')).data.product.store.badges, ['official', 'best'])
     assert.deepEqual((await call('anna', 'GET', '/search/stores?q=sam')).data.items[0].badges, ['official', 'best'])
@@ -143,29 +144,29 @@ test('store places and badges, and what an admin can do from the main site', asy
   })
 
   await t.test('a product taken down is gone for buyers, and an admin can give it back', async () => {
-    await call('boss', 'POST', `/mod/products/${product.id}/hide`, { hidden: true })
+    await call('chief', 'POST', `/admin/mod/products/${product.id}/hide`, { hidden: true })
     assert.equal((await call('anna', 'GET', '/products/key')).status, 404)
-    assert.equal((await call('boss', 'GET', '/products/key')).data.product.status, 'hidden')
-    await call('boss', 'POST', `/mod/products/${product.id}/hide`, { hidden: false })
-    assert.equal((await call('boss', 'GET', '/products/key')).data.product.status, 'draft')
+    assert.equal((await call('boss', 'GET', '/products/key')).status, 404)
+    await call('chief', 'POST', `/admin/mod/products/${product.id}/hide`, { hidden: false })
+    assert.equal((await call('boss', 'GET', '/products/key')).status, 404)
     await db.update(s.products).set({ status: 'active' }).where(eq(s.products.id, product.id))
   })
 
   await t.test('a suspended store sells nothing but still delivers what was bought', async () => {
-    assert.equal((await call('boss', 'POST', `/mod/stores/${store}/suspend`, { suspended: true, reason: '' })).status, 422)
-    assert.equal((await call('boss', 'POST', `/mod/stores/${store}/suspend`, { suspended: true, reason: 'Fake keys' })).status, 200)
-    assert.equal((await call('boss', 'POST', `/mod/stores/${store}/suspend`, { suspended: true, reason: 'Fake keys' })).status, 409)
+    assert.equal((await call('chief', 'POST', `/admin/mod/stores/${store}/suspend`, { suspended: true, reason: '' })).status, 422)
+    assert.equal((await call('chief', 'POST', `/admin/mod/stores/${store}/suspend`, { suspended: true, reason: 'Fake keys' })).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/mod/stores/${store}/suspend`, { suspended: true, reason: 'Fake keys' })).status, 409)
     assert.equal((await call('anna', 'GET', '/stores/samgames')).status, 404)
     assert.equal((await call('anna', 'GET', '/products/key')).status, 404)
     assert.equal((await buy()).status, 409)
-    assert.equal((await call('boss', 'GET', '/stores/samgames')).data.store.status, 'suspended')
+    assert.equal((await call('boss', 'GET', '/stores/samgames')).status, 404)
     const mine = (await call('sam', 'GET', '/auth/me')).data.store
     assert.deepEqual([mine.status, mine.reviewNote], ['suspended', 'Fake keys'])
     assert.match((await call('sam', 'GET', '/seller/products')).data.error, /Fake keys/)
     assert.equal((await call('sam', 'DELETE', '/seller/store/' + store, { confirm: 'samgames' })).status, 409)
     assert.equal((await call('sam', 'GET', '/seller/orders')).data.items.length, 1)
     assert.equal((await call('sam', 'POST', `/seller/orders/items/${order.items[0].id}/deliver`, { note: 'ABCD-1234' })).status, 200)
-    assert.equal((await call('boss', 'POST', `/mod/stores/${store}/suspend`, { suspended: false })).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/mod/stores/${store}/suspend`, { suspended: false })).status, 200)
     assert.equal((await call('anna', 'GET', '/stores/samgames')).status, 200)
   })
 
@@ -177,13 +178,13 @@ test('store places and badges, and what an admin can do from the main site', asy
     assert.equal((await seen('anna', 'x'.repeat(35))).status, 404)
     assert.equal((await seen('anna', '')).status, 404)
     await news()
-    assert.equal((await call('boss', 'POST', '/mod/users/chief/mute', { muted: true })).status, 409)
-    assert.equal((await call('boss', 'POST', '/mod/users/ghost/mute', { muted: true })).status, 404)
-    await call('boss', 'POST', '/mod/users/anna/mute', { muted: true })
+    assert.equal((await call('chief', 'POST', '/admin/mod/users/chief/mute', { muted: true })).status, 409)
+    assert.equal((await call('chief', 'POST', '/admin/mod/users/ghost/mute', { muted: true })).status, 404)
+    await call('chief', 'POST', '/admin/mod/users/anna/mute', { muted: true })
     assert.equal((await call('anna', 'GET', '/auth/me')).data.user.muted, true)
     assert.equal((await seen('anna')).data.muted, true)
     assert.deepEqual(await news(), ['/users/changed ' + uid.anna])
-    await call('boss', 'POST', '/mod/users/anna/mute', { muted: false })
+    await call('chief', 'POST', '/admin/mod/users/anna/mute', { muted: false })
     assert.equal((await seen('anna')).data.muted, false)
   })
 
@@ -202,31 +203,31 @@ test('store places and badges, and what an admin can do from the main site', asy
     const group = await chats.room('Trade', [uid.anna, uid.sam, uid.mei])
     await chats.write(group, 'a secret offer', uid.sam)
     const own = await chats.dm(uid.anna, uid.mei)
-    const res = await call('boss', 'GET', '/mod/groups')
+    const res = await call('chief', 'GET', '/admin/mod/groups')
     const row = res.data.groups.find((g: any) => g.id === group)
     assert.deepEqual([row.kind, row.name, row.owner, row.people, row.messages, row.closed], ['group', 'Trade', 'anna', 3, 1, false])
     assert.equal(JSON.stringify(res.data).includes('secret'), false)
     assert.equal(res.data.groups.some((g: any) => g.id === own), false)
-    assert.equal((await call('anna', 'GET', '/mod/groups')).status, 403)
+    assert.equal((await call('anna', 'GET', '/admin/mod/groups')).status, 401)
     await news()
-    assert.equal((await call('boss', 'POST', `/mod/groups/${group}/close`, { closed: true })).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/mod/groups/${group}/close`, { closed: true })).status, 200)
     assert.deepEqual(await news(), [`/rooms/${group}/changed`])
-    const now = async () => (await call('boss', 'GET', '/mod/groups')).data.groups.find((g: any) => g.id === group).closed
+    const now = async () => (await call('chief', 'GET', '/admin/mod/groups')).data.groups.find((g: any) => g.id === group).closed
     assert.equal(await now(), true)
-    await call('boss', 'POST', `/mod/groups/${group}/close`, { closed: false })
+    await call('chief', 'POST', `/admin/mod/groups/${group}/close`, { closed: false })
     assert.equal(await now(), false)
     // private chats are out of reach, and so is nonsense
-    for (const bad of [own, '0', 'abc', '99999999999999999999']) assert.equal((await call('boss', 'POST', `/mod/groups/${bad}/close`, { closed: true })).status, 404, bad)
+    for (const bad of [own, '0', 'abc', '99999999999999999999']) assert.equal((await call('chief', 'POST', `/admin/mod/groups/${bad}/close`, { closed: true })).status, 404, bad)
   })
 
   await t.test('a suspended account is out everywhere, with its stores, until it is let back in', async () => {
     const [second] = await db.insert(s.stores).values({ ownerId: id.sam, name: 'Second', slug: 'second' }).returning()
-    await call('boss', 'POST', `/mod/stores/${second.id}/suspend`, { suspended: true, reason: 'On its own' })
-    assert.equal((await call('boss', 'GET', '/mod/users/sam')).data.openOrders, 1)
-    assert.equal((await call('boss', 'POST', '/mod/users/boss/suspend', { suspended: true, reason: 'oops' })).status, 409)
+    await call('chief', 'POST', `/admin/mod/stores/${second.id}/suspend`, { suspended: true, reason: 'On its own' })
+    assert.equal((await call('chief', 'GET', '/admin/mod/users/sam')).data.openOrders, 1)
+    assert.equal((await call('chief', 'POST', '/admin/mod/users/boss/suspend', { suspended: true, reason: 'oops' })).status, 409)
     const device = (await seen('sam')).data.deviceId
     await news()
-    assert.equal((await call('boss', 'POST', '/mod/users/sam/suspend', { suspended: true, reason: 'Scam' })).status, 200)
+    assert.equal((await call('chief', 'POST', '/admin/mod/users/sam/suspend', { suspended: true, reason: 'Scam' })).status, 200)
     const told = await news()
     assert.ok(told.some((n) => n.startsWith('/sessions/ended ') && n.includes(device)) && told.includes('/users/changed ' + uid.sam), told.join())
     assert.equal((await seen('sam')).status, 401)
@@ -236,8 +237,8 @@ test('store places and badges, and what an admin can do from the main site', asy
     assert.match(no.data.error, /suspended: Scam/)
     assert.equal((await call('', 'POST', '/auth/login', { email: 'sam@example.test', password: 'wrong-password' })).status, 401)
     assert.equal((await call('anna', 'GET', '/products/key')).status, 404)
-    assert.equal((await call('boss', 'POST', `/mod/stores/${store}/suspend`, { suspended: false })).status, 409)
-    assert.equal((await call('boss', 'POST', '/mod/users/sam/suspend', { suspended: false })).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/mod/stores/${store}/suspend`, { suspended: false })).status, 409)
+    assert.equal((await call('chief', 'POST', '/admin/mod/users/sam/suspend', { suspended: false })).status, 200)
     assert.equal((await login('sam')).status, 200)
     assert.equal((await call('anna', 'GET', '/products/key')).status, 200)
     const stores = await db.select({ slug: s.stores.slug, status: s.stores.status }).from(s.stores)

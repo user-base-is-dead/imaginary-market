@@ -152,7 +152,7 @@ test('uploaded photos are made small and kept in the media folder, and backups c
     const { mod } = await import('../routes/mod.js')
     const panel = new Hono<AppEnv>()
     panel.use('*', async (c, go) => {
-      c.set('user', { id: user.id, email: 'x', name: 'x', username: 'x', role: 'admin', emailVerified: true, guest: false, muted: false })
+      c.set('admin', { id: user.id, email: 'x', name: 'x', username: 'x', role: 'admin', emailVerified: true, guest: false, muted: false })
       await go()
     })
     panel.route('/', mod)

@@ -24,9 +24,8 @@ const int = (v: string | undefined, max: number) => {
   return n === undefined ? undefined : Math.round(n)
 }
 const MAX_PRICE = 2_000_000_000
-/** Admins also reach a product that was taken down, to give it back from the same page. */
-async function bySlug(slug: string, staff = false) {
-  const [row] = await db.select({ id: P.id }).from(P).where(and(eq(P.slug, slug), staff ? sql`exists (select 1 from ${schema.variants} where ${schema.variants.productId} = ${P.id} and not ${schema.variants.archived})` : visible()))
+async function bySlug(slug: string) {
+  const [row] = await db.select({ id: P.id }).from(P).where(and(eq(P.slug, slug), visible()))
   return row ? (await productsByIds([row.id]))[0] : undefined
 }
 
@@ -78,7 +77,7 @@ export const catalog = new Hono<AppEnv>()
   })
 
   .get('/products/:slug', async (c) => {
-    const product = await bySlug(c.req.param('slug'), c.get('user')?.role === 'admin')
+    const product = await bySlug(c.req.param('slug'))
     if (!product) fail(404, 'This listing doesn’t exist or was taken down')
     const user = c.get('user')
     const [reviews, histogram, relatedIds, mine, delivered] = await Promise.all([
@@ -144,8 +143,7 @@ export const catalog = new Hono<AppEnv>()
     const [store] = await db
       .select({ id: S.id, name: S.name, slug: S.slug, about: S.about, logo: S.logo, cover: S.cover, verified: S.verified, badges: S.badges, country: S.country, status: S.status, createdAt: S.createdAt, allowContact: S.allowContact })
       .from(S)
-      // an admin still reaches a suspended one, to open it again from its page
-      .where(and(eq(S.slug, c.req.param('slug')), inArray(S.status, c.get('user')?.role === 'admin' ? ['approved', 'suspended'] : ['approved'])))
+      .where(and(eq(S.slug, c.req.param('slug')), eq(S.status, 'approved')))
     if (!store) fail(404, 'This store doesn’t exist')
     const F = schema.storeFollows
     const viewer = c.get('user')

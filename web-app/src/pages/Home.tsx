@@ -100,21 +100,12 @@ function EmptyStore() {
   const categories = useCategories()
   // Nothing can be published before the shop has a category, so a store owner is told that first.
   if (status === 'approved' && !categories.length) {
-    const admin = me?.user?.role === 'admin'
     return (
       <section className="home-empty panel">
         <h2>{t('No products yet', 'अभी कोई प्रोडक्ट नहीं है', '还没有商品')}</h2>
         <p>
-          {admin
-            ? t('The shop has no categories. Create one first, then you can publish products.', 'दुकान में कोई श्रेणी नहीं है। पहले एक श्रेणी बनाएँ, फिर प्रोडक्ट प्रकाशित कर सकेंगे।', '商城还没有分类。请先创建分类，然后即可发布商品。')
-            : t('The shop has no categories yet. You can publish products once an admin adds one.', 'दुकान में अभी कोई श्रेणी नहीं है। एडमिन के जोड़ते ही आप प्रोडक्ट प्रकाशित कर सकेंगे।', '商城还没有分类。管理员添加后即可发布商品。')}
+          {t('The shop has no categories yet. You can publish products once an admin adds one.', 'दुकान में अभी कोई श्रेणी नहीं है। एडमिन के जोड़ते ही आप प्रोडक्ट प्रकाशित कर सकेंगे।', '商城还没有分类。管理员添加后即可发布商品。')}
         </p>
-        {/* the admin panel is a separate app, so this is a full page load */}
-        {admin && (
-          <a href="/admin/categories" className="btn btn--primary btn--lg">
-            {t('Create a category', 'श्रेणी बनाएँ', '创建分类')}
-          </a>
-        )}
       </section>
     )
   }

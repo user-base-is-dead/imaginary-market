@@ -345,7 +345,6 @@ export function sellerFor(storeId?: string) {
 export type RateSettings = { paused: boolean; message: string }
 export type CategoryInput = Pick<Category, 'name' | 'short' | 'blurb' | 'icon' | 'tint'>
 
-/** What an admin does right on the shop's pages. The same calls work for their normal account and for the admin panel's session. */
 const modAt = (base: string) => {
   const person = (username: string) => `${base}/users/${encodeURIComponent(username)}`
   return {
@@ -362,7 +361,7 @@ const modAt = (base: string) => {
   }
 }
 export type ModApi = ReturnType<typeof modAt>
-export const modApi = { shop: modAt('/mod'), panel: modAt('/admin/mod') }
+export const modApi = { panel: modAt('/admin/mod') }
 
 export const adminApi = {
   photos: (show: PhotoGroup, q: string, offset = 0, signal?: AbortSignal) => get<PhotoPage>(`/admin/photos?show=${show}&q=${encodeURIComponent(q)}&offset=${offset}`, signal),

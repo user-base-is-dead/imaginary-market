@@ -292,7 +292,7 @@ Configure SMTP in `backend/.env` for outbound mail. Set `IMAP_HOST` and optional
 
 - A store application asks for the country, state and city. Buyers see only the country. Stores that opened before this can add it once under **My store → Profile**.
 - Approving a store only lets it sell. **Verified**, **Official seller**, **Premium seller** and **Best seller** are given by an admin, by hand, from **Stores → Badges** or from the store's page.
-- An admin signed in on the main site can act there too: take a product down, give badges, suspend a store or an account, mute someone in chats, write to them, and close a group. **Main site** in the admin panel shows the whole app, chats included. Money, passwords, roles and settings stay in the admin panel.
+- A storefront login gives no moderation access, even for an admin account. Sign in separately to the admin panel to manage products, stores, users and groups. The **Main site** view inside the panel uses the panel session.
 - A suspended store and its products disappear, but it can still deliver the orders already paid for. A suspended account is signed out everywhere and its stores go with it; lifting it brings those stores back.
 - Admin accounts can't be muted or suspended.
 

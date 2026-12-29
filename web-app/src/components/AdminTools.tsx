@@ -7,17 +7,10 @@ import Icon from './Icon'
 import './AdminTools.css'
 import { ask as confirmBox, askReason } from './confirm'
 
-/*
- * Admin actions on the shop's own pages: take a product down, give a store its badges, suspend
- * a store or a person, look after chats. They show for an admin's normal account anywhere on the
- * main site, and inside the admin panel (Admin → Main site) through the panel's own session.
- * The server checks every one of them again; hiding the buttons protects nothing.
- */
-
 /** True when this page is the shop framed by the admin panel. */
 export function inAdminFrame() {
   try {
-    return typeof window !== 'undefined' && window.top !== window.self && window.top!.location.pathname.startsWith('/admin')
+    return typeof window !== 'undefined' && window.top !== window.self && /^\/admin\/site\/?$/.test(window.top!.location.pathname)
   } catch {
     return false // framed by another site: never
   }
@@ -38,7 +31,6 @@ function ask() {
 
 /** The admin actions, when whoever is looking may use them; otherwise null. */
 export function useMod(): ModApi | null {
-  const { me } = useStore()
   const framed = useSyncExternalStore(
     (f) => {
       listeners.add(f)
@@ -48,7 +40,7 @@ export function useMod(): ModApi | null {
     () => undefined,
   )
   useEffect(ask, [])
-  return me?.user?.role === 'admin' ? modApi.shop : framed ? modApi.panel : null
+  return framed ? modApi.panel : null
 }
 
 /** Tells the admin panel around the frame where the shop is, so its address bar and Back follow along. */

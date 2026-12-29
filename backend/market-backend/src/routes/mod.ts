@@ -3,7 +3,7 @@ import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { db, loginSchema, schema } from '../db/client.js'
 import { BADGES } from '../db/schema.js'
-import type { User } from '../lib/auth.js'
+import { requireAdmin } from '../lib/auth.js'
 import { adminRoomList, closeRoom } from '../lib/chat-rooms.js'
 import { userChanged } from '../lib/chat-server.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
@@ -11,21 +11,8 @@ import { setStorePhoto, setUserPhoto } from '../lib/photos.js'
 import { endSessions } from '../lib/sign-ins.js'
 import { notifyStoreUser } from '../lib/store-events.js'
 
-/*
- * What an admin can do right where they see a problem. The same routes answer in two places:
- * /api/mod for an admin's normal account on the main site, /api/admin/mod for the admin panel.
- * Everything here can be undone. Money, settings, passwords and roles are not here: those stay in
- * the admin panel, behind its own sign-in.
- */
 const { stores: S, users: U, products: P, orderItems: I, orders: O } = schema
 
-/** The admin panel's own session, or a shop session whose account is an admin right now. */
-function staff(c: Context<AppEnv>): User {
-  const user = c.get('admin') ?? c.get('user')
-  if (!user) fail(401, 'Sign in to continue')
-  if (user.role !== 'admin') fail(403, 'Only an admin can do this')
-  return user
-}
 const uuid = (v: string) => {
   if (!z.uuid().safeParse(v).success) fail(404, 'Not found')
   return v
@@ -51,7 +38,7 @@ async function target(c: Context<AppEnv>) {
 
 export const mod = new Hono<AppEnv>()
   .use('*', async (c, next) => {
-    staff(c)
+    requireAdmin(c)
     c.header('Cache-Control', 'private, no-store')
     await next()
   })

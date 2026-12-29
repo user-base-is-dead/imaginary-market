@@ -24,7 +24,6 @@ import { analytics } from './routes/analytics.js'
 import { admin } from './routes/admin.js'
 import { auth } from './routes/auth.js'
 import { catalog } from './routes/catalog.js'
-import { mod } from './routes/mod.js'
 import { orders } from './routes/orders.js'
 import { seller } from './routes/seller.js'
 import { watchSupport } from './lib/support-live.js'
@@ -116,7 +115,6 @@ app.route('/api', catalog)
 app.route('/api', account)
 app.route('/api', security)
 app.route('/api', orders)
-app.route('/api/mod', mod)
 app.route('/api/seller', seller)
 app.route('/api/admin', admin)
 
