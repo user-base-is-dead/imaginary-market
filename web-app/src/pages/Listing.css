@@ -746,6 +746,8 @@
   }
   .lmain {
     align-content: start;
+    /* a row that can scroll sideways, like the tabs, would otherwise be squeezed to nothing */
+    grid-auto-rows: max-content;
     height: 100%;
     margin-left: -8px;
     padding: 0 8px 16px;
