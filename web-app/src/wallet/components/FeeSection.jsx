@@ -1,4 +1,5 @@
 import styles from './FeeSection.module.css'
+import CoinLogo from './CoinLogo'
 import { WordBone } from '../../chats/components/Skeleton/Skeleton'
 import { dollars, shortAmount, toNumber } from '../crypto/amounts'
 import { coinOf } from '../crypto/coins'
@@ -40,17 +41,20 @@ function FeeSection({ network, fee, mode, onMode, prices, waiting, onSwap }) {
                 <div className={styles.options} role="radiogroup" aria-label="Pay the fee with">
                     <button type="button" role="radio" aria-checked={mode === 'native'} className={styles.option} onClick={() => onMode('native')}>
                         <span className={styles.dot} />
-                        <span className={styles.label}>Pay fee in {native}</span>
+                        <CoinLogo symbol={native} size={24} />
+                        <span className={styles.label}>{native}</span>
                         <span className={styles.value}>{value(nativeText())}</span>
                     </button>
                     <button type="button" role="radio" aria-checked={mode === 'usdt'} className={styles.option} onClick={() => onMode('usdt')} disabled={!usdtReady}>
                         <span className={styles.dot} />
-                        <span className={styles.label}>Pay fee in USDT</span>
+                        <CoinLogo symbol="USDT" size={24} />
+                        <span className={styles.label}>USDT</span>
                         <span className={styles.value}>{value(usdtText())}</span>
                     </button>
                 </div>
             ) : (
                 <div className={styles.single}>
+                    <CoinLogo symbol={native} size={24} />
                     <span className={styles.label}>Paid in {native}</span>
                     <span className={styles.value}>{value(nativeText())}</span>
                 </div>
