@@ -239,8 +239,8 @@ dialog[open] {
   padding: 1px 6px;
   border-radius: var(--r-xs);
   background: var(--gloss-btn-primary);
-  border: 1px solid rgba(179, 45, 3, 0.45);
-  box-shadow: var(--gloss-lip), 0 1px 2px rgba(179, 45, 3, 0.2);
+  border: 1px solid rgba(163, 67, 27, 0.45);
+  box-shadow: var(--gloss-lip), 0 1px 2px rgba(163, 67, 27, 0.2);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -319,12 +319,12 @@ dialog[open] {
 .btn--primary {
   background: var(--gloss-btn-primary);
   border: 1px solid var(--ember-700);
-  box-shadow: var(--gloss-lip), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 1px 2px rgba(16, 18, 24, 0.14), 0 6px 16px -6px rgba(214, 59, 8, 0.42);
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.14), 0 6px 16px -6px rgba(163, 67, 27, 0.42);
   color: #fff;
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--gloss-btn-primary-hover);
-  box-shadow: var(--gloss-lip), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 2px 4px rgba(16, 18, 24, 0.18), 0 10px 22px -6px rgba(214, 59, 8, 0.5);
+  box-shadow: 0 2px 4px rgba(40, 32, 20, 0.18), 0 10px 22px -6px rgba(163, 67, 27, 0.5);
 }
 .btn--primary:active:not(:disabled) {
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.24);
@@ -332,12 +332,12 @@ dialog[open] {
 .btn--ink {
   background: var(--gloss-btn-ink);
   border: 1px solid var(--night);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px -1px rgba(16, 18, 24, 0.24);
+  box-shadow: 0 2px 6px -1px rgba(16, 18, 24, 0.24);
   color: var(--on-ink);
 }
 .btn--ink:hover:not(:disabled) {
   background: var(--gloss-btn-ink-hover);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -4px rgba(16, 18, 24, 0.3);
+  box-shadow: 0 6px 16px -4px rgba(16, 18, 24, 0.3);
 }
 .btn--ghost {
   background: var(--gloss-btn-ghost);
@@ -577,7 +577,7 @@ dialog[open] {
 .chip.is-active {
   background: var(--gloss-btn-ink);
   border-color: var(--night);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(16, 18, 24, 0.16);
+  box-shadow: 0 2px 6px rgba(16, 18, 24, 0.16);
   color: var(--on-ink);
 }
 
@@ -590,8 +590,8 @@ dialog[open] {
   height: 20px;
   padding: 0 6px 0 7px;
   border-radius: var(--r-xs);
-  background: linear-gradient(180deg, #1b985c 0%, #127947 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(180deg, #358a54 0%, #276c40 100%);
+  box-shadow: none;
   color: #fff;
   font-size: var(--fs-12);
   font-weight: 650;
@@ -603,9 +603,18 @@ dialog[open] {
   height: 10px;
 }
 .rating--mid {
-  background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+  background: linear-gradient(180deg, #b5770f 0%, #8a5605 100%);
 }
 .rating--low {
+  background: linear-gradient(180deg, #c74a38 0%, #9b3122 100%);
+}
+[data-style='slate'] .rating {
+  background: linear-gradient(180deg, #1b985c 0%, #127947 100%);
+}
+[data-style='slate'] .rating--mid {
+  background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+}
+[data-style='slate'] .rating--low {
   background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
 }
 

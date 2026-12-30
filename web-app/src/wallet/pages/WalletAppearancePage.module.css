@@ -66,17 +66,51 @@
 }
 
 .lightTone {
+    --p-canvas: #F6F4F0;
+    --p-panel: #FFFFFF;
+    --p-line: #E6E0D6;
+    --p-text: #1F1D1A;
+}
+
+.darkTone {
+    --p-canvas: #1E1D1B;
+    --p-panel: #282725;
+    --p-line: #45443F;
+    --p-text: #F7F7F7;
+}
+
+.warmLight {
+    --p-canvas: #F6F4F0;
+    --p-panel: #FFFFFF;
+    --p-line: #E6E0D6;
+    --p-text: #1F1D1A;
+    --p-accent: #BF5021;
+}
+
+.warmDark {
+    --p-canvas: #1E1D1B;
+    --p-panel: #282725;
+    --p-line: #45443F;
+    --p-text: #F7F7F7;
+    --p-accent: #D9622B;
+}
+
+:global([data-style="slate"]) .lightTone,
+.slateLight {
     --p-canvas: #F1F3F7;
     --p-panel: #FFFFFF;
     --p-line: #E2E6EF;
     --p-text: #101218;
+    --p-accent: #F04E16;
 }
 
-.darkTone {
+:global([data-style="slate"]) .darkTone,
+.slateDark {
     --p-canvas: #0C0D11;
     --p-panel: #15171F;
-    --p-line: #2B3040;
+    --p-line: #323748;
     --p-text: #F4F5F8;
+    --p-accent: #FF6833;
 }
 
 .preview {
@@ -106,7 +140,7 @@
 }
 
 .rail i:first-child {
-    background: var(--accent);
+    background: var(--p-accent, var(--accent));
 }
 
 .sheet {
@@ -143,7 +177,7 @@
     width: 24%;
     height: 14px;
     border-radius: 5px;
-    background: var(--accent);
+    background: var(--p-accent, var(--accent));
 }
 
 .both {
@@ -261,6 +295,18 @@
 :global(:root) .option > .preview,
 :global(:root) .both { flex-basis: 96px; width: 96px; height: 64px; }
 :global(:root) .preview { height: 64px; border-radius: 10px; }
+
+.styleOptions {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.subTitle {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--text-muted);
+    letter-spacing: -0.01em;
+}
 
 .rowText { flex: 1; min-width: 0; text-align: left; }
 .rowEnd { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); }

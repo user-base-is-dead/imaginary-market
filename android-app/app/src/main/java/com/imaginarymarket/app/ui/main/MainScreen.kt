@@ -76,7 +76,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.translate
@@ -125,7 +124,6 @@ import com.imaginarymarket.app.ui.theme.Dock
 import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.DockPill
 import com.imaginarymarket.app.ui.theme.Fab
-import com.imaginarymarket.app.ui.theme.GlossTopRim
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.OnInkGloss
@@ -744,11 +742,6 @@ private fun Dock(active: Tab, onChange: (Tab) -> Unit, backdrop: GraphicsLayer, 
             }
             .background(Dock.copy(alpha = if (blurs) 0.86f else 0.96f))
             .border(1.dp, BubbleBorder, dockShape)
-            .drawWithContent {
-                drawContent()
-                val lip = 4.dp.toPx()
-                drawRect(Brush.verticalGradient(listOf(GlossTopRim, Color.Transparent), startY = 0f, endY = lip))
-            }
             .padding(4.dp),
     ) {
         val itemWidth = maxWidth / Tab.entries.size

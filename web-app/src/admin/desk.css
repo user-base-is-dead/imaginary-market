@@ -4,7 +4,7 @@
   color: var(--ink-1);
 }
 .work-header {
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55), 0 1px 3px rgba(16, 18, 24, 0.04);
+  box-shadow: 0 1px 3px rgba(16, 18, 24, 0.04);
 }
 .work-top {
   height: 62px;
@@ -40,7 +40,7 @@
 }
 .work-account summary {
   background: var(--gloss-btn-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(16, 18, 24, 0.16);
+  box-shadow: 0 2px 6px rgba(16, 18, 24, 0.16);
   color: var(--on-ink);
 }
 .adm-head__actions,
@@ -79,11 +79,11 @@
   background: var(--gloss-btn-primary);
   color: white;
   border-color: var(--ember-700);
-  box-shadow: var(--gloss-lip), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 2px 8px -2px rgba(214, 59, 8, 0.36);
+  box-shadow: 0 2px 8px -2px rgba(163, 67, 27, 0.36);
 }
 .adm .adm-btn--primary:hover:not(:disabled) {
   background: var(--gloss-btn-primary-hover);
-  box-shadow: var(--gloss-lip), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 6px 14px -3px rgba(214, 59, 8, 0.44);
+  box-shadow: 0 6px 14px -3px rgba(163, 67, 27, 0.44);
 }
 .adm .adm-card {
   border-radius: var(--r-lg);

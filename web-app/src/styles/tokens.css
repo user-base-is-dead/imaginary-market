@@ -1,66 +1,66 @@
 /* ------------------------------------------------------------------
    imaginary — design tokens
-   Studio porcelain & smoked obsidian, optical glass chrome, glossy lacquer actions.
+   Warm linen & charcoal palette, crisp optical glass chrome, glossy lacquer actions.
    ------------------------------------------------------------------ */
 :root {
-  /* Crisp studio alabaster & obsidian ink */
-  --bg: #f1f3f7;
-  --bg-deep: #e3e7f0;
+  /* Warm, soft neutrals: paper and charcoal, no cold blue cast */
+  --bg: #f6f4f0;
+  --bg-deep: #ece8e1;
   --surface: #ffffff;
-  --surface-2: #f8f9fc;
-  --surface-3: #edf0f6;
-  --surface-4: #e2e6ef;
-  --ink-1: #101218;
-  --ink-2: #363c48;
-  --ink-3: #626a79;
-  --ink-4: #8d96a6;
-  --line: rgba(16, 18, 24, 0.085);
-  --line-2: rgba(16, 18, 24, 0.135);
-  --line-strong: rgba(16, 18, 24, 0.24);
+  --surface-2: #fcfbf8;
+  --surface-3: #f4f1ec;
+  --surface-4: #ebe7e0;
+  --ink-1: #1f1d1a;
+  --ink-2: #48443d;
+  --ink-3: #6e695f;
+  --ink-4: #9c968b;
+  --line: #ebe6de;
+  --line-2: #dcd6cc;
+  --line-strong: #aaa398;
 
-  /* Header / obsidian surfaces */
-  --night: #111319;
-  --night-2: #191c25;
-  --night-3: #242834;
-  --night-line: rgba(255, 255, 255, 0.1);
-  --night-ink: #f6f7fa;
-  --night-ink-2: #b9c0ce;
+  /* Header / warm charcoal dark surfaces */
+  --night: #1a1815;
+  --night-2: #23211d;
+  --night-3: #33302a;
+  --night-line: rgba(255, 255, 255, 0.08);
+  --night-ink: #faf8f4;
+  --night-ink-2: #c9c3b8;
 
-  /* Accent: luminous vermilion lacquer tuned to the im mark */
-  --ember-50: #fff3ee;
-  --ember-100: #ffe0d2;
-  --ember-300: #fb9a71;
-  --ember-500: #f04e16;
-  --ember-600: #d63b08;
-  --ember-700: #b32d03;
-  --focus: #101218;
+  /* Accent: warm terracotta ember */
+  --ember-50: #fdf5ef;
+  --ember-100: #f8e2d3;
+  --ember-300: #eba57f;
+  --ember-500: #d9622b;
+  --ember-600: #bf5021;
+  --ember-700: #a3431b;
+  --focus: #1f1d1a;
 
-  /* Optical glass & glossy lacquer finishes (crisp, zero mud) */
-  --glass-bar: rgba(255, 255, 255, 0.88);
+  /* Warm optical glass & glossy lacquer finishes (crisp, zero mud) */
+  --glass-bar: rgba(252, 251, 248, 0.88);
   --glass-pop: rgba(255, 255, 255, 0.96);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
-  --gloss-panel: linear-gradient(180deg, #ffffff 0%, #f9fafd 100%);
-  --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
-  --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
-  --gloss-btn-ink: linear-gradient(180deg, #272b36 0%, #101218 100%);
-  --gloss-btn-ink-hover: linear-gradient(180deg, #323745 0%, #181c26 100%);
-  --gloss-btn-ghost: linear-gradient(180deg, #ffffff 0%, #f4f6fa 100%);
-  --gloss-lip: inset 0 1px 0 rgba(255, 255, 255, 0.34);
-  --gloss-lip-soft: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-rim: 0 0 0 transparent;
+  --gloss-panel: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+  --gloss-btn-primary: linear-gradient(180deg, #df6a33 0%, #bf5021 100%);
+  --gloss-btn-primary-hover: linear-gradient(180deg, #e77740 0%, #cc5624 100%);
+  --gloss-btn-ink: linear-gradient(180deg, #33302a 0%, #1a1815 100%);
+  --gloss-btn-ink-hover: linear-gradient(180deg, #3d3932 0%, #23211d 100%);
+  --gloss-btn-ghost: linear-gradient(180deg, #ffffff 0%, #f6f4f0 100%);
+  --gloss-lip: 0 0 0 transparent;
+  --gloss-lip-soft: 0 0 0 transparent;
 
   /* Signals */
-  --green-50: #e9f7f0;
-  --green-500: #14844e;
-  --green-600: #0f6d40;
-  --amber-500: #a85605;
-  --red-500: #c62828;
-  --blue-500: #363c48;
-  --red-50: #fef1f1;
-  --red-line: #f4c2c2;
-  --red-600: #9f1b1b;
-  --amber-50: #fef5e7;
-  --ember-ink: #c63406;
-  --ink-hover: #242834;
+  --green-50: #eaf4ec;
+  --green-500: #2f7a4b;
+  --green-600: #2b7046;
+  --amber-500: #9a6408;
+  --red-500: #b8402f;
+  --blue-500: #48443d;
+  --red-50: #fff4f2;
+  --red-line: #f3c7c2;
+  --red-600: #9a3412;
+  --amber-50: #fcf2de;
+  --ember-ink: #bf5021;
+  --ink-hover: #34302a;
   --on-ink: #ffffff;
   --on-signal: #ffffff;
 
@@ -81,17 +81,17 @@
   --fs-28: 1.75rem;
   --fs-32: 2rem;
 
-  /* Stepped architectural radii (no over-rounded pill bloat) */
+  /* Stepped architectural radii */
   --r-xs: 4px;
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 11px;
   --r-xl: 14px;
 
-  /* Precision elevation */
-  --shadow-1: 0 1px 2px rgba(16, 18, 24, 0.05), 0 1px 1px rgba(16, 18, 24, 0.03);
-  --shadow-2: 0 2px 4px rgba(16, 18, 24, 0.05), 0 12px 28px -12px rgba(16, 18, 24, 0.14);
-  --shadow-3: 0 4px 10px rgba(16, 18, 24, 0.07), 0 24px 48px -16px rgba(16, 18, 24, 0.22);
+  /* Warm precision elevation */
+  --shadow-1: 0 1px 2px rgba(40, 32, 20, 0.05), 0 1px 1px rgba(40, 32, 20, 0.03);
+  --shadow-2: 0 2px 4px rgba(40, 32, 20, 0.04), 0 12px 28px -12px rgba(40, 32, 20, 0.14);
+  --shadow-3: 0 4px 10px rgba(40, 32, 20, 0.06), 0 24px 48px -16px rgba(40, 32, 20, 0.22);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -107,8 +107,114 @@
   --catnav-h: 47px;
 }
 
-/* Dark: smoked obsidian glass & machined graphite */
+/* Dark: original warm charcoals matched across Chats, Wallet and Android */
 :root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1e1d1b;
+  --bg-deep: #171614;
+  --surface: #282725;
+  --surface-2: #2d2c2a;
+  --surface-3: #3a3936;
+  --surface-4: #474642;
+  --ink-1: #f7f6f3;
+  --ink-2: #c9c6bf;
+  --ink-3: #aba79f;
+  --ink-4: #8d8a83;
+  --line: #3b3a37;
+  --line-2: #4c4a46;
+  --line-strong: #76736c;
+  --night: #151412;
+  --night-2: #1f1d1a;
+  --night-3: #2d2c2a;
+  --ember-50: #3a2b23;
+  --ember-100: #4d3527;
+  --ember-300: #a8633f;
+  --ember-ink: #f0966a;
+  --focus: #f7f6f3;
+  --glass-bar: rgba(40, 39, 37, 0.88);
+  --glass-pop: rgba(45, 44, 42, 0.96);
+  --glass-rim: 0 0 0 transparent;
+  --gloss-panel: linear-gradient(180deg, #2d2c2a 0%, #262523 100%);
+  --gloss-btn-primary: linear-gradient(180deg, #df6a33 0%, #bf5021 100%);
+  --gloss-btn-primary-hover: linear-gradient(180deg, #e77740 0%, #cc5624 100%);
+  --gloss-btn-ink: linear-gradient(180deg, #faf8f4 0%, #e4dfd5 100%);
+  --gloss-btn-ink-hover: linear-gradient(180deg, #ffffff 0%, #f1ede4 100%);
+  --gloss-btn-ghost: linear-gradient(180deg, #3a3936 0%, #2d2c2a 100%);
+  --gloss-lip: 0 0 0 transparent;
+  --gloss-lip-soft: 0 0 0 transparent;
+  --green-50: #26382d;
+  --green-500: #3a8659;
+  --green-600: #7fd3a2;
+  --amber-50: #3d3322;
+  --amber-500: #e9bf6b;
+  --red-50: #42292a;
+  --red-line: #6d413c;
+  --red-500: #f0907f;
+  --red-600: #f7b0a3;
+  --ink-hover: #dedbd3;
+  --on-ink: #1f1d1a;
+  --on-signal: #1f1d1a;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-3: 0 20px 44px -22px rgb(0 0 0 / 0.7);
+}
+
+/* Studio Slate palette: crisp porcelain light & smoked obsidian dark */
+:root[data-style='slate'] {
+  --bg: #f1f3f7;
+  --bg-deep: #e3e7f0;
+  --surface: #ffffff;
+  --surface-2: #f8f9fc;
+  --surface-3: #edf0f6;
+  --surface-4: #e2e6ef;
+  --ink-1: #101218;
+  --ink-2: #363c48;
+  --ink-3: #626a79;
+  --ink-4: #8d96a6;
+  --line: rgba(16, 18, 24, 0.085);
+  --line-2: rgba(16, 18, 24, 0.135);
+  --line-strong: rgba(16, 18, 24, 0.24);
+  --night: #111319;
+  --night-2: #191c25;
+  --night-3: #242834;
+  --night-line: rgba(255, 255, 255, 0.1);
+  --night-ink: #f6f7fa;
+  --night-ink-2: #b9c0ce;
+  --ember-50: #fff3ee;
+  --ember-100: #ffe0d2;
+  --ember-300: #fb9a71;
+  --ember-500: #f04e16;
+  --ember-600: #d63b08;
+  --ember-700: #b32d03;
+  --focus: #101218;
+  --glass-bar: rgba(255, 255, 255, 0.88);
+  --glass-pop: rgba(255, 255, 255, 0.96);
+  --gloss-panel: linear-gradient(180deg, #ffffff 0%, #f9fafd 100%);
+  --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
+  --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
+  --gloss-btn-ink: linear-gradient(180deg, #272b36 0%, #101218 100%);
+  --gloss-btn-ink-hover: linear-gradient(180deg, #323745 0%, #181c26 100%);
+  --gloss-btn-ghost: linear-gradient(180deg, #ffffff 0%, #f4f6fa 100%);
+  --green-50: #e9f7f0;
+  --green-500: #14844e;
+  --green-600: #0f6d40;
+  --amber-500: #a85605;
+  --red-500: #c62828;
+  --blue-500: #363c48;
+  --red-50: #fef1f1;
+  --red-line: #f4c2c2;
+  --red-600: #9f1b1b;
+  --amber-50: #fef5e7;
+  --ember-ink: #c63406;
+  --ink-hover: #242834;
+  --on-ink: #ffffff;
+  --on-signal: #ffffff;
+  --shadow-1: 0 1px 2px rgba(16, 18, 24, 0.05), 0 1px 1px rgba(16, 18, 24, 0.03);
+  --shadow-2: 0 2px 4px rgba(16, 18, 24, 0.05), 0 12px 28px -12px rgba(16, 18, 24, 0.14);
+  --shadow-3: 0 4px 10px rgba(16, 18, 24, 0.07), 0 24px 48px -16px rgba(16, 18, 24, 0.22);
+}
+
+:root[data-theme='dark'][data-style='slate'] {
   color-scheme: dark;
   --bg: #0c0d11;
   --bg-deep: #07080b;
@@ -133,15 +239,12 @@
   --focus: #f5f6f9;
   --glass-bar: rgba(18, 20, 27, 0.86);
   --glass-pop: rgba(24, 27, 36, 0.96);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
   --gloss-panel: linear-gradient(180deg, #1a1d27 0%, #14161e 100%);
   --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
   --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
   --gloss-btn-ink: linear-gradient(180deg, #ffffff 0%, #e4e7ef 100%);
   --gloss-btn-ink-hover: linear-gradient(180deg, #ffffff 0%, #f1f3f8 100%);
   --gloss-btn-ghost: linear-gradient(180deg, #232734 0%, #1b1e28 100%);
-  --gloss-lip: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  --gloss-lip-soft: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   --green-50: rgba(20, 132, 78, 0.18);
   --green-500: #22a366;
   --green-600: #5ce09e;

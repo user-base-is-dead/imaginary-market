@@ -28,6 +28,7 @@ import androidx.webkit.WebViewFeature
 import com.imaginarymarket.app.BuildConfig
 import com.imaginarymarket.app.ui.chat.copyText
 import com.imaginarymarket.app.ui.theme.Appearance
+import com.imaginarymarket.app.ui.theme.StyleChoice
 import com.imaginarymarket.app.ui.theme.ThemeChoice
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -149,7 +150,7 @@ object Shop {
     }
 
     fun showTheme() {
-        call("theme('${Appearance.theme.name.lowercase()}', ${Appearance.dark})")
+        call("theme('${Appearance.theme.name.lowercase()}', ${Appearance.dark}, '${Appearance.style.name.lowercase()}')")
     }
 
     fun showUnread(count: Int) {
@@ -336,7 +337,11 @@ object Shop {
                 labels = List(names.length()) { names.getString(it) }
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(LABELS, labels.joinToString("\n")).apply()
             }
-            "theme" -> ThemeChoice.entries.firstOrNull { it.name.equals(message.optString("choice"), ignoreCase = true) }?.let { Appearance.chooseTheme(context, it) }
+            "theme" -> {
+                ThemeChoice.entries.firstOrNull { it.name.equals(message.optString("choice"), ignoreCase = true) }?.let { Appearance.chooseTheme(context, it) }
+                StyleChoice.entries.firstOrNull { it.name.equals(message.optString("style"), ignoreCase = true) }?.let { Appearance.chooseStyle(context, it) }
+            }
+            "style" -> StyleChoice.entries.firstOrNull { it.name.equals(message.optString("style"), ignoreCase = true) }?.let { Appearance.chooseStyle(context, it) }
             "copy" -> copyText(context, message.optString("text"))
         }
     }

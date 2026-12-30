@@ -46,6 +46,14 @@
     background: #56524A;
 }
 
+.groupLabel {
+    margin-top: 6px;
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
 .group {
     display: flex;
     flex-direction: column;

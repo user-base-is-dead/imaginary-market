@@ -6,7 +6,7 @@ import type { DealTotals, TradeSummary } from '../api/types'
 import { openSupport } from '../components/SupportChat'
 import Icon from '../components/Icon'
 import { currentUser, getPrivacy, saveBio, setPrivacy, type ChatUser } from '../chats/api/users.js'
-import { setThemeChoice } from '../chats/utils/theme.js'
+import { setStyleChoice, setThemeChoice } from '../chats/utils/theme.js'
 import { useThemeChoice } from '../lib/themeChoice'
 import { chatUserChanged } from '../lib/chatUser'
 import WalletForm from '../components/WalletForm'
@@ -176,15 +176,16 @@ export function ProfilePrivacy() {
   )
 }
 
-/** Light or dark, for the whole site. In the Android app its own Settings have this. */
+/** Light or dark and color style, for the whole site. In the Android app its own Settings have this. */
 export function ProfileAppearance() {
   const { t } = useLocale()
   const title = t('Appearance', 'थीम', '外观')
   useTitle(title)
-  const { theme, choices } = useThemeChoice()
+  const { theme, choices, style, styles } = useThemeChoice()
   return (
     <ProfileShell title={title}>
-      <section className="panel" role="radiogroup" aria-label={title}>
+      <h3 className="profile__groupLabel">{t('Mode', 'मोड', '模式')}</h3>
+      <section className="panel" role="radiogroup" aria-label={t('Mode', 'मोड', '模式')}>
         {choices.map(([id, name]) => (
           <label key={id} className="profile__option">
             <span>{name}</span>
@@ -193,6 +194,23 @@ export function ProfileAppearance() {
               name="theme"
               checked={theme === id}
               onChange={() => setThemeChoice(id)}
+            />
+          </label>
+        ))}
+      </section>
+      <h3 className="profile__groupLabel">{t('Theme', 'थीम', '主题')}</h3>
+      <section className="panel" role="radiogroup" aria-label={t('Theme', 'थीम', '主题')}>
+        {styles.map(([id, name, hint]) => (
+          <label key={id} className="profile__option">
+            <span>
+              <b>{name}</b>
+              <small>{hint}</small>
+            </span>
+            <input
+              type="radio"
+              name="style"
+              checked={style === id}
+              onChange={() => setStyleChoice(id)}
             />
           </label>
         ))}

@@ -1,63 +1,63 @@
 @property --chroma {
     syntax: '<color>';
     inherits: true;
-    initial-value: #F04E16;
+    initial-value: #BF5021;
 }
 
 .capp {
     --app-header-height: calc(var(--header-h) + 1px);
     color-scheme: light;
-    --chroma: #F04E16;
+    --chroma: #BF5021;
     --doodle: url('./assets/doodle-pattern-light.svg');
     --doodle-solid: url('./assets/doodle-solid.svg');
     --font-ui: 'Inter Variable', 'Noto Color Emoji', 'Noto Sans Devanagari Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
     --font-display: var(--font-ui);
-    --canvas: #F1F3F7;
+    --canvas: #F6F4F0;
     --bg: var(--canvas);
     --panel-base: #FFFFFF;
-    --surface-base: #F6F8FC;
+    --surface-base: #F4F1EC;
     --panel: var(--panel-base);
     --surface: var(--surface-base);
-    --surface-strong: #EAEFF6;
-    --switch-off: #C5CBD8;
-    --stage: #EEF1F7;
+    --surface-strong: #EBE7E0;
+    --switch-off: #C4BDB0;
+    --stage: #F3EFE8;
     --stage-tint: 0%;
-    --doodle-ink: #E2E6F0;
-    --bubble-shadow: 0 1px 2px rgba(16, 18, 24, 0.08);
+    --doodle-ink: #EAE4D9;
+    --bubble-shadow: 0 1px 2px rgba(40, 32, 20, 0.08);
     --dock: rgba(255, 255, 255, 0.88);
     --fab: var(--text);
     --on-fab: var(--canvas);
-    --border: #E2E6EF;
-    --border-strong: #C9D0DE;
-    --text: #101218;
-    --text-muted: #626A79;
-    --icon: #626A79;
-    --input-icon: #363C48;
-    --muted-icon: #8D96A6;
-    --muted-badge: #D5DCE8;
+    --border: #E6E0D6;
+    --border-strong: #D3CCBF;
+    --text: #1F1D1A;
+    --text-muted: #6E695F;
+    --icon: #6E695F;
+    --input-icon: #48443D;
+    --muted-icon: #A8A297;
+    --muted-badge: #D8D2C7;
     --accent: var(--chroma);
     --accent-hover: color-mix(in srgb, var(--chroma) 86%, #000000);
     --accent-soft: color-mix(in srgb, var(--chroma) 12%, transparent);
     --focus-ring: color-mix(in srgb, var(--chroma) 40%, transparent);
     --on-accent: #FFFFFF;
-    --avatar-blank: #FFE6DC;
-    --avatar-blank-icon: #D63B08;
+    --avatar-blank: #F3E5DB;
+    --avatar-blank-icon: #C98A68;
     --bubble-other: #FFFFFF;
-    --bubble-other-text: #101218;
-    --bubble-other-muted: #626A79;
+    --bubble-other-text: #1F1D1A;
+    --bubble-other-muted: #777166;
     --bubble-ring: rgba(61, 57, 41, 0.14);
     --bubble-mine-mix: 0%;
-    --bubble-mine-base: #E4E9F3;
+    --bubble-mine-base: #E9E4DB;
     --bubble-mine-shadow: var(--bubble-shadow);
     --bubble-mine-ring: var(--bubble-ring);
     --bubble-mine-selection: color-mix(in srgb, var(--chroma) 35%, transparent);
-    --bubble-mine-text: #101218;
+    --bubble-mine-text: #1F1D1A;
     --bubble-mine-muted: var(--text-muted);
     --bubble-mine-failed: var(--danger);
     --doodle-strength: 1;
-    --danger: #C62828;
+    --danger: #B8402F;
     --danger-soft: rgba(184, 64, 47, 0.1);
-    --success: #14844E;
+    --success: #2B7046;
     --field: color-mix(in srgb, var(--surface-strong) 60%, transparent);
     --field-focus: color-mix(in srgb, var(--accent) 70%, transparent);
     --shadow: 0 1px 2px rgba(40, 32, 20, 0.06), 0 8px 24px rgba(40, 32, 20, 0.1);
@@ -99,6 +99,95 @@
 [data-theme="dark"] .capp,
 .capp[data-theme="dark"] {
     color-scheme: dark;
+    --chroma: #D9622B;
+    --doodle: url('./assets/doodle-pattern.svg');
+    --canvas: #1E1D1B;
+    --panel-base: #282725;
+    --surface-base: #333230;
+    --surface-strong: #41403C;
+    --switch-off: #5F5D57;
+    --stage: #222120;
+    --doodle-ink: #2C2B29;
+    --bubble-shadow: none;
+    --dock: rgba(48, 47, 45, 0.88);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.22);
+    --text: #F7F6F3;
+    --text-muted: #ABA79F;
+    --icon: #ABA79F;
+    --input-icon: #C9C6BF;
+    --muted-icon: #76736C;
+    --muted-badge: #4A4945;
+    --accent: color-mix(in srgb, var(--chroma) 86%, #FFFFFF);
+    --accent-hover: color-mix(in srgb, var(--chroma) 66%, #FFFFFF);
+    --accent-soft: color-mix(in srgb, var(--chroma) 22%, transparent);
+    --focus-ring: color-mix(in srgb, var(--chroma) 55%, transparent);
+    --avatar-blank: #4A3A33;
+    --avatar-blank-icon: #D98E72;
+    --bubble-other: #333230;
+    --bubble-ring: rgba(255, 255, 255, 0.12);
+    --bubble-other-text: #F7F6F3;
+    --bubble-other-muted: #ABA79F;
+    --bubble-mine-base: #41403C;
+    --bubble-mine-shadow: none;
+    --bubble-mine-ring: transparent;
+    --bubble-mine-selection: rgba(255, 255, 255, 0.35);
+    --bubble-mine-text: #FFFFFF;
+    --bubble-mine-muted: rgba(255, 255, 255, 0.76);
+    --bubble-mine-failed: #FFD3D6;
+    --danger: #F2705F;
+    --danger-soft: rgba(242, 112, 95, 0.14);
+    --success: #6CC48A;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
+    --shadow-small: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-lift: 0 2px 8px rgba(0, 0, 0, 0.4), 0 30px 80px rgba(0, 0, 0, 0.6);
+    --scrollbar: rgba(255, 255, 255, 0.14);
+    --role-red: #FF6B6B;
+    --role-orange: #FF8A4C;
+    --role-amber: #F5B841;
+    --role-yellow: #F0D43A;
+    --role-lime: #A3E048;
+    --role-green: #51CF66;
+    --role-teal: #38D9A9;
+    --role-cyan: #3BC9DB;
+    --role-blue: #4DABF7;
+    --role-indigo: #8C9EFF;
+    --role-purple: #CC8CF0;
+    --role-pink: #F783AC;
+}
+
+[data-style="slate"] .capp,
+.capp[data-style="slate"] {
+    --chroma: #F04E16;
+    --canvas: #F1F3F7;
+    --panel-base: #FFFFFF;
+    --surface-base: #F6F8FC;
+    --surface-strong: #EAEFF6;
+    --switch-off: #C5CBD8;
+    --stage: #EEF1F7;
+    --doodle-ink: #E2E6F0;
+    --bubble-shadow: 0 1px 2px rgba(16, 18, 24, 0.08);
+    --border: #E2E6EF;
+    --border-strong: #C9D0DE;
+    --text: #101218;
+    --text-muted: #626A79;
+    --icon: #626A79;
+    --input-icon: #363C48;
+    --muted-icon: #8D96A6;
+    --muted-badge: #D5DCE8;
+    --avatar-blank: #FFE6DC;
+    --avatar-blank-icon: #D63B08;
+    --bubble-other-text: #101218;
+    --bubble-other-muted: #626A79;
+    --bubble-mine-base: #E4E9F3;
+    --bubble-mine-text: #101218;
+    --danger: #C62828;
+    --success: #14844E;
+}
+
+[data-theme="dark"][data-style="slate"] .capp,
+.capp[data-theme="dark"][data-style="slate"] {
+    color-scheme: dark;
     --chroma: #FF6833;
     --doodle: url('./assets/doodle-pattern.svg');
     --canvas: #0C0D11;
@@ -118,10 +207,6 @@
     --input-icon: #CED4E2;
     --muted-icon: #6E768A;
     --muted-badge: #323748;
-    --accent: color-mix(in srgb, var(--chroma) 86%, #FFFFFF);
-    --accent-hover: color-mix(in srgb, var(--chroma) 66%, #FFFFFF);
-    --accent-soft: color-mix(in srgb, var(--chroma) 22%, transparent);
-    --focus-ring: color-mix(in srgb, var(--chroma) 55%, transparent);
     --avatar-blank: #3B231C;
     --avatar-blank-icon: #FB9A71;
     --bubble-other: #1D202B;
@@ -142,18 +227,7 @@
     --shadow-small: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5);
     --shadow-lift: 0 2px 8px rgba(0, 0, 0, 0.4), 0 30px 80px rgba(0, 0, 0, 0.6);
     --scrollbar: rgba(255, 255, 255, 0.14);
-    --role-red: #FF6B6B;
-    --role-orange: #FF8A4C;
-    --role-amber: #F5B841;
-    --role-yellow: #F0D43A;
-    --role-lime: #A3E048;
     --role-green: #51CF66;
-    --role-teal: #38D9A9;
-    --role-cyan: #3BC9DB;
-    --role-blue: #4DABF7;
-    --role-indigo: #8C9EFF;
-    --role-purple: #CC8CF0;
-    --role-pink: #F783AC;
 }
 
 :where(.capp) *,

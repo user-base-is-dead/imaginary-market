@@ -236,7 +236,7 @@
 }
 .adm-bars button[aria-pressed='true'] span {
   opacity: 1;
-  box-shadow: 0 0 0 4px rgba(240, 78, 22, 0.16);
+  box-shadow: 0 0 0 4px rgba(191, 80, 33, 0.16);
 }
 .adm-zero {
   position: absolute;

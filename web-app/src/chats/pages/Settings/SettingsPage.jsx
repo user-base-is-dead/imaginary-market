@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import styles from './SettingsPage.module.css'
 import BackIcon from '../../components/Icons/BackIcon'
-import { getThemeChoice, setThemeChoice } from '../../utils/theme'
+import { getStyleChoice, getThemeChoice, onThemeChoice, setStyleChoice, setThemeChoice } from '../../utils/theme'
 import { getPrivacy, setPrivacy } from '../../api/users'
 import Menu from '../../../components/Menu'
 import ProfileCard from '../../../components/ProfileCard'
@@ -14,7 +14,12 @@ const themes = [
     { id: 'dark', label: 'Dark' },
 ]
 
-function SubPage({ title, onBack, children }) {
+const palettes = [
+    { id: 'warm', label: 'Classic Warm', hint: 'Warm cream and charcoal' },
+    { id: 'slate', label: 'Studio Slate', hint: 'Porcelain and smoked obsidian' },
+]
+
+function SubPage({ title, onBack, children, grouped = true }) {
     return (
         <div className={styles.page}>
             <div className={styles.subHeader}>
@@ -23,27 +28,53 @@ function SubPage({ title, onBack, children }) {
                 </button>
                 <span className={styles.subTitle}>{title}</span>
             </div>
-            <div className={styles.group}>{children}</div>
+            {grouped ? <div className={styles.group}>{children}</div> : children}
         </div>
     )
 }
 
 function Appearance({ onBack }) {
     const [theme, setTheme] = useState(getThemeChoice)
+    const [style, setStyle] = useState(getStyleChoice)
+
+    useEffect(() => onThemeChoice(() => {
+        setTheme(getThemeChoice())
+        setStyle(getStyleChoice())
+    }), [])
 
     const chooseTheme = (choice) => {
         flushSync(() => setTheme(choice))
         setThemeChoice(choice)
     }
 
+    const chooseStyle = (choice) => {
+        flushSync(() => setStyle(choice))
+        setStyleChoice(choice)
+    }
+
     return (
-        <SubPage title="Appearance" onBack={onBack}>
-            {themes.map((item) => (
-                <label key={item.id} className={styles.option}>
-                    <span className={styles.optionName}>{item.label}</span>
-                    <input className={styles.radio} type="radio" name="chat-theme" checked={item.id === theme} onChange={() => chooseTheme(item.id)} />
-                </label>
-            ))}
+        <SubPage title="Appearance" onBack={onBack} grouped={false}>
+            <span className={styles.groupLabel}>Mode</span>
+            <div className={styles.group} role="radiogroup" aria-label="Mode">
+                {themes.map((item) => (
+                    <label key={item.id} className={styles.option}>
+                        <span className={styles.optionName}>{item.label}</span>
+                        <input className={styles.radio} type="radio" name="chat-theme" checked={item.id === theme} onChange={() => chooseTheme(item.id)} />
+                    </label>
+                ))}
+            </div>
+            <span className={styles.groupLabel}>Theme</span>
+            <div className={styles.group} role="radiogroup" aria-label="Theme">
+                {palettes.map((item) => (
+                    <label key={item.id} className={styles.option}>
+                        <span className={styles.optionName}>
+                            {item.label}
+                            <span className={styles.optionHint}>{item.hint}</span>
+                        </span>
+                        <input className={styles.radio} type="radio" name="chat-style" checked={item.id === style} onChange={() => chooseStyle(item.id)} />
+                    </label>
+                ))}
+            </div>
         </SubPage>
     )
 }

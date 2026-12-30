@@ -13,7 +13,7 @@
   border: 1px solid var(--line-2);
   box-shadow: var(--shadow-2);
   color: #fff;
-  background: #0d0f15;
+  background: #1a1815;
 }
 .carousel::after {
   content: '';
@@ -22,18 +22,18 @@
   z-index: 2;
   pointer-events: none;
   border-radius: inherit;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  box-shadow: none;
 }
 .carousel--light {
   color: var(--ink-1);
-  background: #f5f7fb;
+  background: #f6f4f0;
 }
 .carousel__slides {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 .slide {
-  background: #0f1118;
+  background: #1a1815;
   grid-area: 1 / 1;
   position: relative;
   display: grid;
@@ -75,10 +75,10 @@
 }
 .slide__btn {
   gap: 10px;
-  background: linear-gradient(180deg, #ffffff 0%, #eef1f7 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: inset 0 1px 0 #ffffff, 0 8px 22px -6px rgba(0, 0, 0, 0.45);
-  color: #101218;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f1ec 100%);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45);
+  color: #1f1d1a;
 }
 .slide__btn:hover {
   background: #ffffff;
@@ -130,14 +130,14 @@
   width: 36px;
   border-radius: var(--r-md);
   color: #fff;
-  background: rgba(16, 18, 24, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.28);
+  background: rgba(26, 24, 21, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
   --focus: #ffb389;
   transition: background 150ms, border-color 150ms;
 }
 .carousel__nav button:hover {
-  background: #101218;
+  background: #1a1815;
   border-color: rgba(255, 255, 255, 0.45);
 }
 
@@ -201,7 +201,7 @@ html:lang(zh) .slide__title {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(95deg, rgba(10, 12, 18, 0.8) 0%, rgba(10, 12, 18, 0.48) 52%, rgba(10, 12, 18, 0.14) 100%);
+  background: linear-gradient(95deg, rgba(20, 18, 15, 0.82) 0%, rgba(20, 18, 15, 0.48) 52%, rgba(20, 18, 15, 0.14) 100%);
 }
 .slide--tone-light::before {
   background: linear-gradient(95deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.62) 52%, rgba(255, 255, 255, 0.18) 100%);
@@ -210,8 +210,8 @@ html:lang(zh) .slide__title {
   z-index: 1;
 }
 .slide--tone-light {
-  --ink-1: #101218;
-  --ink-2: #363c48;
+  --ink-1: #1f1d1a;
+  --ink-2: #48443d;
   --on-ink: #fff;
   color: var(--ink-1);
 }
@@ -221,7 +221,7 @@ html:lang(zh) .slide__title {
 .slide--tone-light .slide__btn {
   background: var(--gloss-btn-ink);
   border-color: var(--night);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px -6px rgba(16, 18, 24, 0.36);
+  box-shadow: 0 8px 20px -6px rgba(40, 32, 20, 0.36);
   color: #fff;
 }
 .slide__hit {
@@ -234,4 +234,28 @@ html:lang(zh) .slide__title {
     height: min(var(--banner-h, 340px), 62vw);
     min-height: 200px;
   }
+}
+[data-style='slate'] .carousel,
+[data-style='slate'] .slide {
+  background: #0f1118;
+}
+[data-style='slate'] .carousel--light {
+  background: #f5f7fb;
+}
+[data-style='slate'] .slide__btn {
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f7 100%);
+  color: #101218;
+}
+[data-style='slate'] .carousel__nav button {
+  background: rgba(16, 18, 24, 0.78);
+}
+[data-style='slate'] .carousel__nav button:hover {
+  background: #101218;
+}
+[data-style='slate'] .slide--tone-dark::before {
+  background: linear-gradient(95deg, rgba(10, 12, 18, 0.8) 0%, rgba(10, 12, 18, 0.48) 52%, rgba(10, 12, 18, 0.14) 100%);
+}
+[data-style='slate'] .slide--tone-light {
+  --ink-1: #101218;
+  --ink-2: #363c48;
 }

@@ -14,9 +14,15 @@ document.documentElement.style.setProperty('--app-bottom', (Number(window.Wallet
 document.documentElement.style.setProperty('--app-top', (Number(window.WalletHost.topInset?.()) || 0) + 'px')
 document.documentElement.style.setProperty('--app-nav', (Number(window.WalletHost.navStrip?.()) || 0) + 'px')
 let themeTimer
-window.walletTheme = (choice, theme) => {
+window.walletTheme = (choice, theme, style) => {
     const root = document.documentElement
     root.dataset.themeChoice = choice
+    if (style) {
+        root.dataset.styleChoice = style
+        root.dataset.style = style
+    } else if (!root.dataset.style) {
+        root.dataset.style = 'warm'
+    }
     if (root.dataset.theme !== theme) {
         root.dataset.themeAnimating = ''
         root.dataset.theme = theme
@@ -25,7 +31,7 @@ window.walletTheme = (choice, theme) => {
     }
     window.dispatchEvent(new Event('wallet-theme'))
 }
-window.walletTheme(window.WalletHost.themeChoice(), window.WalletHost.dark() ? 'dark' : 'light')
+window.walletTheme(window.WalletHost.themeChoice(), window.WalletHost.dark() ? 'dark' : 'light', window.WalletHost.styleChoice?.() ?? 'warm')
 
 try {
     const saved = JSON.parse(window.WalletHost.view?.() || 'null')

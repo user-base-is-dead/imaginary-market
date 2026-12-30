@@ -111,7 +111,7 @@ fun ShopLayer(shown: Boolean) {
         if (shown) Shop.wake() else Shop.hide()
         onDispose {}
     }
-    LaunchedEffect(Appearance.theme, Appearance.dark) { Shop.showTheme() }
+    LaunchedEffect(Appearance.theme, Appearance.dark, Appearance.style) { Shop.showTheme() }
     LifecycleStartEffect(shown, Shop.generation) {
         if (shown) Shop.wake()
         onStopOrDispose { Shop.sleep() }

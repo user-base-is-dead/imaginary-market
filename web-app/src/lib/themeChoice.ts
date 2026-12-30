@@ -1,15 +1,21 @@
 import { useSyncExternalStore } from 'react'
-import { getThemeChoice, onThemeChoice } from '../chats/utils/theme.js'
+import { getStyleChoice, getThemeChoice, onThemeChoice } from '../chats/utils/theme.js'
 import { useLocale } from '../state/locale'
 
-/** The three choices with their names, and the one that is on, wherever it was changed. */
+const getPair = () => getThemeChoice() + '|' + getStyleChoice()
+
+/** Theme mode and color palette choices synchronized across the app. */
 export function useThemeChoice() {
   const { t } = useLocale()
-  const theme = useSyncExternalStore(onThemeChoice, getThemeChoice)
+  const [theme, style] = useSyncExternalStore(onThemeChoice, getPair).split('|')
   const choices = [
     ['system', t('Same as this device', 'इस डिवाइस जैसी', '跟随设备')],
     ['light', t('Light', 'लाइट', '浅色')],
     ['dark', t('Dark', 'डार्क', '深色')],
   ]
-  return { theme, choices }
+  const styles = [
+    ['warm', 'Classic Warm', t('Warm cream and charcoal', 'गर्म क्रीम और चारकोल', '暖米白与深炭')],
+    ['slate', 'Studio Slate', t('Porcelain and smoked obsidian', 'पोर्सिलेन और ऑब्सिडियन', '冷瓷白与曜石黑')],
+  ] as const
+  return { theme, choices, style, styles }
 }

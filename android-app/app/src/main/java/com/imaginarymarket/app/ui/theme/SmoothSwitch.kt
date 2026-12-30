@@ -75,7 +75,7 @@ fun SmoothSwitch(checked: Boolean, enabled: Boolean = true, onChange: (Boolean) 
                 .size(SwitchThumb)
                 .shadow(2.dp, thumbShape, ambientColor = SoftShadow, spotColor = SoftShadow)
                 .clip(thumbShape)
-                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFF1F3F7))))
+                .background(Brush.verticalGradient(listOf(Color.White, if (Appearance.slate) Color(0xFFF1F3F7) else Color(0xFFF6F4F0))))
                 .border(0.6.dp, Color.White.copy(alpha = 0.85f), thumbShape),
         )
     }

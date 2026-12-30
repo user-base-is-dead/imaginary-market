@@ -54,6 +54,7 @@ import com.imaginarymarket.app.data.RoomMember
 import com.imaginarymarket.app.data.can
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
+import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BorderStrong
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
@@ -72,7 +73,7 @@ data class PermissionTarget(val kind: String, val id: String, val name: String)
 
 private enum class PermissionView { List, Add, Edit }
 
-private val AllowGreen = Color(0xFF14844E)
+private val AllowGreen: Color get() = if (Appearance.slate) Color(0xFF14844E) else Color(0xFF2B8A3E)
 
 @Composable
 fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () -> Unit, onChanged: () -> Unit) {

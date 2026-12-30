@@ -24,7 +24,7 @@
 }
 
 .androidWallet[data-theme="dark"] body::before {
-    background: rgba(21, 23, 31, 0.86);
+    background: rgba(40, 39, 37, 0.86);
 }
 
 .androidWallet * { scrollbar-width: none !important; }

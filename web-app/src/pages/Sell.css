@@ -291,7 +291,7 @@ a.sstat:hover {
   height: 76px;
   border-radius: var(--r-xl);
   background: var(--gloss-btn-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), var(--shadow-1);
+  box-shadow: var(--shadow-1);
   color: var(--on-ink);
   font-size: 26px;
   font-weight: 750;
@@ -400,7 +400,7 @@ a.sstat:hover {
   height: 42px;
   border-radius: var(--r-md);
   background: var(--gloss-btn-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: none;
   color: var(--on-ink);
   font-weight: 750;
 }
@@ -547,7 +547,7 @@ a.sstat:hover {
 .soffers__tabs button.is-on {
   background: var(--gloss-btn-ink);
   border-color: var(--night);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: none;
   color: var(--on-ink);
 }
 .soffers__tabs button.is-on span {

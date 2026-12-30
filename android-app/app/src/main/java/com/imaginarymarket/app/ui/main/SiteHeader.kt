@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,7 +65,6 @@ import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.CountRed
 import com.imaginarymarket.app.ui.theme.Ember
-import com.imaginarymarket.app.ui.theme.GlossTopRim
 import com.imaginarymarket.app.ui.theme.HeaderLine
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkSoft
@@ -164,11 +162,6 @@ private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () 
             .dropShadow(shape, Shadow(radius = 3.dp, color = SoftShadow, offset = DpOffset(0.dp, 1.dp)))
             .background(SwitchOn, shape)
             .border(1.dp, BubbleBorder, shape)
-            .drawWithContent {
-                drawContent()
-                val lip = 3.dp.toPx()
-                drawRect(Brush.verticalGradient(listOf(GlossTopRim, Color.Transparent), startY = 0f, endY = lip))
-            }
     } else {
         Modifier
     }

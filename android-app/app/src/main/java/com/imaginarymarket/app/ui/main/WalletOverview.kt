@@ -20,6 +20,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.imaginarymarket.app.MarketApp
 import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.Canvas
+import com.imaginarymarket.app.ui.theme.StyleChoice
 import com.imaginarymarket.app.ui.theme.ThemeChoice
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicReference
@@ -43,6 +44,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
     val scope = rememberCoroutineScope()
     val dark = Appearance.dark
     val themeChoice = Appearance.theme.name.lowercase()
+    val styleChoice = Appearance.style.name.lowercase()
     var current by remember { mutableStateOf<WebView?>(null) }
     LaunchedEffect(app) {
         app.walletOrderUpdates.collect {
@@ -137,6 +139,11 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
                             val choice = ThemeChoice.entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: return
                             scope.launch { Appearance.chooseTheme(context, choice) }
                         }
+                        @JavascriptInterface fun styleChoice() = Appearance.style.name.lowercase()
+                        @JavascriptInterface fun chooseStyle(value: String) {
+                            val choice = StyleChoice.entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: return
+                            scope.launch { Appearance.chooseStyle(context, choice) }
+                        }
                         @JavascriptInterface fun explorer(url: String) {
                             val uri = Uri.parse(url)
                             if (uri.scheme == "https" && (uri.path.orEmpty().matches(Regex("/tx/0x[0-9a-fA-F]{64}")) || uri.host in explorers)) {
@@ -197,7 +204,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
                 it.destroy()
             },
             update = { view ->
-                val state = listOf(active, visible, dark, themeChoice, bottomInset, topPage, navStrip)
+                val state = listOf(active, visible, dark, themeChoice, styleChoice, bottomInset, topPage, navStrip)
                 view.setBackgroundColor(canvas)
                 if (view.tag != state) {
                     val previous = view.tag as? List<*>
@@ -209,7 +216,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
                     }
                     val visibilityEvent = if (visibilityChanged) "window.dispatchEvent(new Event('wallet-visibility'))" else ""
                     val theme = if (dark) "dark" else "light"
-                    view.evaluateJavascript("window.walletTheme?.('$themeChoice','$theme');document.documentElement.style.setProperty('--app-bottom','${bottomInset}px');document.documentElement.style.setProperty('--app-nav','${navStrip}px');document.documentElement.style.setProperty('--app-top','${topPage}px');${visibilityEvent}", null)
+                    view.evaluateJavascript("window.walletTheme?.('$themeChoice','$theme','$styleChoice');document.documentElement.style.setProperty('--app-bottom','${bottomInset}px');document.documentElement.style.setProperty('--app-nav','${navStrip}px');document.documentElement.style.setProperty('--app-top','${topPage}px');${visibilityEvent}", null)
                 }
             },
         )

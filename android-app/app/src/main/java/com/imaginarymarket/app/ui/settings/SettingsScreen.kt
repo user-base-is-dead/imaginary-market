@@ -75,6 +75,7 @@ import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.MutedIcon
 import com.imaginarymarket.app.ui.theme.SmoothSwitch
+import com.imaginarymarket.app.ui.theme.StyleChoice
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
 import com.imaginarymarket.app.ui.theme.ThemeChoice
 import com.imaginarymarket.app.ui.theme.glassPanel
@@ -324,7 +325,7 @@ private fun NotificationSettings(onBack: () -> Unit) {
 private fun AppearanceSettings(onBack: () -> Unit) {
     val context = LocalContext.current
     FormPage("Appearance", onBack) {
-        Group {
+        Titled("Mode") {
             ThemeChoice.entries.forEachIndexed { index, item ->
                 if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(BubbleBorder))
                 Row(
@@ -337,6 +338,48 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                 ) {
                     Text(item.label, color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                     val chosen = Appearance.theme == item
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .border(2.dp, if (chosen) Chroma else MutedIcon, RoundedCornerShape(6.dp)),
+                    ) {
+                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, RoundedCornerShape(3.dp)))
+                    }
+                }
+            }
+        }
+        Titled("Theme") {
+            StyleChoice.entries.forEachIndexed { index, item ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(BubbleBorder))
+                val lightBg = if (item == StyleChoice.Slate) Color(0xFFF1F3F7) else Color(0xFFF6F4F0)
+                val darkBg = if (item == StyleChoice.Slate) Color(0xFF0C0D11) else Color(0xFF1E1D1B)
+                val accentBg = if (item == StyleChoice.Slate) Color(0xFFF04E16) else Color(0xFFBF5021)
+                val swatchShape = RoundedCornerShape(7.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { Appearance.chooseStyle(context, item) }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .size(width = 36.dp, height = 24.dp)
+                            .clip(swatchShape)
+                            .border(1.dp, BubbleBorder, swatchShape),
+                    ) {
+                        Box(Modifier.weight(1f).fillMaxSize().background(lightBg))
+                        Box(Modifier.weight(1f).fillMaxSize().background(darkBg))
+                        Box(Modifier.weight(0.55f).fillMaxSize().background(accentBg))
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(item.label, color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+                        Text(item.hint, color = InkMuted, fontSize = 12.5.sp)
+                    }
+                    val chosen = Appearance.style == item
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier

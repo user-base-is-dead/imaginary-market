@@ -4,7 +4,7 @@ html.is-admin body {
 }
 .adm,
 .adm-login {
-  --ink-4: #6d7585;
+  --ink-4: #777268;
   --accent: var(--ink-1);
 }
 .adm-wordmark {
@@ -64,12 +64,12 @@ html.is-admin body {
 .adm-btn--primary {
   background: var(--gloss-btn-ink);
   border-color: var(--night);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px -1px rgba(16, 18, 24, 0.22);
+  box-shadow: 0 2px 6px -1px rgba(16, 18, 24, 0.22);
   color: #fff;
 }
 .adm-btn--primary:hover:not(:disabled) {
   background: var(--gloss-btn-ink-hover);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 14px -4px rgba(16, 18, 24, 0.28);
+  box-shadow: 0 6px 14px -4px rgba(16, 18, 24, 0.28);
 }
 .adm-btn--ghost {
   background: var(--gloss-btn-ghost);
@@ -181,7 +181,7 @@ html.is-admin body {
   display: grid;
   place-items: center;
   padding: 24px 16px;
-  background: radial-gradient(90% 60% at 50% 0%, #ffffff 0%, #edf0f6 65%, #e3e7f0 100%);
+  background: radial-gradient(90% 60% at 50% 0%, #ffffff 0%, #f4f1ec 65%, #ece8e1 100%);
 }
 .adm-login__panel {
   width: min(100%, 426px);
@@ -215,7 +215,7 @@ html.is-admin body {
 .adm-login .adm-btn--primary {
   background: var(--gloss-btn-primary);
   border-color: var(--ember-700);
-  box-shadow: var(--gloss-lip), 0 4px 14px -4px rgba(214, 59, 8, 0.42);
+  box-shadow: var(--gloss-lip), 0 4px 14px -4px rgba(163, 67, 27, 0.42);
 }
 .adm-login .adm-btn--primary:hover:not(:disabled) {
   background: var(--gloss-btn-primary-hover);
@@ -1218,7 +1218,7 @@ a.adm-strong:hover {
 }
 
 .adm-wordmark.is-dark {
-  color: #b9c0ce;
+  color: #c9c3b8;
 }
 
 /* ---------- Store applications ---------- */

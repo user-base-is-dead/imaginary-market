@@ -157,6 +157,13 @@
   padding: 14px 16px;
   cursor: pointer;
 }
+.profile__groupLabel {
+  margin: 4px 0 -8px;
+  padding-inline: 4px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--ink-3);
+}
 .profile__option + .profile__option {
   border-top: 1px solid var(--line);
 }

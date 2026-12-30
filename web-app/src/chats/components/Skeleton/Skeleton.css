@@ -1,19 +1,27 @@
 /* What shows where contents are still on their way, in the shop, Chats and Wallet: their shape, with a light passing from left to right. */
 .sk {
-  --sk-base: #e6e9f1;
-  --sk-light: #f5f7fb;
+  --sk-base: #e9e5de;
+  --sk-light: #f7f4ef;
   display: grid;
   gap: 12px;
   width: 100%;
 }
 [data-theme='dark'] :is(.sk, .sk__b) {
+  --sk-base: #34322f;
+  --sk-light: #45423e;
+}
+[data-style='slate'] :is(.sk, .sk__b) {
+  --sk-base: #e6e9f1;
+  --sk-light: #f5f7fb;
+}
+[data-theme='dark'][data-style='slate'] :is(.sk, .sk__b) {
   --sk-base: #222633;
   --sk-light: #2d3242;
 }
 .sk__b {
   display: block;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--sk-base, #e6e9f1) 35%, var(--sk-light, #f5f7fb) 50%, var(--sk-base, #e6e9f1) 65%);
+  background: linear-gradient(90deg, var(--sk-base, #e9e5de) 35%, var(--sk-light, #f7f4ef) 50%, var(--sk-base, #e9e5de) 65%);
   background-size: 300% 100%;
   animation: sk-pass 1.3s linear infinite;
 }
@@ -92,7 +100,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sk__b {
-    background: var(--sk-base, #e6e9f1);
+    background: var(--sk-base, #e9e5de);
     animation: none;
   }
 }

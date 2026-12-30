@@ -63,6 +63,7 @@ import com.imaginarymarket.app.R
 import com.imaginarymarket.app.data.Chat
 import com.imaginarymarket.app.data.Photos
 import com.imaginarymarket.app.ui.chat.TEAM_PHOTO
+import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.AvatarBlank
 import com.imaginarymarket.app.ui.theme.AvatarBlankIcon
 import com.imaginarymarket.app.ui.theme.BubbleBorder
@@ -191,7 +192,18 @@ fun Avatar(
     }
 }
 
-private val tones = listOf(
+private val warmTones = listOf(
+    Color(0xFFA8522C),
+    Color(0xFF8A6A1F),
+    Color(0xFF5E6B33),
+    Color(0xFF2F6B4A),
+    Color(0xFF7A4A5E),
+    Color(0xFF6B5344),
+    Color(0xFF8C3F36),
+    Color(0xFF56524A),
+)
+
+private val slateTones = listOf(
     Color(0xFF334155),
     Color(0xFF2B6CB0),
     Color(0xFF0F766E),
@@ -209,6 +221,7 @@ fun initials(name: String): String =
 fun tone(name: String): Color {
     var hash = 0
     for (c in name) hash = hash * 31 + c.code
+    val tones = if (Appearance.slate) slateTones else warmTones
     return tones[Math.floorMod(hash, tones.size)]
 }
 
