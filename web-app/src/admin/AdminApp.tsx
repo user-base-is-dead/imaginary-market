@@ -1,3 +1,4 @@
+import AdminSecurity from './AdminSecurity'
 import { ListingDesk } from './ListingDesk'
 import { StoreChats } from './store-chats'
 import { Initial } from './seed'
@@ -11,7 +12,7 @@ import { Reviews } from './Insights'
 import { Categories } from './categories'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
-import { adminApi, ApiError, securityApi } from '../api'
+import { adminApi, ApiError, call } from '../api'
 import { ask, askEither } from '../components/confirm'
 import type { User } from '../api/types'
 import Layout from './Layout'
@@ -95,16 +96,16 @@ export default function AdminApp() {
   const signOut = useCallback(async () => {
     const answer = await askEither({
       title: 'Sign out?',
-      body: 'You can sign out here only, or on every phone and computer at once. All devices includes the shop.',
+      body: 'Sign out of the admin panel on this device or on all devices.',
       confirm: 'Sign out of this device',
       other: 'Sign out of all devices',
     })
     if (!answer) return
     try {
-      await (answer === 'other' ? securityApi.signOut({ scope: 'all' }) : adminApi.logout())
+      await (answer === 'other' ? call('POST', '/admin/security/sign-out', { scope: 'all' }) : adminApi.logout())
     } catch (e) {
       if (answer === 'other') {
-        await ask({ title: 'Couldn’t sign out of all devices', body: (e as Error).message + ' You can also do it in the shop, under Profile, Security.' })
+        await ask({ title: 'Couldn’t sign out of all devices', body: (e as Error).message })
         return
       }
     }
@@ -138,6 +139,7 @@ export default function AdminApp() {
             }
           >
             <Route index element={<Overview />} />
+            <Route path="security" element={<AdminSecurity />} />
             <Route path="categories" element={<Categories />} />
             <Route path="reviews" element={<Reviews />} />
             <Route path="products" element={<Shop />} />

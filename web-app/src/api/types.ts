@@ -207,7 +207,7 @@ export interface SupportStatus {
 
 export type StoreStatus = 'pending' | 'approved' | 'rejected' | 'suspended'
 /** Badges an admin gives a store, next to the verified tick. */
-export type StoreBadge = 'official' | 'premium' | 'best'
+export type StoreBadge = 'admin' | 'official' | 'premium' | 'best'
 /** One line of a store's chat with the admins. `event`: something that happened to the store, not a message. */
 export interface StoreEntry {
   by: 'admin' | 'seller' | 'event'

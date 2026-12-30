@@ -54,6 +54,9 @@ data class AppAlert(
     val title: String,
     val body: String,
     val at: Long,
+    val tab: InboxTab = InboxTab.Updates,
+    val path: String? = null,
+    val fresh: Boolean = false,
 )
 
 private const val ALERT_PREFS = "app_alerts"
@@ -95,6 +98,9 @@ object AppUpdate {
 
     val unread: Int get() = notices.count { isNew(it, seenAt) }
     private val unreadUpdates: List<Release> get() = releases.filter { it.code > BuildConfig.VERSION_CODE && "release-${it.code}" !in seenUpdates }
+    val releaseAlerts get() = releases.map {
+        AppAlert("release-${it.code}", "Imaginary Market ${it.name}", it.notes, it.at, fresh = it in unreadUpdates)
+    }
     val unreadUpdateCount: Int get() = unreadUpdates.size
 
     fun isNew(alert: AppAlert, since: Long): Boolean =

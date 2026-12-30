@@ -5,18 +5,7 @@ import DeletedUserIcon from '../Icons/DeletedUserIcon'
 import OrderIcon from '../Icons/OrderIcon'
 import PersonIcon from '../Icons/PersonIcon'
 
-const tones = ['#A8522C', '#8A6A1F', '#5E6B33', '#2F6B4A', '#7A4A5E', '#6B5344', '#8C3F36', '#56524A']
-
-function initials(name) {
-    const words = (name || '').trim().split(/\s+/).filter(Boolean)
-    return words.slice(0, 2).map((word) => String.fromCodePoint(word.codePointAt(0))).join('').toUpperCase()
-}
-
-function tone(name) {
-    let hash = 0
-    for (let i = 0; i < (name || '').length; i++) hash = (Math.imul(hash, 31) + name.charCodeAt(i)) | 0
-    return tones[((hash % tones.length) + tones.length) % tones.length]
-}
+import { avatarTone as tone, avatarInitials as initials } from '../../../lib/avatarTone'
 
 const LOGO = '/im.png'
 
@@ -48,7 +37,7 @@ function Avatar({ name, photo, size = 54, disabled, deleted, order, morphTarget 
         )
     }
 
-    const letters = initials(name)
+    const letters = initials(name || '')
     const shown = photo && photo !== broken
 
     if (shown || !letters) {

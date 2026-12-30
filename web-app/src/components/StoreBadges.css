@@ -46,3 +46,5 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+.marks .mark--admin, .badges .mark--admin svg { color: #346bc6; }

@@ -26,8 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import com.imaginarymarket.app.ui.main.Shop
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,21 +76,23 @@ private data class AlertItem(val alert: AppAlert, val fresh: Boolean) : AlertRow
 }
 
 @Composable
-fun NotificationsPage() {
+internal fun NotificationsPage(inbox: AccountInbox) {
     AnimatedVisibility(
         visible = AppUpdate.pageOpen,
         enter = slideInHorizontally(softSpring(IntOffset.VisibilityThreshold)) { it } + fadeIn(),
         exit = slideOutHorizontally(softSpring(IntOffset.VisibilityThreshold)) { it } + fadeOut(),
     ) {
-        val seenBefore = remember { AppUpdate.seenAt }
-        LaunchedEffect(Unit) { AppUpdate.markSeen() }
+        val entries = inbox.entries()
+        val scope = rememberCoroutineScope()
+        var tab by remember { mutableStateOf(InboxTab.entries.firstOrNull { section -> entries.any { it.tab == section && it.fresh } }
+            ?: entries.firstOrNull()?.tab ?: InboxTab.Actions) }
         BackHandler { AppUpdate.pageOpen = false }
-        val rows = remember(AppUpdate.notices) {
+        val rows = remember(entries, tab) {
             buildList<AlertRow> {
                 var previous: Long? = null
-                AppUpdate.notices.forEach { alert ->
+                entries.filter { it.tab == tab }.forEach { alert ->
                     if (previous == null || !sameDay(previous!!, alert.at)) add(AlertDay(dayLabel(alert.at), alert.at))
-                    add(AlertItem(alert, AppUpdate.isNew(alert, seenBefore)))
+                    add(AlertItem(alert, alert.fresh))
                     previous = alert.at
                 }
             }
@@ -112,9 +119,29 @@ fun NotificationsPage() {
                 }
                 Text("Notifications", color = Ink, fontSize = 24.sp, letterSpacing = (-0.02).em, fontWeight = FontWeight.Bold)
             }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                InboxTab.entries.forEach { section ->
+                    val count = entries.count { it.tab == section && it.fresh }
+                    Box(Modifier.weight(1f).clip(CircleShape).background(if (section == tab) DockPill else Card)
+                        .pressClickable { tab = section }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                        Text(section.label + if (count > 0) " ($count)" else "", color = if (section == tab) DockAccent else Ink,
+                            fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+            if (inbox.failed) Text("Could not sync notifications", color = InkMuted, modifier = Modifier.padding(12.dp))
+            if (entries.any { it.tab == tab && it.fresh }) {
+                Text("Mark section as read", color = DockAccent,
+                    modifier = Modifier.pressClickable { val selected = tab; scope.launch { inbox.read(selected) } }.padding(16.dp))
+            }
             if (rows.isEmpty()) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().padding(24.dp)) {
-                    Text("No notifications yet", color = InkMuted, fontSize = 15.sp)
+                    val hint = when (tab) {
+                        InboxTab.Actions -> "Nothing needs your attention."
+                        InboxTab.Stores -> "New products from stores you follow will appear here."
+                        InboxTab.Updates -> "No updates yet."
+                    }
+                    Text(hint, color = InkMuted, fontSize = 15.sp)
                 }
                 return@Column
             }
@@ -192,6 +219,12 @@ private fun AlertCard(alert: AppAlert, fresh: Boolean) {
             }
         }
         Text(alert.body, color = Ink, fontSize = 15.sp, lineHeight = 21.sp)
+        if (alert.path != null) {
+            Text(if (alert.tab == InboxTab.Stores) "View product" else "Open details", color = DockAccent, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.pressClickable { AppUpdate.pageOpen = false; Shop.open(alert.path) }.padding(vertical = 8.dp))
+        } else if (alert.tab == InboxTab.Stores) {
+            Text("Currently unavailable", color = InkMuted)
+        }
     }
 }
 

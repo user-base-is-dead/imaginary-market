@@ -112,7 +112,7 @@ internal fun PageSizes(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun SiteHeader(section: Section, unread: Int, shade: Float, modifier: Modifier = Modifier) = PageSizes {
+fun SiteHeader(section: Section, unread: Int, inboxCount: Int, shade: Float, modifier: Modifier = Modifier) = PageSizes {
     Column(modifier.fillMaxWidth().shaded(shade).background(Panel).pointerInput(Unit) {}.statusBarsPadding()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -129,7 +129,7 @@ fun SiteHeader(section: Section, unread: Int, shade: Float, modifier: Modifier =
                 }
             }
             Spacer(Modifier.weight(1f))
-            HeaderTool(R.drawable.ic_header_bell, "Notifications", 21.dp, AppUpdate.unread) { AppUpdate.pageOpen = !AppUpdate.pageOpen }
+            HeaderTool(R.drawable.ic_header_bell, "Notifications", 21.dp, inboxCount) { AppUpdate.pageOpen = !AppUpdate.pageOpen }
             Spacer(Modifier.width(2.dp))
             HeaderTool(R.drawable.ic_header_user, "Account", 20.dp) { if (section == Section.Chats) Route.openSettings() else Shop.open("/profile") }
         }

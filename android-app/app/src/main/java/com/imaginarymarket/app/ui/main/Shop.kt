@@ -53,6 +53,19 @@ object Shop {
     private var view: WebView? = null
     private var loading = false
     private var unread = 0
+    private var inboxCount = 0
+    var profileName by mutableStateOf("")
+        private set
+    var profilePhoto by mutableStateOf("")
+        private set
+    var profileHandle by mutableStateOf("")
+        private set
+
+    fun showInboxCount(count: Int) {
+        inboxCount = count
+        call("inbox?.($count)")
+    }
+
     private var arrival: Runnable? = null
     private val rest = Runnable { view?.onPause() }
 
@@ -277,9 +290,16 @@ object Shop {
                 view?.let(::listen)
                 showTheme()
                 showUnread(unread)
+                showInboxCount(inboxCount)
                 waiting.toList().also { waiting.clear() }.forEach { call(it) }
             }
             "shown" -> whenDrawn(view ?: return) { arrive() }
+            "inbox" -> com.imaginarymarket.app.update.AppUpdate.pageOpen = !com.imaginarymarket.app.update.AppUpdate.pageOpen
+            "identity" -> {
+                profileName = message.optString("name")
+                profileHandle = message.optString("username")
+                profilePhoto = message.optString("photo")
+            }
             "profile" -> {
                 cover = message.optString("cover")
                 storeId = message.optString("store")

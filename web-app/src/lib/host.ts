@@ -5,6 +5,8 @@
 import { step } from './steps'
 
 type Message =
+  | { event: 'inbox' }
+  | { event: 'identity'; name: string; username: string; photo: string }
   /** The page is up: the app may call it now. */
   | { event: 'ready' }
   /** The first page has its contents: the app takes its logo away. */
@@ -31,6 +33,7 @@ type Message =
 
 /** What the app asks of the page. */
 export interface AppCommands {
+  inbox: (count: number) => void
   back: () => 'handled' | 'leave'
   go: (path: string, aside: boolean) => void
   /** Opens Support over Chats or Wallet: the page shows nothing else then. False once the app has put the page away again. */
@@ -44,6 +47,7 @@ export interface AppCommands {
 
 declare global {
   interface Window {
+    marketInboxCount?: number
     MarketHost?: { postMessage: (text: string) => void }
     marketApp?: AppCommands
   }

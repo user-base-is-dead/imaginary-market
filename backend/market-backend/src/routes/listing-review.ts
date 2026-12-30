@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../db/client.js'
-import { rowsOf } from '../db/raw.js'
+import { iso, rowsOf } from '../db/raw.js'
 import { requireUser, requireAdmin, limit } from '../lib/auth.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 import { categoryExists } from '../lib/categories.js'
@@ -37,11 +37,11 @@ async function target(tx: Tx, id: string, owner?: string) {
   if (!p) fail(404, 'Listing unavailable')
   return p
 }
-async function add(tx: Tx, id: string, author: string, staff: boolean, message: string, p: Target) {
+async function add(tx: Tx, id: string, author: string, staff: boolean, message: string, p: Target, action = true) {
   await tx.execute(sql`insert into listing_messages(product_id,author,staff,message) values(${id},${author},${staff},${message})`)
   if (staff)
-    await tx.execute(sql`insert into activity_log(recipient,actor,subject,target,detail)
-    values(${p.owner_id},${author},${p.title},${id},${'Listing review · ' + message})`)
+    await tx.execute(sql`insert into activity_log(recipient,actor,subject,target,detail,kind)
+    values(${p.owner_id},${author},${p.title},${id},${'Listing review · ' + message},${action ? 'action' : 'activity'})`)
 }
 export function conversation(staff: boolean) {
   const actor = staff ? requireAdmin : requireUser
@@ -100,7 +100,7 @@ export const reviewAdmin = new Hono<AppEnv>()
         fail(409, 'Check the store, description and category')
       await tx.execute(sql`update products set review_state=${d.approve ? 'approved' : 'changes'},review_version=review_version+1,
         status=${d.approve ? 'active' : 'draft'},updated_at=now() where id=${id}`)
-      await add(tx, id, user.id, true, d.message || 'Approved and published', p)
+      await add(tx, id, user.id, true, d.message || 'Approved and published', p, !d.approve)
     })
     return c.json({ ok: true })
   })
@@ -110,31 +110,53 @@ export const reviewAdmin = new Hono<AppEnv>()
     const before = c.req.query('before')
     const rows = rowsOf(
       await db.execute(sql`select a.*,u.username,staff.username as moderator from activity_log a left join users staff on staff.id=a.actor left join users u on u.id=a.recipient
-      where a.kind = 'activity' and concat_ws(' ',u.username,a.recipient,a.subject,a.detail,a.target) ilike ${q}
+      where a.kind <> 'product_release' and concat_ws(' ',u.username,a.recipient,a.subject,a.detail,a.target) ilike ${q}
       ${before && /^\d+$/.test(before) ? sql`and a.id<${before}` : sql``} order by a.id desc limit 100`),
     )
     return c.json({ rows })
   })
 
+// Existing account and store triggers also write legacy activity rows. Keep the
+// same classification for reads and acknowledgements, including older history.
+const section = sql`case
+  when a.kind='product_release' then 'stores'
+  when a.kind='action' or (a.recipient=a.target and (a.actor is not null or a.detail like '%Chat muted%' or a.detail like '%Account suspended%')) or a.detail like '%New store application message%'
+    or a.detail like '%→ suspended%' or a.detail like '%→ rejected%' or a.detail like '%→ hidden%'
+    then 'actions'
+  else 'updates' end`
+
 export const notices = new Hono<AppEnv>()
   .get('/', async (c) => {
     const user = requireUser(c)
-    const rows = rowsOf(
-      await db.execute(sql`select a.id,a.kind,a.subject,a.detail,a.at,a.seen,a.target,
-          case when a.kind='activity' and s.owner_id=a.recipient then p.store_id end as store_id,
-          case when a.kind='product_release' and p.status='active' and s.status='approved'
-            and exists (select 1 from variants v where v.product_id=p.id and not v.archived)
-            then p.slug end as product_slug
-        from activity_log a
-        left join products p on p.id=a.target and not p.retired
-        left join stores s on s.id=p.store_id
-        where a.recipient=${user.id} order by a.id desc limit 50`),
-    )
+    c.header('Cache-Control', 'private, no-store')
+    const rows = rowsOf(await db.execute(sql`
+      with inbox as (
+        select a.*, ${section} as section from activity_log a where a.recipient=${user.id}
+      ), ranked as (
+        select *,row_number() over(partition by section order by id desc) as position from inbox
+      )
+      select a.id,a.kind,a.section,a.subject,a.detail,${iso('a.at')} as at,a.seen,a.target,
+        case when s.owner_id=a.recipient and a.kind<>'product_release' then p.store_id end as store_id,
+        own.id as own_store,
+        coalesce(own.status='approved' and a.section='actions',false) as store_chat,
+        case when a.kind='product_release' and p.status='active' and s.status='approved'
+          and exists (select 1 from variants v where v.product_id=p.id and not v.archived)
+          then p.slug end as product_slug
+      from ranked a
+      left join products p on p.id=a.target and not p.retired
+      left join stores s on s.id=p.store_id
+      left join stores own on own.id=a.target and own.owner_id=a.recipient and own.status<>'closed'
+      where a.position <= 50 order by a.id desc`))
     return c.json({ rows })
   })
   .post('/', async (c) => {
     const user = requireUser(c)
-    const { through } = await body(c, z.object({ through: z.string().regex(/^\d+$/) }))
-    await db.execute(sql`update activity_log set seen=true where recipient=${user.id} and id<=${through} and not seen`)
+    const input = await body(c, z.object({
+      through: z.string().regex(/^\d{1,19}$/),
+      section: z.enum(['actions', 'stores', 'updates']).optional(),
+    }))
+    await db.execute(sql`update activity_log a set seen=true where a.recipient=${user.id}
+      and a.id<=${input.through} and not a.seen
+      ${input.section ? sql`and (${section})=${input.section}` : sql``}`)
     return c.json({ ok: true })
   })

@@ -94,19 +94,30 @@ export async function checkVersion() {
     }
 }
 
+// The header, inbox and update gate share one version check and timer.
+let timer
+const sync = (event) => {
+    if (event.key === SEEN_KEY) update({ seenAt: readNumber(SEEN_KEY) })
+}
+
 export function useAppUpdate() {
     const [current, setCurrent] = useState(state)
 
     useEffect(() => {
         listeners.add(setCurrent)
-        checkVersion()
-        const timer = setInterval(checkVersion, CHECK_EVERY)
-        const handleFocus = () => checkVersion()
-        window.addEventListener('focus', handleFocus)
+        setCurrent(state)
+        if (listeners.size === 1) {
+            checkVersion()
+            timer = setInterval(checkVersion, CHECK_EVERY)
+            window.addEventListener('storage', sync)
+            window.addEventListener('focus', checkVersion)
+        }
         return () => {
             listeners.delete(setCurrent)
+            if (listeners.size) return
             clearInterval(timer)
-            window.removeEventListener('focus', handleFocus)
+            window.removeEventListener('storage', sync)
+            window.removeEventListener('focus', checkVersion)
         }
     }, [])
 

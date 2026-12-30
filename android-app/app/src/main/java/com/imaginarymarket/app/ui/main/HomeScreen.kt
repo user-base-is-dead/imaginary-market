@@ -51,6 +51,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.repeatOnLifecycle
+import com.imaginarymarket.app.MarketApp
+import com.imaginarymarket.app.update.AccountInbox
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -155,7 +158,22 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
     val keyboard = LocalSoftwareKeyboardController.current
     val parent = LocalLifecycleOwner.current
     val state by session.state.collectAsStateWithLifecycle()
-    val user = (state as? SessionState.LoggedIn)?.user
+    val signedIn = (state as? SessionState.LoggedIn)?.user
+    val user = signedIn?.let {
+        if (it.username == Shop.profileHandle && Shop.profileName.isNotBlank()) {
+            it.copy(displayName = Shop.profileName, photo = Shop.profilePhoto)
+        } else it
+    }
+    val inbox = remember(user?.id) { AccountInbox((context.applicationContext as MarketApp).api) }
+    LaunchedEffect(inbox, parent, AppUpdate.pageOpen) {
+        if (user != null) parent.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                inbox.refresh()
+                delay(30_000)
+            }
+        }
+    }
+    LaunchedEffect(inbox.unread) { Shop.showInboxCount(inbox.unread) }
     val section = Route.section
     val transition = updateTransition(section, label = "section")
     val chatsBack = rememberBack()
@@ -301,7 +319,7 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
             }
         }
 
-        Box(Modifier.zIndex(1.5f).padding(top = headerHeight)) { NotificationsPage() }
+        Box(Modifier.zIndex(5f).padding(top = headerHeight)) { key(user?.id) { NotificationsPage(inbox) } }
 
         val native by transition.shownAlpha { it != Section.Shop }
         val inChat = section == Section.Chats && chats?.room != null
@@ -313,7 +331,7 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
             exit = fadeOut(tween(120)),
             modifier = Modifier.zIndex(if (offline) 4f else 2f),
         ) {
-            if (offline || native > 0f) SiteHeader(section, unread, shade, Modifier.graphicsLayer { alpha = if (offline) 1f else native })
+            if (offline || native > 0f) SiteHeader(section, unread, inbox.unread, shade, Modifier.graphicsLayer { alpha = if (offline) 1f else native })
         }
         val covered = walletOver || (section == Section.Chats && (SupportSpot.covered || keyboardUp()))
         val support by animateFloatAsState(if (covered) 0f else 1f, tween(140), label = "support")

@@ -17,7 +17,7 @@ import ModeSwitch from './ModeSwitch'
 import { Face } from './Photo'
 import ProductImage, { stageTint } from './ProductImage'
 import { useCategories } from '../lib/categories'
-import { avatarTone } from '../lib/avatarTone'
+import AccountAvatar from './AccountAvatar'
 import { useAndroidRelease } from './AppDownload'
 import './Header.css'
 
@@ -483,9 +483,7 @@ function SearchBox() {
               {hits.users.length > 0 && heading(labels.users)}
               {hits.users.map((u, i) => (
                 <Link key={u.username} {...option(nProducts + nStores + i)} className="suggest__row">
-                  <span className="suggest__avatar is-user" style={u.avatar ? undefined : { background: avatarTone(u.username), color: '#fff' }}>
-                    <Face src={u.avatar}>{u.username.slice(0, 1).toUpperCase()}</Face>
-                  </span>
+                  <AccountAvatar className="suggest__avatar is-user" user={u} />
                   <span>
                     <span className="suggest__title">@{u.username}</span>
                     <span className="suggest__sub">{u.store ? t(`Seller · ${u.store.name}`, `विक्रेता · ${u.store.name}`, `卖家 · ${u.store.name}`) : t('Buyer', 'खरीदार', '买家')}</span>

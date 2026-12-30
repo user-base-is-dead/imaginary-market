@@ -1,18 +1,11 @@
 import { Link } from 'react-router'
 import { profileApi } from '../api'
-import { avatarTone } from '../lib/avatarTone'
+import { avatarTone, avatarInitials } from '../lib/avatarTone'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import Photo, { Face, PhotoButton } from './Photo'
 import './ProfileCard.css'
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join('') || '?'
 
 /**
  * Who I am: background, photo, name. The same on the profile and in Chats' Settings, where it opens My profile.
@@ -37,7 +30,7 @@ export default function ProfileCard({ edit = false }: { edit?: boolean }) {
       </div>
       <div className="profile__avatar" style={user.avatar ? undefined : { background: avatarTone(user.name), color: '#fff' }}>
         <Face src={user.avatar}>
-          <span aria-hidden="true">{initials(user.name)}</span>
+          <span aria-hidden="true">{avatarInitials(user.name)}</span>
         </Face>
         {edit && <PhotoButton
           photo={user.avatar}

@@ -80,6 +80,25 @@ test('marketplace rules', async (t) => {
   }
   const deliver = (id: string) => call('sam', 'POST', `/seller/orders/items/${id}/deliver`, { note: 'CODE-1' })
 
+  await t.test('only the panel can assign the public admin store badge', async () => {
+    const path = '/admin/mod/stores/' + store.id + '/badges'
+    const data = { badges: ['admin'], verified: true }
+    assert.equal((await call('sam', 'POST', path, data)).status, 401)
+    assert.equal((await call('boss', 'POST', path, data)).status, 200)
+    assert.deepEqual((await call('anna', 'GET', '/stores/samstore')).data.store.badges, ['admin'])
+    assert.equal((await call('sam', 'GET', '/admin/stores')).status, 401)
+  })
+
+  await t.test('store review instructions stay private and keep the original question', async () => {
+    const admin = { by: 'admin' as const, text: 'Please clarify your delivery times.', at: new Date().toISOString() }
+    const seller = { by: 'seller' as const, text: 'My private response', at: new Date().toISOString() }
+    await db.update(s.stores).set({ applicationMessages: [admin] }).where(eq(s.stores.id, store.id))
+    await db.update(s.stores).set({ applicationMessages: [admin, seller] }).where(eq(s.stores.id, store.id))
+    const notices = (await call('sam', 'GET', '/notices')).data.rows
+    assert.ok(notices.some((r: any) => r.section === 'actions' && r.own_store === store.id && r.store_chat && r.detail.includes(admin.text)))
+    assert.ok(!(await call('anna', 'GET', '/notices')).data.rows.some((r: any) => r.detail.includes(admin.text)))
+  })
+
   await t.test('a first public release notifies only current followers and links to the storefront', async () => {
     const follow = (as: string, follow: boolean) => call(as, 'POST', '/stores/samstore/follow', { follow })
     const releases = async (as: string) => (await call(as, 'GET', '/notices')).data.rows.filter((r: any) => r.kind === 'product_release')
@@ -104,6 +123,8 @@ test('marketplace rules', async (t) => {
     const alerts = await releases('anna')
     assert.equal(alerts.length, 1)
     const [notice] = alerts
+    assert.equal(notice.section, 'stores')
+    assert.match(notice.at, /T.*Z$/)
     assert.deepEqual([notice.subject, notice.detail, notice.product_slug, notice.seen, notice.store_id], ['Sam', 'Launch edition', p.slug, false, null])
     assert.deepEqual(await releases('newbie'), [])
     assert.deepEqual(await releases('sam'), [])
@@ -147,7 +168,12 @@ test('marketplace rules', async (t) => {
     assert.equal((await status('draft')).data.product.status, 'draft')
     assert.equal((await status('active')).data.product.status, 'active')
     const notices = (await call('sam', 'GET', '/notices')).data.rows
-    assert.ok(notices.some((r: any) => r.detail.includes('Approved')))
+    assert.ok(notices.some((r: any) => r.section === 'actions' && r.detail.includes('Which edition?')))
+    assert.ok(notices.some((r: any) => r.section === 'updates' && r.detail.includes('Approved')))
+    assert.equal((await call('sam', 'POST', '/notices', { section: 'actions', through: String(notices[0].id) })).status, 200)
+    const split = (await call('sam', 'GET', '/notices')).data.rows
+    assert.ok(split.every((r: any) => r.section !== 'actions' || r.seen))
+    assert.ok(split.some((r: any) => r.section === 'updates' && !r.seen))
     assert.equal((await call('sam', 'POST', '/notices', { through: String(notices[0].id) })).status, 200)
     assert.equal((await call('sam', 'GET', '/notices')).data.rows[0].seen, true)
     assert.ok((await call('boss', 'GET', '/admin/listing-review/activity?q=kiro')).data.rows.length)

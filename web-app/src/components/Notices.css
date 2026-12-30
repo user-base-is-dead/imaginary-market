@@ -2,7 +2,7 @@
   width: min(440px, 94vw);
   max-height: 80dvh;
   margin: auto;
-  padding: 22px;
+  padding: 16px;
   background: var(--surface);
   color: var(--ink-1);
   border: 1px solid var(--line);
@@ -37,25 +37,94 @@
   margin-bottom: 12px;
 }
 @media (max-width: 760px) {
-  .hdr__inner:has(.notice-bell) {
+  /* Leave room for the bell and account even with longer translated labels. */
+  .hdr:has(.notice-bell) .hdr__start {
+    container-type: inline-size;
+    container-name: inbox-nav;
+  }
+  @container inbox-nav (max-width: 275px) {
+    .hdr .hdr__logo {
+      display: none;
+    }
+  }
+  @container inbox-nav (max-width: 216px) {
+    .hdr .mode a {
+      width: 44px;
+    }
+    .hdr .mode a svg {
+      display: block;
+    }
+    .hdr .mode a span {
+      display: none;
+    }
+  }
+  .hdr:not(.hdr--app) .hdr__inner:has(.notice-bell) {
     grid-template-columns: minmax(0, 1fr) repeat(3, 42px);
   }
-  .hdr__inner .notice-bell {
+  .hdr:not(.hdr--app) .hdr__inner .notice-bell {
     grid-area: 1/2;
   }
-  .hdr__inner:has(.notice-bell) .hdr__action--cart {
+  .hdr:not(.hdr--app) .hdr__inner:has(.notice-bell) .hdr__action--cart {
     grid-area: 1/3;
   }
-  .hdr__inner:has(.notice-bell) .hdr__action--me {
+  .hdr:not(.hdr--app) .hdr__inner:has(.notice-bell) .hdr__action--me {
     grid-area: 1/4;
   }
-  .hdr__inner:has(.notice-bell) .search {
+  .hdr:not(.hdr--app) .hdr__inner:has(.notice-bell) .search {
     grid-area: 2/1/3/3;
   }
-  .hdr__inner:has(.notice-bell) .prefs-trigger {
+  .hdr:not(.hdr--app) .hdr__inner:has(.notice-bell) .prefs-trigger {
     grid-area: 2/3;
   }
-  .hdr__inner:has(.notice-bell) .hdr__action--saved {
+  .hdr:not(.hdr--app) .hdr__inner:has(.notice-bell) .hdr__action--saved {
     grid-area: 2/4;
   }
+}
+
+.notice-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-3);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 14px;
+}
+.notice-tabs button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 38px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.notice-tabs button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ember-ink);
+  box-shadow: 0 1px 4px #0001;
+}
+.notice-tabs b {
+  border-radius: 12px;
+  min-width: 18px;
+  background: var(--ember-600);
+  color: white;
+  font-size: 11px;
+  padding: 2px 4px;
+}
+.notices article p {
+  margin: 4px 0 8px;
+  white-space: pre-wrap;
+}
+.notices article .slink {
+  margin: 0;
+}
+.notices header button {
+  padding: 7px;
+}
+.notices .notice-empty {
+  padding: 24px 6px;
+  color: var(--ink-3);
+  text-align: center;
 }

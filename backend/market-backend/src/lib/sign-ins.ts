@@ -125,20 +125,10 @@ export async function tell(userId: string, note: { title: string; intro: string;
 /** A session's name outside: enough to point at it, useless for anything else. */
 export const publicId = (sessionId: string) => sessionId.slice(0, 20)
 
-/** This browser's own admin sign-ins. Their cookie is only sent to the admin panel, so the device mark finds them. */
-export async function adminHere(c: Context, userId: string) {
-  const rows = await logins
-    .selectDistinct({ id: P.sessionId })
-    .from(P)
-    .where(and(eq(P.userId, userId), eq(P.kind, 'admin'), eq(P.device, deviceId(c))))
-  return rows.map((r) => r.id)
-}
-
-export async function signInsOf(c: Context, userId: string, current: string) {
-  const [here, open, places] = await Promise.all([
-    adminHere(c, userId),
-    logins.select({ id: S.id, kind: S.kind, createdAt: S.createdAt }).from(S).where(eq(S.userId, userId)).orderBy(desc(S.createdAt)),
-    logins.select().from(P).where(eq(P.userId, userId)).orderBy(desc(P.seenAt)),
+export async function signInsOf(kind: 'admin' | 'shop', userId: string, current: string) {
+  const [open, places] = await Promise.all([
+    logins.select({ id: S.id, kind: S.kind, createdAt: S.createdAt }).from(S).where(and(eq(S.userId, userId),eq(S.kind,kind))).orderBy(desc(S.createdAt)),
+    logins.select().from(P).where(and(eq(P.userId, userId),eq(P.kind,kind))).orderBy(desc(P.seenAt)),
   ])
   const show = (p: typeof P.$inferSelect) => ({
     id: p.id,
@@ -158,13 +148,13 @@ export async function signInsOf(c: Context, userId: string, current: string) {
   })
   const live = new Set(open.map((s) => s.id))
   const sessions = open
-    .map((s) => ({ id: publicId(s.id), kind: s.kind, current: s.id === current || here.includes(s.id), startedAt: s.createdAt.toISOString(), places: places.filter((p) => p.sessionId === s.id).map(show) }))
+    .map((s) => ({ id: publicId(s.id), kind: s.kind, current: s.id === current, startedAt: s.createdAt.toISOString(), places: places.filter((p) => p.sessionId === s.id).map(show) }))
     .sort((a, b) => Number(b.current) - Number(a.current) || (b.places[0]?.seenAt ?? b.startedAt).localeCompare(a.places[0]?.seenAt ?? a.startedAt))
   return { sessions, earlier: places.filter((p) => !live.has(p.sessionId)).slice(0, 20).map(show) }
 }
 
 export const forgetPlaces = () => logins.delete(P).where(lt(P.seenAt, new Date(Date.now() - KEEP_DAYS * 86_400_000)))
-export const sessionByPublicId = async (userId: string, id: string) => {
-  const rows = await logins.select({ id: S.id }).from(S).where(eq(S.userId, userId))
+export const sessionByPublicId = async (userId: string, id: string, kind: 'shop' | 'admin') => {
+  const rows = await logins.select({ id: S.id }).from(S).where(and(eq(S.userId, userId), eq(S.kind, kind)))
   return rows.find((r) => publicId(r.id) === id)?.id
 }

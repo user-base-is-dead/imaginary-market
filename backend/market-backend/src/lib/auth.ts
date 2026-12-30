@@ -113,8 +113,8 @@ export async function endSession(c: Context, kind: SessionKind = 'shop') {
   deleteCookie(c, s.cookie, { path: s.path })
 }
 
-/** The shop session this request carries. */
-export const currentSession = (c: Context) => digest(getCookie(c, SESSIONS.shop.cookie) ?? '')
+/** The session for this surface, even if a different account is signed into the other one. */
+export const currentSession = (c: Context, kind: SessionKind = 'shop') => digest(getCookie(c, SESSIONS[kind].cookie) ?? '')
 /** Whether that session still counts, for a page that has been open a while. */
 export async function stillSignedIn(c: Context) {
   const [row] = await logins

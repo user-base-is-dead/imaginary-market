@@ -23,6 +23,10 @@ export default function AppHost() {
 
   useEffect(() => {
     window.marketApp = {
+      inbox(count) {
+        window.marketInboxCount = count
+        window.dispatchEvent(new Event('im-native-inbox'))
+      },
       back() {
         if (closeTop()) return 'handled'
         if (pathname === '/') return 'leave'
@@ -58,6 +62,9 @@ export default function AppHost() {
   useEffect(() => tellApp({ event: 'page' }), [key])
 
   const user = me?.user
+  useEffect(() => {
+    tellApp({ event: 'identity', name: user?.name ?? '', username: user?.username ?? '', photo: user?.avatar ?? '' })
+  }, [user?.name, user?.username, user?.avatar])
   const account = me && (user ? JSON.stringify([user.id, user.username, user.name, user.avatar, user.muted]) : null)
   useEffect(() => {
     if (account !== undefined) tellApp({ event: 'account', account })

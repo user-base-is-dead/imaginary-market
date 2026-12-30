@@ -143,6 +143,7 @@ export function AdminTileAction({ product }: { product: Product }) {
 
 const CHOICES: ['verified' | StoreBadge, string, string][] = [
   ['verified', 'Verified', 'You checked who runs this store and it is genuine. Not for every approved store.'],
+  ['admin', 'Admin store', 'Official store operated by the Imaginary Market team. This badge grants no permissions.'],
   ['official', 'Official seller', 'The brand itself, or a partner the brand confirms.'],
   ['premium', 'Premium seller', 'Good service again and again: quick delivery, few problems.'],
   ['best', 'Best seller', 'Among the stores that sell the most here.'],

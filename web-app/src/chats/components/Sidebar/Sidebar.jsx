@@ -5,7 +5,6 @@ import styles from './Sidebar.module.css'
 import SearchIcon from '../Icons/SearchIcon'
 import CloseIcon from '../Icons/CloseIcon'
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog'
-import { AlertsPage } from '../AppAlerts/AppAlerts'
 import ChatListItem from '../ChatListItem/ChatListItem'
 import ChatSelectionBar from '../ChatSelectionBar/ChatSelectionBar'
 import Skeleton from '../Skeleton/Skeleton'
@@ -60,7 +59,6 @@ function Sidebar({ user, loading, syncStatus, onRetry, chats, requests, restrict
     const [activeFolder, setActiveFolder] = useState('all')
     const [requestsOpen, setRequestsOpen] = useState(() => Boolean(window.history.state?.requestsOpen))
     const [requestsTab, setRequestsTab] = useState('requests')
-    const [alertsOpen, setAlertsOpen] = useState(false)
     const [searchOpen, setSearchOpen] = useState(false)
     const [recentIds, setRecentIds] = useState(loadRecent)
     const [askClear, setAskClear] = useState(false)
@@ -74,7 +72,6 @@ function Sidebar({ user, loading, syncStatus, onRetry, chats, requests, restrict
     const [tabSeen, setTabSeen] = useState(activeTab)
     if (activeTab !== tabSeen) {
         setTabSeen(activeTab)
-        setAlertsOpen(false)
         setSearchOpen(false)
     }
     if (searchFocus !== focusSeen) {
@@ -237,7 +234,6 @@ function Sidebar({ user, loading, syncStatus, onRetry, chats, requests, restrict
         <div className={styles.sidebar}>
             <BottomTabs user={user} activeTab={activeTab} onChange={setActiveTab} />
             <div className={styles.panel}>
-                {alertsOpen && <AlertsPage onBack={() => setAlertsOpen(false)} />}
                 {fullSearch && (
                     <div className={styles.searchPage}>
                         <div className={styles.searchTop}>
@@ -518,7 +514,7 @@ function Sidebar({ user, loading, syncStatus, onRetry, chats, requests, restrict
                 {!covered && activeTab === 'settings' && (
                     <SettingsPage />
                 )}
-                {!covered && !requestsOpen && !fullSearch && !alertsOpen && activeTab !== 'settings' && <ActionBubble tab={activeTab} onSelect={openFind} />}
+                {!covered && !requestsOpen && !fullSearch && activeTab !== 'settings' && <ActionBubble tab={activeTab} onSelect={openFind} />}
             </div>
         </div>
     )

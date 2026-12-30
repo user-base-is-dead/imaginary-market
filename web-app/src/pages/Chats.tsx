@@ -69,13 +69,14 @@ export default function Chats({ shown }: { shown: boolean }) {
   useEffect(() => onChatUser(setUser), [])
 
   const link = useMemo(() => (shown ? linkOf(location) : null), [shown, location])
-  if (!user) return error ? <StageWait error={error} retry={() => setAttempt((n) => n + 1)} /> : <StageWait />
+  const self = useMemo(() => user && account ? { ...user, displayName: account.name, photo: account.avatar ?? null } : user, [user, account?.name, account?.avatar])
+  if (!self) return error ? <StageWait error={error} retry={() => setAttempt((n) => n + 1)} /> : <StageWait />
   return (
     <>
       {shown && <Title />}
       <ChatPage
-        key={user.id}
-        user={user}
+        key={self.id}
+        user={self}
         shown={shown}
         arrival={arrival}
         link={link}

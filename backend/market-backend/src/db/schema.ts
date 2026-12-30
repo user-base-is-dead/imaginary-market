@@ -23,7 +23,7 @@ export interface StoreEntry {
   kind?: 'appeal' | 'kept' | 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered'
 }
 /** Badges an admin can give a store, next to the verified tick, most important first. */
-export const BADGES = ['official', 'premium', 'best'] as const
+export const BADGES = ['admin', 'official', 'premium', 'best'] as const
 export type StoreBadge = (typeof BADGES)[number]
 /** Direct: the seller is paid at once. Escrow: the money is held until the buyer confirms. */
 export type BuyMode = 'direct' | 'escrow'

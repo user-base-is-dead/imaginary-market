@@ -1,3 +1,4 @@
+import { accountSecurity } from './security.js'
 import { adminAction } from '../lib/admin-action.js'
 import { reviewAdmin } from './listing-review.js'
 import {workspace} from './workspace.js'
@@ -63,8 +64,6 @@ export const admin = new Hono<AppEnv>()
     refuseSuspended(row)
     if (row.role !== 'admin') fail(403, 'This account doesn’t have admin access')
     await startSession(c, row.id, 'admin')
-    // One account: the admin is also signed in to the shop as themself (their own store, cart and orders).
-    if (c.get('user')?.id !== row.id) await startSession(c, row.id, 'shop')
     return c.json({ admin: toUser(row) })
   })
 
@@ -78,6 +77,7 @@ export const admin = new Hono<AppEnv>()
     await next()
   })
 
+  .route('/', accountSecurity('admin'))
   .route('/',workspace)
   .route('/categories', adminCategories)
   .route('/category-requests', adminCategoryRequests)

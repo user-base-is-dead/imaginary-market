@@ -354,7 +354,7 @@ function Shell() {
                 <Icon name="verified" size={14} className="adm-verified" aria-label="Verified admin" />
               </b>
               <small>{admin?.email}</small>
-              <Link className="adm-btn adm-btn--ghost" to="/profile/security">
+              <Link className="adm-btn adm-btn--ghost" to="/admin/security" onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}>
                 Devices and password
               </Link>
               <button className="adm-btn adm-btn--ghost" onClick={signOut}>
