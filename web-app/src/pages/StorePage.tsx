@@ -123,9 +123,9 @@ function StoreView({ slug }: { slug: string }) {
         toast({
           title: t('Following', 'फ़ॉलो कर रहे हैं', '已关注'),
           body: t(
-            'Their products now show first under Following.',
-            'उनके प्रोडक्ट अब Following में सबसे पहले दिखेंगे।',
-            '他们的商品会优先显示在“关注”中。',
+            'You’ll get a notification when this store releases a new product.',
+            'इस स्टोर का नया प्रोडक्ट आते ही आपको सूचना मिलेगी।',
+            '这家店铺发布新商品时，你会收到通知。',
           ),
           tone: 'success',
         })

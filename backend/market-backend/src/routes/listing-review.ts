@@ -110,7 +110,7 @@ export const reviewAdmin = new Hono<AppEnv>()
     const before = c.req.query('before')
     const rows = rowsOf(
       await db.execute(sql`select a.*,u.username,staff.username as moderator from activity_log a left join users staff on staff.id=a.actor left join users u on u.id=a.recipient
-      where concat_ws(' ',u.username,a.recipient,a.subject,a.detail,a.target) ilike ${q}
+      where a.kind = 'activity' and concat_ws(' ',u.username,a.recipient,a.subject,a.detail,a.target) ilike ${q}
       ${before && /^\d+$/.test(before) ? sql`and a.id<${before}` : sql``} order by a.id desc limit 100`),
     )
     return c.json({ rows })
@@ -120,8 +120,14 @@ export const notices = new Hono<AppEnv>()
   .get('/', async (c) => {
     const user = requireUser(c)
     const rows = rowsOf(
-      await db.execute(sql`select a.id,a.subject,a.detail,a.at,a.seen,a.target,p.store_id from activity_log a
+      await db.execute(sql`select a.id,a.kind,a.subject,a.detail,a.at,a.seen,a.target,
+          case when a.kind='activity' and s.owner_id=a.recipient then p.store_id end as store_id,
+          case when a.kind='product_release' and p.status='active' and s.status='approved'
+            and exists (select 1 from variants v where v.product_id=p.id and not v.archived)
+            then p.slug end as product_slug
+        from activity_log a
         left join products p on p.id=a.target and not p.retired
+        left join stores s on s.id=p.store_id
         where a.recipient=${user.id} order by a.id desc limit 50`),
     )
     return c.json({ rows })

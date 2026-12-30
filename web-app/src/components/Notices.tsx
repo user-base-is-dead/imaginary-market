@@ -2,11 +2,23 @@ import { Link } from 'react-router'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { call } from '../api'
+import { useLocale } from '../state/locale'
 import Icon from './Icon'
 import './Notices.css'
 
-type Notice = { target:string; store_id:string|null; id: string; at: string; subject: string; detail: string; seen: boolean }
+type Notice = {
+  kind: 'activity' | 'product_release'
+  target: string
+  store_id: string | null
+  product_slug: string | null
+  id: string
+  at: string
+  subject: string
+  detail: string
+  seen: boolean
+}
 export default function Notices() {
+  const { t } = useLocale()
   const [rows, setRows] = useState<Notice[]>([])
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
@@ -73,9 +85,21 @@ export default function Notices() {
             {rows.map((r) => (
               <article key={r.id} className={r.seen ? '' : 'unread'}>
                 <small>{new Date(r.at).toLocaleString()}</small>
-                <h3>{r.subject}</h3>
+                <h3>{r.kind === 'product_release' ? t(`New from ${r.subject}`, `${r.subject} का नया प्रोडक्ट`, `${r.subject} 上新了`) : r.subject}</h3>
                 <p>{r.detail}</p>
-                {r.store_id && <Link className="slink" to={'/sell/products/'+r.target+'?store='+r.store_id} onClick={()=>dialog.current?.close()}>Open listing</Link>}
+                {r.kind === 'product_release' ? (
+                  r.product_slug ? (
+                    <Link className="slink" to={'/p/' + r.product_slug} onClick={() => dialog.current?.close()}>
+                      {t('View product', 'प्रोडक्ट देखें', '查看商品')}
+                    </Link>
+                  ) : (
+                    <small>{t('Currently unavailable', 'अभी उपलब्ध नहीं है', '暂时不可用')}</small>
+                  )
+                ) : r.store_id && (
+                  <Link className="slink" to={'/sell/products/' + r.target + '?store=' + r.store_id} onClick={() => dialog.current?.close()}>
+                    Open listing
+                  </Link>
+                )}
               </article>
             ))}
           </dialog>,

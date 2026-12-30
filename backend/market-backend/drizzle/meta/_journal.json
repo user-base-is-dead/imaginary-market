@@ -198,6 +198,7 @@
       "tag": "0027_guests",
       "breakpoints": true
     },
-    { "idx": 28, "version": "7", "when": 1798500000000, "tag": "0028_listing_review", "breakpoints": true }
+    { "idx": 28, "version": "7", "when": 1798500000000, "tag": "0028_listing_review", "breakpoints": true },
+    { "idx": 29, "version": "7", "when": 1798600000000, "tag": "0029_store_releases", "breakpoints": true }
   ]
 }

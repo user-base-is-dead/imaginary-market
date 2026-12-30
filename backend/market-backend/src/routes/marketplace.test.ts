@@ -26,6 +26,7 @@ test('marketplace rules', async (t) => {
   const { toUser, hashPassword } = await import('../lib/auth.js')
   const { orders } = await import('./orders.js')
   const { seller } = await import('./seller.js')
+  const { catalog } = await import('./catalog.js')
   const { account } = await import('./account.js')
   const { admin } = await import('./admin.js')
   const { supportChat } = await import('./live-support.js')
@@ -50,7 +51,7 @@ test('marketplace rules', async (t) => {
     c.set('admin', as === 'boss' ? toUser(user.boss) : null)
     await next()
   })
-  site.route('/', supportChat).route('/', account).route('/', orders).route('/seller', seller).route('/admin', admin)
+  site.route('/', catalog).route('/', supportChat).route('/', account).route('/', orders).route('/seller', seller).route('/admin', admin)
   const call = async (as: string, method: string, path: string, data?: unknown) => {
     const res = await site.request(path, { method, headers: { as, 'content-type': 'application/json' }, body: data ? JSON.stringify(data) : undefined })
     return { status: res.status, data: (await res.json()) as any }
@@ -78,6 +79,52 @@ test('marketplace rules', async (t) => {
     return (await call('anna', 'GET', `/orders/${o.data.order.code}`)).data.order
   }
   const deliver = (id: string) => call('sam', 'POST', `/seller/orders/items/${id}/deliver`, { note: 'CODE-1' })
+
+  await t.test('a first public release notifies only current followers and links to the storefront', async () => {
+    const follow = (as: string, follow: boolean) => call(as, 'POST', '/stores/samstore/follow', { follow })
+    const releases = async (as: string) => (await call(as, 'GET', '/notices')).data.rows.filter((r: any) => r.kind === 'product_release')
+    const publish = (id: string) => call('sam', 'POST', '/seller/products/' + id + '/status', { status: 'active' })
+    const pause = (id: string) => call('sam', 'POST', '/seller/products/' + id + '/status', { status: 'draft' })
+    const approve = (id: string, version: number) =>
+      call('boss', 'POST', '/admin/listing-review/' + id, { approve: true, version, message: 'Private review note' })
+
+    assert.equal((await follow('anna', true)).status, 200)
+    await follow('anna', true)
+    await follow('newbie', true)
+    await pause(product.id)
+    await publish(product.id)
+    assert.deepEqual(await releases('anna'), [])
+
+    const p = (await call('sam', 'POST', '/seller/products', { ...listing, title: 'Launch edition' })).data.product
+    await publish(p.id)
+    assert.deepEqual(await releases('anna'), [])
+    await follow('newbie', false)
+    await follow('boss', true)
+    assert.equal((await approve(p.id, 1)).status, 200)
+    const alerts = await releases('anna')
+    assert.equal(alerts.length, 1)
+    const [notice] = alerts
+    assert.deepEqual([notice.subject, notice.detail, notice.product_slug, notice.seen, notice.store_id], ['Sam', 'Launch edition', p.slug, false, null])
+    assert.deepEqual(await releases('newbie'), [])
+    assert.deepEqual(await releases('sam'), [])
+    assert.equal((await releases('boss'))[0].product_slug, p.slug)
+    await follow('boss', false)
+    assert.equal((await call('anna', 'GET', '/products/' + notice.product_slug)).status, 200)
+    assert.equal((await call('anna', 'POST', '/notices', { through: String(notice.id) })).status, 200)
+    await pause(p.id)
+    assert.equal((await releases('anna'))[0].product_slug, null)
+    await publish(p.id)
+    const edit = { ...listing, variants: [{ ...listing.variants[0], id: p.variants[0].id, stock: 50 }] }
+    await call('sam', 'PUT', '/seller/products/' + p.id, { ...edit, title: p.title })
+    await call('sam', 'PUT', '/seller/products/' + p.id, { ...edit, title: 'Launch edition Plus' })
+    await publish(p.id)
+    const pending = (await call('boss', 'GET', '/admin/listing-review')).data.rows.find((r: any) => r.id === p.id)
+    assert.equal((await approve(p.id, pending.review_version)).status, 200)
+    assert.deepEqual(await releases('anna'), [{ ...notice, seen: true }])
+    await call('sam', 'DELETE', '/seller/products/' + p.id)
+    assert.equal((await releases('anna'))[0].product_slug, null)
+    await follow('anna', false)
+  })
 
   await t.test('each listing has its own review, private conversation, notice and one-use stock', async () => {
     const offer = { ...listing, title: 'Kiro', delivery: 'instant', variants: [{ ...listing.variants[0], entries: ['one\nline two', 'two'], stock: 100 }] }

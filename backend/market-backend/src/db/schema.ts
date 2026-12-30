@@ -163,6 +163,7 @@ export const products = pgTable(
     status: text('status').$type<ProductStatus>().notNull().default('draft'),
     reviewState: text('review_state').$type<'new' | 'pending' | 'approved' | 'changes'>().notNull().default('new'),
     reviewVersion: integer('review_version').notNull().default(0),
+    released: boolean('released').notNull().default(false),
     retired: boolean('retired').notNull().default(false),
     /** cached from variants when the product is saved */
     basePrice: integer('base_price').notNull().default(0),
