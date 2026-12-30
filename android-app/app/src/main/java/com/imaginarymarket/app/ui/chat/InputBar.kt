@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.ui.main.SupportSpot
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
@@ -72,6 +74,8 @@ import com.imaginarymarket.app.ui.theme.Inter
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.bouncySpring
+import com.imaginarymarket.app.ui.theme.glassPanel
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.motionEnabled
 import com.imaginarymarket.app.ui.theme.pressScale
 import com.imaginarymarket.app.ui.theme.softSpring
@@ -84,7 +88,7 @@ private const val KEYBOARD_RISE = 900L
 private const val KEYBOARD_SETTLE = 120L
 private const val INPUT_PREFS = "input"
 private const val KEYBOARD_KEY = "keyboard_height"
-private val BarShape = RoundedCornerShape(28.dp)
+private val BarShape = RoundedCornerShape(14.dp)
 private val PanelStart = 300.dp
 private val PanelFloor = 150.dp
 private val PanelMax = 520.dp
@@ -235,9 +239,7 @@ fun InputBar(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .shadow(4.dp, BarShape, ambientColor = SoftShadow, spotColor = SoftShadow)
-                .clip(BarShape)
-                .background(com.imaginarymarket.app.ui.theme.SurfaceStrong)
+                .glassPanel(BarShape, elevation = 4.dp)
                 .padding(2.dp),
         ) {
         strip?.invoke()
@@ -316,9 +318,7 @@ fun InputBar(
             modifier = Modifier
                 .size(48.dp)
                 .pressScale(sendSource, pressed = 0.88f)
-                .shadow(4.dp, CircleShape, ambientColor = SoftShadow, spotColor = SoftShadow)
-                .clip(CircleShape)
-                .background(Chroma)
+                .glossPrimary(RoundedCornerShape(14.dp), elevation = 5.dp)
                 .clickable(interactionSource = sendSource, indication = null) {
                     when {
                         ready -> if (onSend(value.text.trim())) finishSend()

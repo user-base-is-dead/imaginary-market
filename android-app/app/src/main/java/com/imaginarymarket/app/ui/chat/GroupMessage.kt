@@ -53,6 +53,7 @@ import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.failedStatusShake
+import com.imaginarymarket.app.ui.theme.glassPanel
 import com.imaginarymarket.app.ui.theme.messageEntrance
 import com.imaginarymarket.app.ui.theme.roleColor
 import java.text.SimpleDateFormat
@@ -101,14 +102,11 @@ fun FloatingDay(label: String) {
     Text(
         text = label,
         color = Ink,
-        fontSize = 13.5.sp,
+        fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier
-            .shadow(6.dp, RoundedCornerShape(50), ambientColor = SoftShadow, spotColor = SoftShadow)
-            .clip(RoundedCornerShape(50))
-            .background(Card)
-            .border(1.dp, BubbleBorder, RoundedCornerShape(50))
-            .padding(horizontal = 14.dp, vertical = 5.dp),
+            .glassPanel(RoundedCornerShape(8.dp), elevation = 3.dp)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }
 

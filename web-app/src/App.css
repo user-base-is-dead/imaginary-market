@@ -4,8 +4,8 @@
   left: 8px;
   z-index: 200;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--ink-1);
+  border-radius: var(--r-md);
+  background: var(--gloss-btn-ink);
   color: var(--on-ink);
   font-weight: 600;
   transform: translateY(-160%);
@@ -24,9 +24,10 @@
   justify-items: center;
   padding: 72px 24px 64px;
   text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--gloss-panel);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
+  box-shadow: var(--glass-rim), var(--shadow-1);
 }
 .nf__mark {
   display: flex;
@@ -43,14 +44,14 @@
 }
 .nf__mark .mark {
   transform: rotate(-8deg);
-  filter: drop-shadow(0 14px 22px rgba(221, 74, 16, 0.35));
+  filter: drop-shadow(0 14px 22px rgba(214, 59, 8, 0.35));
 }
 .nf h1 {
   margin-top: 24px;
   max-width: 560px;
   font-family: var(--font-display);
   font-size: clamp(24px, 3vw, 34px);
-  font-weight: 700;
+  font-weight: 720;
   letter-spacing: -0.035em;
   line-height: 1.1;
   text-wrap: balance;
@@ -67,7 +68,6 @@
   margin-top: 26px;
 }
 
-/* Keep shop actions aligned and let longer localized labels wrap on narrow screens. */
 #main :is(.sform__actions,.sactions,.pay__actions,.profile__actions,.cart-empty__actions,.empty__actions,.nf__actions) {
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 }

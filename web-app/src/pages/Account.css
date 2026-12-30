@@ -8,13 +8,13 @@
   display: grid;
   gap: 18px;
   width: min(440px, 100%);
-  padding: clamp(20px, 5vw, 36px);
-  box-shadow: var(--shadow-1);
+  padding: clamp(22px, 5vw, 38px);
+  box-shadow: var(--glass-rim), var(--shadow-2);
 }
 .auth__card h1 {
   font-size: var(--fs-24);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 720;
+  letter-spacing: -0.032em;
 }
 .auth__password label {
   color: var(--ink-2);
@@ -30,7 +30,7 @@
   padding-inline: 14px;
   color: var(--ink-2);
   font-size: var(--fs-13);
-  font-weight: 550;
+  font-weight: 560;
 }
 .auth__password button:hover { color: var(--ember-ink); }
 .auth__switch {
@@ -42,7 +42,7 @@
 }
 .auth__switch a,
 .auth__switch .linkbtn {
-  font-weight: 600;
+  font-weight: 620;
   color: var(--ember-ink);
 }
 .auth__lead {
@@ -94,7 +94,7 @@
 .ocard__head .ocard__total {
   margin-left: auto;
   color: var(--ink-1);
-  font-weight: 650;
+  font-weight: 680;
 }
 .oitem {
   display: grid;
@@ -112,11 +112,12 @@
   display: block;
   aspect-ratio: 5 / 4;
   border-radius: var(--r-sm);
+  border: 1px solid var(--line);
   overflow: hidden;
   background: color-mix(in oklab, var(--tint) 12%, var(--surface-3));
 }
 .oitem__title {
-  font-weight: 600;
+  font-weight: 620;
 }
 .oitem__meta {
   margin-top: 2px;
@@ -219,7 +220,6 @@
 .oitem .escrow-note {
   margin-top: 12px;
 }
-/* On phones the code, notes and buttons use the card's full width, under the picture. */
 @media (max-width: 520px) {
   .oitem {
     gap: 2px 14px;

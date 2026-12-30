@@ -72,6 +72,7 @@ import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.Inter
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.rememberIntro
@@ -95,15 +96,18 @@ internal fun UpdateButton(label: String, modifier: Modifier = Modifier) {
         animationSpec = androidx.compose.animation.core.tween(300),
         label = "download",
     )
+    val btnShape = RoundedCornerShape(11.dp)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .widthIn(min = buttonWidth)
-            .height(44.dp)
-            .clip(CircleShape)
-            .background(if (busy) Chroma.copy(alpha = 0.45f) else Chroma)
+            .height(46.dp)
+            .glossPrimary(btnShape)
             .drawBehind {
-                if (busy) drawRect(Chroma, size = androidx.compose.ui.geometry.Size(size.width * filled, size.height))
+                if (busy) {
+                    drawRect(Color.Black.copy(alpha = 0.28f))
+                    drawRect(Chroma, size = androidx.compose.ui.geometry.Size(size.width * filled, size.height))
+                }
             }
             .pressClickable(enabled = !busy) { AppUpdate.updateNow(context, http) }
             .padding(horizontal = 18.dp, vertical = 10.dp),
@@ -175,7 +179,7 @@ private fun FullScreenUpdate(release: Release?, onLater: (() -> Unit)?) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Image(painterResource(R.drawable.logo), contentDescription = null, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(22)))
+                Image(painterResource(R.drawable.logo), contentDescription = null, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(15.dp)))
                 Text(if (required) "Update required" else "Software update", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 if (required) Text("This version of Imaginary Market is no longer supported. Update to keep using it.", color = InkMuted, fontSize = 15.sp, textAlign = TextAlign.Center)
             }
@@ -222,7 +226,7 @@ fun UpdatesPage(active: Boolean, onBack: () -> Unit, onHistory: () -> Unit) {
                 }
             }
         }
-        OutlinedButton(onClick = onHistory, modifier = Modifier.fillMaxWidth()) { Text("Update History", color = Chroma) }
+        OutlinedButton(onClick = onHistory, shape = RoundedCornerShape(11.dp), modifier = Modifier.fillMaxWidth()) { Text("Update History", color = Chroma) }
     }
 }
 

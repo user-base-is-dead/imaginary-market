@@ -32,22 +32,26 @@
   letter-spacing: -0.035em;
 }
 .helpdesk__tabs {
+  border: 1px solid var(--line);
   background: var(--surface-3);
-  border-radius: 10px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 1px 2px rgba(16, 18, 24, 0.05);
   padding: 3px;
   gap: 2px;
 }
 .helpdesk__tabs button {
   padding: 7px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
   font-size: 13px;
   font-weight: 550;
   color: var(--ink-2);
   white-space: nowrap;
 }
 .helpdesk__tabs button[aria-pressed='true'] {
-  background: white;
-  box-shadow: 0 1px 4px #0001;
+  background: var(--gloss-btn-ghost);
+  border-color: var(--line-2);
+  box-shadow: var(--gloss-lip-soft), var(--shadow-1);
   color: var(--ink-1);
 }
 .helpdesk__tabs span {
@@ -134,13 +138,15 @@
   font-size: 14px;
 }
 .helpdesk__row b {
-  background: var(--support-accent);
+  background: var(--gloss-btn-primary);
+  box-shadow: var(--gloss-lip);
   color: white;
   min-width: 18px;
   padding: 1px 5px;
   text-align: center;
-  border-radius: 15px;
+  border-radius: var(--r-xs);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .helpdesk__row > span {
   color: var(--ink-3);
@@ -189,18 +195,21 @@
 }
 .helpdesk__thread [data-status] {
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 600;
   padding: 4px 9px;
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
   background: var(--surface-3);
 }
 .helpdesk__thread [data-status='open'] {
   color: var(--green-600);
+  border-color: color-mix(in srgb, var(--green-500) 24%, transparent);
   background: var(--green-50);
 }
 .helpdesk__thread [data-status='pending'] {
-  color: #815812;
-  background: #fff5dc;
+  color: var(--amber-500);
+  border-color: color-mix(in srgb, var(--amber-500) 24%, transparent);
+  background: var(--amber-50);
 }
 .helpdesk__details {
   font-size: 13px;

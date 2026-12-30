@@ -4,10 +4,10 @@
   gap: 8px 22px;
   margin: -4px 0 14px;
   font-size: 13px;
-  color: #767167;
+  color: var(--ink-3);
 }
 .adm-shopstats b {
-  color: #1d1a14;
+  color: var(--ink-1);
   font-variant-numeric: tabular-nums;
 }
 .adm-shopstats a {
@@ -42,42 +42,46 @@
 .adm-chips button {
   flex: none;
   height: 32px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2, #e4dfd5);
-  background: #fff;
+  padding: 0 13px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   font-size: 13px;
   font-weight: 600;
-  color: #5e594f;
+  color: var(--ink-2);
   transition:
     background 0.15s,
     color 0.15s,
-    border-color 0.15s;
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 .adm-chips button:hover {
-  border-color: #b9b4ab;
+  border-color: var(--line-strong);
+  color: var(--ink-1);
 }
 .adm-chips button.is-on {
-  background: #2c2923;
-  border-color: #2c2923;
+  background: var(--gloss-btn-ink);
+  border-color: var(--night);
   color: #fff;
+  box-shadow: var(--gloss-lip), var(--shadow-1);
 }
 .adm-inline {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: #5e594f;
+  color: var(--ink-2);
 }
 .adm-inline select {
   height: 32px;
   padding: 0 8px;
-  border: 1px solid var(--line-2, #e4dfd5);
-  border-radius: 8px;
-  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--gloss-btn-ghost);
   font: inherit;
   font-size: 13px;
-  color: #28251f;
+  color: var(--ink-1);
 }
 
 .adm-shopgrid {
@@ -90,9 +94,10 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid var(--line, #eee9df);
-  border-radius: 12px;
-  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--gloss-panel);
+  box-shadow: var(--glass-rim), var(--shadow-1);
   overflow: hidden;
 }
 .adm-tile .pcard__link {
@@ -117,10 +122,10 @@
   gap: 14px;
   margin-top: 8px;
   font-size: 12px;
-  color: #888379;
+  color: var(--ink-3);
 }
 .adm-tile__facts b {
-  color: #38352f;
+  color: var(--ink-1);
   font-variant-numeric: tabular-nums;
 }
 .adm-tile__actions {
@@ -128,7 +133,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px 12px;
-  border-top: 1px solid var(--line, #f5f1ee);
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
 }
 .adm-tile__open {
   display: grid;
@@ -136,12 +142,14 @@
   width: 32px;
   height: 32px;
   margin-left: auto;
-  border-radius: 8px;
-  color: #767167;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--ink-3);
 }
 .adm-tile__open:hover {
-  background: #f5f1ee;
-  color: #28251f;
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink-1);
 }
 
 .adm-tile .pcard__badge {

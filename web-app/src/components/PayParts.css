@@ -2,11 +2,11 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .qr path {
-  fill: #1f1d1a;
+  fill: #101218;
 }
 .copyrow {
   display: flex;
@@ -14,8 +14,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 12px 11px 14px;
-  border-radius: 10px;
-  background: var(--surface-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
 }
 .copyrow > div {
   min-width: 0;
@@ -41,13 +42,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 38px;
   padding: 0 12px;
-  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   color: var(--ember-ink);
   font-size: 13px;
   font-weight: 600;
 }
 .copyrow button:hover {
-  background: var(--surface-4);
+  border-color: var(--line-strong);
+  background: var(--surface);
 }

@@ -72,7 +72,7 @@ data class PermissionTarget(val kind: String, val id: String, val name: String)
 
 private enum class PermissionView { List, Add, Edit }
 
-private val AllowGreen = Color(0xFF2B8A3E)
+private val AllowGreen = Color(0xFF14844E)
 
 @Composable
 fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () -> Unit, onChanged: () -> Unit) {

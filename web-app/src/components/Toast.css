@@ -13,11 +13,12 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 9px 8px 9px 12px;
-  border-radius: 12px;
-  background: #2b2924;
-  color: #faf8f4;
-  box-shadow: 0 14px 34px -12px rgb(20 15 8 / 0.5);
+  padding: 10px 10px 10px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #1f232e 0%, #11131a 100%);
+  color: #f6f7fa;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 16px 36px -12px rgba(10, 12, 18, 0.55);
   pointer-events: auto;
   animation: toast-in 200ms var(--ease-out);
 }
@@ -33,14 +34,14 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.12);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.12);
 }
 .toast--success .toast__icon {
-  background: #2f7a4b;
+  background: #14844e;
 }
 .toast--error .toast__icon {
-  background: #b8402f;
+  background: #c62828;
 }
 .toast__text {
   flex: 1;
@@ -49,7 +50,7 @@
 .toast__text b {
   display: block;
   font-size: var(--fs-13);
-  font-weight: 600;
+  font-weight: 620;
 }
 .toast__text p {
   display: -webkit-box;
@@ -57,15 +58,15 @@
   -webkit-line-clamp: 2;
   overflow: hidden;
   margin: 0;
-  color: #c9c3b8;
+  color: #b9c0ce;
   font-size: var(--fs-12);
 }
 .toast__act {
   flex: none;
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 10px;
-  border-radius: 8px;
-  color: #f5a27a;
+  border-radius: var(--r-sm);
+  color: #ff9c75;
   font-size: var(--fs-13);
   font-weight: 650;
 }
@@ -73,17 +74,17 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 36px;
-  border-radius: 8px;
-  color: #c9c3b8;
+  width: 30px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  color: #b9c0ce;
 }
 .toast__act:hover,
 .toast__x:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: rgba(255, 255, 255, 0.1);
 }
 [data-theme='dark'] .toast {
-  background: #474642;
+  background: linear-gradient(180deg, #272b38 0%, #191c25 100%);
 }
 @media (max-width: 760px) {
   .toasts {

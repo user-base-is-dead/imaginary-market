@@ -66,17 +66,17 @@
 }
 
 .lightTone {
-    --p-canvas: #F6F4F0;
+    --p-canvas: #F1F3F7;
     --p-panel: #FFFFFF;
-    --p-line: #E6E0D6;
-    --p-text: #1F1D1A;
+    --p-line: #E2E6EF;
+    --p-text: #101218;
 }
 
 .darkTone {
-    --p-canvas: #1E1D1B;
-    --p-panel: #282725;
-    --p-line: #45443F;
-    --p-text: #F7F7F7;
+    --p-canvas: #0C0D11;
+    --p-panel: #15171F;
+    --p-line: #2B3040;
+    --p-text: #F4F5F8;
 }
 
 .preview {
@@ -265,4 +265,4 @@
 .rowText { flex: 1; min-width: 0; text-align: left; }
 .rowEnd { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); }
 .rowEnd svg { width: 16px; height: 16px; }
-.count { min-width: 22px; padding: 0 7px; border-radius: 999px; background: var(--surface); color: var(--text-muted); font-size: 12px; font-weight: 650; line-height: 22px; text-align: center; }
+.count { min-width: 22px; padding: 0 7px; border-radius: 5px; background: var(--surface); color: var(--text-muted); font-size: 12px; font-weight: 650; line-height: 22px; text-align: center; }

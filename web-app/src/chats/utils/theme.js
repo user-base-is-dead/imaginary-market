@@ -34,7 +34,7 @@ function applyTheme(choice) {
     // The admin panel is always light.
     const dark = !window.location.pathname.startsWith('/admin') && (choice === 'dark' || (choice === 'system' && systemDark()))
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#282725' : '#ffffff')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#161820' : '#f1f3f7')
     listeners.forEach((listener) => listener())
 }
 

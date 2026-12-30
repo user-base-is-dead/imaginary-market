@@ -18,7 +18,7 @@
     align-items: center;
     justify-content: center;
     border: none;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--chroma);
     color: #ffffff;
     font-size: 15.5px;

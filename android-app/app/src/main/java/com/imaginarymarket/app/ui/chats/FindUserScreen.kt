@@ -45,9 +45,11 @@ import com.imaginarymarket.app.data.Person
 import com.imaginarymarket.app.data.RoomPreview
 import com.imaginarymarket.app.data.joinKey
 import com.imaginarymarket.app.ui.main.PageFoot
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
+import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.Surface
 import com.imaginarymarket.app.ui.theme.introOrder
@@ -132,9 +134,9 @@ fun FindUserScreen(
             modifier = Modifier
                 .weight(1f)
                 .height(38.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(com.imaginarymarket.app.ui.theme.SurfaceStrong.copy(alpha = 0.6f))
-                .border(1.dp, Chroma.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(10.dp))
+                .background(Panel)
+                .border(1.2.dp, Chroma.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
                 .padding(horizontal = 12.dp),
           ) {
             Icon(painterResource(R.drawable.ic_search), null, tint = Chroma, modifier = Modifier.size(17.dp))
@@ -198,8 +200,9 @@ private fun LinkRow(key: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(Chroma.copy(alpha = 0.1f))
+            .border(1.dp, Chroma.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
             .pressClickable(onClick = onClick)
             .padding(12.dp),
     ) {
@@ -217,7 +220,7 @@ private fun RoomResultRow(room: RoomPreview, needle: String, onClick: () -> Unit
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(12.dp))
             .pressClickable(onClick = onClick)
             .padding(8.dp),
     ) {
@@ -250,7 +253,7 @@ private fun PersonRow(person: Person, needle: String, exact: Boolean, onClick: (
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(if (exact) Chroma.copy(alpha = 0.1f) else Surface.copy(alpha = 0f))
             .pressClickable(onClick = onClick)
             .padding(8.dp),

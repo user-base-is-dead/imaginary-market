@@ -23,7 +23,7 @@
 .cart__head h1 {
   font-family: var(--font-display);
   font-size: var(--fs-24);
-  font-weight: 700;
+  font-weight: 720;
   letter-spacing: -0.03em;
 }
 .cart__head h1 span {
@@ -51,7 +51,8 @@
 .line__thumb {
   display: block;
   aspect-ratio: 5 / 4;
-  border-radius: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
   overflow: hidden;
   background: var(--surface-3);
 }
@@ -69,7 +70,7 @@
 }
 .line__title {
   font-size: var(--fs-15);
-  font-weight: 600;
+  font-weight: 620;
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
@@ -119,8 +120,10 @@
   display: inline-flex;
   align-items: center;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--line-2);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
 }
 .qty button {
   display: grid;
@@ -134,10 +137,10 @@
   background: var(--surface-3);
 }
 .qty button:first-child {
-  border-radius: 9px 0 0 9px;
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
 }
 .qty button:last-child {
-  border-radius: 0 9px 9px 0;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
 }
 .qty button:disabled {
   color: var(--ink-4);
@@ -151,7 +154,7 @@
 }
 .line__link {
   font-size: var(--fs-13);
-  font-weight: 650;
+  font-weight: 620;
   color: var(--ink-2);
   letter-spacing: 0.01em;
 }
@@ -162,7 +165,7 @@
   display: grid;
   justify-items: end;
   align-content: start;
-  gap: 1px;
+  gap: 2px;
 }
 .line__price b {
   font-family: var(--font-display);
@@ -212,12 +215,12 @@
   margin: 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  font-weight: 550;
+  font-weight: 560;
   overflow-wrap: anywhere;
 }
 .summary__save {
   color: var(--green-600);
-  font-weight: 600;
+  font-weight: 650;
 }
 .summary__total {
   display: flex;
@@ -226,28 +229,9 @@
   justify-content: space-between;
   align-items: baseline;
   margin: 16px 0 0;
-  position: relative;
   padding: 16px 0 0;
-  border-top: 2px dotted var(--line-2);
-  font-weight: 650;
-}
-/* torn off like the stub of a product */
-.summary__total::before,
-.summary__total::after {
-  content: '';
-  position: absolute;
-  top: -9px;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--line-2);
-  border-radius: 50%;
-  background: var(--bg);
-}
-.summary__total::before {
-  left: -31px;
-}
-.summary__total::after {
-  right: -31px;
+  border-top: 1px solid var(--line-2);
+  font-weight: 680;
 }
 .summary__total b {
   font-variant-numeric: tabular-nums;
@@ -334,7 +318,6 @@
     align-items: baseline;
     gap: 8px;
   }
-  /* the amount, the link and the bin fit on one line of a phone */
   .line__actions {
     gap: 6px 12px;
     font-size: var(--fs-13);
@@ -387,8 +370,10 @@
     justify-content: space-between;
     gap: 16px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    background: var(--surface);
+    border-top: 1px solid var(--line-2);
+    background: var(--glass-bar);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
   }
   .cart__bar small {
     display: block;

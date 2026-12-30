@@ -3,10 +3,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding: 18px;
+  padding: 20px;
 }
 .fb-impression h2 {
   font-size: var(--fs-16);
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 .fb-impression.is-empty {
   display: flex;
@@ -53,6 +55,7 @@
 }
 .fb-score p b {
   font-size: var(--fs-28);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
 .fb-score p span {
@@ -78,6 +81,7 @@
 }
 .fb-impression dd b {
   color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
 }
 .fb-thumbs,
 .fb-thumbs > span {
@@ -149,16 +153,17 @@
 }
 .fb-choice[aria-pressed='true'],
 .fb-choice[aria-pressed='true']:hover {
-  border-color: currentColor;
-  background: var(--surface-3);
+  border-color: var(--line-strong);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft), var(--shadow-1);
 }
 .fb-choice[aria-pressed='true'].is-up {
-  border-color: var(--green-500);
-  background: var(--green-50);
+  border-color: color-mix(in srgb, var(--green-500) 55%, var(--line-2));
+  background: linear-gradient(180deg, #ffffff 0%, var(--green-50) 100%);
 }
 .fb-choice[aria-pressed='true'].is-down {
-  border-color: var(--red-500);
-  background: var(--red-50);
+  border-color: color-mix(in srgb, var(--red-500) 50%, var(--line-2));
+  background: linear-gradient(180deg, #ffffff 0%, var(--red-50) 100%);
 }
 @media (max-width: 760px) {
   .fb-rate .btn,

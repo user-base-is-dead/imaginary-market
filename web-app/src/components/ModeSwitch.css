@@ -2,8 +2,10 @@
   display: inline-flex;
   flex: none;
   padding: 3px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
   background: var(--surface-3);
+  box-shadow: inset 0 1px 2px rgba(16, 18, 24, 0.06);
 }
 .mode a {
   position: relative;
@@ -11,34 +13,40 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 36px;
+  height: 34px;
   padding: 0 13px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
   color: var(--ink-2);
-  font-size: var(--fs-14);
-  font-weight: 550;
+  font-size: var(--fs-13);
+  font-weight: 560;
   white-space: nowrap;
+  transition: color 140ms, background 140ms, border-color 140ms, box-shadow 140ms;
 }
 .mode a:hover {
   color: var(--ink-1);
 }
 .mode a[aria-current] {
-  background: var(--surface);
+  background: var(--gloss-panel);
+  border-color: var(--line-2);
   color: var(--ink-1);
-  box-shadow: 0 1px 3px rgb(40 32 20 / 0.14);
+  font-weight: 650;
+  box-shadow: var(--gloss-lip-soft), 0 1px 3px rgba(16, 18, 24, 0.1);
 }
 /* Messages waiting. */
 .count {
   flex: none;
-  min-width: 19px;
-  height: 19px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
-  border-radius: 10px;
-  background: #b8402f;
+  border-radius: 5px;
+  background: var(--gloss-btn-primary);
+  border: 1px solid var(--ember-700);
+  box-shadow: var(--gloss-lip), 0 1px 3px rgba(0, 0, 0, 0.2);
   color: #fff;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 19px;
+  line-height: 16px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -46,7 +54,6 @@
   position: absolute;
   top: -7px;
   right: -7px;
-  /* over the next part when that one is chosen */
   z-index: 1;
 }
 
@@ -60,7 +67,6 @@
 .hdr__logo .logo--night {
   display: none;
 }
-/* Names without pictures, then the short logo: the switch looks the same in all three parts at every width. */
 @media (max-width: 1240px) {
   .mode a svg {
     display: none;
@@ -80,7 +86,7 @@
     gap: 8px;
   }
   .mode a {
-    height: 36px;
+    height: 34px;
     padding: 0 9px;
     font-size: var(--fs-13);
   }
@@ -104,13 +110,16 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--r-sm);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
   color: var(--ink-1);
 }
 .hdr__tool:hover {
-  background: var(--surface-3);
+  background: var(--gloss-btn-ghost);
+  border-color: var(--line-2);
+  box-shadow: var(--gloss-lip-soft);
 }
 .hdr__tool:disabled {
   color: var(--ink-4);
@@ -126,7 +135,9 @@
   height: 38px;
   padding: 0 16px;
   border-radius: var(--r-md);
-  background: var(--ember-600);
+  background: var(--gloss-btn-primary);
+  border: 1px solid var(--ember-700);
+  box-shadow: var(--gloss-lip);
   color: #fff;
   font-size: var(--fs-14);
   font-weight: 600;

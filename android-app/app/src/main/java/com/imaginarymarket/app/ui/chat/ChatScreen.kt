@@ -138,6 +138,7 @@ import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.Stage
 import com.imaginarymarket.app.ui.theme.Surface
 import com.imaginarymarket.app.ui.theme.bouncySpring
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.motionEnabled
 import com.imaginarymarket.app.ui.theme.pageDp
 import com.imaginarymarket.app.ui.theme.pressClickable
@@ -1056,10 +1057,10 @@ private fun UnreadLine() {
             fontSize = 12.5.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(8.dp))
                 .background(Panel)
-                .border(1.dp, BubbleBorder, CircleShape)
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .border(1.dp, BubbleBorder, RoundedCornerShape(8.dp))
+                .padding(horizontal = 14.dp, vertical = 5.dp),
         )
     }
 }
@@ -1087,15 +1088,16 @@ private fun JumpButton(
     LaunchedEffect(clicks) {
         if (clicks > 0) listScroll()
     }
+    val btnShape = RoundedCornerShape(14.dp)
     Box(modifier = modifier) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(Panel)
-                .border(1.dp, BubbleBorder, CircleShape)
-                .border(1.dp, BubbleBorder, CircleShape)
+                .size(46.dp)
+                .shadow(6.dp, btnShape, ambientColor = SoftShadow, spotColor = SoftShadow)
+                .clip(btnShape)
+                .background(Panel.copy(alpha = 0.96f))
+                .border(1.dp, BubbleBorder, btnShape)
                 .pressClickable {
                     onClick()
                     clicks += 1
@@ -1107,12 +1109,12 @@ private fun JumpButton(
             Text(
                 text = formatCount(unread),
                 color = Color.White,
-                fontSize = 11.5.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .offset(y = (-14).dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .offset(y = (-12).dp)
+                    .clip(RoundedCornerShape(6.dp))
                     .background(Chroma)
                     .padding(horizontal = 7.dp, vertical = 2.dp),
             )
@@ -1144,6 +1146,7 @@ private fun Header(
             action()
         }
     }
+    val barShape = RoundedCornerShape(14.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1156,7 +1159,7 @@ private fun Header(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(HeaderPillHeight)
-                .floatingPill(CircleShape)
+                .floatingPill(barShape)
                 .pressClickable(onClick = onBack),
         ) {
             Icon(painterResource(R.drawable.ic_back), "Back", tint = Ink)
@@ -1166,11 +1169,11 @@ private fun Header(
             modifier = Modifier
                 .weight(1f)
                 .height(HeaderPillHeight)
-                .floatingPill(CircleShape)
+                .floatingPill(barShape)
                 .pressClickable(onClick = onOpenInfo)
-                .padding(end = 8.dp),
+                .padding(start = 6.dp, end = 8.dp),
         ) {
-            Avatar(chat.name, HeaderPillHeight, disabled = chat.peerDisabled, deleted = chat.peerDeleted, photo = chat.photo, order = chat.isOrder)
+            Avatar(chat.name, 34.dp, disabled = chat.peerDisabled, deleted = chat.peerDeleted, photo = chat.photo, order = chat.isOrder, shape = RoundedCornerShape(10.dp))
             Column(
                 modifier = Modifier
                     .padding(start = 10.dp)
@@ -1179,7 +1182,7 @@ private fun Header(
                 Text(
                     text = if (channelName != null) "# $channelName" else chat.name,
                     color = if (chat.peerDisabled) MutedIcon else if (chat.peerDeleted) InkMuted else Ink,
-                    fontSize = 18.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     textDecoration = if (chat.peerDisabled) TextDecoration.LineThrough else null,
                     maxLines = 1,
@@ -1192,7 +1195,7 @@ private fun Header(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .height(HeaderPillHeight)
-                .floatingPill(CircleShape)
+                .floatingPill(barShape)
                 .padding(horizontal = 3.dp),
         ) {
         if (!chat.isRoom) IconBox(R.drawable.ic_call, "Call", Ink, onCall)
@@ -1203,7 +1206,7 @@ private fun Header(
             if (menuOpen) DropdownMenu(
                 expanded = true,
                 onDismissRequest = { menuOpen = false },
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(14.dp),
                 containerColor = Panel,
             ) {
                 val label = if (chat.isOrder) "Order" else roomLabel(chat.kind)
@@ -1228,9 +1231,10 @@ private val HeaderPillHeight = 46.dp
 
 private fun Modifier.floatingPill(shape: androidx.compose.ui.graphics.Shape): Modifier = composed {
     this
-        .shadow(8.dp, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
+        .shadow(6.dp, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
         .clip(shape)
-        .background(com.imaginarymarket.app.ui.theme.SurfaceStrong)
+        .background(Panel.copy(alpha = 0.94f))
+        .border(1.dp, BubbleBorder, shape)
 }
 
 @Composable
@@ -1241,6 +1245,7 @@ private fun SelectionBar(
     onClose: () -> Unit,
 ) {
     var moreOpen by remember { mutableStateOf(false) }
+    val barShape = RoundedCornerShape(14.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1253,7 +1258,7 @@ private fun SelectionBar(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(HeaderPillHeight)
-                .floatingPill(CircleShape)
+                .floatingPill(barShape)
                 .pressClickable(onClick = onClose),
         ) {
             Icon(painterResource(R.drawable.ic_close), "Cancel", tint = Ink)
@@ -1263,8 +1268,8 @@ private fun SelectionBar(
             modifier = Modifier
                 .weight(1f)
                 .height(HeaderPillHeight)
-                .floatingPill(CircleShape)
-                .padding(horizontal = 18.dp),
+                .floatingPill(barShape)
+                .padding(horizontal = 16.dp),
         ) {
             AnimatedContent(
                 targetState = count,
@@ -1282,7 +1287,7 @@ private fun SelectionBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .height(HeaderPillHeight)
-                .floatingPill(CircleShape)
+                .floatingPill(barShape)
                 .padding(horizontal = 3.dp),
         ) {
             actions.forEach { action ->
@@ -1449,30 +1454,31 @@ private fun RequestBar(name: String, onAccept: () -> Unit, onDelete: () -> Unit)
 
 @Composable
 private fun WideButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = Chroma),
-        modifier = Modifier
-            .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
-            .fillMaxWidth()
-            .heightIn(min = 56.dp),
-    ) {
-        Text(label, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun AccountBar(text: String) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(CircleShape)
+            .heightIn(min = 52.dp)
+            .glossPrimary(RoundedCornerShape(12.dp))
+            .pressClickable(onClick = onClick),
+    ) {
+        Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp)
+    }
+}
+
+@Composable
+private fun AccountBar(text: String) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(shape)
             .background(Panel)
-            .border(1.dp, BubbleBorder, CircleShape),
+            .border(1.dp, BubbleBorder, shape),
     ) {
         Text(text, color = InkMuted, fontSize = 14.sp)
     }

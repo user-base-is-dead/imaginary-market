@@ -83,7 +83,7 @@ fun GroupRail(
             val unread = !invite && group.unreadCount > 0
             val source = remember { MutableInteractionSource() }
             val pressed by source.collectIsPressedAsState()
-            val corner by animateDpAsState(if (selected || pressed) 14.dp else 22.dp, spring(dampingRatio = 0.7f, stiffness = 500f), label = "corner")
+            val corner by animateDpAsState(if (selected || pressed) 11.dp else 16.dp, spring(dampingRatio = 0.7f, stiffness = 500f), label = "corner")
             val marker by animateDpAsState(
                 targetValue = when {
                     selected -> 32.dp
@@ -141,10 +141,10 @@ fun GroupRail(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(end = 6.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(6.dp))
                             .background(Surface)
-                            .padding(3.dp)
-                            .clip(CircleShape)
+                            .padding(2.dp)
+                            .clip(RoundedCornerShape(5.dp))
                             .background(if (group.muted) InkMuted else Danger)
                             .heightIn(min = 18.dp)
                             .widthIn(min = 18.dp)
@@ -180,7 +180,7 @@ fun GroupRail(
         item(key = "new") {
             val source = remember { MutableInteractionSource() }
             val pressed by source.collectIsPressedAsState()
-            val corner by animateDpAsState(if (pressed) 14.dp else 22.dp, spring(dampingRatio = 0.7f, stiffness = 500f), label = "newCorner")
+            val corner by animateDpAsState(if (pressed) 11.dp else 16.dp, spring(dampingRatio = 0.7f, stiffness = 500f), label = "newCorner")
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier

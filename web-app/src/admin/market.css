@@ -156,11 +156,14 @@
 }
 .esc__say {
   padding: 13px 16px;
-  border-radius: 10px;
-  background: var(--surface-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: var(--gloss-lip-soft);
 }
 .esc__say--bad {
-  background: #fdf0ed;
+  border-color: var(--red-line);
+  background: var(--red-50);
 }
 .esc__say b {
   font-size: 13px;
@@ -459,8 +462,9 @@
   overflow-anchor: none;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #f6efe7;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgba(16, 18, 24, 0.04);
 }
 .othread__none {
   color: var(--ink-3);
@@ -483,13 +487,17 @@
 .othread article p {
   max-width: min(100%, 60ch);
   padding: 9px 13px;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   background: var(--surface);
+  box-shadow: var(--shadow-1);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .othread article.is-admin p {
-  background: var(--ember-600);
+  border-color: var(--ember-700);
+  background: var(--gloss-btn-primary);
+  box-shadow: var(--gloss-lip), var(--shadow-1);
   color: #fff;
 }
 .othread form {

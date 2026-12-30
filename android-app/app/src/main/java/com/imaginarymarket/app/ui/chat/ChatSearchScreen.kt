@@ -105,11 +105,11 @@ fun ChatSearchScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(Card)
-                    .border(1.dp, BubbleBorder, RoundedCornerShape(24.dp))
-                    .padding(horizontal = 16.dp),
+                    .border(1.dp, BubbleBorder, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 14.dp),
             ) {
                 Icon(painterResource(R.drawable.ic_search), null, tint = InkMuted, modifier = Modifier.size(20.dp))
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {

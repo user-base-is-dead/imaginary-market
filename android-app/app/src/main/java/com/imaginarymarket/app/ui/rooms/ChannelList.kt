@@ -67,6 +67,8 @@ import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.glossGhost
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.pressCombined
@@ -94,13 +96,12 @@ fun GroupInvite(group: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
 
 @Composable
 private fun Pill(label: String, filled: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .height(40.dp)
-            .clip(CircleShape)
-            .background(if (filled) Chroma else Panel)
-            .border(1.dp, if (filled) Chroma else BorderStrong, CircleShape)
+            .then(if (filled) Modifier.glossPrimary(shape, elevation = 2.dp) else Modifier.glossGhost(shape))
             .pressClickable(onClick = onClick)
             .padding(horizontal = 20.dp),
     ) {
@@ -144,8 +145,7 @@ fun ChannelColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(Chroma)
+                .glossPrimary(RoundedCornerShape(14.dp), elevation = 3.dp)
                 .padding(start = 10.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -245,7 +245,7 @@ fun ChannelColumn(
                         )
                         if (unread && !open) Box(
                             contentAlignment = Alignment.Center,
-                            modifier = Modifier.clip(CircleShape).background(Danger).heightIn(min = 20.dp).widthIn(min = 20.dp).padding(horizontal = 6.dp),
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Danger).heightIn(min = 20.dp).widthIn(min = 20.dp).padding(horizontal = 6.dp),
                         ) {
                             Text(formatCount(channel.unreadCount), color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }

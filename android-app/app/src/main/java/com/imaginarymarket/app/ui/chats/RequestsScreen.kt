@@ -10,6 +10,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.data.Chat
 import com.imaginarymarket.app.ui.theme.Appearance
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
@@ -90,8 +92,9 @@ private fun RequestTabs(showRestricted: Boolean, onChange: (Boolean) -> Unit) {
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)
             .height(36.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceStrong.copy(alpha = 0.6f))
+            .clip(RoundedCornerShape(10.dp))
+            .background(SurfaceStrong.copy(alpha = 0.7f))
+            .border(1.dp, BubbleBorder, RoundedCornerShape(10.dp))
             .padding(3.dp),
     ) {
         val tabWidth = maxWidth / 2
@@ -105,9 +108,10 @@ private fun RequestTabs(showRestricted: Boolean, onChange: (Boolean) -> Unit) {
                 .offset(x = indicatorX)
                 .width(tabWidth)
                 .fillMaxHeight()
-                .shadow(1.dp, RoundedCornerShape(9.dp), ambientColor = SoftShadow, spotColor = SoftShadow)
-                .clip(RoundedCornerShape(9.dp))
-                .background(if (Appearance.dark) SurfaceStrong else Card),
+                .shadow(1.dp, RoundedCornerShape(7.dp), ambientColor = SoftShadow, spotColor = SoftShadow)
+                .clip(RoundedCornerShape(7.dp))
+                .background(if (Appearance.dark) SurfaceStrong else Card)
+                .border(1.dp, BubbleBorder, RoundedCornerShape(7.dp)),
         )
         Row(modifier = Modifier.fillMaxSize()) {
             listOf(false to "Message Requests", true to "Restricted").forEach { (restricted, label) ->
@@ -119,7 +123,7 @@ private fun RequestTabs(showRestricted: Boolean, onChange: (Boolean) -> Unit) {
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(9.dp))
+                        .clip(RoundedCornerShape(7.dp))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,

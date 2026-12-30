@@ -9,7 +9,7 @@
 }
 .adm-card {
   min-width: 0;
-  border-radius: 10px;
+  border-radius: var(--r-xl);
 }
 .adm-main .adm-card__head {
   flex-wrap: wrap;
@@ -25,7 +25,7 @@
   padding-left: 20px;
 }
 .adm-no-store {
-  color: #767167;
+  color: var(--ink-3);
   font-size: 13px;
 }
 .adm-back,
@@ -43,11 +43,12 @@
   max-width: 100%;
   height: 38px;
   border: 1px solid var(--line-2);
-  border-radius: 7px;
-  background: white;
+  border-radius: var(--r-md);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft), var(--shadow-1);
   padding-inline: 12px;
   font-size: 14px;
-  color: var(--ink-2);
+  color: var(--ink-1);
 }
 .adm-controls,
 .adm-more,
@@ -106,13 +107,13 @@
 }
 .adm-category-head {
   font-size: 12px;
-  font-weight: 550;
+  font-weight: 600;
   color: var(--ink-3);
-  background: #fbfaf9;
+  background: var(--surface-2);
   padding-block: 12px;
 }
 .adm-category:hover {
-  background: #fcfbfa;
+  background: var(--surface-2);
 }
 .adm-category summary {
   position: absolute;
@@ -124,7 +125,7 @@
   height: 36px;
   cursor: pointer;
   color: var(--ink-3);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   list-style: none;
 }
 .adm-category summary::-webkit-details-marker {
@@ -137,7 +138,7 @@
   transform: rotate(180deg);
 }
 .adm-category .adm-metrics {
-  background: #fcf9f7;
+  background: var(--surface-2);
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding-inline: 50px;
 }
@@ -207,7 +208,7 @@
   position: relative;
   height: 122px;
   margin: 10px 0;
-  background: repeating-linear-gradient(to top, #f3eee4 0 1px, transparent 1px 30px);
+  background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 30px);
 }
 .adm-bars svg {
   position: absolute;
@@ -229,13 +230,13 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2c2822;
-  border: 1px solid white;
+  background: var(--ink-1);
+  border: 1.5px solid white;
   opacity: 0;
 }
 .adm-bars button[aria-pressed='true'] span {
   opacity: 1;
-  box-shadow: 0 0 0 4px rgb(191 80 33 / 0.14);
+  box-shadow: 0 0 0 4px rgba(240, 78, 22, 0.16);
 }
 .adm-zero {
   position: absolute;
@@ -271,18 +272,18 @@
   width: min(580px, calc(100% - 24px));
   max-height: 88dvh;
   padding: 0 0 20px;
-  background: white;
+  background: var(--glass-pop);
   color: var(--ink-1);
-  border: 0;
-  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xl);
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
-  box-shadow: var(--shadow-3);
+  box-shadow: var(--glass-rim), var(--shadow-3);
   overscroll-behavior: contain;
 }
 .adm-detail::backdrop {
-  background: rgb(26 23 17 / 44%);
+  background: rgba(16, 18, 24, 0.36);
 }
 .adm-detail[open] {
   animation: surface-in 0.18s ease;
@@ -291,7 +292,10 @@
   position: sticky;
   top: 0;
   padding: 16px 20px;
-  background: white;
+  border-bottom: 1px solid var(--line);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
   flex-wrap: nowrap;
 }
 .adm-detail .adm-card__head h2 {

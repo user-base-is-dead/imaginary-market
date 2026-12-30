@@ -75,15 +75,18 @@
   gap: 14px;
   height: 100%;
   padding: 12px 14px 12px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
+  background: var(--gloss-panel);
+  box-shadow: var(--glass-rim), var(--shadow-1);
   transition:
     border-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
     background var(--dur-1) var(--ease-out);
 }
 .ccats a:hover {
   border-color: var(--line-strong);
-  background: var(--surface-2);
+  box-shadow: var(--glass-rim), var(--shadow-2);
 }
 .ccats a > svg {
   color: var(--ink-4);

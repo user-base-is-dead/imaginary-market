@@ -1,4 +1,3 @@
-/* What stands where a picture should be. (Twice, so it beats the class the picture itself had.) */
 .nophoto.nophoto {
   display: grid;
   place-items: center;
@@ -39,7 +38,6 @@
   }
 }
 
-/* Fills whatever avatar it is in: the avatar decides the size and the corners. */
 .face {
   display: block;
   width: 100%;
@@ -48,7 +46,6 @@
   object-fit: cover;
 }
 
-/* The wide picture on top of a profile or store. */
 .cover {
   position: relative;
   height: clamp(96px, 16vw, 190px);
@@ -66,7 +63,6 @@
   right: 12px;
 }
 
-/* beside the button that changes it, the note moves to the free side */
 .cover:has(> .photobtn) .nophoto.nophoto {
   place-items: start;
 }
@@ -89,15 +85,16 @@
   height: 34px;
   padding: 0 12px;
   border: 1px solid var(--line-2);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--ink-2);
+  border-radius: var(--r-md);
+  background: var(--glass-pop);
+  box-shadow: var(--gloss-lip-soft), 0 2px 8px rgba(16, 18, 24, 0.12);
+  color: var(--ink-1);
   font-size: 13px;
   font-weight: 600;
 }
 .photobtn:hover {
-  background: var(--surface-3);
-  color: var(--ink-1);
+  background: var(--surface);
+  border-color: var(--line-strong);
 }
 .photobtn--cam {
   position: absolute;
@@ -109,7 +106,6 @@
   padding: 0;
   border-radius: 50%;
 }
-/* a finger needs more room than the circle shows */
 .photobtn--cam::after {
   content: '';
   position: absolute;
@@ -128,7 +124,7 @@
   width: 34px;
   height: 34px;
   margin: -6px -8px -6px 0;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   color: var(--ink-3);
 }
 .photodlg__head button:hover {
@@ -141,12 +137,12 @@
   aspect-ratio: 1;
   margin-top: 8px;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--r-xl);
 }
 .photodlg__photo.is-wide {
   width: 100%;
   aspect-ratio: 16 / 5;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
 }
 .photodlg__photo img {
   display: block;

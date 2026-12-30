@@ -2,15 +2,16 @@
   width: min(440px, 94vw);
   max-height: 80dvh;
   margin: auto;
-  padding: 16px;
-  background: var(--surface);
+  padding: 18px;
+  background: var(--glass-pop);
   color: var(--ink-1);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xl);
+  box-shadow: var(--glass-rim), var(--shadow-3);
   overflow-wrap: anywhere;
 }
 .notices::backdrop {
-  background: #19151166;
+  background: rgba(12, 14, 20, 0.5);
 }
 .notices header {
   display: flex;
@@ -25,7 +26,7 @@
 }
 .notices article.unread {
   background: var(--ember-50);
-  border-left: 3px solid var(--ember-ink);
+  border-left: 3px solid var(--ember-500);
 }
 .notices small {
   color: var(--ink-3);
@@ -37,7 +38,6 @@
   margin-bottom: 12px;
 }
 @media (max-width: 760px) {
-  /* Leave room for the bell and account even with longer translated labels. */
   .hdr:has(.notice-bell) .hdr__start {
     container-type: inline-size;
     container-name: inbox-nav;
@@ -85,8 +85,9 @@
   display: flex;
   gap: 4px;
   background: var(--surface-3);
-  border-radius: 12px;
-  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 3px;
   margin-bottom: 14px;
 }
 .notice-tabs button {
@@ -94,24 +95,27 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 38px;
-  border-radius: 9px;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
   font-weight: 600;
   font-size: 13px;
+  color: var(--ink-2);
 }
 .notice-tabs button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--ember-ink);
-  box-shadow: 0 1px 4px #0001;
+  background: var(--gloss-panel);
+  border-color: var(--line-2);
+  color: var(--ink-1);
+  box-shadow: var(--gloss-lip-soft), 0 1px 3px rgba(16, 18, 24, 0.08);
 }
 .notice-tabs b {
-  border-radius: 12px;
+  border-radius: var(--r-xs);
   min-width: 18px;
-  background: var(--ember-600);
+  background: var(--gloss-btn-primary);
   color: white;
   font-size: 11px;
-  padding: 2px 4px;
+  padding: 1px 5px;
 }
 .notices article p {
   margin: 4px 0 8px;
@@ -122,6 +126,10 @@
 }
 .notices header button {
   padding: 7px;
+  border-radius: var(--r-sm);
+}
+.notices header button:hover {
+  background: var(--surface-3);
 }
 .notices .notice-empty {
   padding: 24px 6px;

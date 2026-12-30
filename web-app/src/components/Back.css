@@ -1,6 +1,5 @@
 :root {
   --back-h: 40px;
-  /* the whole line, for pages that size themselves to the screen */
   --backrow-h: calc(var(--back-h) + 8px);
 }
 @media (max-width: 760px) {
@@ -14,7 +13,6 @@
   gap: 12px;
   padding-top: 8px;
 }
-/* the pages' own top padding would leave a hole under Back */
 .backrow + main {
   padding-top: 8px;
 }
@@ -24,16 +22,17 @@
   align-items: center;
   gap: 4px;
   min-height: var(--back-h);
-  /* lines the arrow up with the page edge */
   margin-left: -6px;
   padding: 0 12px 0 6px;
   border-radius: var(--r-md);
+  border: 1px solid transparent;
   color: var(--ink-2);
   font-size: var(--fs-14);
   font-weight: 600;
 }
 .back:hover {
-  background: var(--surface-3);
+  background: var(--gloss-btn-ghost);
+  border-color: var(--line);
   color: var(--ink-1);
 }
 .backrow__crumbs {

@@ -2,19 +2,20 @@
 .phs-sums {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
+  gap: 10px;
   margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--line);
+  border: 0;
+  background: transparent;
 }
 .phs-sums > div {
   display: grid;
   align-content: start;
   gap: 4px;
   padding: 16px 20px;
-  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--gloss-panel);
+  box-shadow: var(--glass-rim), var(--shadow-1);
 }
 .phs-sums dt {
   color: var(--ink-2);
@@ -65,7 +66,9 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
+  background: var(--gloss-panel);
+  box-shadow: var(--glass-rim), var(--shadow-1);
 }
 .phs__pic {
   display: grid;

@@ -1,6 +1,7 @@
 package com.imaginarymarket.app.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -28,11 +29,13 @@ import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.data.User
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.theme.BorderStrong
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
+import com.imaginarymarket.app.ui.theme.glossGhost
 import com.imaginarymarket.app.ui.theme.pressClickable
 import kotlinx.coroutines.launch
 
@@ -49,13 +52,13 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
         onDismissRequest = onClose,
         sheetState = state,
         containerColor = Panel,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         dragHandle = {
             Box(
                 modifier = Modifier
                     .padding(top = 12.dp, bottom = 6.dp)
-                    .size(width = 40.dp, height = 5.dp)
-                    .clip(CircleShape)
+                    .size(width = 36.dp, height = 4.dp)
+                    .clip(RoundedCornerShape(4.dp))
                     .background(BorderStrong),
             )
         },
@@ -103,15 +106,20 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
 
 @Composable
 private fun SheetButton(label: String, color: Color, ink: Color, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(11.dp)
+    val style = when (color) {
+        Color.Transparent -> Modifier.clip(shape)
+        Danger -> Modifier.clip(shape).background(color).border(1.dp, color, shape)
+        else -> Modifier.glossGhost(shape)
+    }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(color)
+            .height(48.dp)
+            .then(style)
             .pressClickable(onClick = onClick),
     ) {
-        Text(label, color = ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = ink, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
     }
 }

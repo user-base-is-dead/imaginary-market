@@ -73,11 +73,11 @@ fun PostFooter(
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         modifier = Modifier
                             .height(30.dp)
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(8.dp))
                             .background(if (mine) Chroma else SurfaceStrong)
-                            .border(1.dp, if (mine) Chroma else BubbleBorder, CircleShape)
+                            .border(1.dp, if (mine) Chroma else BubbleBorder, RoundedCornerShape(8.dp))
                             .pressClickable { onReact(reaction.emoji) }
-                            .padding(start = 8.dp, end = 11.dp),
+                            .padding(start = 8.dp, end = 10.dp),
                     ) {
                         Text(reaction.emoji, fontSize = 15.sp)
                         Text(

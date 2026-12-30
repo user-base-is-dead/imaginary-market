@@ -5,7 +5,8 @@
   padding-inline: 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   justify-content: space-between;
   font-weight: 560;
   font-size: var(--fs-13);
@@ -16,10 +17,11 @@
 }
 .store-switch__alert {
   overflow-wrap: anywhere;
-  padding: 8px;
+  padding: 8px 10px;
   font-size: var(--fs-13);
   color: var(--ember-ink);
   background: var(--ember-50);
+  border: 1px solid color-mix(in srgb, var(--ember-500) 24%, transparent);
   border-radius: var(--r-md);
 }
 .ssub {
@@ -82,19 +84,20 @@
   gap: 8px;
   overflow-wrap: anywhere;
   padding: 18px 20px;
-  transition: border-color var(--dur-1);
+  transition: border-color var(--dur-1), box-shadow var(--dur-1);
 }
 a.sstat:hover {
   border-color: var(--line-strong);
+  box-shadow: var(--glass-rim), var(--shadow-2);
 }
 .sstat b {
   font-size: var(--fs-28);
-  font-weight: 700;
+  font-weight: 720;
   letter-spacing: -0.03em;
 }
 .sstat span {
   grid-row: 1;
-  font-weight: 500;
+  font-weight: 550;
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
@@ -112,6 +115,7 @@ a.sstat:hover {
   width: 48px;
   aspect-ratio: 5 / 4;
   border-radius: var(--r-sm);
+  border: 1px solid var(--line);
   overflow: hidden;
   background: var(--surface-3);
 }
@@ -140,6 +144,7 @@ a.sstat:hover {
   width: 72px;
   aspect-ratio: 5 / 4;
   border-radius: var(--r-md);
+  border: 1px solid var(--line);
   overflow: hidden;
   background: var(--surface-3);
 }
@@ -284,8 +289,9 @@ a.sstat:hover {
   place-items: center;
   width: 76px;
   height: 76px;
-  border-radius: 18px;
-  background: var(--ink-1);
+  border-radius: var(--r-xl);
+  background: var(--gloss-btn-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), var(--shadow-1);
   color: var(--on-ink);
   font-size: 26px;
   font-weight: 750;
@@ -358,10 +364,10 @@ a.sstat:hover {
   display: grid;
   gap: 6px;
   padding: 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-1);
+  background: var(--gloss-panel);
+  box-shadow: var(--glass-rim), var(--shadow-1);
 }
 .scenter__store {
   display: flex;
@@ -392,8 +398,9 @@ a.sstat:hover {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
-  background: var(--ink-1);
+  border-radius: var(--r-md);
+  background: var(--gloss-btn-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   color: var(--on-ink);
   font-weight: 750;
 }
@@ -408,6 +415,7 @@ a.sstat:hover {
   min-height: 40px;
   padding: 0 10px;
   border-radius: var(--r-md);
+  border: 1px solid transparent;
   color: var(--ink-2);
   font-weight: 550;
   font-size: var(--fs-14);
@@ -418,6 +426,7 @@ a.sstat:hover {
 }
 .scenter__nav a.active {
   background: var(--ember-50);
+  border-color: color-mix(in srgb, var(--ember-500) 24%, transparent);
   color: var(--ember-ink);
   font-weight: 650;
 }
@@ -476,8 +485,9 @@ a.sstat:hover {
 }
 .sprofile__link code {
   padding: 8px 10px;
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--surface-3);
+  background: var(--surface-2);
   font-family: var(--font-mono);
   font-size: var(--fs-13);
   overflow-wrap: anywhere;
@@ -506,35 +516,43 @@ a.sstat:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-3);
 }
 .soffers__tabs button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 999px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
   color: var(--ink-2);
   font-weight: 600;
-  font-size: var(--fs-14);
+  font-size: var(--fs-13);
 }
 .soffers__tabs button span {
-  min-width: 22px;
+  min-width: 20px;
   padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--surface-3);
-  font-size: var(--fs-12);
+  border-radius: var(--r-xs);
+  background: var(--surface-4);
+  font-size: var(--fs-11);
   text-align: center;
 }
 .soffers__tabs button:hover {
-  background: var(--surface-3);
+  color: var(--ink-1);
 }
 .soffers__tabs button.is-on {
-  background: var(--ink-1);
+  background: var(--gloss-btn-ink);
+  border-color: var(--night);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   color: var(--on-ink);
 }
 .soffers__tabs button.is-on span {
-  background: rgb(255 255 255 / 0.18);
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
 }
 .soffers__filters {
   display: flex;
@@ -613,24 +631,26 @@ a.sstat:hover {
   position: relative;
   width: 38px;
   height: 22px;
-  border-radius: 999px;
-  background: var(--line-2);
-  transition: background var(--dur-1);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--surface-3);
+  transition: background var(--dur-1), border-color var(--dur-1);
 }
 .sswitch i::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: var(--r-xs);
   background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform var(--dur-1) var(--ease-out);
 }
 .sswitch input:checked + i {
   background: var(--green-500);
+  border-color: var(--green-600);
 }
 .sswitch input:checked + i::after {
   transform: translateX(16px);
@@ -702,17 +722,20 @@ a.sstat:hover {
   align-content: start;
   gap: 6px;
   padding: 12px 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   text-align: center;
 }
 .ocat:hover {
   border-color: var(--line-strong);
+  background: var(--surface);
 }
 .ocat.is-on {
   border-color: var(--ember-500);
   background: var(--ember-50);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ember-500) 24%, transparent);
 }
 .ocat__icon {
   display: grid;
@@ -740,7 +763,6 @@ a.sstat:hover {
   font-weight: 600;
   color: var(--red-500);
 }
-/* the colour must beat the shared .field small grey */
 .field > small.oerr,
 .svariants small.oerr,
 .simage > small.oerr {
@@ -761,9 +783,10 @@ a.sstat:hover {
   column-gap: 10px;
   align-items: center;
   padding: 12px 14px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   text-align: left;
 }
 .odelivery__opt svg {
@@ -777,6 +800,7 @@ a.sstat:hover {
 .odelivery__opt.is-on {
   border-color: var(--ember-500);
   background: var(--ember-50);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ember-500) 24%, transparent);
 }
 .odelivery__opt.is-on svg {
   color: var(--ember-ink);
@@ -802,6 +826,7 @@ a.sstat:hover {
   display: block;
   aspect-ratio: 5 / 4;
   border-radius: var(--r-md);
+  border: 1px solid var(--line);
   overflow: hidden;
   background: color-mix(in oklab, var(--tint) 12%, var(--surface-3));
 }
@@ -818,7 +843,6 @@ a.sstat:hover {
   font-size: var(--fs-18);
   font-weight: 750;
 }
-/* below the form the picture stays the size of a shop card */
 @media (max-width: 1000px) {
   .opreview__stage {
     width: 100%;
@@ -843,13 +867,12 @@ a.sstat:hover {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-3);
+  background: var(--glass-pop);
+  box-shadow: var(--glass-rim), var(--shadow-3);
 }
 @media (min-width: 761px) {
-  /* ends before the Support button, which never moves */
   .oeditor__bar {
     margin-right: max(0px, 160px - var(--gutter) - max(0px, (100vw - var(--container)) / 2));
   }
@@ -879,7 +902,6 @@ a.sstat:hover {
     white-space: normal;
     text-align: center;
   }
-  /* the header already shows the status; keep this for screen readers only */
   .oeditor__state {
     position: absolute;
     width: 1px;
@@ -910,9 +932,10 @@ a.sstat:hover {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--gloss-panel);
+  box-shadow: var(--glass-rim);
   color: var(--ink-3);
   font-size: var(--fs-14);
   font-weight: 600;
@@ -924,8 +947,8 @@ a.sstat:hover {
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  border: 1.5px solid var(--line-2);
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-2);
   font-size: var(--fs-12);
 }
 .sapply__steps li.is-done {
@@ -1044,7 +1067,6 @@ td .smoney {
   justify-content: flex-start;
 }
 
-/* ---------- Phones: tables become cards, targets grow ---------- */
 @media (max-width: 720px) {
   .stack,
   .stack tbody,

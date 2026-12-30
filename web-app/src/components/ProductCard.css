@@ -1,15 +1,14 @@
-/* A product is a ticket: the picture and the name, a line to tear along, and a stub with the price. */
+/* Precision optical-glass product tile — crisp borders, specular bevels, zero dotted gimmicks */
 .pcard {
-  /* what shows through the notches: the page behind the card */
   --behind: var(--bg);
   --edge: var(--line-2);
   --pad: 10px;
   position: relative;
   min-width: 0;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--gloss-panel);
   border-radius: var(--r-lg);
-  box-shadow: inset 0 0 0 1px var(--edge);
+  box-shadow: var(--glass-rim), inset 0 0 0 1px var(--edge), var(--shadow-1);
   transition:
     box-shadow var(--dur-2) var(--ease-out),
     transform var(--dur-2) var(--ease-out);
@@ -18,7 +17,7 @@
   .pcard:hover {
     --edge: var(--line-strong);
     transform: translateY(-2px);
-    box-shadow: inset 0 0 0 1px var(--edge), var(--shadow-2);
+    box-shadow: var(--glass-rim), inset 0 0 0 1px var(--edge), var(--shadow-2);
   }
 }
 @media (hover: none) {
@@ -51,7 +50,8 @@
   aspect-ratio: 5 / 4;
   overflow: hidden;
   border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--tint) 6%, var(--surface-3));
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--tint) 7%, var(--surface-3));
 }
 .pcard__stage .art {
   width: 100%;
@@ -71,30 +71,35 @@
   height: 22px;
   padding: 0 8px;
   border-radius: var(--r-xs);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: var(--fs-11);
-  font-weight: 600;
-  background: var(--ink-1);
+  font-weight: 650;
+  background: var(--gloss-btn-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(16, 18, 24, 0.25);
   color: var(--on-ink);
 }
 .pcard__badge--new {
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
+  border-color: var(--line-2);
+  box-shadow: var(--gloss-lip-soft), 0 2px 6px rgba(16, 18, 24, 0.12);
   color: var(--ink-1);
 }
 
 .pcard__wish {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 15px;
+  right: 15px;
   width: 32px;
   height: 32px;
   display: grid;
   place-items: center;
   border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--line-2);
+  background: var(--glass-pop);
   color: var(--ink-2);
-  box-shadow: 0 1px 3px rgba(18, 18, 20, 0.12);
+  box-shadow: var(--gloss-lip-soft), 0 2px 8px rgba(16, 18, 24, 0.14);
   opacity: 0;
-  transform: scale(0.9);
+  transform: scale(0.92);
   transition:
     opacity var(--dur-2) var(--ease-out),
     transform var(--dur-2) var(--ease-out),
@@ -131,35 +136,13 @@
   display: grid;
   gap: 5px;
   margin-top: auto;
-  padding-top: 11px;
-}
-/* the line to tear along, and a notch at each end of it */
-.pcard__stub::before {
-  content: '';
-  position: absolute;
-  inset: 0 4px auto;
-  border-top: 2px dotted var(--line-2);
-}
-.pcard__stub > .pcard__price::before,
-.pcard__stub > .pcard__price::after {
-  content: '';
-  position: absolute;
-  top: -6px;
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--edge);
-  border-radius: 50%;
-  background: var(--behind);
-}
-.pcard__stub > .pcard__price::before {
-  left: calc(-9px - var(--pad));
-}
-.pcard__stub > .pcard__price::after {
-  right: calc(-9px - var(--pad));
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 .pcard__brand {
-  font-size: var(--fs-12);
-  font-weight: 500;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--ink-3);
   white-space: nowrap;
   overflow: hidden;
@@ -172,14 +155,14 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: var(--fs-14);
-  font-weight: 600;
+  font-weight: 620;
   line-height: 1.35;
-  letter-spacing: -0.003em;
+  letter-spacing: -0.01em;
   color: var(--ink-1);
 }
 .pcard__meta {
   min-height: 20px;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -201,7 +184,6 @@
 .pcard__body {
   container-type: inline-size;
 }
-/* narrow tiles (phones, small rails): drop the count so the store name still fits */
 @container (max-width: 178px) {
   .pcard__count {
     display: none;
@@ -215,7 +197,6 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 6px;
-  /* one line only: whatever does not fit wraps out of sight as a whole, never half-cut */
   height: 23px;
   line-height: 23px;
   white-space: nowrap;
@@ -224,8 +205,8 @@
 .pcard__price b {
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-16);
-  font-weight: 650;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 .pcard__price s {
   font-size: 12.5px;
@@ -251,13 +232,13 @@
 }
 .pcard__instant {
   color: var(--green-600);
-  font-weight: 500;
+  font-weight: 560;
 }
 .pcard__manual {
   color: var(--ink-3);
 }
 
-/* ---------- Grid of separate cards (listing, store, wishlist) ---------- */
+/* ---------- Grid of separate cards ---------- */
 .pgrid__inner {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

@@ -1,19 +1,19 @@
 /* What shows where contents are still on their way, in the shop, Chats and Wallet: their shape, with a light passing from left to right. */
 .sk {
-  --sk-base: #e9e5de;
-  --sk-light: #f7f4ef;
+  --sk-base: #e6e9f1;
+  --sk-light: #f5f7fb;
   display: grid;
   gap: 12px;
   width: 100%;
 }
 [data-theme='dark'] :is(.sk, .sk__b) {
-  --sk-base: #34322f;
-  --sk-light: #45423e;
+  --sk-base: #222633;
+  --sk-light: #2d3242;
 }
 .sk__b {
   display: block;
-  border-radius: 7px;
-  background: linear-gradient(90deg, var(--sk-base, #e9e5de) 35%, var(--sk-light, #f7f4ef) 50%, var(--sk-base, #e9e5de) 65%);
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--sk-base, #e6e9f1) 35%, var(--sk-light, #f5f7fb) 50%, var(--sk-base, #e6e9f1) 65%);
   background-size: 300% 100%;
   animation: sk-pass 1.3s linear infinite;
 }
@@ -34,7 +34,8 @@
   display: grid;
   gap: 10px;
   padding: 10px 10px 16px;
-  border-radius: var(--r-lg, 12px);
+  border: 1px solid var(--line, rgba(16, 18, 24, 0.08));
+  border-radius: var(--r-lg, 11px);
   background: var(--surface, #fff);
 }
 .sk__card > :first-child {
@@ -58,7 +59,8 @@
   display: grid;
   gap: 14px;
   padding: 18px 16px;
-  border-radius: 12px;
+  border: 1px solid var(--line, rgba(16, 18, 24, 0.08));
+  border-radius: 11px;
   background: var(--surface, #fff);
 }
 .capp .sk__panel {
@@ -72,7 +74,7 @@
   justify-self: end;
 }
 .sk__talk > span {
-  border-radius: 16px;
+  border-radius: 14px;
 }
 @keyframes sk-pass {
   from {
@@ -90,7 +92,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sk__b {
-    background: var(--sk-base, #e9e5de);
+    background: var(--sk-base, #e6e9f1);
     animation: none;
   }
 }

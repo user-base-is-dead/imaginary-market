@@ -51,7 +51,7 @@ private fun Modifier.lit(light: State<Float>): Modifier {
 
 @Composable
 private fun Line(light: State<Float>, part: Float, height: Dp = 13.dp) {
-    Box(Modifier.fillMaxWidth(part).height(height).clip(RoundedCornerShape(7.dp)).lit(light))
+    Box(Modifier.fillMaxWidth(part).height(height).clip(RoundedCornerShape(4.dp)).lit(light))
 }
 
 /** What shows while a list is on its way: its rows, still empty. */
@@ -125,10 +125,11 @@ fun SkeletonShop(modifier: Modifier = Modifier) {
 @Composable
 fun SkeletonWallet(modifier: Modifier = Modifier) {
     val light = rememberLight()
+    val shape = RoundedCornerShape(14.dp)
     Column(modifier.fillMaxWidth()) {
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(12.dp)).background(Card).padding(horizontal = 16.dp, vertical = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp).glassPanel(shape).padding(horizontal = 16.dp, vertical = 18.dp),
         ) {
             Line(light, 0.30f)
             Line(light, 0.52f, 34.dp)

@@ -3,6 +3,7 @@ package com.imaginarymarket.app.ui.main
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
@@ -61,16 +63,21 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.ui.theme.Appearance
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.CountRed
 import com.imaginarymarket.app.ui.theme.Ember
+import com.imaginarymarket.app.ui.theme.GlossTopRim
 import com.imaginarymarket.app.ui.theme.HeaderLine
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkSoft
+import com.imaginarymarket.app.ui.theme.Online
 import com.imaginarymarket.app.ui.theme.OnFab
 import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.SwitchBox
 import com.imaginarymarket.app.ui.theme.SwitchOn
 import com.imaginarymarket.app.ui.theme.TitleWeight
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.pageDp
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.update.AppUpdate
@@ -113,7 +120,8 @@ internal fun PageSizes(content: @Composable () -> Unit) {
 
 @Composable
 fun SiteHeader(section: Section, unread: Int, inboxCount: Int, shade: Float, modifier: Modifier = Modifier) = PageSizes {
-    Column(modifier.fillMaxWidth().shaded(shade).background(Panel).pointerInput(Unit) {}.statusBarsPadding()) {
+    val barBg = Panel.copy(alpha = if (Appearance.dark) 0.92f else 0.94f)
+    Column(modifier.fillMaxWidth().shaded(shade).background(barBg).pointerInput(Unit) {}.statusBarsPadding()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().height(58.dp).padding(start = 16.dp, end = 8.dp),
@@ -123,7 +131,13 @@ fun SiteHeader(section: Section, unread: Int, inboxCount: Int, shade: Float, mod
                 contentDescription = "Imaginary Market",
                 modifier = Modifier.size(32.dp).quietClickable(Shop::home),
             )
-            Row(Modifier.padding(start = 8.dp).background(SwitchBox, RoundedCornerShape(12.dp)).padding(3.dp)) {
+            Row(
+                Modifier
+                    .padding(start = 8.dp)
+                    .background(SwitchBox, RoundedCornerShape(10.dp))
+                    .border(1.dp, BubbleBorder, RoundedCornerShape(10.dp))
+                    .padding(3.dp),
+            ) {
                 Section.entries.forEach { item ->
                     SwitchItem(Shop.labels[item.ordinal], item == section, if (item == Section.Chats) unread else 0) { Route.show(item) }
                 }
@@ -144,9 +158,17 @@ private fun Modifier.shaded(amount: Float) = if (amount == 0f) this else drawWit
 
 @Composable
 private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(9.dp)
-    val lift = if (chosen && !Appearance.dark) {
-        Modifier.dropShadow(shape, Shadow(radius = 3.dp, color = Color(0x24282014), offset = DpOffset(0.dp, 1.dp)))
+    val shape = RoundedCornerShape(7.dp)
+    val lift = if (chosen) {
+        Modifier
+            .dropShadow(shape, Shadow(radius = 3.dp, color = SoftShadow, offset = DpOffset(0.dp, 1.dp)))
+            .background(SwitchOn, shape)
+            .border(1.dp, BubbleBorder, shape)
+            .drawWithContent {
+                drawContent()
+                val lip = 3.dp.toPx()
+                drawRect(Brush.verticalGradient(listOf(GlossTopRim, Color.Transparent), startY = 0f, endY = lip))
+            }
     } else {
         Modifier
     }
@@ -154,9 +176,8 @@ private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () 
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .zIndex(if (unread > 0) 1f else 0f)
-            .height(36.dp)
+            .height(34.dp)
             .then(lift)
-            .background(if (chosen) SwitchOn else Color.Transparent, shape)
             .quietClickable(onClick)
             .semantics {
                 selected = chosen
@@ -173,9 +194,9 @@ private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () 
 private fun HeaderCount(text: String, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.height(19.dp).widthIn(min = 19.dp).background(CountRed, CircleShape).padding(horizontal = 5.dp),
+        modifier = modifier.height(18.dp).widthIn(min = 18.dp).background(CountRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp),
     ) {
-        Text(text, color = Color.White, fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
+        Text(text, color = Color.White, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
     }
 }
 
@@ -189,19 +210,18 @@ private fun HeaderTool(@DrawableRes icon: Int, label: String, size: Dp, count: I
 
 @Composable
 fun SupportButton(modifier: Modifier = Modifier) = PageSizes {
+    val fabShape = RoundedCornerShape(15.dp)
     Box(modifier.navigationBarsPadding().padding(end = 12.dp, bottom = 96.dp).size(50.dp)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxSize()
-                .dropShadow(CircleShape, Shadow(radius = 18.dp, color = Color(0x4723190F), offset = DpOffset(0.dp, 8.dp)))
-                .background(Ember, CircleShape)
-                .clip(CircleShape)
+                .glossPrimary(fabShape, elevation = 10.dp)
                 .quietClickable(Shop::openSupport),
         ) {
             Icon(painterResource(R.drawable.ic_support), "Support", tint = Color.White, modifier = Modifier.size(22.dp))
             if (Shop.supportOnline) {
-                Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(8.dp).background(Color(0xFF7BED9F), CircleShape))
+                Box(Modifier.align(Alignment.BottomEnd).padding(7.dp).size(8.dp).background(Online, CircleShape).border(1.5.dp, Color.White, CircleShape))
             }
         }
         if (Shop.supportUnread > 0) {
@@ -211,11 +231,11 @@ fun SupportButton(modifier: Modifier = Modifier) = PageSizes {
                     .align(Alignment.TopEnd)
                     .offset(4.dp, (-6).dp)
                     .height(18.dp)
-                    .widthIn(min = 21.dp)
-                    .background(Ink, CircleShape)
+                    .widthIn(min = 20.dp)
+                    .background(Ink, RoundedCornerShape(6.dp))
                     .padding(horizontal = 6.dp),
             ) {
-                Text("${Shop.supportUnread}", color = OnFab, fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
+                Text("${Shop.supportUnread}", color = OnFab, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
             }
         }
     }

@@ -1,18 +1,18 @@
 .home {
   display: grid;
   align-content: start;
-  /* minmax(0) so wide horizontal rails can't stretch the page */
   grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
-  padding-block: 14px 8px;
+  gap: 24px;
+  padding-block: 16px 8px;
 }
 
 /* ---------- Generic block ---------- */
 .block {
   padding: 18px 20px 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--gloss-panel);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
+  box-shadow: var(--glass-rim), var(--shadow-1);
 }
 .block__head {
   display: flex;
@@ -24,7 +24,7 @@
 .block__title {
   font-family: var(--font-display);
   font-size: var(--fs-24);
-  font-weight: 750;
+  font-weight: 740;
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
@@ -37,13 +37,20 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: var(--fs-13);
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
+  font-size: var(--fs-12);
   font-weight: 600;
-  color: var(--ink-2);
-  transition: color var(--dur-1);
+  color: var(--ink-1);
+  transition: color var(--dur-1), border-color var(--dur-1);
 }
 .block__all:hover {
+  border-color: var(--line-strong);
   color: var(--ember-ink);
 }
 
@@ -51,9 +58,11 @@
 .budget {
   display: grid;
   grid-template-columns: 1.1fr repeat(4, minmax(0, 1fr));
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--gloss-panel);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
+  box-shadow: var(--glass-rim), var(--shadow-1);
+  overflow: hidden;
 }
 .budget h2 {
   display: flex;
@@ -61,7 +70,7 @@
   gap: 10px;
   padding: 16px 20px;
   font-size: var(--fs-18);
-  font-weight: 650;
+  font-weight: 680;
   letter-spacing: -0.025em;
 }
 .budget h2 svg {
@@ -79,7 +88,7 @@
     transform var(--dur-1) var(--ease-out);
 }
 .budget__tile:hover {
-  background: var(--surface-2);
+  background: var(--surface);
   color: var(--ember-ink);
 }
 .budget__tile:hover svg {
@@ -89,7 +98,7 @@
   transition: transform var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
 .budget__value {
-  font-weight: 600;
+  font-weight: 650;
   font-size: var(--fs-16);
   letter-spacing: -0.02em;
 }
@@ -111,21 +120,25 @@
 .mini-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  /* tiles carry their own inset, so the pictures line up with the heading */
+  gap: 8px;
   margin-inline: -6px;
 }
 .mini {
   display: grid;
   gap: 2px;
   padding: 6px 6px 10px;
+  border: 1px solid transparent;
   border-radius: var(--r-md);
   transition:
     background var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
     transform var(--dur-2) var(--ease-out);
 }
 .mini:hover {
-  background: var(--surface-3);
+  background: var(--surface);
+  border-color: var(--line-2);
+  box-shadow: var(--shadow-1);
   transform: translateY(-2px);
 }
 .mini__stage {
@@ -133,8 +146,9 @@
   aspect-ratio: 5 / 4;
   overflow: hidden;
   border-radius: var(--r-md);
+  border: 1px solid var(--line);
   margin-bottom: 8px;
-  background: color-mix(in oklab, var(--tint) 6%, var(--surface-3));
+  background: color-mix(in oklab, var(--tint) 7%, var(--surface-3));
 }
 .mini__stage .art {
   width: 100%;

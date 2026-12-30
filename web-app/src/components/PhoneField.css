@@ -16,11 +16,13 @@
   padding: 0 10px 0 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
   color: var(--ink-1);
   font-size: 14px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  box-shadow: var(--gloss-lip-soft), var(--shadow-1);
+  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 .phone__code:hover,
 .phone__code.is-open {

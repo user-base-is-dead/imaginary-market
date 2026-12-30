@@ -127,7 +127,7 @@ fun EmojiPanel(
     var recent by remember { mutableStateOf(readRecent(context)) }
     var query by remember { mutableStateOf("") }
     val needle = query.trim().lowercase()
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(16.dp)
     val starts = remember(groups, recent.size) {
         buildList {
             add(RECENT_GROUP to 0)
@@ -202,7 +202,7 @@ fun EmojiPanel(
                 modifier = Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(Surface)
                     .padding(horizontal = 12.dp),
             ) {

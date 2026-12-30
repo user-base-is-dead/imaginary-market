@@ -5,8 +5,9 @@
     flex-shrink: 0;
     padding: 8px 13px;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--panel) 0%, var(--surface) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(16, 18, 24, 0.05);
     color: var(--text);
     font: inherit;
     font-size: 14px;
@@ -50,7 +51,7 @@
 .send { background: color-mix(in srgb, #E8833A 18%, transparent); color: #E8833A; }
 .swap { background: var(--accent-soft); color: var(--accent); }
 .permission { background: var(--surface-strong); color: var(--text-muted); }
-.status { flex-shrink: 0; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.5; }
+.status { flex-shrink: 0; padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.45; }
 .status.pending { background: color-mix(in srgb, #E5A50A 18%, transparent); color: #B7830A; }
 :global([data-theme="dark"]) .status.pending { color: #F0B429; }
 .status.failed { background: var(--danger-soft); color: var(--danger); text-decoration: none; }

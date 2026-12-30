@@ -14,7 +14,7 @@
 .rail__title {
   font-family: var(--font-display);
   font-size: var(--fs-24);
-  font-weight: 750;
+  font-weight: 740;
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
@@ -23,28 +23,35 @@
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
-/* the same line to tear along as on the cards */
+/* Precision hairline rule */
 .rail__head::after {
   content: '';
   flex: 1;
   order: 1;
-  align-self: flex-start;
+  align-self: center;
   min-width: 12px;
-  margin-top: 13px;
-  border-top: 2px dotted var(--line-2);
+  height: 1px;
+  background: var(--line-2);
 }
 .rail__all {
   flex: none;
   order: 2;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: var(--fs-13);
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
+  font-size: var(--fs-12);
   font-weight: 600;
-  color: var(--ink-2);
-  transition: color var(--dur-1);
+  color: var(--ink-1);
+  transition: border-color var(--dur-1), color var(--dur-1), box-shadow var(--dur-1);
 }
 .rail__all:hover {
+  border-color: var(--line-strong);
   color: var(--ember-ink);
 }
 
@@ -70,55 +77,66 @@
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 56px;
-  background: var(--surface);
+  width: 38px;
+  height: 54px;
+  background: var(--glass-pop);
   color: var(--ink-1);
-  box-shadow: 0 4px 18px -4px rgba(18, 18, 20, 0.22);
-  border: 1px solid var(--line);
+  box-shadow: var(--gloss-lip-soft), var(--shadow-2);
+  border: 1px solid var(--line-2);
   opacity: 0;
   transition:
     opacity var(--dur-2) var(--ease-out),
-    background var(--dur-1);
+    background var(--dur-1),
+    border-color var(--dur-1);
 }
 .rail__arrow--prev {
   left: 0;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
   border-left: 0;
 }
 .rail__arrow--next {
   right: 0;
-  border-radius: 10px 0 0 10px;
+  border-radius: var(--r-md) 0 0 var(--r-md);
   border-right: 0;
 }
 .rail:hover .rail__arrow:not(:disabled) {
   opacity: 1;
 }
 .rail__arrow:hover {
-  background: var(--surface-3);
+  background: var(--surface);
+  border-color: var(--line-strong);
 }
 .rail__arrow:disabled {
   pointer-events: none;
 }
 
-/* Dark variant — for skins & items */
+/* Dark obsidian showcase */
 .rail--dark {
-  padding: 18px;
-  border-radius: var(--r-lg);
-  background: var(--night);
+  padding: 20px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--night-line);
+  background: linear-gradient(180deg, #161922 0%, #0d0f15 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-2);
   color: var(--night-ink);
+}
+.rail--dark .rail__head::after {
+  background: var(--night-line);
 }
 .rail--dark .rail__sub {
   color: var(--night-ink-2);
 }
 .rail--dark .rail__all {
+  background: var(--night-3);
+  border-color: var(--night-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: var(--night-ink);
 }
 
 .rail--dark .pcard {
   --behind: var(--night);
-  --edge: var(--night-3);
-  background: var(--night-2);
+  --edge: var(--night-line);
+  background: linear-gradient(180deg, #1c1f2a 0%, #141720 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px var(--edge);
 }
 .rail--dark .pcard__title {
   color: var(--night-ink);
@@ -157,7 +175,6 @@
   .rail__title {
     font-size: 1.375rem;
   }
-  /* runs to both edges of the screen, so a cut card says there is more */
   .rail:not(.rail--dark) .rail__viewport {
     margin-inline: calc(-1 * var(--gutter));
   }

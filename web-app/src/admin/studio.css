@@ -65,7 +65,7 @@
 }
 .studio-mat {
   padding: 20px;
-  background: #f5f1ed;
+  background: radial-gradient(circle at 50% 0%, #ffffff 0%, var(--bg) 100%);
   display: grid;
   align-items: center;
   border-left: 1px solid var(--line);
@@ -79,12 +79,12 @@
   align-items: start;
 }
 .studio-view iframe {
-  border: 0;
+  border: 1px solid var(--line);
   flex: none;
   transform-origin: top center;
   background: white;
-  box-shadow: 0 2px 12px #283e5614;
-  border-radius: 10px;
+  box-shadow: var(--shadow-2);
+  border-radius: var(--r-lg);
 }
 .le-banner .adm-seg {
   justify-self: start;
@@ -161,15 +161,15 @@
 }
 .studio-search > div {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 4px);
   z-index: 2;
   width: 100%;
   max-height: 240px;
   overflow: auto;
-  background: white;
-  box-shadow: var(--shadow-2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  background: var(--glass-pop);
+  box-shadow: var(--glass-rim), var(--shadow-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
   padding: 4px;
 }
 .studio-search button {
@@ -180,10 +180,11 @@
   text-align: left;
   font-size: 13px;
   padding: 8px;
+  border-radius: var(--r-sm);
   overflow-wrap: anywhere;
 }
 .studio-search button:hover {
-  background: #fdf6f2;
+  background: var(--surface-3);
 }
 .studio-search img {
   object-fit: cover;

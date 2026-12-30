@@ -54,10 +54,13 @@ import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.data.Chat
 import com.imaginarymarket.app.ui.main.PageFoot
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
+import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.Surface
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.riseIn
@@ -65,6 +68,7 @@ import com.imaginarymarket.app.ui.theme.softSpring
 
 @Composable
 fun SearchBar(placeholder: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -72,8 +76,9 @@ fun SearchBar(placeholder: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .height(38.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceStrong.copy(alpha = 0.6f))
+            .clip(shape)
+            .background(Surface)
+            .border(1.dp, BubbleBorder, shape)
             .pressClickable(onClick = onClick)
             .padding(horizontal = 12.dp),
     ) {
@@ -120,9 +125,9 @@ fun ChatSearchPage(
                 modifier = Modifier
                     .weight(1f)
                     .height(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceStrong.copy(alpha = 0.6f))
-                    .border(1.dp, Chroma.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Panel)
+                    .border(1.2.dp, Chroma.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
                     .padding(start = 12.dp, end = 4.dp),
             ) {
                 Icon(painterResource(R.drawable.ic_search), null, tint = Chroma, modifier = Modifier.size(17.dp))

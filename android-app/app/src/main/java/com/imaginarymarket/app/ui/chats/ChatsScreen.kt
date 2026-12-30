@@ -11,6 +11,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.data.Chat
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.Ink
@@ -74,7 +76,9 @@ import com.imaginarymarket.app.ui.theme.Inter
 import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.MutedBadge
 import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.Surface
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.riseIn
 import com.imaginarymarket.app.ui.theme.softSpring
@@ -437,6 +441,7 @@ fun Centered(content: @Composable () -> Unit) {
 
 @Composable
 fun SearchBox(value: String, placeholder: String, focus: FocusRequester? = null, onChange: (String) -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -444,8 +449,9 @@ fun SearchBox(value: String, placeholder: String, focus: FocusRequester? = null,
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .height(38.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceStrong.copy(alpha = 0.6f))
+            .clip(shape)
+            .background(Surface)
+            .border(1.dp, BubbleBorder, shape)
             .padding(horizontal = 12.dp),
     ) {
         Icon(
@@ -473,7 +479,7 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 8.dp, end = 8.dp, top = 2.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .pressClickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
@@ -481,8 +487,9 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .clip(CircleShape)
-                .background(Chroma.copy(alpha = 0.14f)),
+                .clip(RoundedCornerShape(12.dp))
+                .background(Chroma.copy(alpha = 0.12f))
+                .border(1.dp, Chroma.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
         ) {
             Icon(painterResource(R.drawable.ic_requests), null, tint = Chroma, modifier = Modifier.size(21.dp))
         }
@@ -516,28 +523,33 @@ private fun Folders(model: ChatsViewModel, ordersOnly: Boolean, onChange: (Boole
 
 @Composable
 private fun FolderPill(label: String, count: Int, chosen: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(8.dp)
+    val styling = if (chosen) {
+        Modifier.glossPrimary(shape, elevation = 2.dp)
+    } else {
+        Modifier.clip(shape).background(SurfaceStrong.copy(alpha = 0.72f)).border(1.dp, BubbleBorder, shape)
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
-            .height(28.dp)
-            .clip(CircleShape)
-            .background(if (chosen) Chroma else SurfaceStrong.copy(alpha = 0.6f))
+            .height(30.dp)
+            .then(styling)
             .pressClickable(onClick = onClick)
-            .padding(horizontal = 13.dp),
+            .padding(horizontal = 12.dp),
     ) {
-        Text(label, color = if (chosen) Color.White else InkMuted, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (chosen) Color.White else InkMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         if (count > 0) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .height(18.dp)
                     .defaultMinSize(minWidth = 18.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(5.dp))
                     .background(if (chosen) Color.White else MutedBadge)
                     .padding(horizontal = 5.dp),
             ) {
-                Text(formatCount(count), color = if (chosen) Chroma else InkMuted, fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
+                Text(formatCount(count), color = if (chosen) Chroma else InkMuted, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

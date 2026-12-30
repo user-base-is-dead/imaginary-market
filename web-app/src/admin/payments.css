@@ -76,8 +76,10 @@
   justify-content: space-between;
   gap: 20px;
   padding: 16px 18px;
-  border-radius: 12px;
-  background: var(--ember-50);
+  border-radius: var(--r-lg);
+  border: 1px solid color-mix(in srgb, var(--ember-500) 24%, var(--line));
+  background: linear-gradient(180deg, #ffffff 0%, var(--ember-50) 100%);
+  box-shadow: var(--gloss-lip-soft), var(--shadow-1);
 }
 .paywallet__offer p {
   max-width: 640px;
@@ -145,8 +147,10 @@
   align-items: center;
   gap: 8px 10px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  box-shadow: var(--gloss-lip-soft);
   color: var(--ink-2);
   font-size: var(--fs-14);
 }
@@ -209,8 +213,10 @@
   display: grid;
   gap: 14px;
   padding: 16px;
-  border-radius: 12px;
-  background: var(--surface-3);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--gloss-panel);
+  box-shadow: var(--gloss-lip-soft), var(--shadow-1);
 }
 .pay1__do {
   display: flex;
@@ -267,7 +273,9 @@
   gap: 8px;
   padding: 10px 10px 12px;
   border: 1px solid var(--line-2);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
   text-align: center;
 }
 .pay1__steps {

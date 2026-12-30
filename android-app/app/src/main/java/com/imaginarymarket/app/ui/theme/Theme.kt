@@ -8,6 +8,8 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -20,7 +22,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
@@ -44,7 +52,7 @@ enum class ThemeChoice(val label: String) {
     Dark("Dark"),
 }
 
-val TitleWeight = FontWeight(550)
+val TitleWeight = FontWeight(580)
 
 @OptIn(ExperimentalTextApi::class)
 val Inter = FontFamily(
@@ -54,7 +62,7 @@ val Inter = FontFamily(
 )
 
 private val marketType = Typography().run {
-    fun TextStyle.inter() = copy(fontFamily = Inter, letterSpacing = (-0.006).em)
+    fun TextStyle.inter() = copy(fontFamily = Inter, letterSpacing = (-0.008).em)
     Typography(
         displayLarge = displayLarge.inter(),
         displayMedium = displayMedium.inter(),
@@ -128,47 +136,100 @@ private const val APP_SIZE_SCALE = 1.08f
 
 val Int.pageDp: Dp get() = (this / APP_SIZE_SCALE).dp
 
-val Chroma: Color get() = tone(Color(0xFFBF5021), Color(0xFFD9622B))
-fun canvasOf(dark: Boolean) = if (dark) Color(0xFF1E1D1B) else Color(0xFFF6F4F0)
+val Chroma: Color get() = tone(Color(0xFFF04E16), Color(0xFFFF6833))
+val ChromaHighlight: Color get() = tone(Color(0xFFF6602A), Color(0xFFFF7A4A))
+val ChromaDeep: Color get() = tone(Color(0xFFD43907), Color(0xFFDC4812))
+val ChromaBorder: Color get() = tone(Color(0xFFB32D03), Color(0x47FFFFFF))
+fun canvasOf(dark: Boolean) = if (dark) Color(0xFF0C0D11) else Color(0xFFF1F3F7)
 val Canvas: Color get() = tone(canvasOf(false), canvasOf(true))
-val Panel: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF282725))
+val Panel: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF15171F))
+val PanelBottom: Color get() = tone(Color(0xFFF9FAFD), Color(0xFF111319))
 val Card: Color get() = Panel
-val Surface: Color get() = tone(Color(0xFFF4F1EC), Color(0xFF333230))
-val SurfaceStrong: Color get() = tone(Color(0xFFEBE7E0), Color(0xFF41403C))
-val SwitchOff: Color get() = tone(Color(0xFFC4BDB0), Color(0xFF5F5D57))
-val Ink: Color get() = tone(Color(0xFF1F1D1A), Color(0xFFF7F6F3))
-val InkSoft: Color get() = tone(Color(0xFF48443D), Color(0xFFC9C6BF))
-val InkMuted: Color get() = tone(Color(0xFF6E695F), Color(0xFFABA79F))
-val MutedIcon: Color get() = tone(Color(0xFFA8A297), Color(0xFF76736C))
-val MutedBadge: Color get() = tone(Color(0xFFD8D2C7), Color(0xFF4A4945))
-val BorderStrong: Color get() = tone(Color(0xFFD3CCBF), Color(0x38FFFFFF))
-val BubbleBorder: Color get() = tone(Color(0xFFE6E0D6), Color(0x1FFFFFFF))
-val BubbleOther: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF333230))
-val BubbleMuted: Color get() = tone(Color(0xFF777166), Color(0xFFABA79F))
-val AvatarBlank: Color get() = tone(Color(0xFFF3E5DB), Color(0xFF4A3A33))
-val AvatarBlankIcon: Color get() = tone(Color(0xFFC98A68), Color(0xFFD98E72))
-val BubbleMine: Color get() = tone(Color(0xFFE9E4DB), Color(0xFF41403C))
-val BubbleMineText: Color get() = tone(Color(0xFF1F1D1A), Color.White)
-val BubbleMineMuted: Color get() = tone(Color(0xFF6E695F), Color(0xC2FFFFFF))
-val BubbleMineFailed: Color get() = tone(Color(0xFFB8402F), Color(0xFFFFD3D6))
-val Danger: Color get() = tone(Color(0xFFB8402F), Color(0xFFF2705F))
-val Dock: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF302F2D))
+val Surface: Color get() = tone(Color(0xFFF6F8FC), Color(0xFF1D202B))
+val SurfaceStrong: Color get() = tone(Color(0xFFEAEFF6), Color(0xFF272B3A))
+val SwitchOff: Color get() = tone(Color(0xFFC5CBD8), Color(0xFF484E64))
+val Ink: Color get() = tone(Color(0xFF101218), Color(0xFFF4F5F8))
+val InkSoft: Color get() = tone(Color(0xFF363C48), Color(0xFFCED4E2))
+val InkMuted: Color get() = tone(Color(0xFF626A79), Color(0xFF9CA3B4))
+val MutedIcon: Color get() = tone(Color(0xFF8D96A6), Color(0xFF6E768A))
+val MutedBadge: Color get() = tone(Color(0xFFD5DCE8), Color(0xFF323748))
+val BorderStrong: Color get() = tone(Color(0xFFC9D0DE), Color(0x33FFFFFF))
+val BubbleBorder: Color get() = tone(Color(0xFFE2E6EF), Color(0x1DFFFFFF))
+val BubbleOther: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF1D202B))
+val BubbleMuted: Color get() = tone(Color(0xFF626A79), Color(0xFF9CA3B4))
+val AvatarBlank: Color get() = tone(Color(0xFFFFE6DC), Color(0xFF3B231C))
+val AvatarBlankIcon: Color get() = tone(Color(0xFFD63B08), Color(0xFFFB9A71))
+val BubbleMine: Color get() = tone(Color(0xFFE4E9F3), Color(0xFF2A2F3F))
+val BubbleMineText: Color get() = tone(Color(0xFF101218), Color.White)
+val BubbleMineMuted: Color get() = tone(Color(0xFF626A79), Color(0xC2D4DCEB))
+val BubbleMineFailed: Color get() = tone(Color(0xFFC62828), Color(0xFFFFD3D6))
+val Danger: Color get() = tone(Color(0xFFC62828), Color(0xFFF0625D))
+val Dock: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF161820))
 val DockAccent: Color get() = Ink
-val SkeletonBase: Color get() = tone(Color(0xFFE9E5DE), Color(0xFF34322F))
-val SkeletonLight: Color get() = tone(Color(0xFFF7F4EF), Color(0xFF45423E))
-val DockPill: Color get() = SurfaceStrong
-val Fab: Color get() = Ink
-val OnFab: Color get() = Canvas
-val Stage: Color get() = tone(Color(0xFFF3EFE8), Color(0xFF222120))
-val DoodleInk: Color get() = tone(Color(0xFFEAE4D9), Color(0xFF2C2B29))
+val SkeletonBase: Color get() = tone(Color(0xFFE6E9F1), Color(0xFF222633))
+val SkeletonLight: Color get() = tone(Color(0xFFF5F7FB), Color(0xFF2D3242))
+val DockPill: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF2B3040))
+val Fab: Color get() = tone(Color(0xFF101218), Color(0xFF272B3A))
+val OnFab: Color get() = Color.White
+val Stage: Color get() = tone(Color(0xFFEEF1F7), Color(0xFF101218))
+val DoodleInk: Color get() = tone(Color(0xFFE2E6F0), Color(0xFF1B1E28))
 val Cover: Color get() = Chroma
-val Online: Color get() = tone(Color(0xFF22C55E), Color(0xFF3DD68C))
-val SoftShadow: Color get() = tone(Color(0x26282014), Color(0x66000000))
-val HeaderLine: Color get() = tone(Color(0xFFEBE6DE), Color(0x1FFFFFFF))
-val SwitchBox: Color get() = tone(Color(0xFFF4F1EC), Color(0xFF3A3936))
-val SwitchOn: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF55534E))
-val CountRed: Color get() = Color(0xFFB8402F)
-val Ember: Color get() = Color(0xFFBF5021)
+val Online: Color get() = tone(Color(0xFF14844E), Color(0xFF45C486))
+val SoftShadow: Color get() = tone(Color(0x22101218), Color(0x66000000))
+val HeaderLine: Color get() = tone(Color(0xFFE2E6EF), Color(0x1AFFFFFF))
+val SwitchBox: Color get() = tone(Color(0xFFEAEFF6), Color(0xFF1C1F29))
+val SwitchOn: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF2D3244))
+val GlossTopRim: Color get() = tone(Color(0xF0FFFFFF), Color(0x24FFFFFF))
+val GlossLightSheen: Color get() = tone(Color(0x3DFFFFFF), Color(0x28FFFFFF))
+val InkTop: Color get() = tone(Color(0xFF272B36), Color(0xFFF8F9FC))
+val InkBottom: Color get() = tone(Color(0xFF101218), Color(0xFFDFE4EE))
+val OnInkGloss: Color get() = tone(Color.White, Color(0xFF101218))
+val CountRed: Color get() = Color(0xFFC62828)
+val Ember: Color get() = Color(0xFFF04E16)
+
+fun Modifier.glossPrimary(shape: Shape, elevation: Dp = 4.dp): Modifier = this
+    .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
+    .clip(shape)
+    .background(Brush.verticalGradient(listOf(ChromaHighlight, ChromaDeep)))
+    .border(1.dp, ChromaBorder, shape)
+    .drawWithContent {
+        drawContent()
+        val lip = 5.dp.toPx()
+        drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent), startY = 0f, endY = lip))
+    }
+
+fun Modifier.glossInk(shape: Shape, elevation: Dp = 4.dp): Modifier = this
+    .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
+    .clip(shape)
+    .background(Brush.verticalGradient(listOf(InkTop, InkBottom)))
+    .border(1.dp, tone(Color(0xFF101218), Color(0x33FFFFFF)), shape)
+    .drawWithContent {
+        drawContent()
+        val lip = 5.dp.toPx()
+        drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (Appearance.dark) 0.45f else 0.22f), Color.Transparent), startY = 0f, endY = lip))
+    }
+
+fun Modifier.glossGhost(shape: Shape, elevation: Dp = 1.dp): Modifier = this
+    .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
+    .clip(shape)
+    .background(Brush.verticalGradient(listOf(Panel, PanelBottom)))
+    .border(1.dp, BubbleBorder, shape)
+    .drawWithContent {
+        drawContent()
+        val lip = 4.dp.toPx()
+        drawRect(Brush.verticalGradient(listOf(GlossTopRim, Color.Transparent), startY = 0f, endY = lip))
+    }
+
+fun Modifier.glassPanel(shape: Shape, elevation: Dp = 2.dp, highlight: Color? = null): Modifier = this
+    .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
+    .clip(shape)
+    .background(Brush.verticalGradient(listOf(Panel, PanelBottom)))
+    .border(1.dp, highlight ?: BubbleBorder, shape)
+    .drawWithContent {
+        drawContent()
+        val lip = 4.dp.toPx()
+        drawRect(Brush.verticalGradient(listOf(GlossTopRim, Color.Transparent), startY = 0f, endY = lip))
+    }
 
 @Composable
 fun MarketTheme(content: @Composable () -> Unit) {
@@ -229,7 +290,7 @@ private val roleLight = mapOf(
     "amber" to Color(0xFFB7791F),
     "yellow" to Color(0xFFA68B00),
     "lime" to Color(0xFF5C940D),
-    "green" to Color(0xFF2B8A3E),
+    "green" to Color(0xFF14844E),
     "teal" to Color(0xFF099268),
     "cyan" to Color(0xFF0B7285),
     "blue" to Color(0xFF1C7ED6),
@@ -244,7 +305,7 @@ private val roleDark = mapOf(
     "amber" to Color(0xFFF5B841),
     "yellow" to Color(0xFFF0D43A),
     "lime" to Color(0xFFA3E048),
-    "green" to Color(0xFF51CF66),
+    "green" to Color(0xFF45C486),
     "teal" to Color(0xFF38D9A9),
     "cyan" to Color(0xFF3BC9DB),
     "blue" to Color(0xFF4DABF7),

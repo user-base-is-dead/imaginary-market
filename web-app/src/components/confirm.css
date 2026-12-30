@@ -1,17 +1,14 @@
 .ask {
   width: min(420px, calc(100vw - 32px));
   padding: 0;
-  border: 1px solid var(--line, #ebe6de);
-  border-radius: 16px;
-  background: var(--surface, #fff);
-  color: var(--ink-1, #1f1d1a);
-  box-shadow:
-    0 24px 64px rgb(35 25 15 / 0.22),
-    0 2px 8px rgb(35 25 15 / 0.08);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xl);
+  background: var(--glass-pop);
+  color: var(--ink-1);
+  box-shadow: var(--glass-rim), var(--shadow-3);
 }
 .ask::backdrop {
-  background: rgb(31 29 26 / 0.38);
-  backdrop-filter: blur(2px);
+  background: rgba(12, 14, 20, 0.48);
 }
 .ask__box {
   display: grid;
@@ -21,13 +18,13 @@
 .ask h2 {
   margin: 0;
   font-size: 16.5px;
-  font-weight: 650;
+  font-weight: 680;
   line-height: 1.4;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .ask p {
   margin: 0;
-  color: var(--ink-3, #6b655c);
+  color: var(--ink-3);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -40,34 +37,41 @@
 .ask__actions button {
   min-height: 40px;
   padding: 0 18px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   font-size: 14px;
   font-weight: 600;
-  transition: background 140ms, border-color 140ms;
+  transition: background 140ms, border-color 140ms, box-shadow 140ms;
 }
 .ask__cancel {
-  border: 1px solid var(--line-2, #ddd6cb);
-  background: var(--surface, #fff);
-  color: var(--ink-1, #1f1d1a);
+  border: 1px solid var(--line-2);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
+  color: var(--ink-1);
 }
 .ask__cancel:hover {
-  background: var(--surface-3, #f4f1ec);
+  border-color: var(--line-strong);
+  background: var(--surface);
 }
 .ask__ok {
-  background: var(--ink-1, #1f1d1a);
+  background: var(--gloss-btn-ink);
+  border: 1px solid var(--night);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(16, 18, 24, 0.2);
   color: var(--on-ink);
 }
 .ask__ok:hover {
-  background: var(--ink-hover);
+  background: var(--gloss-btn-ink-hover);
 }
 .ask__ok--danger {
-  background: var(--red-500, #c2410c);
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  border-color: #991b1b;
+  box-shadow: var(--gloss-lip), 0 2px 8px rgba(185, 28, 28, 0.28);
+  color: #fff;
 }
 .ask__ok--danger:hover {
-  background: var(--red-600);
+  background: linear-gradient(180deg, #ef4444 0%, #c81e1e 100%);
 }
 .ask__actions button:focus-visible {
-  outline: 2px solid var(--ink-1, #1f1d1a);
+  outline: 2px solid var(--ink-1);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -82,7 +86,7 @@
   }
 }
 
-/* ---------- Deleting for good: what goes, and proof that you mean it ---------- */
+/* ---------- Deleting for good ---------- */
 .ask--delete {
   width: min(480px, calc(100vw - 32px));
 }
@@ -93,8 +97,9 @@
   display: grid;
   gap: 7px;
   padding: 14px 16px 14px 32px;
-  border-radius: 12px;
-  background: var(--surface-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--ink-2);
   font-size: 14px;
   line-height: 1.5;
@@ -148,7 +153,6 @@
   }
 }
 
-/* three choices: one under the other, the usual one on top */
 .ask__actions--three {
   flex-direction: column-reverse;
 }
@@ -162,9 +166,9 @@
 .ask__reason textarea {
   width: 100%;
   padding: 9px 11px;
-  border: 1px solid var(--line-2, #ddd6cb);
-  border-radius: 9px;
-  background: var(--surface, #fff);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
   color: inherit;
   font: inherit;
   font-size: 14px;

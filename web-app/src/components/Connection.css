@@ -17,11 +17,11 @@
   padding: 6px 14px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-3);
+  background: var(--glass-pop);
+  box-shadow: var(--glass-rim), var(--shadow-3);
   color: var(--ink-1);
   font-size: var(--fs-13);
-  font-weight: 550;
+  font-weight: 560;
   pointer-events: auto;
 }
 .conn__pill i {

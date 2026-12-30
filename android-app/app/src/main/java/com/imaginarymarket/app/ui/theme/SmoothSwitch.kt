@@ -4,6 +4,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -12,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,13 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-private val SwitchWidth = 52.dp
-private val SwitchThumb = 26.dp
+private val SwitchWidth = 50.dp
+private val SwitchThumb = 24.dp
 private val SwitchGap = 3.dp
 private const val SWITCH_TIME = 220
 
@@ -43,15 +45,20 @@ fun SmoothSwitch(checked: Boolean, enabled: Boolean = true, onChange: (Boolean) 
         animationSpec = tween(SWITCH_TIME, easing = FastOutSlowInEasing),
         label = "track",
     )
-    val track = androidx.compose.ui.graphics.lerp(SwitchOff, Chroma, mix)
+    val trackTop = androidx.compose.ui.graphics.lerp(SwitchOff, ChromaHighlight, mix)
+    val trackBottom = androidx.compose.ui.graphics.lerp(SwitchOff, ChromaDeep, mix)
+    val trackBorder = androidx.compose.ui.graphics.lerp(BorderStrong, ChromaBorder, mix)
+    val trackShape = RoundedCornerShape(9.dp)
+    val thumbShape = RoundedCornerShape(6.dp)
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
             .width(SwitchWidth)
             .height(SwitchThumb + SwitchGap * 2)
             .alpha(if (enabled) 1f else 0.5f)
-            .clip(CircleShape)
-            .background(track)
+            .clip(trackShape)
+            .background(Brush.verticalGradient(listOf(trackTop, trackBottom)))
+            .border(1.dp, trackBorder, trackShape)
             .toggleable(
                 value = checked,
                 enabled = enabled,
@@ -66,9 +73,10 @@ fun SmoothSwitch(checked: Boolean, enabled: Boolean = true, onChange: (Boolean) 
             modifier = Modifier
                 .offset(x = thumbX)
                 .size(SwitchThumb)
-                .shadow(3.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Color.White),
+                .shadow(2.dp, thumbShape, ambientColor = SoftShadow, spotColor = SoftShadow)
+                .clip(thumbShape)
+                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFF1F3F7))))
+                .border(0.6.dp, Color.White.copy(alpha = 0.85f), thumbShape),
         )
     }
 }

@@ -77,6 +77,7 @@ import com.imaginarymarket.app.ui.theme.MutedIcon
 import com.imaginarymarket.app.ui.theme.SmoothSwitch
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
 import com.imaginarymarket.app.ui.theme.ThemeChoice
+import com.imaginarymarket.app.ui.theme.glassPanel
 import com.imaginarymarket.app.ui.theme.softSpring
 import com.imaginarymarket.app.update.AppUpdate
 import com.imaginarymarket.app.update.UpdateCount
@@ -200,15 +201,13 @@ private fun SettingsMain(
 
 @Composable
 private fun Hero(user: User, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(14.dp)
     val cover = if (Shop.cover.isEmpty()) null else remotePhoto(Shop.cover)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(Card)
-            .border(1.dp, BubbleBorder, shape)
+            .glassPanel(shape)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onOpen)
             .padding(bottom = 16.dp),
     ) {
@@ -242,8 +241,8 @@ private fun Titled(title: String, content: @Composable () -> Unit) {
 
 @Composable
 internal fun Group(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
-    Column(modifier = Modifier.fillMaxWidth().clip(shape).background(Card).border(1.dp, BubbleBorder, shape)) { content() }
+    val shape = RoundedCornerShape(14.dp)
+    Column(modifier = Modifier.fillMaxWidth().glassPanel(shape)) { content() }
 }
 
 @Composable
@@ -340,9 +339,12 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                     val chosen = Appearance.theme == item
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(20.dp).border(2.dp, if (chosen) Chroma else MutedIcon, CircleShape),
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .border(2.dp, if (chosen) Chroma else MutedIcon, RoundedCornerShape(6.dp)),
                     ) {
-                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, CircleShape))
+                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, RoundedCornerShape(3.dp)))
                     }
                 }
             }

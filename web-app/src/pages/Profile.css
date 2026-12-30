@@ -1,4 +1,3 @@
-/* The page slides in on navigation; the profile's card and tabs must not move between tabs. */
 .page.profile {
   translate: none !important;
 }
@@ -22,18 +21,19 @@
   align-content: start;
   gap: 4px;
   min-width: 0;
-  padding: 16px;
+  padding: 18px;
   overflow-wrap: anywhere;
 }
 .profile__deals:hover {
-  background: var(--surface-3);
+  border-color: var(--line-strong);
+  box-shadow: var(--glass-rim), var(--shadow-2);
 }
 .profile__deals h2 {
   font-size: var(--fs-16);
 }
 .profile__deals b {
   font-size: var(--fs-24);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 .profile__deals small {
   color: var(--ink-3);
@@ -43,7 +43,7 @@
   align-items: center;
   gap: 4px;
   margin-top: 6px;
-  font-weight: 600;
+  font-weight: 620;
   color: var(--ember-ink);
 }
 .profile__deals > span svg {
@@ -78,7 +78,6 @@
 .profile__form .field input {
   min-height: 44px;
 }
-/* also used by the sign-up form */
 .field > span.profile__at {
   display: flex;
   align-items: stretch;
@@ -92,8 +91,8 @@
   padding: 0 12px;
   border: 1px solid var(--line-2);
   border-right: 0;
-  border-radius: 10px 0 0 10px;
-  background: var(--surface-3);
+  border-radius: var(--r-md) 0 0 var(--r-md);
+  background: var(--surface-2);
   color: var(--ink-3);
   font-style: normal;
   font-weight: 700;
@@ -101,7 +100,7 @@
 .field .profile__at input {
   flex: 1;
   min-width: 0;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
 }
 .profile__locked {
   display: flex;
@@ -111,7 +110,7 @@
 .profile__locked input {
   flex: 1;
   min-width: 0;
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--ink-2);
 }
 .profile input[readonly] {
@@ -167,7 +166,7 @@
 }
 .profile__option b {
   display: block;
-  font-weight: 500;
+  font-weight: 550;
 }
 .profile__option small {
   color: var(--ink-3);
@@ -184,7 +183,6 @@
     gap: 20px;
   }
 }
-/* A phone shows either the list or the page opened from it, with only an arrow and the name on top. */
 @media (max-width: 959.98px) {
   .profile:not(.is-home) .profile__side,
   .profile.is-home .profile__main {
@@ -212,7 +210,6 @@
     flex-basis: 100%;
   }
 }
-/* Opened from the Android app's own Settings: the page goes on where they left off, without the shop around it. */
 .is-aside :is(.hdr, .catnav) {
   display: none;
 }

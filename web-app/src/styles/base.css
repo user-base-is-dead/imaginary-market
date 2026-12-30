@@ -24,20 +24,16 @@
 }
 
 :root {
-  /* native bits (scrollbars, autofill, pickers) stay light even when the OS is dark */
   color-scheme: light;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* no grey flash on tap in mobile browsers; every control has its own pressed state */
   -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--line-strong) transparent;
   scroll-padding-block-start: calc(var(--header-h) + 12px);
-  /* pulling down refreshes with our own ring (components/ShopRefresh), not the browser's */
   overscroll-behavior-y: contain;
-  /* short pages keep the scrollbar's space, so nothing shifts sideways between pages */
   scrollbar-gutter: stable;
 }
 
@@ -60,29 +56,35 @@ html {
     right: 4px;
     width: 3px;
     border-radius: 3px;
-    background: #88837a;
+    background: var(--ink-4);
     pointer-events: none;
     opacity: 0;
     transition: opacity 220ms ease;
   }
   .scroll-indicator.is-scrolling {
-    opacity: 0.45;
+    opacity: 0.55;
     transition-duration: 60ms;
   }
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(120% 60% at 50% -10%, rgba(255, 255, 255, 0.85) 0%, transparent 65%);
+  background-attachment: fixed;
   color: var(--ink-1);
   font-family: var(--font-ui);
   font-size: var(--fs-14);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.011em;
   line-height: 1.45;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+[data-theme='dark'] body {
+  background-image: radial-gradient(110% 55% at 50% -12%, rgba(255, 255, 255, 0.045) 0%, transparent 65%);
 }
 
 /* Chats and Wallet (.capp) bring their own look: the resets below leave them alone. */
@@ -111,7 +113,6 @@ textarea {
   caret-color: var(--ember-500);
 }
 
-/* Browser autofill paints inputs pale blue or yellow. Keep each field's own background and ink. */
 input:where(:not(.capp *)):-webkit-autofill,
 input:where(:not(.capp *)):-webkit-autofill:hover,
 input:where(:not(.capp *)):-webkit-autofill:focus {
@@ -206,16 +207,17 @@ a:where(:not(.capp *)) {
 
 .eyebrow {
   font-size: var(--fs-11);
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
 
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--gloss-panel);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
+  box-shadow: var(--glass-rim), var(--shadow-1);
   transition:
     border-color var(--dur-2) var(--ease-out),
     box-shadow var(--dur-2) var(--ease-out);
@@ -231,23 +233,25 @@ dialog[open] {
   }
 }
 
-/* Leans like the "im" of the logo. */
+/* Crisp glossy discount tag */
 .offtag {
   align-self: center;
-  padding: 0 6px;
-  border-radius: 3px;
-  background: var(--ember-600);
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--gloss-btn-primary);
+  border: 1px solid rgba(179, 45, 3, 0.45);
+  box-shadow: var(--gloss-lip), 0 1px 2px rgba(179, 45, 3, 0.2);
   color: #fff;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
-  transform: skewX(-12deg);
 }
 .offtag--big {
-  padding: 0 8px;
-  font-size: var(--fs-14);
-  line-height: 24px;
+  padding: 2px 8px;
+  font-size: var(--fs-13);
+  line-height: 20px;
 }
 
 .no-scrollbar {
@@ -257,7 +261,7 @@ dialog[open] {
   display: none;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Tactile Glossy Buttons ---------- */
 .btn {
   --h: 44px;
   display: inline-flex;
@@ -269,7 +273,7 @@ dialog[open] {
   border-radius: var(--r-md);
   font-weight: 600;
   font-size: var(--fs-14);
-  letter-spacing: -0.005em;
+  letter-spacing: -0.008em;
   white-space: nowrap;
   transition:
     background var(--dur-1) var(--ease-out),
@@ -282,7 +286,7 @@ dialog[open] {
   transform: translateY(-1px);
 }
 .btn:active:not(:disabled) {
-  transform: translateY(0) scale(0.985);
+  transform: translateY(0.5px) scale(0.985);
 }
 @media (prefers-reduced-motion: reduce) {
   .btn,
@@ -313,50 +317,66 @@ dialog[open] {
   font-size: var(--fs-15);
 }
 .btn--primary {
-  background: var(--ember-600);
+  background: var(--gloss-btn-primary);
+  border: 1px solid var(--ember-700);
+  box-shadow: var(--gloss-lip), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 1px 2px rgba(16, 18, 24, 0.14), 0 6px 16px -6px rgba(214, 59, 8, 0.42);
   color: #fff;
 }
-.btn--primary:hover {
-  background: var(--ember-700);
+.btn--primary:hover:not(:disabled) {
+  background: var(--gloss-btn-primary-hover);
+  box-shadow: var(--gloss-lip), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 2px 4px rgba(16, 18, 24, 0.18), 0 10px 22px -6px rgba(214, 59, 8, 0.5);
+}
+.btn--primary:active:not(:disabled) {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.24);
 }
 .btn--ink {
-  background: var(--ink-1);
+  background: var(--gloss-btn-ink);
+  border: 1px solid var(--night);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 6px -1px rgba(16, 18, 24, 0.24);
   color: var(--on-ink);
 }
-.btn--ink:hover {
-  background: var(--ink-hover);
+.btn--ink:hover:not(:disabled) {
+  background: var(--gloss-btn-ink-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -4px rgba(16, 18, 24, 0.3);
 }
 .btn--ghost {
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
   color: var(--ink-1);
   border: 1px solid var(--line-2);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.04);
 }
-.btn--ghost:hover {
+.btn--ghost:hover:not(:disabled) {
   border-color: var(--line-strong);
-  background: var(--surface-2);
+  background: var(--surface);
+  box-shadow: var(--gloss-lip-soft), 0 3px 10px -4px rgba(16, 18, 24, 0.1);
 }
 .btn--soft {
   background: var(--ember-50);
+  border: 1px solid color-mix(in srgb, var(--ember-500) 24%, transparent);
+  box-shadow: var(--gloss-lip-soft);
   color: var(--ember-ink);
 }
-.btn--soft:hover {
+.btn--soft:hover:not(:disabled) {
   background: var(--ember-100);
 }
 .btn--block {
   width: 100%;
 }
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.52;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 .btn--danger {
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
   color: var(--red-500);
   border: 1px solid color-mix(in srgb, var(--red-500) 35%, transparent);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.04);
 }
-.btn--danger:hover {
+.btn--danger:hover:not(:disabled) {
   background: var(--red-50);
+  border-color: var(--red-500);
 }
 
 /* ---------- Forms ---------- */
@@ -383,9 +403,11 @@ dialog[open] {
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   background: var(--surface);
+  box-shadow: inset 0 1px 2px rgba(16, 18, 24, 0.03);
   transition:
     border-color var(--dur-1),
-    box-shadow var(--dur-1);
+    box-shadow var(--dur-1),
+    background var(--dur-1);
 }
 .field textarea {
   resize: vertical;
@@ -396,12 +418,13 @@ dialog[open] {
 .field textarea:focus {
   outline: none;
   border-color: var(--focus);
-  box-shadow: 0 0 0 2px var(--surface-4);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 10%, transparent);
 }
 .form-error {
   padding: 10px 12px;
   border-radius: var(--r-md);
   background: var(--red-50);
+  border: 1px solid var(--red-line);
   color: var(--red-500);
   font-size: var(--fs-13);
   font-weight: 600;
@@ -424,8 +447,8 @@ dialog[open] {
 }
 .page__head h1 {
   font-size: var(--fs-28);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 720;
+  letter-spacing: -0.032em;
 }
 .page__head p {
   margin-top: 4px;
@@ -477,14 +500,14 @@ dialog[open] {
 }
 .table th,
 .table td {
-  padding: 10px 12px;
+  padding: 11px 14px;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
 .table th {
   font-size: var(--fs-11);
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -503,6 +526,7 @@ dialog[open] {
   height: 22px;
   padding: 0 8px;
   border-radius: var(--r-xs);
+  border: 1px solid var(--line);
   font-size: var(--fs-11);
   font-weight: 650;
   white-space: nowrap;
@@ -511,14 +535,17 @@ dialog[open] {
 }
 .status--good {
   background: var(--green-50);
+  border-color: color-mix(in srgb, var(--green-500) 24%, transparent);
   color: var(--green-600);
 }
 .status--wait {
   background: var(--amber-50);
+  border-color: color-mix(in srgb, var(--amber-500) 24%, transparent);
   color: var(--amber-500);
 }
 .status--bad {
   background: var(--red-50);
+  border-color: var(--red-line);
   color: var(--red-500);
 }
 
@@ -531,14 +558,16 @@ dialog[open] {
   padding: 0 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line-2);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.04);
   font-size: var(--fs-13);
-  font-weight: 500;
+  font-weight: 550;
   color: var(--ink-2);
   transition:
     border-color var(--dur-1),
     background var(--dur-1),
-    color var(--dur-1);
+    color var(--dur-1),
+    box-shadow var(--dur-1);
 }
 .chip:hover {
   border-color: var(--line-strong);
@@ -546,12 +575,13 @@ dialog[open] {
 }
 .chip[aria-pressed='true'],
 .chip.is-active {
-  background: var(--ink-1);
-  border-color: var(--ink-1);
+  background: var(--gloss-btn-ink);
+  border-color: var(--night);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 6px rgba(16, 18, 24, 0.16);
   color: var(--on-ink);
 }
 
-/* Rating chip — green / amber / red by score */
+/* Rating chip */
 .rating {
   flex: none;
   display: inline-flex;
@@ -559,8 +589,9 @@ dialog[open] {
   gap: 3px;
   height: 20px;
   padding: 0 6px 0 7px;
-  border-radius: 5px;
-  background: var(--green-500);
+  border-radius: var(--r-xs);
+  background: linear-gradient(180deg, #1b985c 0%, #127947 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   color: #fff;
   font-size: var(--fs-12);
   font-weight: 650;
@@ -572,10 +603,10 @@ dialog[open] {
   height: 10px;
 }
 .rating--mid {
-  background: var(--amber-500);
+  background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
 }
 .rating--low {
-  background: var(--red-500);
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -589,7 +620,6 @@ dialog[open] {
   }
 }
 
-/* Keep hover feedback local to controls without animating layout or live data. */
 @media (prefers-reduced-motion: no-preference) {
   :where(.page__tabs a, .suggest [role="option"], .qty button, .line__title,
     .line__link, .svariants__x, .svariants__row input, .lcats a, .lbar__sort button,
@@ -612,10 +642,7 @@ dialog[open] {
   .field select, .field textarea { font-size: 16px; }
 }
 
-/* ---------- Native controls, styled to match (shop and admin) ----------
- * Most dropdowns use <Select>; this covers any native one that remains, plus
- * checkboxes, radios, date/time pickers and number spinners, so nothing shows
- * the operating system's grey box look. */
+/* ---------- Native controls ---------- */
 :root {
   accent-color: var(--ink-1);
   color-scheme: light;
@@ -627,9 +654,10 @@ select:not([multiple]):not([size]):where(:not(.capp *)) {
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background-color: var(--surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b655c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23626a79' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.04);
   cursor: pointer;
   transition: border-color 140ms, box-shadow 140ms;
 }
@@ -667,7 +695,7 @@ input[type='number']::-webkit-outer-spin-button {
   opacity: 0.4;
 }
 
-/* ---------- Online dot: green and blinking while someone is there ---------- */
+/* ---------- Online dot ---------- */
 .live-dot {
   position: relative;
   flex: none;
@@ -675,10 +703,11 @@ input[type='number']::-webkit-outer-spin-button {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #a9a49b;
+  background: var(--ink-4);
 }
 .live-dot.is-on {
-  background: #2fb765;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
 }
 @media (prefers-reduced-motion: no-preference) {
   .live-dot.is-on {
@@ -687,7 +716,7 @@ input[type='number']::-webkit-outer-spin-button {
 }
 @keyframes live-blink {
   50% {
-    opacity: 0.5;
+    opacity: 0.55;
   }
 }
 @keyframes bubble-in {
@@ -697,7 +726,7 @@ input[type='number']::-webkit-outer-spin-button {
   }
 }
 
-/* ---------- Motion: short, one direction, never moving the layout ---------- */
+/* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .bmode__how[open] > ul,
   .oescrow__form,
@@ -706,9 +735,8 @@ input[type='number']::-webkit-outer-spin-button {
   }
   .btn--primary:active,
   .btn--ink:active {
-    transform: scale(0.98);
+    transform: scale(0.985);
   }
-  /* Rows further down a page ease in as they are scrolled to, without any script. */
   @supports (animation-timeline: view()) {
     .rail,
     .reco,

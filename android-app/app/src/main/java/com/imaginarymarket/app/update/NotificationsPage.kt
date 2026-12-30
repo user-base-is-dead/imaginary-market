@@ -54,6 +54,8 @@ import com.imaginarymarket.app.ui.theme.DockPill
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
+import com.imaginarymarket.app.ui.theme.glassPanel
+import com.imaginarymarket.app.ui.theme.glossGhost
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.rememberIntro
@@ -119,12 +121,29 @@ internal fun NotificationsPage(inbox: AccountInbox) {
                 }
                 Text("Notifications", color = Ink, fontSize = 24.sp, letterSpacing = (-0.02).em, fontWeight = FontWeight.Bold)
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(SurfaceStrong.copy(alpha = 0.72f))
+                    .border(1.dp, BubbleBorder, RoundedCornerShape(10.dp))
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
                 InboxTab.entries.forEach { section ->
                     val count = entries.count { it.tab == section && it.fresh }
-                    Box(Modifier.weight(1f).clip(CircleShape).background(if (section == tab) DockPill else Card)
-                        .pressClickable { tab = section }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                        Text(section.label + if (count > 0) " ($count)" else "", color = if (section == tab) DockAccent else Ink,
+                    val selected = section == tab
+                    val itemShape = RoundedCornerShape(7.dp)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .then(if (selected) Modifier.glossGhost(itemShape) else Modifier.clip(itemShape))
+                            .pressClickable { tab = section }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(section.label + if (count > 0) " ($count)" else "", color = if (selected) DockAccent else InkMuted,
                             fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -178,9 +197,7 @@ private fun AlertCard(alert: AppAlert, fresh: Boolean) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Card)
-            .border(1.dp, if (fresh) DockAccent.copy(alpha = 0.5f) else BubbleBorder, RoundedCornerShape(20.dp))
+            .glassPanel(RoundedCornerShape(14.dp), highlight = if (fresh) DockAccent.copy(alpha = 0.45f) else null)
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -188,8 +205,9 @@ private fun AlertCard(alert: AppAlert, fresh: Boolean) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(CircleShape)
-                    .background(DockPill),
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(SurfaceStrong)
+                    .border(1.dp, BubbleBorder, RoundedCornerShape(10.dp)),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_bell),
@@ -236,8 +254,8 @@ private fun Tag(label: String, color: androidx.compose.ui.graphics.Color) {
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(5.dp))
             .background(SurfaceStrong)
-            .padding(horizontal = 7.dp, vertical = 1.dp),
+            .padding(horizontal = 7.dp, vertical = 2.dp),
     )
 }

@@ -76,6 +76,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -123,13 +125,17 @@ import com.imaginarymarket.app.ui.theme.Dock
 import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.DockPill
 import com.imaginarymarket.app.ui.theme.Fab
+import com.imaginarymarket.app.ui.theme.GlossTopRim
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
+import com.imaginarymarket.app.ui.theme.OnInkGloss
 import com.imaginarymarket.app.ui.theme.OnFab
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.RefreshSpinner
 import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.bouncySpring
+import com.imaginarymarket.app.ui.theme.glassPanel
+import com.imaginarymarket.app.ui.theme.glossInk
 import com.imaginarymarket.app.ui.theme.pageDp
 import com.imaginarymarket.app.ui.theme.pressScale
 import com.imaginarymarket.app.ui.theme.softSpring
@@ -577,28 +583,27 @@ private fun FindButton(tab: Tab, onChoose: (FindKind) -> Unit, onCreate: (String
     val turn by animateFloatAsState(if (menu.targetState) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 500f), label = "findTurn")
     val lift = with(androidx.compose.ui.platform.LocalDensity.current) { 66.dp.roundToPx() }
     val close = { menu.targetState = false }
+    val fabShape = RoundedCornerShape(15.dp)
     Box(modifier = modifier) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(54.dp)
+                .size(52.dp)
                 .pressScale(source, pressed = 0.92f)
-                .shadow(2.dp, CircleShape, ambientColor = SoftShadow, spotColor = SoftShadow)
-                .clip(CircleShape)
-                .background(Fab)
+                .glossInk(fabShape, elevation = 6.dp)
                 .clickable(interactionSource = source, indication = null) { menu.targetState = !menu.targetState },
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_edit),
                 contentDescription = "Find or create",
-                tint = OnFab,
-                modifier = Modifier.size(24.dp).graphicsLayer { alpha = 1f - turn; rotationZ = turn * 90f; scaleX = 1f - turn * 0.4f; scaleY = 1f - turn * 0.4f },
+                tint = OnInkGloss,
+                modifier = Modifier.size(23.dp).graphicsLayer { alpha = 1f - turn; rotationZ = turn * 90f; scaleX = 1f - turn * 0.4f; scaleY = 1f - turn * 0.4f },
             )
             Icon(
                 painter = painterResource(R.drawable.ic_close),
                 contentDescription = null,
-                tint = OnFab,
-                modifier = Modifier.size(22.dp).graphicsLayer { alpha = turn; rotationZ = (1f - turn) * -90f; scaleX = 0.6f + turn * 0.4f; scaleY = 0.6f + turn * 0.4f },
+                tint = OnInkGloss,
+                modifier = Modifier.size(21.dp).graphicsLayer { alpha = turn; rotationZ = (1f - turn) * -90f; scaleX = 0.6f + turn * 0.4f; scaleY = 0.6f + turn * 0.4f },
             )
         }
         if (menu.currentState || menu.targetState) {
@@ -616,10 +621,7 @@ private fun FindButton(tab: Tab, onChoose: (FindKind) -> Unit, onCreate: (String
                     Column(
                         modifier = Modifier
                             .width(232.dp)
-                            .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = SoftShadow, spotColor = SoftShadow)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Panel)
-                            .border(1.dp, BubbleBorder, RoundedCornerShape(20.dp))
+                            .glassPanel(RoundedCornerShape(14.dp), elevation = 10.dp)
                             .padding(6.dp),
                     ) {
                         FindMenuLabel("Find")
@@ -672,7 +674,7 @@ private fun FindMenuRow(@DrawableRes icon: Int, label: String, onClick: () -> Un
         modifier = Modifier
             .fillMaxWidth()
             .pressScale(source, pressed = 0.97f)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(10.dp))
             .clickable(interactionSource = source, indication = null, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 7.dp),
     ) {
@@ -705,12 +707,12 @@ internal fun FrostedNavigation(backdrop: GraphicsLayer, backdropOrigin: () -> Of
         .drawBehind {
             val offset = origin - backdropOrigin()
             if (blur) {
-                val radius = 18.dp.toPx()
+                val radius = 10.dp.toPx()
                 frosted.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
                 frosted.record { translate(-offset.x, -offset.y) { drawLayer(backdrop) } }
                 drawLayer(frosted)
             }
-            drawRect(Dock.copy(alpha = if (blur) 0.62f else 0.94f))
+            drawRect(Dock.copy(alpha = if (blur) 0.86f else 0.96f))
         })
 }
 
@@ -723,27 +725,34 @@ private fun Dock(active: Tab, onChange: (Tab) -> Unit, backdrop: GraphicsLayer, 
     val frosted = rememberGraphicsLayer()
     var dockOrigin by remember { mutableStateOf(Offset.Zero) }
     val blurs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val dockShape = RoundedCornerShape(16.dp)
+    val pillShape = RoundedCornerShape(11.dp)
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
-            .shadow(3.dp, RoundedCornerShape(26.dp), ambientColor = SoftShadow, spotColor = SoftShadow)
-            .clip(RoundedCornerShape(26.dp))
+            .padding(start = 14.dp, end = 14.dp, bottom = 10.dp)
+            .shadow(4.dp, dockShape, ambientColor = SoftShadow, spotColor = SoftShadow)
+            .clip(dockShape)
             .onGloballyPositioned { dockOrigin = it.positionInRoot() }
             .drawBehind {
                 val shift = dockOrigin - backdropOrigin()
-                val radius = 22.dp.toPx()
+                val radius = 10.dp.toPx()
                 if (blurs) frosted.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
                 frosted.record { translate(-shift.x, -shift.y) { drawLayer(backdrop) } }
                 drawLayer(frosted)
             }
-            .background(Dock.copy(alpha = if (blurs) 0.6f else 0.94f))
-            .border(1.dp, BubbleBorder, RoundedCornerShape(26.dp))
+            .background(Dock.copy(alpha = if (blurs) 0.86f else 0.96f))
+            .border(1.dp, BubbleBorder, dockShape)
+            .drawWithContent {
+                drawContent()
+                val lip = 4.dp.toPx()
+                drawRect(Brush.verticalGradient(listOf(GlossTopRim, Color.Transparent), startY = 0f, endY = lip))
+            }
             .padding(4.dp),
     ) {
         val itemWidth = maxWidth / Tab.entries.size
-        val pillWidth = itemWidth * 0.82f
+        val pillWidth = itemWidth * 0.88f
         val pillX by animateDpAsState(
             targetValue = itemWidth * active.ordinal + (itemWidth - pillWidth) / 2,
             animationSpec = spring(dampingRatio = 0.82f, stiffness = 480f),
@@ -754,8 +763,10 @@ private fun Dock(active: Tab, onChange: (Tab) -> Unit, backdrop: GraphicsLayer, 
                 .offset(x = pillX + DockPillInset, y = DockPillInset)
                 .width(pillWidth - DockPillInset * 2)
                 .height(DockHeight - DockPillInset * 2)
-                .clip(CircleShape)
-                .background(DockPill),
+                .shadow(1.dp, pillShape, ambientColor = SoftShadow, spotColor = SoftShadow)
+                .clip(pillShape)
+                .background(DockPill)
+                .border(1.dp, BubbleBorder, pillShape),
         )
         Row(modifier = Modifier.fillMaxWidth()) {
             Tab.entries.forEach { item ->
@@ -773,7 +784,7 @@ private fun Dock(active: Tab, onChange: (Tab) -> Unit, backdrop: GraphicsLayer, 
                     modifier = Modifier
                         .weight(1f)
                         .height(DockHeight)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(pillShape)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,

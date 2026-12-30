@@ -3,8 +3,14 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--line-2);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 rgba(16, 18, 24, 0.03);
+}
+[data-theme='dark'] .hdr {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
 }
 .hdr__inner {
   display: grid;
@@ -15,7 +21,7 @@
 }
 .hdr__logo {
   display: inline-flex;
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 .hdr__actions {
   display: flex;
@@ -26,45 +32,54 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: var(--r-sm);
+  gap: 8px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
   color: var(--ink-1);
   font-size: var(--fs-14);
-  font-weight: 520;
-  transition: background-color 160ms ease, scale 160ms var(--ease-out);
+  font-weight: 540;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms var(--ease-out);
 }
 .hdr__action:hover {
-  background: var(--surface-3);
+  background: var(--gloss-btn-ghost);
+  border-color: var(--line-2);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.05);
   transform: translateY(-1px);
 }
 .hdr__action--sell {
-  background: var(--ember-600);
+  background: var(--gloss-btn-primary);
+  border: 1px solid var(--ember-700);
+  box-shadow: var(--gloss-lip), 0 2px 8px -3px rgba(214, 59, 8, 0.42);
   color: #fff;
   font-weight: 620;
   white-space: nowrap;
 }
 .hdr__action--sell:hover {
-  background: var(--ember-700);
+  background: var(--gloss-btn-primary-hover);
+  border-color: var(--ember-700);
+  box-shadow: var(--gloss-lip), 0 6px 14px -4px rgba(214, 59, 8, 0.5);
 }
 .hdr__action:active {
   transform: translateY(0) scale(0.97);
 }
 .hdr__action svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex: none;
 }
 .hdr__badge {
   position: absolute;
-  top: 3px;
-  left: 27px;
-  min-width: 16px;
-  height: 16px;
+  top: 2px;
+  left: 25px;
+  min-width: 17px;
+  height: 17px;
   padding: 0 4px;
-  border-radius: 9px;
-  background: var(--ember-500);
+  border-radius: 5px;
+  background: var(--gloss-btn-primary);
+  border: 1px solid var(--ember-700);
+  box-shadow: var(--gloss-lip), 0 1px 3px rgba(16, 18, 24, 0.25);
   color: #fff;
   font-size: 10.5px;
   font-weight: 700;
@@ -76,23 +91,24 @@
   top: -6px;
   left: auto;
   right: -5px;
-  background: var(--ink-1);
-  color: var(--surface);
+  background: var(--gloss-btn-ink);
+  border-color: var(--night);
+  color: var(--on-ink);
 }
 
 /* ---------- Search ---------- */
-/* One bordered field: scope picker on the left, the query, and a solid search button on the right. */
 .search {
   position: relative;
   display: flex;
   align-items: stretch;
   width: 100%;
   max-width: 780px;
-  height: 44px;
+  height: 42px;
   justify-self: center;
   background: var(--surface);
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
+  box-shadow: inset 0 1px 2px rgba(16, 18, 24, 0.04), var(--gloss-lip-soft);
   transition: border-color 160ms, box-shadow 160ms;
 }
 .search:hover {
@@ -100,9 +116,8 @@
 }
 .search:focus-within {
   border-color: var(--ink-1);
-  box-shadow: 0 0 0 3px rgb(29 26 20 / 0.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink-1) 9%, transparent);
 }
-/* Scope picker: a fixed width, so switching All / Products / Stores / Users never moves the field. */
 .scope {
   position: relative;
   flex: none;
@@ -114,19 +129,22 @@
   justify-content: space-between;
   gap: 6px;
   width: 112px;
-  margin: 5px 0 5px 5px;
-  padding: 0 10px 0 12px;
-  border-radius: calc(var(--r-md) - 3px);
-  background: var(--surface-3);
+  margin: 4px 0 4px 4px;
+  padding: 0 10px 0 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   color: var(--ink-1);
   font-size: var(--fs-13);
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 140ms;
+  transition: background-color 140ms, border-color 140ms;
 }
 .scope__btn:hover,
 .scope__btn[aria-expanded='true'] {
-  background: var(--surface-4, #eceae5);
+  background: var(--surface-3);
+  border-color: var(--line-2);
 }
 .scope__btn:focus-visible {
   outline: 2px solid var(--focus);
@@ -149,14 +167,14 @@
   top: calc(100% + 8px);
   left: 0;
   z-index: 60;
-  width: 236px;
+  width: 240px;
   margin: 0;
   padding: 6px;
   list-style: none;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: 0 12px 32px rgb(28 25 20 / 0.12), 0 2px 6px rgb(28 25 20 / 0.06);
+  background: var(--glass-pop);
+  box-shadow: var(--glass-rim), var(--shadow-3);
   animation: scope-in 120ms ease-out;
 }
 @keyframes scope-in {
@@ -170,7 +188,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   cursor: pointer;
 }
 .scope__opt.is-hi {
@@ -181,10 +199,10 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
   color: var(--ink-2);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
 }
 .scope__opt[aria-selected='true'] .scope__icon {
   border-color: var(--ink-1);
@@ -204,7 +222,7 @@
   font-size: 12px;
 }
 .scope__check {
-  color: var(--ink-1);
+  color: var(--ember-ink);
 }
 .search input {
   flex: 1;
@@ -213,7 +231,7 @@
   outline: none;
   background: transparent;
   padding: 0 12px;
-  font-size: 15px;
+  font-size: 14.5px;
   text-overflow: ellipsis;
   color: var(--ink-1);
 }
@@ -223,12 +241,11 @@
 .search input::placeholder {
   color: var(--ink-4);
 }
-/* Only there while something is typed. */
 .search__clear {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
+  width: 38px;
   color: var(--ink-3);
 }
 .search__clear:hover {
@@ -236,17 +253,19 @@
 }
 .search__go {
   flex: none;
-  width: 52px;
+  width: 50px;
   margin: -1px -1px -1px 0;
   display: grid;
   place-items: center;
   border-radius: 0 var(--r-md) var(--r-md) 0;
-  background: var(--ink-1);
+  background: var(--gloss-btn-ink);
+  border: 1px solid var(--night);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   color: var(--on-ink);
-  transition: background-color 160ms ease;
+  transition: background 160ms ease;
 }
 .search__go:hover {
-  background: var(--ink-hover);
+  background: var(--gloss-btn-ink-hover);
 }
 @media (max-width: 560px) {
   .scope__btn {
@@ -264,10 +283,10 @@
   overscroll-behavior: contain;
   overflow: auto;
   padding: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--glass-pop);
+  border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-3);
+  box-shadow: var(--glass-rim), var(--shadow-3);
   animation: pop var(--dur-2) var(--ease-out);
 }
 @keyframes pop {
@@ -290,8 +309,8 @@
   width: 40px;
   height: 40px;
   margin-left: 4px;
-  border-radius: 9px;
-  background: var(--ink-1);
+  border-radius: var(--r-md);
+  background: var(--gloss-btn-ink);
   color: var(--on-ink);
   font-size: 13px;
   font-weight: 700;
@@ -308,8 +327,9 @@
 }
 .suggest__kind {
   padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
   color: var(--ink-3);
   font-size: 11px;
   font-weight: 600;
@@ -338,8 +358,9 @@
 .suggest__chip {
   overflow: hidden;
   max-width: 100%;
-  padding: 7px 12px;
-  background: var(--surface-3);
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--ink-2);
   font-size: var(--fs-13);
   white-space: nowrap;
@@ -368,7 +389,7 @@
   background: var(--surface-3);
 }
 .suggest [aria-selected="true"] {
-  box-shadow: inset 2px 0 var(--ink-1);
+  box-shadow: inset 2px 0 var(--ember-500);
 }
 .suggest__cat {
   display: flex;
@@ -392,7 +413,8 @@
 .suggest__thumb {
   width: 48px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -440,7 +462,6 @@
 .suggest__all svg:last-child {
   margin-left: auto;
 }
-/* the search field itself can be narrow between the menus; its list needn't be */
 @media (min-width: 761px) {
   .suggest {
     right: auto;
@@ -453,14 +474,12 @@
   font-size: 13.5px;
 }
 
-
 .hdr__label {
   max-width: 100px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The search box needs the room more than the pictures need their names. */
 @media (max-width: 1320px) {
   .hdr__action--app span,
   .hdr:not(.hdr--app) .hdr__label {
@@ -476,7 +495,6 @@
     clip-path: inset(50%);
   }
 }
-/* On a phone: the switch, cart and account on top; search, language and wishlist under them. */
 @media (max-width: 760px) {
   .hdr__inner {
     grid-template-columns: minmax(0, 1fr) 42px 42px;
@@ -531,13 +549,13 @@
   }
 }
 
-
 /* ---------- Category bar ---------- */
-/* A slim text row, like the big marketplaces: "All categories" opens the full list,
-   so the bar stays one line however many categories the admin adds. */
 .catnav {
   position: relative;
-  background: var(--surface);
+  z-index: 40;
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: saturate(1.3) blur(8px);
+  backdrop-filter: saturate(1.3) blur(8px);
   border-bottom: 1px solid var(--line);
 }
 .catnav__inner {
@@ -552,20 +570,22 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  height: 32px;
   padding: 0 12px 0 10px;
   margin-right: 8px;
-  border-radius: var(--r-md);
-  background: var(--ink-1);
+  border-radius: var(--r-sm);
+  background: var(--gloss-btn-ink);
+  border: 1px solid var(--night);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(16, 18, 24, 0.14);
   color: var(--on-ink);
-  font-size: var(--fs-14);
+  font-size: var(--fs-13);
   font-weight: 600;
 }
 .catnav__all:hover {
-  background: var(--ink-hover);
+  background: var(--gloss-btn-ink-hover);
 }
 .catnav__all svg:last-child {
-  opacity: 0.7;
+  opacity: 0.75;
   transition: transform 160ms;
 }
 .catnav__all[aria-expanded='true'] svg:last-child {
@@ -592,23 +612,27 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: var(--r-md);
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
   color: var(--ink-2);
-  font-size: var(--fs-14);
-  font-weight: 500;
+  font-size: var(--fs-13);
+  font-weight: 530;
   white-space: nowrap;
-  transition: background-color 140ms, color 140ms;
+  transition: background-color 140ms, color 140ms, border-color 140ms;
 }
 .catnav__link:hover {
-  background: var(--surface-3);
+  background: var(--surface);
+  border-color: var(--line);
   color: var(--ink-1);
 }
-/* The chosen one keeps its background until another is chosen. */
 .catnav__link.is-active {
-  background: var(--surface-4);
+  background: var(--gloss-btn-ghost);
+  border-color: var(--line-2);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.05);
   color: var(--ink-1);
+  font-weight: 620;
 }
 .catnav__link--special svg {
   color: var(--ember-ink);
@@ -617,29 +641,30 @@
 .catnav__app {
   display: none;
 }
-/* A picked category: its name opens it, the cross takes it off the bar. */
 .catnav__chip {
   flex: none;
   display: inline-flex;
   align-items: center;
-  height: 32px;
+  height: 30px;
   margin-right: 4px;
   border: 1px solid var(--line-2);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   color: var(--ink-2);
-  font-size: var(--fs-14);
-  font-weight: 500;
+  font-size: var(--fs-13);
+  font-weight: 550;
   white-space: nowrap;
 }
 .catnav__chip a {
-  padding: 5px 2px 5px 11px;
+  padding: 5px 2px 5px 10px;
 }
 .catnav__chip button {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 30px;
-  border-radius: var(--r-md);
+  width: 24px;
+  height: 28px;
+  border-radius: var(--r-xs);
   color: var(--ink-3);
 }
 .catnav__chip:hover,
@@ -650,14 +675,17 @@
   background: var(--surface-3);
 }
 .catnav__chip.is-active {
-  border-color: transparent;
-  background: var(--surface-4);
-  color: var(--ink-1);
+  border-color: var(--ink-1);
+  background: var(--gloss-btn-ink);
+  color: var(--on-ink);
+}
+.catnav__chip.is-active button {
+  color: var(--on-ink);
 }
 .catnav__sep {
   flex: none;
   width: 1px;
-  height: 18px;
+  height: 16px;
   margin: 0 6px;
   background: var(--line-2);
 }
@@ -669,9 +697,9 @@
   left: 0;
   right: 0;
   z-index: 50;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 18px 40px rgb(28 25 20 / 0.1);
+  border-bottom: 1px solid var(--line-2);
+  background: var(--glass-pop);
+  box-shadow: var(--shadow-3);
   animation: scope-in 140ms ease-out;
 }
 .catmenu__inner {
@@ -697,6 +725,7 @@
   padding: 0 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
+  background: var(--surface);
   font: inherit;
   font-size: var(--fs-14);
 }
@@ -717,8 +746,10 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
+  border: 1px solid transparent;
   border-radius: var(--r-md);
   color: var(--ink-1);
+  transition: background 140ms, border-color 140ms;
 }
 .catmenu__check {
   flex: none;
@@ -726,7 +757,8 @@
 }
 .catmenu__item.is-picked,
 .catmenu__item:hover {
-  background: var(--surface-3);
+  background: var(--surface-2);
+  border-color: var(--line);
 }
 .catmenu__icon {
   flex: none;
@@ -734,9 +766,10 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
 }
 .catmenu__item b {
   display: block;
@@ -761,12 +794,22 @@
     display: none;
   }
   .catnav__all {
-    padding: 0 9px;
-    margin-right: 4px;
+    height: 30px;
+    gap: 4px;
+    padding: 0 8px;
+    margin-right: 2px;
+  }
+  .catnav__row {
+    padding-right: 6px;
+  }
+  .catnav__row.is-fading {
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
   }
   .catnav__link {
-    padding: 0 10px;
-    font-size: var(--fs-13);
+    height: 30px;
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 12.5px;
   }
   .catnav__app {
     display: inline-flex;
@@ -776,23 +819,24 @@
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 34px;
-    padding: 0 12px;
-    margin-left: 4px;
-    border-radius: var(--r-md);
-    background: var(--ember-600);
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    margin-left: 2px;
+    border-radius: var(--r-sm);
+    background: var(--gloss-btn-primary);
+    border: 1px solid var(--ember-700);
+    box-shadow: var(--gloss-lip);
     color: #fff;
-    font-size: var(--fs-13);
+    font-size: 12.5px;
     font-weight: 620;
     white-space: nowrap;
   }
   .catnav__sell svg {
-    width: 17px;
-    height: 17px;
+    width: 15px;
+    height: 15px;
   }
 }
-/* On a phone the suggestions take the whole width, not just the box's. */
 @media (max-width: 760px) {
   .suggest {
     right: auto;

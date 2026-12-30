@@ -3,32 +3,42 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .carousel {
-  --inset: clamp(24px, 4cqi, 40px);
+  --inset: clamp(24px, 4cqi, 44px);
   position: relative;
   display: grid;
   container-type: size;
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--r-xl);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-2);
   color: #fff;
-  background: #17140e;
+  background: #0d0f15;
+}
+.carousel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 .carousel--light {
   color: var(--ink-1);
-  background: #ffe4d0;
+  background: #f5f7fb;
 }
 .carousel__slides {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-/* Shared grid cell keeps the controls still when switching offers. */
 .slide {
-  background: #18150f;
+  background: #0f1118;
   grid-area: 1 / 1;
   position: relative;
   display: grid;
   align-items: center;
-  padding: 28px var(--inset) 60px;
+  padding: 28px var(--inset) 62px;
   opacity: 0;
   visibility: hidden;
   transition: opacity 300ms ease, visibility 0s linear 300ms;
@@ -44,32 +54,34 @@
 }
 .slide__title {
   text-wrap: balance;
-  font-size: clamp(30px, 4.4cqi, 38px);
-  font-weight: 670;
-  line-height: 1.08;
-  letter-spacing: -0.042em;
+  font-size: clamp(30px, 4.4cqi, 40px);
+  font-weight: 720;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
 }
 .slide__body {
   margin-top: 10px;
   max-width: 43ch;
   font-size: clamp(14px, 1.7cqi, 15px);
   line-height: 1.52;
-  color: #e4dfd5;
+  color: rgba(244, 246, 250, 0.84);
   text-wrap: pretty;
 }
 .slide__cta {
   display: flex;
   align-items: center;
   gap: clamp(16px, 2.4cqi, 24px);
-  margin-top: 18px;
+  margin-top: 20px;
 }
 .slide__btn {
-  gap: 12px;
-  background: #fff;
-  color: var(--ink-1);
+  gap: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 22px -6px rgba(0, 0, 0, 0.45);
+  color: #101218;
 }
 .slide__btn:hover {
-  background: #f4eeee;
+  background: #ffffff;
 }
 .carousel__controls,
 .carousel__dots,
@@ -80,8 +92,9 @@
 .carousel__controls {
   position: absolute;
   left: var(--inset);
-  bottom: 9px;
+  bottom: 12px;
   right: 20px;
+  z-index: 3;
   gap: 8px;
 }
 .carousel__dot {
@@ -97,33 +110,35 @@
   height: 3px;
   border-radius: 2px;
   background: currentColor;
-  opacity: 0.35;
+  opacity: 0.34;
+  transition: opacity 160ms;
 }
 .carousel__dot:hover::after {
-  opacity: 0.7;
+  opacity: 0.72;
 }
 .carousel__dot[aria-checked='true']::after {
   opacity: 1;
-}
-.carousel__nav button {
-  display: grid;
-  place-items: center;
-  height: 36px;
-  width: 36px;
-  border-radius: var(--r-sm);
 }
 .carousel__nav {
   margin-left: auto;
   gap: 6px;
 }
 .carousel__nav button {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  width: 36px;
+  border-radius: var(--r-md);
   color: #fff;
-  background: rgb(19 16 10 / 65%);
-  border: 1px solid rgb(255 255 255 / 32%);
+  background: rgba(16, 18, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.28);
   --focus: #ffb389;
+  transition: background 150ms, border-color 150ms;
 }
 .carousel__nav button:hover {
-  background: var(--night);
+  background: #101218;
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 @container (max-width: 760px) {
@@ -161,7 +176,6 @@ html:lang(zh) .slide__title {
 }
 
 /* ---------- Fixed banner frame (Admin → Layout sets the height) ---------- */
-/* Every slide fills the same frame, so the banner never jumps taller or shorter between slides. */
 .carousel {
   height: var(--banner-h, 340px);
 }
@@ -173,7 +187,6 @@ html:lang(zh) .slide__title {
 .slide {
   overflow: hidden;
 }
-/* An admin's picture covers the whole frame, anchored at its focus point. */
 .slide__fill {
   position: absolute;
   inset: 0;
@@ -181,24 +194,24 @@ html:lang(zh) .slide__title {
   height: 100%;
   object-fit: cover;
 }
-/* Keeps words readable on any picture. */
+/* Directional scrim: crisp copy legibility while keeping artwork razor-sharp */
 .slide--tone-dark::before,
 .slide--tone-light::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: rgb(8 10 15 / 0.42);
+  background: linear-gradient(95deg, rgba(10, 12, 18, 0.8) 0%, rgba(10, 12, 18, 0.48) 52%, rgba(10, 12, 18, 0.14) 100%);
 }
 .slide--tone-light::before {
-  background: rgb(255 255 255 / 0.55);
+  background: linear-gradient(95deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.62) 52%, rgba(255, 255, 255, 0.18) 100%);
 }
 .slide .slide__copy {
   z-index: 1;
 }
 .slide--tone-light {
-  --ink-1: #1f1d1a;
-  --ink-2: #48443d;
+  --ink-1: #101218;
+  --ink-2: #363c48;
   --on-ink: #fff;
   color: var(--ink-1);
 }
@@ -206,8 +219,10 @@ html:lang(zh) .slide__title {
   color: var(--ink-2);
 }
 .slide--tone-light .slide__btn {
-  background: var(--ink-1);
-  color: var(--on-ink);
+  background: var(--gloss-btn-ink);
+  border-color: var(--night);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px -6px rgba(16, 18, 24, 0.36);
+  color: #fff;
 }
 .slide__hit {
   position: absolute;
@@ -215,7 +230,6 @@ html:lang(zh) .slide__title {
   z-index: 1;
 }
 @media (max-width: 700px) {
-  /* On phones the frame scales with the width but never gets taller than the admin's height. */
   .carousel {
     height: min(var(--banner-h, 340px), 62vw);
     min-height: 200px;

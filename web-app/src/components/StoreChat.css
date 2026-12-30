@@ -5,7 +5,10 @@
   justify-items: center;
   gap: 2px;
   max-width: min(90%, 520px);
-  padding: 4px 12px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
   color: var(--ink-3);
   font-size: 12.5px;
   line-height: 1.45;
@@ -18,6 +21,7 @@
 }
 .stc-event time {
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .stc-tag {
   display: block;
@@ -53,11 +57,14 @@
   gap: 4px 12px;
   padding: 14px 18px;
   border-bottom: 1px solid var(--line);
+  background: var(--gloss-panel);
+  box-shadow: var(--gloss-lip-soft);
 }
 .stc > header h2 {
   margin: 0;
   font-size: var(--fs-16);
   font-weight: 650;
+  letter-spacing: -0.015em;
 }
 .stc .st-log {
   flex: none;
@@ -68,6 +75,7 @@
   margin: 0;
   padding: 12px 18px;
   border-top: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--ink-3);
   font-size: 13px;
 }

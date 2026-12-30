@@ -113,8 +113,9 @@
     min-height: 50px;
     padding: 0 14px 0 8px;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--panel);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--panel) 0%, var(--surface) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(16, 18, 24, 0.05);
     color: var(--text);
     font: inherit;
     text-align: left;
@@ -305,8 +306,9 @@ input.amount:read-only {
     flex: 1;
     height: 44px;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--panel);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--panel) 0%, var(--surface) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(16, 18, 24, 0.05);
     color: var(--text);
     font: inherit;
     font-size: 14.5px;

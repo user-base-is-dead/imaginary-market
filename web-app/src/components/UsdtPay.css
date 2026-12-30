@@ -22,6 +22,7 @@
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
   background: #fff;
+  box-shadow: var(--shadow-1);
   text-align: center;
 }
 .upay__qr small {
@@ -44,7 +45,8 @@
 }
 .upay__warn {
   padding: 11px 14px;
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ember-500) 24%, transparent);
+  border-radius: var(--r-md);
   background: var(--ember-50);
 }
 .upay__warn svg,
@@ -60,7 +62,6 @@
   border-top: 1px solid var(--line);
   color: var(--ink-2);
 }
-/* the link only opens something on a phone */
 @media (min-width: 761px) and (hover: hover) and (pointer: fine) {
   .upay .upay__trust {
     display: none;
@@ -109,7 +110,7 @@
   }
 }
 
-/* ---------- Money on its way to a seller or back to a buyer ---------- */
+/* ---------- Payout note ---------- */
 .payout-note {
   display: flex;
   flex-wrap: wrap;
@@ -149,7 +150,6 @@
   justify-content: space-between;
   gap: 12px;
 }
-/* breaks in the middle or not at all, never leaving a few letters alone */
 .mywallet__address span {
   display: inline-block;
 }

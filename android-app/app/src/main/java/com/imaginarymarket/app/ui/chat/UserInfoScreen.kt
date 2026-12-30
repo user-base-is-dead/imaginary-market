@@ -70,7 +70,7 @@ import kotlinx.coroutines.delay
 
 private const val COPIED_FOR = 1_500L
 private const val POP_AFTER = 100L
-private val NeutralCover = Color(0xFF6E695F)
+private val NeutralCover = Color(0xFF363C48)
 private val CoverHeight = 158.dp
 private val InfoBarHeight = 60.dp
 private val AvatarSize = 104.dp

@@ -16,10 +16,10 @@
   align-items: center;
   gap: 14px;
   min-height: 56px;
-  /* follows the panel's corners, inside its 1px border */
   border-radius: calc(var(--r-lg) - 1px);
   cursor: pointer;
   list-style: none;
+  transition: background var(--dur-1) var(--ease-out);
 }
 .fold summary::-webkit-details-marker {
   display: none;
@@ -33,9 +33,11 @@
 .fold[open] summary {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
 }
 .fold summary svg {
   flex: none;
+  color: var(--ink-2);
 }
 .fold__text {
   display: grid;
@@ -45,13 +47,14 @@
 .fold__text b {
   font-size: var(--fs-16);
   font-weight: 650;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .fold__text small {
   color: var(--ink-3);
   font-size: var(--fs-13);
 }
 .fold__chev {
+  color: var(--ink-3);
   transition: transform var(--dur-2) var(--ease-out);
 }
 .fold[open] .fold__chev {

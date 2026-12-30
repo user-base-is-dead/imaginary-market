@@ -62,6 +62,7 @@ import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SkeletonShop
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.pressClickable
 import kotlinx.coroutines.delay
 
@@ -176,8 +177,7 @@ internal fun CannotOpen(busy: Boolean, paper: Color, title: Color, text: Color, 
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .height(46.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(accent)
+                .glossPrimary(RoundedCornerShape(10.dp))
                 .pressClickable(enabled = !busy, onClick = onRetry)
                 .padding(horizontal = 26.dp),
         ) {

@@ -1,54 +1,66 @@
 /* ------------------------------------------------------------------
    imaginary — design tokens
-   Neutral surfaces, ember actions and green delivery signals.
+   Studio porcelain & smoked obsidian, optical glass chrome, glossy lacquer actions.
    ------------------------------------------------------------------ */
 :root {
-  /* Warm, soft neutrals: paper and charcoal, no blue cast. */
-  --bg: #f6f4f0;
-  --bg-deep: #ece8e1;
+  /* Crisp studio alabaster & obsidian ink */
+  --bg: #f1f3f7;
+  --bg-deep: #e3e7f0;
   --surface: #ffffff;
-  --surface-2: #fcfbf8;
-  --surface-3: #f4f1ec;
-  --surface-4: #ebe7e0;
-  --ink-1: #1f1d1a;
-  --ink-2: #48443d;
-  --ink-3: #6e695f;
-  --ink-4: #9c968b;
-  --line: #ebe6de;
-  --line-2: #dcd6cc;
-  --line-strong: #aaa398;
+  --surface-2: #f8f9fc;
+  --surface-3: #edf0f6;
+  --surface-4: #e2e6ef;
+  --ink-1: #101218;
+  --ink-2: #363c48;
+  --ink-3: #626a79;
+  --ink-4: #8d96a6;
+  --line: rgba(16, 18, 24, 0.085);
+  --line-2: rgba(16, 18, 24, 0.135);
+  --line-strong: rgba(16, 18, 24, 0.24);
 
-  /* Header / dark surfaces */
-  --night: #1a1815;
-  --night-2: #23211d;
-  --night-3: #33302a;
-  --night-line: rgba(255, 255, 255, 0.08);
-  --night-ink: #faf8f4;
-  --night-ink-2: #c9c3b8;
+  /* Header / obsidian surfaces */
+  --night: #111319;
+  --night-2: #191c25;
+  --night-3: #242834;
+  --night-line: rgba(255, 255, 255, 0.1);
+  --night-ink: #f6f7fa;
+  --night-ink-2: #b9c0ce;
 
-  /* Accent: a calm terracotta, used sparingly for actions */
-  --ember-50: #fdf5ef;
-  --ember-100: #f8e2d3;
-  --ember-300: #eba57f;
-  --ember-500: #d9622b;
-  --ember-600: #bf5021;
-  --ember-700: #a3431b;
-  --focus: #1f1d1a;
+  /* Accent: luminous vermilion lacquer tuned to the im mark */
+  --ember-50: #fff3ee;
+  --ember-100: #ffe0d2;
+  --ember-300: #fb9a71;
+  --ember-500: #f04e16;
+  --ember-600: #d63b08;
+  --ember-700: #b32d03;
+  --focus: #101218;
+
+  /* Optical glass & glossy lacquer finishes (crisp, zero mud) */
+  --glass-bar: rgba(255, 255, 255, 0.88);
+  --glass-pop: rgba(255, 255, 255, 0.96);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+  --gloss-panel: linear-gradient(180deg, #ffffff 0%, #f9fafd 100%);
+  --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
+  --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
+  --gloss-btn-ink: linear-gradient(180deg, #272b36 0%, #101218 100%);
+  --gloss-btn-ink-hover: linear-gradient(180deg, #323745 0%, #181c26 100%);
+  --gloss-btn-ghost: linear-gradient(180deg, #ffffff 0%, #f4f6fa 100%);
+  --gloss-lip: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --gloss-lip-soft: inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
   /* Signals */
-  --green-50: #eaf4ec;
-  --green-500: #2f7a4b;
-  --green-600: #2b7046;
-  --amber-500: #9a6408;
-  --red-500: #b8402f;
-  --blue-500: #48443d;
-  --red-50: #fff4f2;
-  --red-line: #f3c7c2;
-  --red-600: #9a3412;
-  --amber-50: #fcf2de;
-  /* Accent as text, and what is written on ink and on red */
-  --ember-ink: #bf5021;
-  --ink-hover: #34302a;
+  --green-50: #e9f7f0;
+  --green-500: #14844e;
+  --green-600: #0f6d40;
+  --amber-500: #a85605;
+  --red-500: #c62828;
+  --blue-500: #363c48;
+  --red-50: #fef1f1;
+  --red-line: #f4c2c2;
+  --red-600: #9f1b1b;
+  --amber-50: #fef5e7;
+  --ember-ink: #c63406;
+  --ink-hover: #242834;
   --on-ink: #ffffff;
   --on-signal: #ffffff;
 
@@ -69,17 +81,17 @@
   --fs-28: 1.75rem;
   --fs-32: 2rem;
 
-  /* Radii */
-  --r-xs: 5px;
+  /* Stepped architectural radii (no over-rounded pill bloat) */
+  --r-xs: 4px;
   --r-sm: 6px;
   --r-md: 8px;
-  --r-lg: 10px;
-  --r-xl: 12px;
+  --r-lg: 11px;
+  --r-xl: 14px;
 
-  /* Elevation */
-  --shadow-1: 0 1px 2px rgba(40, 32, 20, 0.04);
-  --shadow-2: 0 1px 2px rgba(40, 32, 20, 0.03), 0 8px 24px -12px rgba(40, 32, 20, 0.12);
-  --shadow-3: 0 2px 6px rgba(40, 32, 20, 0.04), 0 20px 44px -22px rgba(40, 32, 20, 0.22);
+  /* Precision elevation */
+  --shadow-1: 0 1px 2px rgba(16, 18, 24, 0.05), 0 1px 1px rgba(16, 18, 24, 0.03);
+  --shadow-2: 0 2px 4px rgba(16, 18, 24, 0.05), 0 12px 28px -12px rgba(16, 18, 24, 0.14);
+  --shadow-3: 0 4px 10px rgba(16, 18, 24, 0.07), 0 24px 48px -16px rgba(16, 18, 24, 0.22);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -89,50 +101,62 @@
   --dur-3: 420ms;
 
   /* Layout */
-  /* The whole screen, like Chats and Wallet. */
   --container: 100vw;
   --gutter: clamp(16px, 3.5vw, 48px);
   --header-h: 68px;
   --catnav-h: 47px;
 }
 
-/* Dark: the same charcoals as Chats, Wallet and the Android app. One-off spots are in dark.css. */
+/* Dark: smoked obsidian glass & machined graphite */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #1e1d1b;
-  --bg-deep: #171614;
-  --surface: #282725;
-  --surface-2: #2d2c2a;
-  --surface-3: #3a3936;
-  --surface-4: #474642;
-  --ink-1: #f7f6f3;
-  --ink-2: #c9c6bf;
-  --ink-3: #aba79f;
-  --ink-4: #8d8a83;
-  --line: #3b3a37;
-  --line-2: #4c4a46;
-  --line-strong: #76736c;
-  --night: #151412;
-  --ember-50: #3a2b23;
-  --ember-100: #4d3527;
-  --ember-300: #a8633f;
-  --ember-ink: #f0966a;
-  --focus: #f7f6f3;
-  --green-50: #26382d;
-  --green-500: #3a8659;
-  --green-600: #7fd3a2;
-  --amber-50: #3d3322;
-  --amber-500: #e9bf6b;
-  --red-50: #42292a;
-  --red-line: #6d413c;
-  --red-500: #f0907f;
-  --red-600: #f7b0a3;
-  --ink-hover: #dedbd3;
-  --on-ink: #1f1d1a;
-  --on-signal: #1f1d1a;
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-2: 0 8px 24px -12px rgb(0 0 0 / 0.5);
-  --shadow-3: 0 20px 44px -22px rgb(0 0 0 / 0.7);
+  --bg: #0c0d11;
+  --bg-deep: #07080b;
+  --surface: #161820;
+  --surface-2: #1b1e28;
+  --surface-3: #222633;
+  --surface-4: #2b3040;
+  --ink-1: #f5f6f9;
+  --ink-2: #c5cbd8;
+  --ink-3: #9098a8;
+  --ink-4: #687082;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.26);
+  --night: #08090c;
+  --night-2: #12141b;
+  --night-3: #1b1e28;
+  --ember-50: rgba(240, 78, 22, 0.14);
+  --ember-100: rgba(240, 78, 22, 0.24);
+  --ember-300: #fb9a71;
+  --ember-ink: #ff8559;
+  --focus: #f5f6f9;
+  --glass-bar: rgba(18, 20, 27, 0.86);
+  --glass-pop: rgba(24, 27, 36, 0.96);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --gloss-panel: linear-gradient(180deg, #1a1d27 0%, #14161e 100%);
+  --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
+  --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
+  --gloss-btn-ink: linear-gradient(180deg, #ffffff 0%, #e4e7ef 100%);
+  --gloss-btn-ink-hover: linear-gradient(180deg, #ffffff 0%, #f1f3f8 100%);
+  --gloss-btn-ghost: linear-gradient(180deg, #232734 0%, #1b1e28 100%);
+  --gloss-lip: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --gloss-lip-soft: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --green-50: rgba(20, 132, 78, 0.18);
+  --green-500: #22a366;
+  --green-600: #5ce09e;
+  --amber-50: rgba(217, 119, 6, 0.16);
+  --amber-500: #f3b552;
+  --red-50: rgba(220, 38, 38, 0.16);
+  --red-line: rgba(248, 113, 113, 0.34);
+  --red-500: #f87171;
+  --red-600: #fca5a5;
+  --ink-hover: #e5e8f0;
+  --on-ink: #101218;
+  --on-signal: #101218;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+  --shadow-3: 0 24px 52px -16px rgba(0, 0, 0, 0.85);
 }
 
 @media (max-width: 760px) {

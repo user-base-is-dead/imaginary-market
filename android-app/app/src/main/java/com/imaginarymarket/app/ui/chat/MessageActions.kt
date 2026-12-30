@@ -347,16 +347,16 @@ fun InputStrip(mode: InputMode, name: String, onClose: () -> Unit) {
 
 @Composable
 fun PinnedBar(message: Message, canUnpin: Boolean, onOpen: () -> Unit, onUnpin: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(14.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp)
-            .shadow(8.dp, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
+            .shadow(6.dp, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
             .clip(shape)
-            .background(Panel.copy(alpha = 0.97f))
+            .background(Panel.copy(alpha = 0.96f))
             .border(1.dp, BubbleBorder, shape)
             .pressClickable(onClick = onOpen)
             .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),

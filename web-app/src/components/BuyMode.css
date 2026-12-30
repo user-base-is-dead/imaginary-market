@@ -24,7 +24,8 @@
   padding: 14px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.04);
   cursor: pointer;
   transition:
     border-color var(--dur-2) var(--ease-out),
@@ -45,8 +46,8 @@
 }
 .bmode__opt:has(:checked) {
   border-color: var(--ink-1);
-  box-shadow: inset 0 0 0 1px var(--ink-1);
-  background: var(--surface-2);
+  box-shadow: var(--gloss-lip-soft), inset 0 0 0 1px var(--ink-1), var(--shadow-1);
+  background: var(--surface);
 }
 .bmode__opt:has(:focus-visible) {
   outline: 2px solid var(--focus);
@@ -58,11 +59,13 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--green-500) 24%, transparent);
   background: var(--green-50);
   color: var(--green-600);
 }
 .bmode__opt--direct .bmode__icon {
+  border-color: color-mix(in srgb, var(--amber-500) 24%, transparent);
   background: var(--amber-50);
   color: var(--amber-500);
 }
@@ -141,31 +144,34 @@
   }
 }
 
-/* ---------- Which mode an order used ---------- */
+/* ---------- Mode badge ---------- */
 .mode-tag {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px 3px 7px;
-  border-radius: 999px;
+  padding: 3px 8px 3px 6px;
+  border-radius: var(--r-xs);
+  border: 1px solid color-mix(in srgb, var(--green-500) 24%, transparent);
   background: var(--green-50);
   color: var(--green-600);
   font-size: var(--fs-12);
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
 }
 .mode-tag--direct {
+  border-color: var(--line);
   background: var(--surface-3);
   color: var(--ink-2);
 }
 
-/* ---------- Where the held money is ---------- */
+/* ---------- Escrow note ---------- */
 .escrow-note {
   display: flex;
   gap: 12px;
   padding: 13px 15px;
-  border-radius: 12px;
-  background: var(--surface-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
   color: var(--ink-2);
   font-size: var(--fs-13);
   line-height: 1.5;
@@ -181,12 +187,14 @@
   font-size: var(--fs-14);
 }
 .escrow-note--released {
+  border-color: color-mix(in srgb, var(--green-500) 24%, transparent);
   background: var(--green-50);
 }
 .escrow-note--released > svg {
   color: var(--green-600);
 }
 .escrow-note--disputed {
+  border-color: color-mix(in srgb, var(--amber-500) 24%, transparent);
   background: var(--amber-50);
 }
 .escrow-note--disputed > svg {

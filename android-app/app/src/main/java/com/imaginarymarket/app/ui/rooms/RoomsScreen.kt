@@ -51,6 +51,9 @@ import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.SkeletonRows
+import com.imaginarymarket.app.ui.theme.glassPanel
+import com.imaginarymarket.app.ui.theme.glossGhost
+import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.rememberIntro
@@ -146,9 +149,7 @@ private fun InviteRow(room: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 3.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Card)
-            .border(1.dp, BubbleBorder, RoundedCornerShape(20.dp))
+            .glassPanel(RoundedCornerShape(14.dp))
             .padding(10.dp),
     ) {
         Avatar(room.name, 44.dp, photo = room.photo)
@@ -162,9 +163,9 @@ private fun InviteRow(room: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
             fontSize = 13.5.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .glossGhost(RoundedCornerShape(9.dp))
                 .pressClickable(onClick = onDecline)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
         )
         Text(
             text = "Accept",
@@ -172,8 +173,7 @@ private fun InviteRow(room: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
             fontSize = 13.5.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(Chroma)
+                .glossPrimary(RoundedCornerShape(9.dp), elevation = 2.dp)
                 .pressClickable(onClick = onAccept)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         )

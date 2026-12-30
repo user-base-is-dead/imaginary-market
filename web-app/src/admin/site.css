@@ -1,10 +1,9 @@
-/* Admin → Main site: one slim admin bar on top, the real shop below. */
 .site {
   position: fixed;
   inset: 0;
   display: grid;
   grid-template-rows: 48px minmax(0, 1fr);
-  background: #17140e;
+  background: linear-gradient(180deg, #161922 0%, #0d0f15 100%);
 }
 .site-bar {
   display: flex;
@@ -12,8 +11,9 @@
   gap: 10px;
   padding: 0 10px;
   min-width: 0;
-  color: #f1ece3;
+  color: #f4f5f8;
   font-size: 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   animation: site-bar-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes site-bar-in {
@@ -28,11 +28,11 @@
   gap: 4px;
   height: 34px;
   padding: 0 10px 0 4px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   color: #fff;
 }
 .site-bar__back:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: rgba(255, 255, 255, 0.1);
 }
 .site-bar__back svg + * {
   transform: scale(0.85);
@@ -44,13 +44,13 @@
 }
 .site-bar__quick a {
   padding: 6px 9px;
-  border-radius: 7px;
-  color: #c9c4ba;
-  font-weight: 550;
+  border-radius: var(--r-sm);
+  color: #b9c0ce;
+  font-weight: 560;
   white-space: nowrap;
 }
 .site-bar__quick a:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: rgba(255, 255, 255, 0.09);
   color: #fff;
 }
 .site-bar__address {
@@ -61,19 +61,20 @@
   min-width: 160px;
   height: 34px;
   padding: 0 4px;
-  border-radius: 9px;
-  background: #26231d;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1d212c;
 }
 .site-bar__address > button {
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
-  color: #c9c4ba;
+  border-radius: var(--r-sm);
+  color: #b9c0ce;
 }
 .site-bar__address > button:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
 .site-bar__address form {
@@ -83,7 +84,7 @@
   gap: 6px;
   min-width: 0;
   margin-left: 4px;
-  color: #9d988e;
+  color: #8d96a6;
 }
 .site-bar__address input {
   flex: 1 1 auto;
@@ -98,8 +99,8 @@
   width: 14px;
   height: 14px;
   margin-right: 6px;
-  border: 2px solid rgb(255 255 255 / 0.2);
-  border-top-color: #ffa477;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #fb9a71;
   border-radius: 50%;
   animation: site-spin 0.7s linear infinite;
 }
@@ -113,9 +114,10 @@
   align-items: center;
   gap: 5px;
   padding: 4px 9px;
-  border-radius: 999px;
-  background: rgb(245 94 29 / 0.16);
-  color: #ffb48a;
+  border-radius: var(--r-xs);
+  border: 1px solid rgba(240, 78, 22, 0.35);
+  background: rgba(240, 78, 22, 0.18);
+  color: #ff9f7a;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -124,16 +126,16 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  color: #c9c4ba;
+  border-radius: var(--r-md);
+  color: #b9c0ce;
 }
 .site-bar__out:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
 .site-bar__me {
   padding: 0 4px;
-  color: #9d988e;
+  color: #8d96a6;
   white-space: nowrap;
 }
 .site-frame {
@@ -156,8 +158,8 @@
   min-width: 18px;
   margin-left: 6px;
   padding: 0 5px;
-  border-radius: 99px;
-  background: var(--ember-600);
+  border-radius: var(--r-xs);
+  background: var(--gloss-btn-primary);
   color: #fff;
   font-size: 11px;
   line-height: 18px;
@@ -177,7 +179,6 @@
   .site-bar__back {
     padding-right: 4px;
   }
-  /* The arrow is enough to go back; the room goes to Support chat and the address. */
   .site-bar__back svg + * {
     display: none;
   }

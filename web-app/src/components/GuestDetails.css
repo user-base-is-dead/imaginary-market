@@ -6,7 +6,7 @@
 .guest h2 {
   font-size: var(--fs-16);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .guest p {
   color: var(--ink-3);
@@ -55,11 +55,13 @@
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--surface);
+  box-shadow: inset 0 1px 1px rgba(16, 18, 24, 0.04);
+  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 .guest .phone input:focus {
   outline: none;
   border-color: var(--focus);
-  box-shadow: 0 0 0 2px var(--surface-4);
+  box-shadow: 0 0 0 3px var(--surface-4);
 }
 /* On a phone the menu with these two is on another page. */
 .guest__bar {

@@ -12,6 +12,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -64,6 +65,7 @@ import com.imaginarymarket.app.data.Photos
 import com.imaginarymarket.app.ui.chat.TEAM_PHOTO
 import com.imaginarymarket.app.ui.theme.AvatarBlank
 import com.imaginarymarket.app.ui.theme.AvatarBlankIcon
+import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
@@ -190,14 +192,14 @@ fun Avatar(
 }
 
 private val tones = listOf(
-    Color(0xFFA8522C),
-    Color(0xFF8A6A1F),
-    Color(0xFF5E6B33),
-    Color(0xFF2F6B4A),
-    Color(0xFF7A4A5E),
-    Color(0xFF6B5344),
-    Color(0xFF8C3F36),
-    Color(0xFF56524A),
+    Color(0xFF334155),
+    Color(0xFF2B6CB0),
+    Color(0xFF0F766E),
+    Color(0xFFD97706),
+    Color(0xFFC026D3),
+    Color(0xFFB91C1C),
+    Color(0xFF4F46E5),
+    Color(0xFF475569),
 )
 
 fun initials(name: String): String =
@@ -246,7 +248,7 @@ fun ChatRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(if (selected) SurfaceStrong else Color.Transparent)
             .drawBehind { if (pressed.value || tapFlash != 0) drawRect(pressTint) }
             .combinedClickable(
@@ -344,9 +346,10 @@ fun ChatRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier
-                            .clip(CircleShape)
+                            .clip(RoundedCornerShape(6.dp))
                             .background(Surface)
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                            .border(1.dp, BubbleBorder, RoundedCornerShape(6.dp))
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_pin),

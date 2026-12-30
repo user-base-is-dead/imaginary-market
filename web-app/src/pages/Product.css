@@ -39,8 +39,9 @@
   position: relative;
   aspect-ratio: 5 / 4;
   border-radius: var(--r-md);
+  border: 1px solid var(--line);
   overflow: hidden;
-  background: color-mix(in oklab, var(--tint) 6%, var(--surface-3));
+  background: color-mix(in oklab, var(--tint) 7%, var(--surface-3));
 }
 
 .gallery__stage .art {
@@ -68,16 +69,19 @@
   width: 40px;
   height: 40px;
   border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  border: 1px solid var(--line-2);
+  background: var(--glass-pop);
   color: var(--ink-2);
-  box-shadow: 0 2px 8px rgba(18, 18, 20, 0.12);
+  box-shadow: var(--gloss-lip-soft), 0 2px 10px rgba(16, 18, 24, 0.14);
   transition:
     color var(--dur-1),
-    transform var(--dur-1);
+    transform var(--dur-1),
+    border-color var(--dur-1);
 }
 .gallery__tool:hover {
   color: var(--ink-1);
-  transform: scale(1.05);
+  border-color: var(--line-strong);
+  transform: scale(1.04);
 }
 .gallery__tool.is-on {
   color: var(--ember-500);
@@ -90,12 +94,14 @@
   margin-top: 20px;
 }
 .btn--cart {
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
   color: var(--ink-1);
   border: 1px solid var(--ink-1);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.06);
 }
 .btn--cart:hover {
-  background: var(--surface-3);
+  background: var(--surface);
+  box-shadow: var(--gloss-lip-soft), 0 4px 12px -4px rgba(16, 18, 24, 0.14);
 }
 
 /* ------------------------------ Info ------------------------------ */
@@ -117,8 +123,8 @@
   margin-top: 6px;
   font-family: var(--font-display);
   font-size: clamp(22px, 2vw, 28px);
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.032em;
   line-height: 1.15;
   text-wrap: pretty;
 }
@@ -154,7 +160,7 @@
 .pinfo__now {
   font-family: var(--font-display);
   font-size: 34px;
-  font-weight: 700;
+  font-weight: 740;
   letter-spacing: -0.035em;
   line-height: 1.05;
 }
@@ -191,7 +197,8 @@
   padding: 10px 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
-  background: var(--surface);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.03);
   text-align: left;
   transition:
     border-color var(--dur-1),
@@ -200,11 +207,16 @@
 }
 .variant:hover {
   border-color: var(--line-strong);
+  background: var(--surface);
 }
 .variant.is-on {
   border-color: var(--ember-500);
   background: var(--ember-50);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 1px color-mix(in srgb, var(--ember-500) 28%, transparent);
   color: var(--ember-ink);
+}
+[data-theme='dark'] .variant.is-on {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ember-500) 35%, transparent);
 }
 .variant__label {
   font-size: var(--fs-13);
@@ -231,7 +243,8 @@
   height: 46px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
-  background: var(--surface-2);
+  background: var(--surface);
+  box-shadow: inset 0 1px 2px rgba(16, 18, 24, 0.04);
   overflow: hidden;
   transition:
     border-color var(--dur-1),
@@ -239,7 +252,7 @@
 }
 .pid:has(input:focus-visible) {
   border-color: var(--focus);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 12%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 10%, transparent);
   background: var(--surface);
 }
 .pid.is-bad {
@@ -263,6 +276,7 @@
   max-width: 150px;
   padding: 0 12px;
   border-left: 1px solid var(--line-2);
+  background: var(--surface-2);
   font-size: var(--fs-13);
   font-weight: 600;
   color: var(--ink-1);
@@ -270,7 +284,7 @@
 }
 .pid__server:hover,
 .pid__server.is-open {
-  background: color-mix(in srgb, var(--ink-1) 5%, transparent);
+  background: var(--surface-3);
 }
 .pid__server:focus-visible {
   outline-offset: -3px;
@@ -310,7 +324,6 @@
 .fact:last-child {
   border-bottom: 0;
 }
-/* an odd one out spans the full row instead of leaving an empty cell */
 .fact:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   border-right: 0;
@@ -321,8 +334,10 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: var(--surface-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
   color: var(--ink-1);
 }
 .fact b {
@@ -372,7 +387,6 @@
 .sellerbox .badges {
   margin-top: 8px;
 }
-
 
 /* ------------------------------ Details ------------------------------ */
 .pdp__details {
@@ -432,8 +446,8 @@
   left: 13px;
   top: 30px;
   bottom: 2px;
-  width: 1.5px;
-  background: repeating-linear-gradient(var(--line-2) 0 4px, transparent 4px 8px);
+  width: 1px;
+  background: var(--line-2);
 }
 .redeem__n {
   flex: none;
@@ -441,13 +455,13 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--r-sm);
   background: var(--ember-50);
   color: var(--ember-ink);
   font-family: var(--font-display);
   font-size: var(--fs-13);
   font-weight: 700;
-  box-shadow: inset 0 0 0 1px var(--ember-100);
+  border: 1px solid color-mix(in srgb, var(--ember-500) 24%, transparent);
 }
 .redeem li p {
   padding-top: 4px;
@@ -707,10 +721,11 @@
     align-items: center;
     gap: 8px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--surface) 96%, transparent);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -10px 30px -18px rgba(18, 18, 20, 0.3);
+    background: var(--glass-bar);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-top: 1px solid var(--line-2);
+    box-shadow: 0 -10px 30px -18px rgba(16, 18, 24, 0.28);
   }
   .pdp__bar-price {
     display: grid;

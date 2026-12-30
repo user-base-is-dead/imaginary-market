@@ -20,14 +20,14 @@
   min-width: 0;
   width: 100%;
   padding: 11px;
-  background: var(--surface, #fff);
-  color: var(--ink-1, #211f1c);
-  border: 1px solid var(--line-2, #ccc);
-  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink-1);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
 }
 .quote-fields input:focus,
 .listing-chat textarea:focus {
-  outline: 2px solid #df7946;
+  outline: 2px solid var(--ember-500);
 }
 .units,
 .listing-chat {
@@ -63,22 +63,25 @@
   justify-self: start;
 }
 .listing-log article {
-  background: var(--surface-3, #f5f5f5);
+  background: var(--surface-3);
+  border: 1px solid var(--line);
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .listing-log .staff,
 .review-help {
-  background: var(--ember-50, #fff2e6);
+  background: var(--ember-50);
+  border-color: color-mix(in srgb, var(--ember-500) 24%, transparent);
 }
 .listing-log small {
   opacity: 0.75;
 }
 .review-help {
   padding: 14px 16px;
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--ember-500) 24%, transparent);
+  border-radius: var(--r-lg);
   font-size: 14px;
   color: var(--ember-ink);
 }
@@ -108,7 +111,7 @@
 .scenter .svariants__row {
   background: var(--surface-2);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   padding: 12px;
 }
 .scenter .svariants__row .quote-fields {
