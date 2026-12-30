@@ -127,6 +127,9 @@ export function BigPhoto({ src, note, close }: { src: string; note?: string; clo
 
 /* ------------------------------- Writing ------------------------------- */
 
+/** On a phone's keyboard Enter starts a new line, and only the Send button sends. With a real keyboard Enter sends. */
+export const enterSends = () => !window.matchMedia('(pointer: coarse)').matches
+
 const TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 /** The photo chosen for the next message. */
@@ -301,6 +304,7 @@ export function ChatBox({
           maxLength={max}
           value={value}
           readOnly={sending}
+          enterKeyHint="enter"
           aria-label={label}
           placeholder={placeholder}
           aria-expanded={word !== undefined}
@@ -327,7 +331,7 @@ export function ChatBox({
             } else if (names.length && names[on].name !== word && ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab')) {
               e.preventDefault()
               put(names[on].name)
-            } else if (e.key === 'Enter' && !e.shiftKey) {
+            } else if (e.key === 'Enter' && !e.shiftKey && enterSends()) {
               e.preventDefault()
               onSend()
             }

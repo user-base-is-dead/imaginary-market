@@ -182,6 +182,13 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
+/* The same card size as the scrolling rows above it. */
+@media (min-width: 761px) {
+  .reco .pgrid__inner {
+    grid-template-columns: repeat(auto-fill, minmax(max(176px, calc((100% - 60px) / 6)), 1fr));
+    gap: 12px;
+  }
+}
 .reco__head {
   padding-top: 8px;
 }

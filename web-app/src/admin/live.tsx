@@ -23,7 +23,7 @@ export const BADGES: Record<string, { counter: string; mode: 'new' | 'now'; plus
   // sellers who wrote last in their store's chat
   '/admin/store-chats': { counter: 'store_chats', mode: 'now' },
   // new listings and changed ones that wait for your approval
-  '/admin/listing-review': { counter: 'pending_listings', mode: 'now' },
+  '/admin/listing-review': { counter: 'listing_tickets', mode: 'now' },
   // conversations with unread messages
   '/admin/support': { counter: 'support_unread', mode: 'now' },
   '/admin/users': { counter: 'users', mode: 'new' },
@@ -36,7 +36,7 @@ export const BADGES: Record<string, { counter: string; mode: 'new' | 'now'; plus
   // payouts to send, and payments that need a decision
   '/admin/payments': { counter: 'payments_due', mode: 'now' },
   // sellers asking for a new category
-  '/admin/categories': { counter: 'category_requests', mode: 'now' },
+  '/admin/category-review': { counter: 'category_tickets', mode: 'now' },
   // Mail shows what is unread right now, not what arrived since the last visit.
   '/admin/mail': { counter: 'mail_unread', mode: 'now' },
 }

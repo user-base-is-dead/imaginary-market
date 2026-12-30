@@ -244,6 +244,38 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+.helpdesk__details--item {
+  max-height: 34%;
+  background: var(--surface-2);
+}
+.helpdesk__details + .helpdesk__details {
+  border-top: 0;
+}
+.helpdesk__details--item ~ .st-log {
+  min-height: 120px;
+}
+.helpdesk__gone {
+  margin: 8px 0;
+  color: var(--ink-3);
+}
+.helpdesk__decide small {
+  flex: 1;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.helpdesk__row i {
+  margin-right: 8px;
+  font-style: normal;
+  font-weight: 600;
+}
+.helpdesk__row i[data-outcome='approved'],
+.helpdesk__thread [data-status='approved'] {
+  color: var(--green-600);
+}
+.helpdesk__row i[data-outcome='declined'],
+.helpdesk__thread [data-status='declined'] {
+  color: var(--red-500);
+}
 .helpdesk__decide,
 .helpdesk__decision {
   border-top: 1px solid var(--line);

@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import type { CategoryRequest, CategoryRequestInput } from '../api/types'
 import CategoryIcon from '../components/art/CategoryIcon'
 import { ask } from '../components/confirm'
+import { openSupport, supportMoved } from '../components/SupportChat'
+import { usePoll } from '../lib/usePoll'
 import Icon from '../components/Icon'
 import { useCategories } from '../lib/categories'
 import { useReconnects } from '../lib/connection'
@@ -58,6 +60,8 @@ function Panel() {
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reconnects])
+  // An admin's answer shows by itself.
+  usePoll(() => sellerApi.categoryRequests().then((r) => setRequests(r.requests), () => undefined), Boolean(requests?.length))
 
   return (
     <NeedStore>
@@ -143,6 +147,7 @@ function Request({ r, onChange, onRetry }: { r: CategoryRequest; onChange: (r: C
     if (!(await ask({ title: t('Withdraw this request?', 'यह आवेदन वापस लें?', '撤回此申请？'), confirm: t('Withdraw', 'वापस लें', '撤回'), cancel: t('Keep it', 'रहने दें', '保留'), danger: true }))) return
     try {
       onChange((await sellerApi.withdrawCategory(r.id)).requests)
+      supportMoved()
     } catch (e) {
       toast({ title: (e as Error).message, tone: 'error' })
     }
@@ -154,7 +159,7 @@ function Request({ r, onChange, onRetry }: { r: CategoryRequest; onChange: (r: C
         <span className={'status ' + status[1]}>{status[0]}</span>
         <time>{date(r.reviewedAt ?? r.createdAt, { day: 'numeric', month: 'short' })}</time>
       </div>
-      {r.status === 'declined' ? (
+      {r.status === 'declined' && r.note ? (
         <p className="creqs__note">
           <b>{t('Reason:', 'कारण:', '原因：')}</b> {r.note}
         </p>
@@ -162,6 +167,11 @@ function Request({ r, onChange, onRetry }: { r: CategoryRequest; onChange: (r: C
         <p className="creqs__text">{r.status === 'approved' ? t('It’s open to everyone now. You can add products in it.', 'यह अब सबके लिए खुली है। आप इसमें प्रोडक्ट जोड़ सकते हैं।', '该分类已对所有人开放，你可以在其中添加商品。') : r.reason}</p>
       )}
       <div className="creqs__do">
+        {r.threadId && (
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => openSupport(r.threadId!)}>
+            <Icon name="chat" size={16} /> {t('Chat', 'चैट', '会话')}
+          </button>
+        )}
         {r.status === 'approved' && r.categoryId && (
           <Link className="btn btn--ghost btn--sm" to={link('/sell/products/new?category=' + encodeURIComponent(r.categoryId))}>
             {t('Add product', 'प्रोडक्ट जोड़ें', '添加商品')}
@@ -198,6 +208,7 @@ function RequestForm({ initial, onSent, onCancel }: { initial: CategoryRequestIn
     try {
       const { requests } = await sellerApi.requestCategory(d)
       toast({ title: t('Request sent to the admin', 'आवेदन एडमिन को भेजा गया', '申请已提交给管理员'), body: d.name, tone: 'success' })
+      supportMoved()
       onSent(requests)
     } catch (x) {
       setError((x as Error).message)

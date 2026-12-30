@@ -6,6 +6,18 @@
 .prefs-trigger svg:last-of-type {
   width: 14px;
 }
+.coin {
+  flex: none;
+}
+.prefs fieldset label .coin,
+.fx__result .coin {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -4px;
+}
+.fx__result .coin {
+  vertical-align: -3px;
+}
 .prefs-trigger i {
   position: absolute;
   top: 6px;
@@ -185,7 +197,7 @@ html:has(.prefs[open]) {
   margin-top: -8px;
 }
 @media (max-width: 900px) {
-  .prefs-trigger span, .prefs-trigger svg:last-of-type {
+  .prefs-trigger span, .prefs-trigger .coin, .prefs-trigger svg:last-of-type {
     display: none;
   }
 }

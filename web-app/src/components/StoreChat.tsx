@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type Reac
 import type { StoreEntry } from '../api/types'
 import { chatId } from '../lib/storeChat'
 import { useLocale } from '../state/locale'
+import { enterSends } from './ChatParts'
 import Icon from './Icon'
 import './SupportThread.css'
 import './StoreChat.css'
@@ -43,6 +44,7 @@ export function StoreLog({ application, entries, side, seller, children }: { app
     suspended: t('Store suspended', 'स्टोर रोक दिया गया', '店铺已停用'),
     reopened: t('Store open again', 'स्टोर फिर से खुल गया', '店铺已重新开放'),
     answered: 'Marked as answered',
+    again: t('Application opened again', 'आवेदन फिर से खोला गया', '申请已重新打开'),
   }
   const tags: Partial<Record<NonNullable<StoreEntry['kind']>, string>> = {
     appeal: t('Appeal', 'अपील', '申诉'),
@@ -119,13 +121,14 @@ export function StoreWrite({ send, label, placeholder, action, autoFocus }: { se
       <textarea
         rows={1}
         maxLength={1000}
+        enterKeyHint="enter"
         aria-label={label}
         placeholder={placeholder}
         value={text}
         autoFocus={autoFocus}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) void submit(e)
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && enterSends()) void submit(e)
         }}
       />
       <button type="submit" disabled={busy || !text.trim()}>

@@ -8,11 +8,13 @@ import { z } from 'zod'
 import { db, schema } from '../db/client.js'
 import { emailsOf } from '../lib/accounts.js'
 import { env } from '../env.js'
+import { adminAction } from '../lib/admin-action.js'
 import { limit, requireAdmin } from '../lib/auth.js'
 import { namesLike, withTags } from '../lib/handles.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 import { chatPhoto, photoOf, readMessage, uploadLimit } from '../lib/uploads.js'
 import { pickAgentName } from '../lib/agent-names.js'
+import { channel, changed, listeners, reopenTicket, undecided, type Thread, type Who } from '../lib/tickets.js'
 import { getSupport, saveSupport } from '../lib/market-settings.js'
 import { supportChanged } from '../lib/support-live.js'
 import { supportSchema, supportStatus } from '../lib/support-hours.js'
@@ -23,8 +25,8 @@ const text = z.string().trim().min(1, 'Type a message').max(2000, 'That message 
 const CLOSED = 'This chat is closed. Start a new chat, or wait for support to reopen it.'
 const idleMs = 7 * 86400000
 const cutoff = () => new Date(Date.now() - idleMs)
-type Thread = typeof T.$inferSelect
-type Who = Pick<Thread, 'userId' | 'guestKey'>
+/** Only questions close by themselves when nobody writes. Something to approve waits until it is decided. */
+const fresh = () => or(ne(T.kind, 'support'), gt(T.lastAt, cutoff()))
 
 function who(c: Context<AppEnv>, create = false): Who | null {
   const user = c.get('user')
@@ -44,14 +46,9 @@ function who(c: Context<AppEnv>, create = false): Who | null {
   return { userId: null, guestKey: createHash('sha256').update(token).digest('hex') }
 }
 const owns = (w: Who) => (w.userId ? eq(T.userId, w.userId) : eq(T.guestKey, w.guestKey!))
-const channel = (w: Who) => w.userId ?? w.guestKey!
 
 // The stream carries only invalidations. Each subsequent read rechecks permissions.
 // Normal periodic reads also cover events from a different API instance.
-const listeners = new Map<string, Set<() => void>>()
-export function changed(thread: Who) {
-  for (const key of ['staff', channel(thread)]) listeners.get(key)?.forEach((fn) => fn())
-}
 function events(c: Context<AppEnv>, key: string) {
   c.header('X-Accel-Buffering', 'no')
   c.header('Cache-Control', 'private, no-store')
@@ -90,7 +87,7 @@ export async function expireSupport(id?: string) {
       adminUnread: 0,
       userUnread: 1,
     })
-    .where(and(id ? eq(T.id, id) : undefined, ne(T.status, 'closed'), lte(T.lastAt, cutoff())))
+    .where(and(id ? eq(T.id, id) : undefined, eq(T.kind, 'support'), ne(T.status, 'closed'), lte(T.lastAt, cutoff())))
     .returning({ userId: T.userId, guestKey: T.guestKey })
   stale.forEach(changed)
 }
@@ -102,7 +99,7 @@ async function getThread(condition: ReturnType<typeof eq>) {
     .where(condition)
     .orderBy(sql`(${T.status} <> 'closed') desc`, desc(T.lastAt), desc(T.createdAt))
     .limit(1)
-  if (t && t.status !== 'closed' && t.lastAt <= cutoff()) {
+  if (t && t.kind === 'support' && t.status !== 'closed' && t.lastAt <= cutoff()) {
     await expireSupport(t.id)
     const [refreshed] = await db.select().from(T).where(eq(T.id, t.id))
     return refreshed
@@ -119,10 +116,13 @@ function info(t: Thread) {
   return {
     id: t.id,
     subject: t.subject,
+    kind: t.kind,
+    refId: t.refId,
+    outcome: t.outcome,
     status: t.status,
     previousId: t.previousId,
     closeReason: t.closeReason,
-    expiresAt: t.status === 'closed' ? null : new Date(t.lastAt.getTime() + idleMs),
+    expiresAt: t.status === 'closed' || t.kind !== 'support' ? null : new Date(t.lastAt.getTime() + idleMs),
     unread: t.userUnread,
     lastAt: t.lastAt,
     closedAt: t.closedAt,
@@ -149,7 +149,7 @@ async function read(c: Context<AppEnv>, t: Thread, staff: boolean) {
   if (!after) rows.reverse()
   // Shoppers see the name the reply was sent under. Older replies have none and show the admin's first name.
   const messages = rows.map(({ agentName, photo, photoUntil, ...m }) => ({ ...m, image: photoOf({ photo, photoUntil }), author: m.fromAdmin ? agentName || (m.author?.split(/\s+/)[0] ?? 'Support') : null }))
-  if (!before && (staff ? t.adminUnread : t.userUnread) && !(staff && t.status === 'pending')) {
+  if (!before && (staff ? t.adminUnread : t.userUnread) && !(staff && t.status === 'pending' && t.kind === 'support')) {
     await db
       .update(T)
       .set(staff ? { adminUnread: 0 } : { userUnread: 0 })
@@ -168,7 +168,7 @@ async function reply(c: Context<AppEnv>, staff: boolean) {
   let photo = {}
   if (input.picture) {
     // Only for a chat that takes messages, so nobody can fill the storage with pictures for no chat.
-    const [open] = await db.select({ id: T.id }).from(T).where(and(eq(T.id, id), owner ? owns(owner) : undefined, ne(T.status, 'closed'), gt(T.lastAt, cutoff())))
+    const [open] = await db.select({ id: T.id }).from(T).where(and(eq(T.id, id), owner ? owns(owner) : undefined, ne(T.status, 'closed'), fresh()))
     if (!open) fail(409, CLOSED)
     photo = await chatPhoto(input.picture, actor ?? 'guest:' + clientIp(c), actor)
   }
@@ -182,13 +182,16 @@ async function reply(c: Context<AppEnv>, staff: boolean) {
           : { adminUnread: sql`${T.adminUnread}+1` }),
       })
       // Anything not closed takes messages: a shopper can keep writing while waiting, and a staff reply opens it.
-      .where(and(eq(T.id, id), owner ? owns(owner) : undefined, ne(T.status, 'closed'), gt(T.lastAt, cutoff())))
+      .where(and(eq(T.id, id), owner ? owns(owner) : undefined, ne(T.status, 'closed'), fresh()))
       .returning()
     if (!t) fail(409, CLOSED)
     const [message] = await tx
       .insert(M)
       .values({ threadId: t.id, body: input.body, authorId: actor, fromAdmin: staff, agentName: staff ? t.agentName : '', ...photo })
       .returning({ id: M.id })
+    // Sellers read this in their notifications too, next to the decision itself.
+    if (staff && t.kind === 'listing' && t.userId)
+      await tx.execute(sql`insert into activity_log(recipient,actor,subject,target,detail,kind) values(${t.userId},${actor},${t.subject},${t.refId},${'Listing review · ' + (input.body || 'Photo')},'action')`)
     return { t, message }
   })
   changed(result.t)
@@ -196,21 +199,6 @@ async function reply(c: Context<AppEnv>, staff: boolean) {
 }
 
 const agentName = z.string().trim().min(2, 'The name needs at least 2 characters').max(40).regex(/^[^\r\n<>]+$/, 'Use a plain name')
-
-/** Starts a chat from the staff side, already open, with the first message in it. */
-export async function startStaffChat(input: { userId: string; adminId: string; email: string; subject: string; message: string }) {
-  const agent = await pickAgentName({ userId: input.userId, guestKey: null })
-  const t = await db.transaction(async (tx) => {
-    const [thread] = await tx
-      .insert(T)
-      .values({ userId: input.userId, subject: input.subject.slice(0, 120), contactEmail: input.email, status: 'open', agentName: agent, userUnread: 1, lastAt: new Date() })
-      .returning()
-    await tx.insert(M).values({ threadId: thread.id, body: input.message, authorId: input.adminId, fromAdmin: true, agentName: agent })
-    return thread
-  })
-  changed(t)
-  return t.id
-}
 
 export const supportChat = new Hono<AppEnv>()
   /** Whether support is online and, when the admin shares them, the service hours. */
@@ -239,6 +227,8 @@ export const supportChat = new Hono<AppEnv>()
       .select({
         id: T.id,
         subject: T.subject,
+        kind: T.kind,
+        outcome: T.outcome,
         status: T.status,
         unread: T.userUnread,
         lastAt: T.lastAt,
@@ -263,7 +253,7 @@ export const supportChat = new Hono<AppEnv>()
     const [t] = await db
       .update(T)
       .set({ status: 'closed', closedAt: new Date(), closeReason: 'Closed by you.', adminUnread: 0 })
-      .where(and(eq(T.id, threadId), owns(owner), ne(T.status, 'closed')))
+      .where(and(eq(T.id, threadId), owns(owner), eq(T.kind, 'support'), ne(T.status, 'closed')))
       .returning()
     if (!t) fail(409, 'This chat is already closed.')
     changed(t)
@@ -303,7 +293,7 @@ export const supportChat = new Hono<AppEnv>()
     const [{ active }] = await db
       .select({ active: sql<number>`count(*)::int` })
       .from(T)
-      .where(and(owns(owner), ne(T.status, 'closed')))
+      .where(and(owns(owner), eq(T.kind, 'support'), ne(T.status, 'closed')))
     if (active >= 5) fail(409, 'You already have 5 open chats. Close one you no longer need first.')
     if (input.previousId) {
       const match = input.previousId.length === 8 ? ilike(sql`${T.id}::text`, input.previousId + '%') : eq(T.id, input.previousId)
@@ -335,6 +325,7 @@ export const adminSupport = new Hono<AppEnv>()
   .get('/', async (c) => {
     c.header('Cache-Control', 'private, no-store')
     const status = z.enum(['open', 'closed', 'pending']).catch('pending').parse(c.req.query('status'))
+    const kind = z.enum(['support', 'listing', 'category']).catch('support').parse(c.req.query('kind'))
     const q = c.req.query('q')?.trim().slice(0, 120)
     const search = '%' + q?.replace(/[\\%_]/g, '\\$&') + '%'
     const offset = cursor(c.req.query('offset'))
@@ -342,6 +333,7 @@ export const adminSupport = new Hono<AppEnv>()
       .select({
         id: T.id,
         subject: T.subject,
+        outcome: T.outcome,
         unread: T.adminUnread,
         lastAt: T.lastAt,
         guestName: T.guestName,
@@ -353,6 +345,7 @@ export const adminSupport = new Hono<AppEnv>()
       .leftJoin(U, eq(U.id, T.userId))
       .where(
         and(
+          eq(T.kind, kind),
           eq(T.status, status),
           q
             ? or(
@@ -375,12 +368,14 @@ export const adminSupport = new Hono<AppEnv>()
         closed: sql<number>`count(*) filter (where ${T.status}='closed')::int`,
       })
       .from(T)
+      .where(eq(T.kind, kind))
     return c.json({
       counts,
       more: rows.length > 50,
       threads: rows.slice(0, 50).map((r) => ({
         id: r.id,
         subject: r.subject,
+        outcome: r.outcome,
         unread: r.unread,
         lastAt: r.lastAt,
         last: r.last,
@@ -431,19 +426,23 @@ export const adminSupport = new Hono<AppEnv>()
       c,
       z.object({ status: z.enum(['open', 'closed']), reason: z.string().trim().max(500).optional() }),
     )
-    const [t] = await db
-      .update(T)
-      .set({
-        status,
-        lastAt: new Date(),
-        adminUnread: 0,
-        userUnread: 1,
-        closeReason: status === 'closed' ? (reason ?? '') : '',
-        closedAt: status === 'closed' ? new Date() : null,
-      })
-      // Opening works on a waiting chat and on a closed one (reopen); closing works on anything not closed.
-      .where(and(eq(T.id, uuid(c.req.param('id'))), status === 'open' ? ne(T.status, 'open') : ne(T.status, 'closed')))
-      .returning()
+    const id = uuid(c.req.param('id'))
+    const now = new Date()
+    const t = await adminAction(requireAdmin(c).id, async (tx) => {
+      if (status === 'open') {
+        // Letting a waiting customer in, or opening a closed chat again.
+        const [waiting] = await tx.update(T).set({ status, lastAt: now, adminUnread: 0, userUnread: 1 }).where(and(eq(T.id, id), eq(T.status, 'pending'))).returning()
+        return waiting ?? reopenTicket(tx, id, requireAdmin(c).id, reason ?? '')
+      }
+      const [open] = await tx.select({ undecided: sql<boolean>`coalesce(${undecided}, false)` }).from(T).where(eq(T.id, id))
+      if (open?.undecided) fail(409, 'Approve or decline this first. That closes the ticket.')
+      const [closed] = await tx
+        .update(T)
+        .set({ status, lastAt: now, adminUnread: 0, userUnread: 1, closeReason: reason ?? '', closedAt: now })
+        .where(and(eq(T.id, id), ne(T.status, 'closed')))
+        .returning()
+      return closed
+    })
     if (!t) fail(409, 'This chat has already changed or expired.')
     changed(t)
     return c.json({ thread: info(t) })

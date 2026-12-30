@@ -293,11 +293,11 @@ export function Overview() {
                 <Todo n={counts?.support_unread ?? 0} to="/admin/support" icon="headset" text="support chats waiting for a reply" done="Every support chat is answered" />
                 <Todo n={counts?.escrow_disputes ?? 0} to="/admin/escrow?f=disputed" icon="shieldCheck" text="escrow problems to decide" done="No escrow problems" />
                 <Todo n={counts?.payments_due ?? 0} to="/admin/payments" icon="wallet" text="payments to send or check" done="No payments to send" />
-                <Todo n={counts?.pending_listings ?? 0} to="/admin/listing-review" icon="tag" text="listings to review" done="No listings waiting for review" />
+                <Todo n={counts?.listing_tickets ?? 0} to="/admin/listing-review" icon="tag" text="listings to review" done="No listings waiting for review" />
                 <Todo n={counts?.store_waiting ?? 0} to="/admin/applications" icon="store" text="store applications waiting for you" done="Every store application is answered" />
                 <Todo n={counts?.store_appeals ?? 0} to="/admin/store-chats" icon="shield" text="store appeals to decide" done="No store appeals" />
                 <Todo n={counts?.store_chats ?? 0} to="/admin/store-chats" icon="chat" text="store chats waiting for a reply" done="Every store chat is answered" />
-                <Todo n={counts?.category_requests ?? 0} to="/admin/categories" icon="layers" text="category requests to review" done="Every category request is answered" />
+                <Todo n={counts?.category_tickets ?? 0} to="/admin/category-review" icon="layers" text="category requests to review" done="Every category request is answered" />
                 <Todo
                   n={data.orders.pending}
                   to="/admin/orders?f=pending_payment"
@@ -587,13 +587,13 @@ export function Applications() {
   const shown = (picked ? [picked] : f === 'rejected' ? rejected : f === 'you' ? forYou : f === 'seller' ? forSeller : [...forYou, ...forSeller]).filter((s) => findsStore(q, s))
   const isOpen = (s: AdminStore) => expanded[s.id] ?? (waitsForAdmin(s) || s === picked)
 
-  const decide = async (s: AdminStore, decision: 'approve' | 'reject' | 'ask') => {
+  const decide = async (s: AdminStore, decision: 'approve' | 'reject' | 'reopen' | 'ask') => {
     setBusy(s.id)
     try {
       if (decision === 'ask') await adminApi.askStore(s.id, note, s.applicationMessages.length)
       else await adminApi.reviewStore(s.id, decision, decision === 'reject' ? note : '', s.applicationMessages.length)
       toast({
-        title: decision === 'ask' ? 'Question sent' : decision === 'approve' ? `${s.name} is open` : `${s.name} was turned down`,
+        title: decision === 'ask' ? 'Question sent' : decision === 'approve' ? `${s.name} is open` : decision === 'reopen' ? `${s.name} is waiting for you again` : `${s.name} was turned down`,
         tone: 'success',
       })
       setDraft(null)
@@ -685,6 +685,13 @@ export function Applications() {
                             <td colSpan={5}>
                               <div className="adm-expand-box">
                                 <StoreStory store={s} approved={approvedStores(stores, s.ownerUsername)} />
+                                {s.status === 'rejected' && (
+                                  <div className="adm-apps__actions">
+                                    <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" disabled={!!busy} onClick={() => decide(s, 'reopen')}>
+                                      <Icon name="refresh" size={15} /> Reopen
+                                    </button>
+                                  </div>
+                                )}
                                 {s.status === 'pending' &&
                                   (draft?.id === s.id ? (
                                 <form
@@ -697,16 +704,16 @@ export function Applications() {
                                   <input
                                     value={note}
                                     onChange={(e) => setNote(e.target.value)}
-                                    required
+                                    required={draft.kind === 'ask'}
                                     maxLength={draft.kind === 'ask' ? 1000 : 500}
                                     aria-label={draft.kind === 'ask' ? 'Question for the seller' : 'Reason for rejection'}
-                                    placeholder={draft.kind === 'ask' ? 'What else would you like to know?' : 'What should the applicant change?'}
+                                    placeholder={draft.kind === 'ask' ? 'What else would you like to know?' : 'Reason (optional)'}
                                     autoFocus
                                   />
                                   <button
                                     type="submit"
                                     className={`adm-btn adm-btn--${draft.kind === 'ask' ? 'primary' : 'danger'} adm-btn--sm`}
-                                    disabled={!!busy || !note.trim()}
+                                    disabled={!!busy || (draft.kind === 'ask' && !note.trim())}
                                   >
                                     {draft.kind === 'ask' ? 'Send question' : 'Reject'}
                                   </button>

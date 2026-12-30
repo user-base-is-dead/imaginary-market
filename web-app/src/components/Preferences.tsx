@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { currencies, languages, symbols, useLocale, useRateFeed, type Language } from '../state/locale'
 import { setThemeChoice } from '../chats/utils/theme.js'
 import { useThemeChoice } from '../lib/themeChoice'
+import CurrencyLogo from './CurrencyLogo'
 import Icon from './Icon'
 import './Preferences.css'
 
@@ -39,7 +40,7 @@ function Converter() {
             '实时更新中断，正在重连。当前使用上次的汇率。',
           )}</p>}
           <label className="fx__amount">
-            <span aria-hidden="true">{symbols[currency]}</span>
+            <CurrencyLogo code={currency} />
             <input
               aria-label={t('Amount in', 'राशि', '金额') + ' ' + names[currency]}
               inputMode="decimal"
@@ -53,7 +54,7 @@ function Converter() {
           <output key={currency} className="fx__result">
             {currencies.filter((c) => c !== currency).map((code) => (
               <span key={code}>
-                {names[code]}
+                <CurrencyLogo code={code} size={16} /> {names[code]}
                 <b>{!amount || amount === '.' ? '—' : symbols[code] + number.format(Number(amount) * rates.inrPerUnit[currency] / rates.inrPerUnit[code])}</b>
               </span>
             ))}
@@ -109,7 +110,8 @@ export default function Preferences() {
         aria-label={`${title}, ${languages[language]}, ${names[preferredCurrency]}`}
         onClick={() => dialog.current?.showModal()}>
         <Icon name="globe" />
-        <span>{short[language]} · {symbols[preferredCurrency]}</span>
+        <span>{short[language]}</span>
+        <CurrencyLogo code={preferredCurrency} size={18} />
         <Icon name="chevronDown" />
         {warning && <i aria-hidden="true" />}
       </button>
@@ -138,7 +140,7 @@ export default function Preferences() {
                 <label key={code}>
                   <input type="radio" name="currency" checked={code === preferredCurrency} onChange={() => save(language, code)} />
                   <span>
-                    <b>{symbols[code]}</b> {names[code]}
+                    <CurrencyLogo code={code} /> {names[code]}
                   </span>
                 </label>
               ))}

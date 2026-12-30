@@ -72,10 +72,20 @@ export interface Product {
   redeem: string[]
   specs: [string, string][]
   reviewState?: 'new' | 'pending' | 'changes' | 'approved'
+  /** the seller's own list only: the support ticket about its latest approval */
+  ticket?: TicketInfo | null
   status: ProductStatus
   isNew: boolean
   createdAt: string
   store: StoreRef
+}
+
+export interface TicketInfo {
+  id: string
+  status: 'pending' | 'open' | 'closed'
+  /** how the approval ended; empty while open, or closed without a decision */
+  outcome: '' | 'approved' | 'declined'
+  closeReason: string
 }
 
 export type SortKey = 'relevance' | 'popular' | 'price-asc' | 'price-desc' | 'newest' | 'discount' | 'rating'
@@ -187,7 +197,7 @@ export interface CategoryRequest {
 export type CategoryRequestInput = Pick<CategoryRequest, 'name' | 'reason' | 'sells' | 'process' | 'links'>
 export type AdminCategoryRequest = CategoryRequest & {
   store: { name: string; slug: string; verified: boolean }
-  owner: { username: string; name: string; email: string }
+  owner?: { username: string; name: string; email: string }
 }
 
 export interface SupportSettings {
@@ -213,7 +223,7 @@ export interface StoreEntry {
   text: string
   at: string
   /** `appeal` and `kept` are messages too: the seller's appeal, and the answer that the suspension stays */
-  kind?: 'appeal' | 'kept' | 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered'
+  kind?: 'appeal' | 'kept' | 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered' | 'again'
 }
 
 export interface MyStore {

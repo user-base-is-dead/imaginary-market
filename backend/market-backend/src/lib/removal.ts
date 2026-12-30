@@ -4,6 +4,7 @@ import { devicesSignedOut, peopleChanged, roomChanged } from './chat-server.js'
 import { and, eq, inArray, ne, notInArray, or, sql } from 'drizzle-orm'
 import { db, logins, loginSchema, schema } from '../db/client.js'
 import { fail } from './http.js'
+import { closeStoreTickets } from './tickets.js'
 import { cancelUnpaid } from './orders.js'
 import { openPayouts, recordPayouts } from './payouts.js'
 import { dropPhoto } from './photos.js'
@@ -26,6 +27,7 @@ export async function removeStore(tx: Tx, id: string) {
   await tx.select({ id: S.id }).from(S).where(eq(S.id, id)).for('update')
   const [{ open }] = await tx.select({ open: count }).from(OI).where(and(eq(OI.storeId, id), unfinished))
   if (open) fail(409, `This store has ${open} unfinished ${open === 1 ? 'order' : 'orders'}. Deliver and settle ${open === 1 ? 'it' : 'them'} first.`)
+  await closeStoreTickets(tx, id)
   const [{ sold }] = await tx.select({ sold: count }).from(OI).where(eq(OI.storeId, id))
   if (!sold) {
     await tx.delete(S).where(eq(S.id, id))

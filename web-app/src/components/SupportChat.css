@@ -257,8 +257,11 @@
   .support-trigger {
     right: var(--edge);
     padding: 0;
+    flex: none;
     width: 48px;
+    min-width: 48px;
     height: 48px;
+    min-height: 48px;
     border-right: 1px solid var(--ember-700);
     border-radius: 50%;
     box-shadow: var(--gloss-lip), 0 8px 22px rgba(163, 67, 27, 0.38);
@@ -298,10 +301,17 @@
     z-index: 60;
   }
 }
+/* A phone with its keyboard open: the chat takes the whole width and lies over the button, which keeps its place. */
 @media (max-height: 530px) and (max-width: 760px) {
   .schat {
-    right: calc(var(--edge) + 60px);
-    width: min(398px, calc(100vw - 2 * var(--edge) - 60px));
+    bottom: max(4px, env(safe-area-inset-bottom));
+    height: calc(100dvh - 8px - env(safe-area-inset-bottom));
+  }
+  .schat__head {
+    padding-block: 8px;
+  }
+  .support-trigger[aria-expanded='true'] b {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -478,6 +488,11 @@
   background: var(--amber-50);
   color: var(--amber-500);
 }
+.schat__chip--declined {
+  background: var(--surface-3);
+  color: var(--red-500);
+}
+.schat__chip--approved,
 .schat__chip--open {
   background: var(--green-50);
   color: var(--green-600);

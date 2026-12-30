@@ -37,9 +37,10 @@ const AREAS: { id: string; label: string; icon: IconName; groups: { label: strin
         label: 'Catalog',
         items: [
           { to: '/admin/listing-review', label: 'Listing approvals', hint: 'Check new listings before they go live', icon: 'check' },
+          { to: '/admin/category-review', label: 'Category approvals', hint: 'Answer sellers who ask for a new category', icon: 'layers' },
           { to: '/admin/products', label: 'Products', hint: 'Browse the shop with sales numbers', icon: 'grid' },
           { to: '/admin/listings', label: 'Listings', hint: 'Take offers down or put them back', icon: 'tag' },
-          { to: '/admin/categories', label: 'Categories', hint: 'Add categories, answer requests', icon: 'layers' },
+          { to: '/admin/categories', label: 'Categories', hint: 'Add, order and change categories', icon: 'layers' },
           { to: '/admin/layout', label: 'Home layout', hint: 'Arrange the front page', icon: 'sliders' },
         ],
       },

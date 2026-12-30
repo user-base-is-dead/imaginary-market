@@ -22,7 +22,7 @@ const IN_A_ROW = 5
 
 const add = (entry: Omit<StoreEntry, 'at'>) => sql`${LOG} || ${JSON.stringify([{ ...entry, at: new Date().toISOString() }])}::jsonb`
 /** Something that happened to the store, written into its chat. */
-export const storeEvent = (kind: 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered', text = '') => add({ by: 'event', kind, text })
+export const storeEvent = (kind: 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered' | 'again', text = '') => add({ by: 'event', kind, text })
 export const sellerEntry = (text: string) => add({ by: 'seller', text })
 
 /** The seller wrote last. Messages from before the store was approved were settled by that approval. */

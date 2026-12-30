@@ -1,6 +1,7 @@
 import { accountSecurity } from './security.js'
 import { adminAction } from '../lib/admin-action.js'
 import { reviewAdmin } from './listing-review.js'
+import { undecided } from '../lib/tickets.js'
 import {workspace} from './workspace.js'
 import { env } from '../env.js'
 import { adminCategories } from './admin-categories.js'
@@ -148,7 +149,9 @@ export const admin = new Hono<AppEnv>()
       (select count(*)::int from ${S} where ${S.status} = 'pending' and ${S.applicationMessages} -> -1 ->> 'by' is distinct from 'admin') as store_waiting,
       (select count(*)::int from ${S} where ${chatWaits}) as store_chats,
       (select count(*)::int from ${S} where ${appealWaits}) as store_appeals,
-      (select count(*)::int from ${schema.supportThreads} where ${schema.supportThreads.adminUnread} > 0) as support_unread,
+      (select count(*)::int from ${schema.supportThreads} where ${schema.supportThreads.adminUnread} > 0 and ${schema.supportThreads.kind} = 'support') as support_unread,
+      (select count(*)::int from support_threads where status <> 'closed' and kind = 'listing' and (admin_unread > 0 or ${undecided})) as listing_tickets,
+      (select count(*)::int from support_threads where status <> 'closed' and kind = 'category' and (admin_unread > 0 or ${undecided})) as category_tickets,
       (select coalesce(max(${schema.supportMessages.id}), 0)::int from ${schema.supportMessages}) as support_last,
       (select count(*)::int from ${P} where not ${P.retired}) as listings,
       (select count(*)::int from ${P} where ${P.reviewState}='pending' and ${P.status}='draft') as pending_listings,
@@ -310,17 +313,18 @@ export const admin = new Hono<AppEnv>()
   .post('/stores/:id/question', adminWrites)
   .post('/stores/:id/answered', markAnswered)
 
-  /** Approves a store application (the store opens) or turns it down with a reason the applicant sees. */
+  /** Approves a store application (the store opens), turns it down, or opens one that was turned down again. A reason is optional; the applicant sees it. */
   .post('/stores/:id/review', async (c) => {
     const input = await body(
       c,
-      z.object({ decision: z.enum(['approve', 'reject']), note: z.string().trim().max(500).default(''), version: z.number().int().min(0).optional() }),
+      z.object({ decision: z.enum(['approve', 'reject', 'reopen']), note: z.string().trim().max(500).default(''), version: z.number().int().min(0).optional() }),
     )
-    if (input.decision === 'reject' && !input.note) fail(400, 'Say why, so the applicant knows what to change')
+    const to = { approve: ['approved', 'approved'], reject: ['rejected', 'rejected'], reopen: ['pending', 'again'] } as const
+    const [status, event] = to[input.decision]
     const [s] = await adminAction(requireAdmin(c).id,async tx=>tx
       .update(S)
-      .set({ status: input.decision === 'approve' ? 'approved' : 'rejected', reviewNote: input.note, reviewedAt: new Date(), applicationMessages: storeEvent(input.decision === 'approve' ? 'approved' : 'rejected', input.note) })
-      .where(and(eq(S.id, uuidParam(c.req.param('id'))),eq(S.status,'pending'),
+      .set({ status, reviewNote: input.decision === 'reopen' ? '' : input.note, reviewedAt: input.decision === 'reopen' ? null : new Date(), applicationMessages: storeEvent(event, input.note) })
+      .where(and(eq(S.id, uuidParam(c.req.param('id'))),eq(S.status, input.decision === 'reopen' ? 'rejected' : 'pending'),
         input.version === undefined ? undefined : sql`jsonb_array_length(${S.applicationMessages}) = ${input.version}`))
       .returning({ id: S.id, ownerId: S.ownerId, name: S.name }))
     if (!s) fail(409, 'The application has changed. Refresh the list to review it.')

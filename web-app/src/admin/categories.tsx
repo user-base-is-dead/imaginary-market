@@ -11,7 +11,6 @@ import { useStore } from '../state/store'
 import { useAdmin } from './AdminApp'
 import { totals, useInsights } from './Insights'
 import { PageHead } from './Layout'
-import { CategoryRequests } from './market'
 import { useInitial } from './seed'
 import { Empty, Failed, Loading } from './sections'
 import './categories.css'
@@ -45,9 +44,9 @@ const slug = (s: string) =>
     .slice(0, 60)
 
 type Draft = CategoryInput & { id: string }
-const blank: Draft = { id: '', name: '', short: '', blurb: '', icon: 'box', tint: TINTS[0] }
+export const blank: Draft = { id: '', name: '', short: '', blurb: '', icon: 'box', tint: TINTS[0] }
 
-function Editor({
+export function Editor({
   open,
   editing,
   request,
@@ -213,8 +212,7 @@ export function Categories() {
   const [data, setData] = useState<AdminCategories | null>(useInitial<AdminCategories>() ?? null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
-  const [editor, setEditor] = useState<{ editing?: AdminCategory; request?: AdminCategoryRequest; initial: Draft } | null>(null)
-  const [answered, setAnswered] = useState(0)
+  const [editor, setEditor] = useState<{ editing?: AdminCategory; initial: Draft } | null>(null)
 
   const apply = (d: AdminCategories) => {
     setData(d)
@@ -268,10 +266,6 @@ export function Categories() {
             New category
           </button>
         }
-      />
-      <CategoryRequests
-        version={answered}
-        onApprove={(request) => setEditor({ request, initial: { ...blank, name: request.name, tint: TINTS[list.length % TINTS.length] } })}
       />
       {error && <Failed error={error} retry={reload} />}
       {!data ? (
@@ -374,13 +368,11 @@ export function Categories() {
       <Editor
         open={Boolean(editor)}
         editing={editor?.editing}
-        request={editor?.request}
         initial={editor?.initial ?? blank}
         onClose={() => setEditor(null)}
         onSaved={(d, name) => {
           apply(d)
-          toast({ title: editor?.editing ? `${name} saved` : editor?.request ? `${name} is open to everyone` : `${name} created`, tone: 'success' })
-          setAnswered((n) => n + 1)
+          toast({ title: editor?.editing ? `${name} saved` : `${name} created`, tone: 'success' })
           setEditor(null)
         }}
       />

@@ -8,6 +8,7 @@ import { isRejected, prepare, sendCall, transferData, trustLink, txLink, useWall
 import { rupees } from '../lib/format'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
+import CurrencyLogo from './CurrencyLogo'
 import Icon from './Icon'
 import { CopyRow, Qr } from './PayParts'
 import './UsdtPay.css'
@@ -126,7 +127,9 @@ export default function UsdtPay({ code, total, due, onPaid, children }: { code: 
   return (
     <section className="panel pay upay">
       <header>
-        <h2>{t('Pay with USDT', 'USDT से भुगतान करें', '用 USDT 付款')}</h2>
+        <h2>
+          <CurrencyLogo code="USDT" size={24} /> {t('Pay with USDT', 'USDT से भुगतान करें', '用 USDT 付款')}
+        </h2>
         <p>
           {t(
             `${rupees(total)} at ₹${p.rate.toFixed(2)} per USDT. Reserved for you until ${due}.`,

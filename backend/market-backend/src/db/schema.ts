@@ -19,7 +19,7 @@ export interface StoreEntry {
   text: string
   at: string
   /** `appeal` and `kept` are messages too: the seller's appeal, and the answer that the suspension stays */
-  kind?: 'appeal' | 'kept' | 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered'
+  kind?: 'appeal' | 'kept' | 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered' | 'again'
 }
 /** Badges an admin can give a store, next to the verified tick, most important first. */
 export const BADGES = ['admin', 'official', 'premium', 'best'] as const
@@ -393,6 +393,12 @@ export const supportThreads = pgTable(
     guestName: text('guest_name').notNull().default(''),
     status: text('status').$type<'pending' | 'open' | 'closed'>().notNull().default('pending'),
     subject: text('subject').notNull().default('Support request'),
+    /** what it is about: a question, or something a seller wants approved (lib/tickets) */
+    kind: text('kind').$type<'support' | 'listing' | 'category'>().notNull().default('support'),
+    /** the product or category request to approve */
+    refId: uuid('ref_id'),
+    /** how an approval ended; empty while it is open, or closed without a decision */
+    outcome: text('outcome').$type<'' | 'approved' | 'declined'>().notNull().default(''),
     contactEmail: text('contact_email').notNull().default(''),
     phone: text('phone').notNull().default(''),
     previousId: uuid('previous_id'),
@@ -411,6 +417,7 @@ export const supportThreads = pgTable(
     index('support_threads_user_idx').on(t.userId, t.lastAt),
     index('support_threads_guest_idx').on(t.guestKey, t.lastAt),
     index('support_threads_last_idx').on(t.lastAt),
+    index('support_threads_ref_idx').on(t.kind, t.refId),
   ],
 )
 

@@ -1,67 +1,4 @@
 /* ---------- Category requests ---------- */
-.creq ul {
-  list-style: none;
-}
-.creq li {
-  display: grid;
-  gap: 16px;
-  padding: 16px 20px;
-  border-top: 1px solid var(--line);
-}
-.creq__none {
-  padding: 0 20px 16px;
-  color: var(--ink-3);
-}
-.creq__who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-}
-.creq__who b {
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
-.creq__who small {
-  color: var(--ink-3);
-  font-size: 13px;
-}
-.creq__who a {
-  color: var(--ink-1);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.creq dl {
-  display: grid;
-  gap: 8px;
-}
-.creq dl > div {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 4px 16px;
-}
-.creq dt {
-  color: var(--ink-3);
-  font-size: 13px;
-}
-.creq dd {
-  margin: 0;
-  max-width: 75ch;
-  font-size: 14px;
-  line-height: 1.55;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.creq__do {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.creq__reply {
-  display: grid;
-  gap: 12px;
-  max-width: 680px;
-}
 
 /* ---------- Escrow ---------- */
 .esc-list {
@@ -408,9 +345,6 @@
   }
 }
 @media (max-width: 700px) {
-  .creq dl > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .esc-list button {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;

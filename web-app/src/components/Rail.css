@@ -189,11 +189,17 @@
   }
   .rail__track {
     --rail-room: 0px;
-    grid-auto-columns: max(152px, 43%);
+    /* two whole cards, as wide as those in the product grid */
+    grid-auto-columns: calc((100% - 8px) / 2);
     gap: 8px;
   }
   .rail:not(.rail--dark) .rail__track {
     padding-inline: var(--gutter);
     scroll-padding-inline: var(--gutter);
+  }
+}
+@media (min-width: 561px) and (max-width: 760px) {
+  .rail__track {
+    grid-auto-columns: calc((100% - 16px) / 3);
   }
 }

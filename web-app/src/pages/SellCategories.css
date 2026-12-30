@@ -61,6 +61,10 @@
 }
 .creqs__do {
   grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
   grid-row: 1 / span 2;
 }
 .ccats {

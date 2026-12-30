@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { adminApi, call } from '../api'
-import type { AdminCategoryRequest, EscrowState, Fees } from '../api/types'
+import type { EscrowState, Fees } from '../api/types'
 import { ask } from '../components/confirm'
 import Icon from '../components/Icon'
 import Thread from '../components/Thread'
@@ -13,155 +13,10 @@ import { PageHead } from './Layout'
 import { Chip, Empty, Failed, Filters, Loading, Search, useLoad, type Tone } from './sections'
 import './market.css'
 
-/* The marketplace's own rules: category requests, escrow decisions and fees. */
+/* The marketplace's own rules: escrow decisions and fees. */
 
 const time = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const at = (iso: string) => time.format(new Date(iso))
-
-/* --------------------------- Category requests --------------------------- */
-
-type Reply = { id: string; kind: 'decline' | 'chat' | 'mail' }
-
-export function CategoryRequests({ version, onApprove }: { version: number; onApprove: (r: AdminCategoryRequest) => void }) {
-  const { handle } = useAdmin()
-  const { toast } = useStore()
-  const { data, error, reload } = useLoad(adminApi.categoryRequests, true, true)
-  const [all, setAll] = useState(false)
-  const [reply, setReply] = useState<Reply | null>(null)
-  const [text, setText] = useState('')
-  const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    if (version) void reload()
-  }, [version, reload])
-  if (error) return <Failed error={error} retry={reload} />
-  if (!data?.requests.length) return null
-  const waiting = data.requests.filter((r) => r.status === 'pending')
-  const shown = all ? data.requests : waiting
-  const open = (id: string, kind: Reply['kind']) => {
-    setReply({ id, kind })
-    setText('')
-  }
-  const send = async (e: FormEvent, r: AdminCategoryRequest) => {
-    e.preventDefault()
-    if (!reply || busy) return
-    setBusy(true)
-    try {
-      if (reply.kind === 'decline') await adminApi.declineCategory(r.id, text)
-      else if (reply.kind === 'chat') await adminApi.chatAboutCategory(r.id, text)
-      else await adminApi.mailAboutCategory(r.id, `Your category request: ${r.name}`, text)
-      toast({ title: reply.kind === 'decline' ? 'Request declined' : reply.kind === 'chat' ? 'Sent in support chat' : 'Email sent', body: '@' + r.owner.username, tone: 'success' })
-      setReply(null)
-      await reload()
-    } catch (x) {
-      toast({ title: handle(x), tone: 'error' })
-    } finally {
-      setBusy(false)
-    }
-  }
-  const words = {
-    decline: { label: 'Why is it declined? The seller sees this.', send: 'Decline request', hint: 'e.g. This fits in Services. Please list it there.' },
-    chat: { label: 'Message to the seller. It opens a support chat with them.', send: 'Send in chat', hint: 'What would you like to know?' },
-    mail: { label: 'Email to the seller', send: 'Send email', hint: 'What would you like to know?' },
-  }
-  return (
-    <section className="adm-card creq" aria-label="Category requests">
-      <header className="adm-card__head">
-        <h2>
-          Category requests {waiting.length > 0 && <span className="adm-apps__n">{waiting.length}</span>}
-        </h2>
-        {data.requests.length > waiting.length && (
-          <button type="button" className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => setAll(!all)}>
-            {all ? 'Only waiting' : `Show answered (${data.requests.length - waiting.length})`}
-          </button>
-        )}
-      </header>
-      {!shown.length && <p className="creq__none">No requests waiting for you.</p>}
-      <ul>
-        {shown.map((r) => (
-          <li key={r.id}>
-            <div className="creq__who">
-              <b>{r.name}</b>
-              {r.status !== 'pending' && <Chip tone={r.status === 'approved' ? 'good' : 'bad'}>{r.status === 'approved' ? 'Approved' : 'Declined'}</Chip>}
-              <small>
-                <a href={'/store/' + encodeURIComponent(r.store.slug)} target="_blank" rel="noreferrer">
-                  {r.store.name}
-                </a>{' '}
-                · @{r.owner.username} · {at(r.createdAt)}
-              </small>
-            </div>
-            <dl>
-              <div>
-                <dt>Why they want it</dt>
-                <dd>{r.reason}</dd>
-              </div>
-              <div>
-                <dt>What they’ll sell</dt>
-                <dd>{r.sells}</dd>
-              </div>
-              <div>
-                <dt>Source and delivery</dt>
-                <dd>{r.process}</dd>
-              </div>
-              {r.links && (
-                <div>
-                  <dt>Links</dt>
-                  <dd>{r.links}</dd>
-                </div>
-              )}
-              {r.note && (
-                <div>
-                  <dt>Your reason</dt>
-                  <dd>{r.note}</dd>
-                </div>
-              )}
-            </dl>
-            {reply?.id === r.id ? (
-              <form className="creq__reply" onSubmit={(e) => send(e, r)}>
-                <label className="adm-field">
-                  <span>{words[reply.kind].label}</span>
-                  <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} required minLength={5} maxLength={reply.kind === 'decline' ? 500 : 2000} placeholder={words[reply.kind].hint} autoFocus />
-                </label>
-                <div className="creq__do">
-                  <button type="submit" className={'adm-btn adm-btn--' + (reply.kind === 'decline' ? 'danger' : 'primary')} disabled={busy}>
-                    {busy ? 'Sending…' : words[reply.kind].send}
-                  </button>
-                  <button type="button" className="adm-btn adm-btn--ghost" disabled={busy} onClick={() => setReply(null)}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <div className="creq__do">
-                {r.status === 'pending' && (
-                  <>
-                    <button type="button" className="adm-btn adm-btn--primary" onClick={() => onApprove(r)}>
-                      <Icon name="check" size={16} /> Approve
-                    </button>
-                    <button type="button" className="adm-btn adm-btn--danger" onClick={() => open(r.id, 'decline')}>
-                      Decline
-                    </button>
-                  </>
-                )}
-                {r.threadId ? (
-                  <Link className="adm-btn adm-btn--ghost" to={'/admin/support?thread=' + r.threadId}>
-                    <Icon name="chat" size={16} /> Open chat
-                  </Link>
-                ) : (
-                  <button type="button" className="adm-btn adm-btn--ghost" onClick={() => open(r.id, 'chat')}>
-                    <Icon name="chat" size={16} /> Chat
-                  </button>
-                )}
-                <button type="button" className="adm-btn adm-btn--ghost" disabled={!data.smtp} title={data.smtp ? r.owner.email : 'Email isn’t set up on this server'} onClick={() => open(r.id, 'mail')}>
-                  <Icon name="mail" size={16} /> Email
-                </button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 /* --------------------------------- Escrow -------------------------------- */
 

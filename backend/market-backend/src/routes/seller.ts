@@ -1,4 +1,3 @@
-import { conversation } from './listing-review.js'
 import { countUnits, deposit, hasUnits } from '../lib/delivery-units.js'
 import { randomBytes } from 'node:crypto'
 import { and, desc, eq, inArray, notInArray, or, sql } from 'drizzle-orm'
@@ -21,6 +20,7 @@ import { dropPhoto, photoUrl, setStorePhoto, stillStored } from '../lib/photos.j
 import { saveUpload, uploadLimit } from '../lib/uploads.js'
 import { RESERVED } from '../lib/username.js'
 import { removeStore } from '../lib/removal.js'
+import { changed, closeTicket, latestTickets, sendTicket, ticketFor } from '../lib/tickets.js'
 import { requestCategory, requestInput, sellerRequests, withdrawRequest } from './category-requests.js'
 
 const { stores: S, products: P, variants: V, orderItems: OI, orders: O, users: U } = schema
@@ -156,6 +156,12 @@ const fields = (p: ProductInput) => ({
 
 /** Saves the option list: updates the ones sent back, adds new ones, removes or archives the rest. */
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
+/** The seller's own view of their products: with the ticket about each one's approval. */
+async function ownProducts(ids: string[]) {
+  const [list, tickets] = await Promise.all([productsByIds(ids), latestTickets('listing', ids)])
+  return list.map((p) => ({ ...p, ticket: tickets.get(p.id) ?? null }))
+}
+
 async function saveVariants(tx: Tx, productId: string, input: ProductInput, was: ProductInput['delivery'] = input.delivery) {
   const list = input.variants
   const instant = input.delivery === 'instant'
@@ -219,7 +225,6 @@ async function checkImage(url: string | null) {
 }
 
 export const seller = new Hono<AppEnv>()
-  .route('/listing-review', conversation(false))
   /* --------------------------------- Store -------------------------------- */
   /**
    * Applies for a store. It opens only after an admin approves it. A turned-down
@@ -323,13 +328,13 @@ export const seller = new Hono<AppEnv>()
       .from(P)
       .where(and(eq(P.storeId, store.id), eq(P.retired, false)))
       .orderBy(desc(P.updatedAt))
-    return c.json({ products: await productsByIds(rows.map((r) => r.id)) })
+    return c.json({ products: await ownProducts(rows.map((r) => r.id)) })
   })
 
   .get('/products/:id', async (c) => {
     const store = await myStore(c)
     const p = await ownProduct(store.id, c.req.param('id'))
-    const [product] = await productsByIds([p.id])
+    const [product] = await ownProducts([p.id])
     return c.json({ product })
   })
 
@@ -380,7 +385,7 @@ export const seller = new Hono<AppEnv>()
         .where(eq(P.id, p.id))
     })
     if (p.image !== input.image) await dropPhoto(p.image)
-    const [product] = await productsByIds([p.id])
+    const [product] = await ownProducts([p.id])
     return c.json({ product })
   })
 
@@ -395,32 +400,41 @@ export const seller = new Hono<AppEnv>()
     const submit = status === 'active' && p.reviewState !== 'approved'
     /** The seller takes a submission back before an admin has decided. */
     const withdraw = status === 'draft' && p.reviewState === 'pending'
-    const [updated] = await db
-      .update(P)
-      .set({
-        status: submit ? 'draft' : status,
-        reviewState: submit ? 'pending' : withdraw ? 'new' : p.reviewState,
-        reviewVersion: p.reviewVersion + 1,
-        updatedAt: new Date(),
-      })
-      .where(and(eq(P.id, p.id), eq(P.reviewVersion, p.reviewVersion), eq(P.retired, false), eq(P.status, p.status)))
-      .returning({ id: P.id })
-    if (!updated) fail(409, 'Listing changed. Reload it first.')
-    const [product] = await productsByIds([p.id])
+    const from = submit ? await ticketFor(requireUser(c).id) : null
+    const ticket = await db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(P)
+        .set({
+          status: submit ? 'draft' : status,
+          reviewState: submit ? 'pending' : withdraw ? 'new' : p.reviewState,
+          reviewVersion: p.reviewVersion + 1,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(P.id, p.id), eq(P.reviewVersion, p.reviewVersion), eq(P.retired, false), eq(P.status, p.status)))
+        .returning({ id: P.id })
+      if (!updated) fail(409, 'Listing changed. Reload it first.')
+      if (withdraw) return closeTicket(tx, 'listing', p.id, '', 'The seller cancelled the review.')
+      if (from) return sendTicket(tx, from, 'listing', p.id, 'Listing approval: ' + p.title, `Please review my listing “${p.title}”.`)
+    })
+    changed(ticket)
+    const [product] = await ownProducts([p.id])
     return c.json({ product })
   })
 
   .delete('/products/:id', async (c) => {
     const store = await myStore(c)
     const p = await ownProduct(store.id, c.req.param('id'))
-    await db.transaction(async (tx) => {
+    const ticket = await db.transaction(async (tx) => {
+      const ticket = await closeTicket(tx, 'listing', p.id, '', 'The seller deleted this listing.')
       await tx.update(P).set({ retired: true, status: 'draft', reviewState: 'new', image: null }).where(eq(P.id, p.id))
       const [sold] = await tx.select({ id: OI.id }).from(OI).where(eq(OI.productId, p.id)).limit(1)
       if (!sold) await tx.delete(P).where(eq(P.id, p.id))
       else
         await tx.execute(sql`delete from delivery_units d where item_id is null and variant_id in (select id from variants where product_id=${p.id})
         and not exists(select 1 from order_items i where i.variant_id=d.variant_id and i.status='pending')`)
+      return ticket
     })
+    changed(ticket)
     await dropPhoto(p.image)
     return c.json({ ok: true })
   })

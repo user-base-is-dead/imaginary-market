@@ -20,12 +20,17 @@ import './SupportChat.css'
  * closed chat. The event stream refreshes everything within a moment.
  */
 
-export const openSupport = () => window.dispatchEvent(new Event('im:open-support'))
+/** Opens Support, on one chat when its id is given. */
+export const openSupport = (thread?: string) => window.dispatchEvent(new CustomEvent('im:open-support', { detail: thread }))
+/** A chat was opened or closed elsewhere on this page, by sending something in for approval. */
+export const supportMoved = () => window.dispatchEvent(new Event('im:support-moved'))
 
 interface Row {
   id: string
   subject: string
   status: Status
+  kind: 'support' | 'listing' | 'category'
+  outcome: '' | 'approved' | 'declined'
   unread: number
   lastAt: string
   closedAt: string | null
@@ -118,10 +123,19 @@ function Widget({ email }: { email: string }) {
   }, [refresh])
 
   useEffect(() => {
-    const show = () => setOpen(true)
+    const show = (e: Event) => {
+      const id = (e as CustomEvent<unknown>).detail
+      if (typeof id === 'string') setView({ kind: 'thread', id })
+      setOpen(true)
+    }
     window.addEventListener('im:open-support', show)
     return () => window.removeEventListener('im:open-support', show)
   }, [])
+  useEffect(() => {
+    const moved = () => void refresh()
+    window.addEventListener('im:support-moved', moved)
+    return () => window.removeEventListener('im:support-moved', moved)
+  }, [refresh])
   useEffect(() => {
     if (pathname === '/support' && !search) setOpen(true)
   }, [pathname, search])
@@ -159,6 +173,12 @@ function Widget({ email }: { email: string }) {
     open: t('Open', 'चालू', '进行中'),
     closed: t('Closed', 'बंद', '已关闭'),
   }
+  const labelOf = (r: Row) =>
+    r.outcome === 'approved'
+      ? t('Approved', 'मंज़ूर', '已通过')
+      : r.outcome === 'declined'
+        ? t('Declined', 'अस्वीकृत', '未通过')
+        : statusLabel[r.status]
 
   return (
     <>
@@ -274,7 +294,7 @@ function Widget({ email }: { email: string }) {
                             <time>{when(r.status === 'closed' && r.closedAt ? r.closedAt : r.lastAt)}</time>
                           </span>
                           <span className="schat__row-sub">
-                            <span className={`schat__chip schat__chip--${r.status}`}>{statusLabel[r.status]}</span>
+                            <span className={`schat__chip schat__chip--${r.outcome || r.status}`}>{labelOf(r)}</span>
                             <span className="schat__row-last">{r.status === 'closed' && r.closeReason ? r.closeReason : r.last || t('Photo', 'फ़ोटो', '照片')}</span>
                             {r.unread > 0 && <i>{r.unread}</i>}
                           </span>
@@ -378,14 +398,22 @@ function ThreadView({
         {thread && thread.status !== 'closed' && status && !status.online && feed.messages.at(-1)?.fromAdmin === false && <Away status={status} sent />}
         {thread?.status === 'pending' && status?.online && (
           <div role="status" className="schat__notice">
-            <strong>{t('Waiting for support', 'सपोर्ट का इंतज़ार', '等待客服')}</strong>
+            <strong>{thread.kind === 'support' ? t('Waiting for support', 'सपोर्ट का इंतज़ार', '等待客服') : t('Waiting for approval', 'मंज़ूरी का इंतज़ार', '等待审核')}</strong>
             <p>{t('Add anything else below. You can close this window; your chat stays here.', 'नीचे और कुछ भी लिखें। विंडो बंद कर सकते हैं; चैट यहीं रहेगी।', '可以在下方补充信息。关闭窗口后会话仍会保留。')}</p>
           </div>
         )}
         {thread?.status === 'closed' && (
           <div className="schat__reason">
-            <strong>{t('Reason for closing', 'बंद होने का कारण', '关闭原因')}</strong>
-            <p>{thread.closeReason || t('No reason was given.', 'कोई कारण नहीं बताया गया।', '未提供原因。')}</p>
+            <strong>
+              {thread.outcome === 'approved'
+                ? t('Approved', 'मंज़ूर', '已通过')
+                : thread.outcome === 'declined'
+                  ? t('Declined', 'अस्वीकृत', '未通过')
+                  : thread.closeReason
+                    ? t('Reason for closing', 'बंद होने का कारण', '关闭原因')
+                    : t('Closed', 'बंद', '已关闭')}
+            </strong>
+            {thread.closeReason && <p>{thread.closeReason}</p>}
             {thread.closedAt && <time dateTime={thread.closedAt}>{date(thread.closedAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</time>}
           </div>
         )}

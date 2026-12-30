@@ -12,6 +12,11 @@ export type Ticket = {
   id: string
   previousId: string | null
   subject: string
+  /** a question, or something a seller wants approved */
+  kind: 'support' | 'listing' | 'category'
+  /** the product or category request */
+  refId: string | null
+  outcome: '' | 'approved' | 'declined'
   status: Status
   closeReason: string
   expiresAt: string | null

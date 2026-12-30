@@ -13,7 +13,6 @@ import type {
   AdminOrderChat,
   OrderChatMessage,
   UsdtPayment,
-  AdminCategoryRequest,
   BuyMode,
   CategoryRequest,
   CategoryRequestInput,
@@ -384,10 +383,8 @@ export const adminApi = {
   updateUser: (id: string, u: Partial<{ name: string; username: string; email: string; password: string; role: 'buyer' | 'admin'; confirmed: boolean }>) =>
     call<{ user: User }>('PATCH', `/admin/users/${id}`, u),
   categories: () => get<AdminCategories>('/admin/categories'),
-  categoryRequests: () => get<{ smtp: boolean; requests: AdminCategoryRequest[] }>('/admin/category-requests'),
   approveCategory: (id: string, c: CategoryInput) => post<{ id: string }>(`/admin/category-requests/${id}/approve`, c),
   declineCategory: (id: string, note: string) => post<{ ok: true }>(`/admin/category-requests/${id}/decline`, { note }),
-  chatAboutCategory: (id: string, message: string) => post<{ threadId: string }>(`/admin/category-requests/${id}/chat`, { message }),
   mailAboutCategory: (id: string, subject: string, text: string) => post<{ ok: true }>(`/admin/category-requests/${id}/mail`, { subject, text }),
   fees: () => get<Fees>('/admin/fees'),
   saveFees: (f: Fees) => put<Fees>('/admin/fees', f),
@@ -425,7 +422,7 @@ export const adminApi = {
   saveRates: (settings: RateSettings) => post<RateSettings>('/admin/exchange-rates', settings),
   overview: () => get<AdminOverview>('/admin/overview'),
   stores: () => get<{ stores: AdminStore[] }>('/admin/stores'),
-  reviewStore: (id: string, decision: 'approve' | 'reject', note: string, version:number) => post<{ ok: true }>(`/admin/stores/${id}/review`, { decision, note, version }),
+  reviewStore: (id: string, decision: 'approve' | 'reject' | 'reopen', note: string, version:number) => post<{ ok: true }>(`/admin/stores/${id}/review`, { decision, note, version }),
   /** writes in the store's chat; `keep` answers an appeal, and the store stays suspended */
   askStore: (id: string, message: string, version: number, keep = false) => post<{ ok: true }>(`/admin/stores/${id}/question`, { message, version, keep }),
   storeAnswered: (id: string) => post<{ ok: true }>(`/admin/stores/${id}/answered`),

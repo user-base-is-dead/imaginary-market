@@ -1,18 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { call } from '../api'
+import { adminApi, call } from '../api'
+import { setCategories } from '../lib/categories'
 import { Composer, History, TicketId, useSupportEvents, useSupportThread, type Status } from '../components/SupportThread'
 import Icon from '../components/Icon'
 import { useTitle } from '../lib/useTitle'
 import { useAdmin } from './AdminApp'
 import { useInitial } from './seed'
+import { ApprovalItem, useApproval } from './ApprovalItem'
+import { blank, Editor } from './categories'
+import { useLive } from './live'
+import { useStore } from '../state/store'
 import { AgentName, SupportAvailability } from './support-hours'
 import './SupportInbox.css'
 
-type Row = { id: string; subject: string; who: string; unread: number; lastAt: string; last: string }
+type Kind = 'support' | 'listing' | 'category'
+type Row = { id: string; subject: string; outcome: '' | 'approved' | 'declined'; who: string; unread: number; lastAt: string; last: string }
 type Queue = { counts: Record<Status, number>; more: boolean; threads: Row[] }
 type Contact = { phone: string; contactEmail: string; name: string | null; username: string | null; email: string | null }
 const labels = { pending: 'Requests', open: 'Open', closed: 'Closed' }
+/* Approvals are chats like any other. Each kind has its own page, so customers' questions don't get lost between them. */
+const pages: Record<Kind, { title: string; first: string; intro: string; none: string }> = {
+  support: { title: 'Support chat', first: 'Requests', intro: 'Choose a request to see contact details and approve or decline.', none: 'No requests to review' },
+  listing: { title: 'Listing approvals', first: 'Waiting', intro: 'Choose a listing to check it, ask the seller something, and approve or decline it.', none: 'No listings waiting' },
+  category: { title: 'Category approvals', first: 'Waiting', intro: 'Choose a request to read why the seller wants the category, and approve or decline it.', none: 'No category requests waiting' },
+}
 const when = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata',
   day: 'numeric',
@@ -22,13 +34,15 @@ const when = new Intl.DateTimeFormat('en-IN', {
 })
 const btn = 'adm-btn adm-btn--sm adm-btn--'
 
-export function SupportInbox() {
-  useTitle('Admin · Support chat')
+export function SupportInbox({ kind }: { kind: Kind }) {
+  const texts = pages[kind]
+  useTitle('Admin · ' + texts.title)
   const { handle } = useAdmin()
   const [params, setParams] = useSearchParams()
   const active = params.get('thread')
   const [status, setStatus] = useState<Status>('pending')
-  const [queue, setQueue] = useState(useInitial<Queue>())
+  const first = useInitial<Queue>()
+  const [queue, setQueue] = useState(kind === 'support' ? first : undefined)
   const [error, setError] = useState('')
   const [q, search] = useState('')
   const [term, setTerm] = useState('')
@@ -47,7 +61,7 @@ export function SupportInbox() {
     try {
       const result = await call<Queue>(
         'GET',
-        '/admin/support?' + new URLSearchParams({ status, q: term, offset: String(offset) }),
+        '/admin/support?' + new URLSearchParams({ kind, status, q: term, offset: String(offset) }),
       )
       if (seq !== req.current) return
       if (!result.threads.length && offset > 0) {
@@ -59,7 +73,7 @@ export function SupportInbox() {
     } catch (e) {
       if (seq === req.current) setError(handle(e))
     }
-  }, [status, term, offset, handle])
+  }, [kind, status, term, offset, handle])
   useEffect(() => {
     void load()
   }, [load])
@@ -79,12 +93,12 @@ export function SupportInbox() {
   return (
     <main className="adm-page helpdesk" id="main">
       <header className="helpdesk__head">
-        <h1>Support chat</h1>
-        <SupportAvailability />
+        <h1>{texts.title}</h1>
+        {kind === 'support' && <SupportAvailability />}
         <div className="helpdesk__tabs">
           {(Object.keys(labels) as Status[]).map((key) => (
             <button type="button" key={key} aria-pressed={key === status} onClick={() => tab(key)}>
-              {labels[key]} <span>{queue?.counts[key] ?? '…'}</span>
+              {key === 'pending' ? texts.first : labels[key]} <span>{queue?.counts[key] ?? '…'}</span>
             </button>
           ))}
         </div>
@@ -123,7 +137,10 @@ export function SupportInbox() {
                     <strong>{row.subject}</strong>
                     {!!row.unread && <b>{row.unread}</b>}
                   </div>
-                  <span>{row.last || 'Photo'}</span>
+                  <span>
+                    {row.outcome && <i data-outcome={row.outcome}>{row.outcome === 'approved' ? 'Approved' : 'Declined'}</i>}
+                    {row.last || 'Photo'}
+                  </span>
                 </button>
               ))}
               {!queue?.threads.length && (
@@ -133,7 +150,7 @@ export function SupportInbox() {
                     : term
                       ? 'No matching chats'
                       : status === 'pending'
-                        ? 'No requests to review'
+                        ? texts.none
                         : 'No ' + status + ' chats'}
                 </p>
               )}
@@ -165,22 +182,24 @@ export function SupportInbox() {
           <div className="helpdesk__blank">
             <Icon name="inbox" size={32} />
             <h2>
-              {status === 'pending' ? 'Review chat requests' : status === 'open' ? 'Reply to customers' : 'Closed conversations'}
+              {kind !== 'support' ? texts.title : status === 'pending' ? 'Review chat requests' : status === 'open' ? 'Reply to customers' : 'Closed conversations'}
             </h2>
             <p>
-              {status === 'pending'
-                ? 'Choose a request to see contact details and approve or decline.'
+              {kind !== 'support' || status === 'pending'
+                ? texts.intro
                 : status === 'open'
                   ? 'Select a conversation to read and reply.'
                   : 'Closed chats are read-only. Customers can reference them in a new request.'}
             </p>
-            <small>Chats close after 7 days of inactivity.</small>
+            <small>{kind === 'support' ? 'Chats close after 7 days of inactivity.' : 'Every approval has its own ticket. It closes when you decide.'}</small>
           </div>
         )}
       </section>
     </main>
   )
 }
+
+type Form = 'close' | 'decline' | 'reopen' | 'mail'
 
 function Conversation({
   id,
@@ -196,15 +215,22 @@ function Conversation({
   onRead: () => void
 }) {
   const { handle } = useAdmin()
+  const { toast } = useStore()
+  const { refresh } = useLive()
   const path = '/admin/support/' + encodeURIComponent(id)
   const feed = useSupportThread(path, true)
   const { thread, pull } = feed
   const [contact, setContact] = useState<Contact>()
-  const [reason, setReason] = useState('')
-  const [closing, setClosing] = useState(false)
+  const [text, setText] = useState('')
+  const [form, setForm] = useState<Form | null>(null)
+  const [approving, setApproving] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const initialTick = useRef(tick)
+  const approval = useApproval(thread?.kind, thread?.refId, tick + (thread?.status ?? ''))
+  const { item, waiting } = approval
+  const approvals = Boolean(thread && thread.kind !== 'support')
+  const request = item && 'request' in item ? item.request : null
   useEffect(() => {
     if (initialTick.current !== tick) void pull()
   }, [pull, tick])
@@ -212,25 +238,47 @@ function Conversation({
     if (thread) onStatus(thread.status)
   }, [thread?.status, onStatus])
   useEffect(() => {
-    if (thread?.status === 'open') onRead()
-  }, [thread?.status, feed.messages.length, onRead])
+    if (thread && (thread.status === 'open' || thread.kind !== 'support')) onRead()
+  }, [thread?.status, thread?.kind, feed.messages.length, onRead])
   useEffect(() => {
     void call<Contact>('GET', path + '/contact').then(setContact, (e) => setError(handle(e)))
   }, [path, handle])
-  const decide = async (status: 'open' | 'closed') => {
+  const open = (next: Form | null) => {
+    setForm(next)
+    setText('')
+    setError('')
+  }
+  const run = async (work: () => Promise<unknown>, done?: string) => {
     if (busy) return
     setBusy(true)
     setError('')
     try {
-      await call('POST', path + '/status', { status, reason: status === 'closed' ? reason.trim() : undefined })
-      setClosing(false)
+      await work()
+      setForm(null)
+      setText('')
+      if (done) toast({ title: done, tone: 'success' })
       await pull()
+      void refresh()
     } catch (e) {
       setError(handle(e))
+      approval.reload()
       void pull()
     } finally {
       setBusy(false)
     }
+  }
+  /** An empty reason is left out, so the other side sees none. */
+  const status = (next: 'open' | 'closed') => call('POST', path + '/status', { status: next, reason: text.trim() || undefined })
+  const decide = (approve: boolean) => {
+    if (item && 'listing' in item && item.listing)
+      return call('POST', '/admin/listing-review/' + item.listing.id, { approve, version: item.listing.review_version, message: text.trim() })
+    return adminApi.declineCategory(request!.id, text.trim())
+  }
+  const words: Record<Form, { label: string; hint: string; send: string; danger?: boolean; needed?: boolean; run: () => Promise<unknown>; done?: string }> = {
+    close: { label: 'Reason (optional)', hint: 'Left empty, no reason is sent', send: thread?.status === 'pending' ? 'Decline' : approvals ? 'Close ticket' : 'Close chat', danger: true, run: () => status('closed') },
+    decline: { label: 'Reason (optional)', hint: 'Left empty, no reason is sent', send: 'Decline', danger: true, run: () => decide(false), done: 'Declined, ticket closed' },
+    reopen: { label: 'Message (optional)', hint: 'Left empty, no message is sent', send: 'Reopen', run: () => status('open') },
+    mail: { label: 'Email to the seller', hint: 'What would you like to know?', send: 'Send email', needed: true, run: () => adminApi.mailAboutCategory(request!.id, `Your category request: ${request!.name}`, text.trim()), done: 'Email sent' },
   }
   return (
     <section className="helpdesk__thread">
@@ -242,20 +290,30 @@ function Conversation({
           <h2 title={thread?.subject}>{thread?.subject ?? 'Conversation'}</h2>
           <TicketId id={id} />
         </div>
-        {thread && <span data-status={thread.status}>{thread.status === 'pending' ? 'Pending' : labels[thread.status]}</span>}
-        {thread?.status === 'open' && !closing && (
-          <button type="button" className={btn + 'ghost'} onClick={() => setClosing(true)}>
-            Close chat
+        {thread && (
+          <span data-status={thread.outcome || thread.status}>
+            {thread.outcome === 'approved' ? 'Approved' : thread.outcome === 'declined' ? 'Declined' : thread.status === 'pending' ? 'Pending' : labels[thread.status]}
+          </span>
+        )}
+        {thread && thread.status !== 'closed' && (thread.status === 'open' || approvals) && !waiting && !form && (
+          <button type="button" className={btn + 'ghost'} onClick={() => open('close')}>
+            {approvals ? 'Close ticket' : 'Close chat'}
           </button>
         )}
       </header>
-      {(error || feed.error) && (
+      {(error || feed.error || approval.error) && (
         <p className="helpdesk__error" role="alert">
-          {error || feed.error}
+          {error || feed.error || approval.error}
         </p>
       )}
+      {approvals && item && (
+        <details className="helpdesk__details helpdesk__details--item" key={thread!.kind + waiting} open={waiting && !request}>
+          <summary>{thread!.kind === 'listing' ? 'Listing' : 'Category request'} · Details</summary>
+          <ApprovalItem item={item} />
+        </details>
+      )}
       {contact && (
-        <details className="helpdesk__details" key={thread?.status} open={thread?.status === 'pending'}>
+        <details className="helpdesk__details" key={thread?.status} open={thread?.status === 'pending' && !approvals}>
           <summary>{contact.username ? '@' + contact.username : 'Guest'} · Contact details</summary>
           <dl>
             {contact.email && (
@@ -278,7 +336,7 @@ function Conversation({
             )}
             {thread?.previousId && (
               <>
-                <dt>Previous chat</dt>
+                <dt>{approvals ? 'Previous ticket' : 'Previous chat'}</dt>
                 <dd>
                   <button type="button" onClick={() => select(thread.previousId!)}>
                     {thread.previousId}
@@ -290,60 +348,88 @@ function Conversation({
         </details>
       )}
       <History feed={feed} staff>
-        {thread?.status === 'closed' && <p className="helpdesk__closed">This chat has been closed. {thread.closeReason}</p>}
+        {thread?.status === 'closed' && (
+          <p className="helpdesk__closed">
+            {thread.outcome === 'approved' ? 'Approved. ' : thread.outcome === 'declined' ? 'Declined. ' : ''}
+            {approvals ? 'This ticket is closed.' : 'This chat has been closed.'} {thread.closeReason}
+          </p>
+        )}
       </History>
-      {thread?.status === 'closed' && (
-        <div className="helpdesk__decide">
-          <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => decide('open')}>
-            <Icon name="refresh" size={15} /> Reopen chat
-          </button>
-        </div>
-      )}
-      {thread &&
-        thread.status !== 'closed' &&
-        (closing ? (
-          <form
-            className="helpdesk__decision"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (reason.trim()) void decide('closed')
-            }}
-          >
-            <label>
-              Reason (the customer sees this)
-              <textarea
-                rows={2}
-                required
-                value={reason}
-                maxLength={500}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Write why this chat is being closed"
-              />
-            </label>
-            <div>
-              <button type="button" className={btn + 'ghost'} disabled={busy} onClick={() => setClosing(false)}>
-                Cancel
-              </button>
-              <button type="submit" className={btn + 'danger'} disabled={busy}>
-                {thread.status === 'pending' ? 'Confirm decline' : 'Confirm closure'}
-              </button>
-            </div>
-          </form>
-        ) : thread.status === 'pending' ? (
-          <div className="helpdesk__decide">
-            <button type="button" className="adm-btn adm-btn--danger" disabled={busy} onClick={() => setClosing(true)}>
-              Decline
+      {form ? (
+        <form
+          className="helpdesk__decision"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void run(words[form].run, words[form].done)
+          }}
+        >
+          <label>
+            {words[form].label}
+            <textarea rows={2} autoFocus required={words[form].needed} minLength={words[form].needed ? 5 : undefined} value={text} maxLength={form === 'mail' ? 2000 : 500} onChange={(e) => setText(e.target.value)} placeholder={words[form].hint} />
+          </label>
+          <div>
+            <button type="button" className={btn + 'ghost'} disabled={busy} onClick={() => open(null)}>
+              Cancel
             </button>
-            <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => decide('open')}>
-              Approve chat
+            <button type="submit" className={btn + (words[form].danger ? 'danger' : 'primary')} disabled={busy}>
+              {words[form].send}
             </button>
           </div>
-        ) : (
-          <>
-            <AgentName id={thread.id} name={thread.agentName ?? ''} onSaved={pull} />
-            <Composer feed={feed} staff />
-          </>
-        ))}
+        </form>
+      ) : thread?.status === 'closed' ? (
+        <div className="helpdesk__decide">
+          {thread.outcome === 'declined' && item && !waiting && <small>Reopening puts it back in line for your decision.</small>}
+          <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => open('reopen')}>
+            <Icon name="refresh" size={15} /> {approvals ? 'Reopen ticket' : 'Reopen chat'}
+          </button>
+        </div>
+      ) : thread && !approvals && thread.status === 'pending' ? (
+        <div className="helpdesk__decide">
+          <button type="button" className="adm-btn adm-btn--danger" disabled={busy} onClick={() => open('close')}>
+            Decline
+          </button>
+          <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => run(() => status('open'))}>
+            Approve chat
+          </button>
+        </div>
+      ) : (
+        waiting && (
+          <div className="helpdesk__decide">
+            {request && item && 'request' in item && item.smtp && (
+              <button type="button" className="adm-btn adm-btn--ghost" disabled={busy} onClick={() => open('mail')}>
+                <Icon name="mail" size={16} /> Email
+              </button>
+            )}
+            <button type="button" className="adm-btn adm-btn--danger" disabled={busy} onClick={() => open('decline')}>
+              Decline
+            </button>
+            <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => (request ? setApproving(true) : run(() => decide(true), 'Published, ticket closed'))}>
+              <Icon name="check" size={16} /> {request ? 'Approve' : 'Approve & publish'}
+            </button>
+          </div>
+        )
+      )}
+      {thread && thread.status !== 'closed' && !form && (thread.status === 'open' || approvals) && (
+        <>
+          {!approvals && <AgentName id={thread.id} name={thread.agentName ?? ''} onSaved={pull} />}
+          <Composer feed={feed} staff />
+        </>
+      )}
+      {request && (
+        <Editor
+          open={approving}
+          request={request}
+          initial={{ ...blank, name: request.name }}
+          onClose={() => setApproving(false)}
+          onSaved={(d, name) => {
+            setCategories(d.categories)
+            setApproving(false)
+            toast({ title: `${name} is open to everyone`, tone: 'success' })
+            void pull()
+            void refresh()
+          }}
+        />
+      )}
     </section>
   )
 }

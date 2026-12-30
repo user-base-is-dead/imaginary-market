@@ -344,7 +344,7 @@ export function ProfileDetails() {
           <label htmlFor="profile-email">{t('Email', 'ईमेल', '电子邮箱')}</label>
           <div className="profile__locked">
             <input id="profile-email" value={user.email} readOnly aria-describedby="email-note" />
-            <button type="button" className="btn btn--ghost" onClick={openSupport}>
+            <button type="button" className="btn btn--ghost" onClick={() => openSupport()}>
               <Icon name="headset" />
               {t('Ask support', 'सपोर्ट से कहें', '联系客服')}
             </button>

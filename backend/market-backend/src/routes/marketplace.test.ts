@@ -139,7 +139,7 @@ test('marketplace rules', async (t) => {
     await call('sam', 'PUT', '/seller/products/' + p.id, { ...edit, title: p.title })
     await call('sam', 'PUT', '/seller/products/' + p.id, { ...edit, title: 'Launch edition Plus' })
     await publish(p.id)
-    const pending = (await call('boss', 'GET', '/admin/listing-review')).data.rows.find((r: any) => r.id === p.id)
+    const pending = (await call('boss', 'GET', '/admin/listing-review/item/' + p.id)).data.listing
     assert.equal((await approve(p.id, pending.review_version)).status, 200)
     assert.deepEqual(await releases('anna'), [{ ...notice, seen: true }])
     await call('sam', 'DELETE', '/seller/products/' + p.id)
@@ -154,17 +154,34 @@ test('marketplace rules', async (t) => {
     assert.equal((await call('sam', 'POST', '/seller/products', offer)).status, 409)
     const path = '/seller/products/' + p.id
     const review = '/admin/listing-review/' + p.id
-    const thread = '/seller/listing-review/' + p.id
+    const ticket = async (id = p.id) => (await call('sam', 'GET', '/seller/products/' + id)).data.product.ticket
     const status = (status: string) => call('sam', 'POST', path + '/status', { status })
     const decide = (version: number) => call('boss', 'POST', review, { approve: true, version, message: 'Approved' })
+    assert.equal(await ticket(), null)
     assert.equal((await status('active')).data.product.status, 'draft')
-    assert.equal((await call('boss', 'GET', '/admin/listing-review')).data.rows[0].title, 'Kiro')
-    assert.equal((await call('anna', 'GET', thread)).status, 404)
-    assert.equal((await call('boss', 'POST', '/admin/listing-review/messages/' + p.id, { message: 'Which edition?' })).status, 200)
-    assert.equal((await call('sam', 'GET', thread)).data.messages[0].message, 'Which edition?')
-    assert.equal((await call('sam', 'POST', thread, { message: 'Standard' })).status, 200)
+    // Sending it in opened a support ticket of its own, which only its seller and the admins see.
+    const { id: tid } = await ticket()
+    const queue = (kind: string) => call('boss', 'GET', '/admin/support?status=pending&kind=' + kind).then((r) => r.data.threads.map((x: any) => x.id))
+    assert.ok((await queue('listing')).includes(tid))
+    assert.ok(!(await queue('support')).includes(tid))
+    assert.equal((await call('anna', 'GET', '/support/chat?thread=' + tid)).data.thread, null)
+    assert.equal((await call('boss', 'POST', '/admin/support/' + tid, { body: 'Which edition?' })).status, 201)
+    const seen = (await call('sam', 'GET', '/support/chat?thread=' + tid)).data
+    assert.deepEqual([seen.thread.kind, seen.thread.refId, seen.messages.at(-1).body], ['listing', p.id, 'Which edition?'])
+    assert.equal((await call('sam', 'POST', '/support/chat', { body: 'Standard', threadId: tid })).status, 201)
+    // It ends with a decision, not before one.
+    assert.equal((await call('sam', 'POST', '/support/chat/close', { threadId: tid })).status, 409)
+    assert.equal((await call('boss', 'POST', '/admin/support/' + tid + '/status', { status: 'closed' })).status, 409)
     assert.equal((await decide(0)).status, 409)
     assert.equal((await decide(1)).status, 200)
+    assert.deepEqual(await ticket(), { id: tid, status: 'closed', outcome: 'approved', closeReason: 'Approved' })
+    assert.equal((await call('sam', 'POST', '/support/chat', { body: 'Thanks', threadId: tid })).status, 409)
+    // Opening the ticket again is only for talking: the listing stays on sale.
+    const talk = (to: string, reason?: string) => call('boss', 'POST', '/admin/support/' + tid + '/status', { status: to, reason })
+    assert.equal((await talk('open', 'One more question')).data.thread.status, 'open')
+    assert.equal((await call('sam', 'GET', '/support/chat?thread=' + tid)).data.messages.at(-1).body, 'One more question')
+    assert.equal((await call('sam', 'GET', path)).data.product.status, 'active')
+    assert.equal((await talk('closed')).data.thread.closeReason, '')
     assert.equal((await status('draft')).data.product.status, 'draft')
     assert.equal((await status('active')).data.product.status, 'active')
     const notices = (await call('sam', 'GET', '/notices')).data.rows
@@ -203,9 +220,24 @@ test('marketplace rules', async (t) => {
     assert.equal((await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: true, version: taken.reviewVersion, message: '' })).status, 409)
     assert.equal((await call('sam', 'POST', '/seller/products/' + again.id + '/status', { status: 'active' })).data.product.reviewState, 'pending')
     assert.equal(
-      (await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: taken.reviewVersion + 1, message: 'Clarify the region' })).status,
+      (await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: taken.reviewVersion + 1 })).status,
       200,
     )
+    // Declined without a reason. Opening it again puts the listing back in line; a new submission gets a new ticket.
+    const declined = await ticket(again.id)
+    assert.deepEqual([declined.status, declined.outcome, declined.closeReason], ['closed', 'declined', ''])
+    assert.equal((await call('boss', 'POST', '/admin/support/' + declined.id + '/status', { status: 'open' })).data.thread.status, 'pending')
+    const waiting = (await call('boss', 'GET', '/admin/listing-review/item/' + again.id)).data.listing
+    assert.equal(waiting.review_state, 'pending')
+    assert.equal((await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: waiting.review_version, message: 'Clarify the region' })).status, 200)
+    assert.equal((await ticket(again.id)).closeReason, 'Clarify the region')
+    await call('sam', 'POST', '/seller/products/' + again.id + '/status', { status: 'active' })
+    const next = await ticket(again.id)
+    assert.notEqual(next.id, declined.id)
+    assert.equal((await call('sam', 'GET', '/support/chat?thread=' + next.id)).data.thread.previousId, declined.id)
+    assert.equal((await call('boss', 'POST', '/admin/support/' + declined.id + '/status', { status: 'open' })).status, 409)
+    const last = (await call('boss', 'GET', '/admin/listing-review/item/' + again.id)).data.listing
+    assert.equal((await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: last.review_version })).status, 200)
     assert.equal((await call('sam', 'GET', '/seller/products/' + again.id)).data.product.reviewState, 'changes')
     assert.equal((await call('sam', 'DELETE', '/seller/products/' + again.id)).status, 200)
   })
@@ -328,21 +360,23 @@ test('marketplace rules', async (t) => {
     const id = sent.data.requests[0].id
     assert.equal((await call('sam', 'POST', `/admin/category-requests/${id}/approve`, { name: 'Vinyl' })).status, 401)
 
-    const chat = await call('boss', 'POST', `/admin/category-requests/${id}/chat`, { message: 'Do you hold the licences?' })
-    const again = await call('boss', 'POST', `/admin/category-requests/${id}/chat`, { message: 'And which labels?' })
-    assert.equal(chat.status, 201)
-    assert.equal(again.data.threadId, chat.data.threadId)
-    const seen = await call('sam', 'GET', `/support/chat?thread=${chat.data.threadId}`)
-    assert.equal(seen.data.messages.length, 2)
-    assert.equal(seen.data.thread.agentName, undefined)
-    assert.ok(seen.data.messages[0].author)
+    const { threadId } = sent.data.requests[0]
+    assert.equal((await call('boss', 'POST', '/admin/support/' + threadId, { body: 'Do you hold the licences?' })).status, 201)
+    const seen = await call('sam', 'GET', `/support/chat?thread=${threadId}`)
+    assert.deepEqual([seen.data.thread.kind, seen.data.thread.agentName, seen.data.messages.length], ['category', undefined, 2])
+    assert.ok(seen.data.messages[0].body.includes(ask.sells))
+    assert.ok(seen.data.messages[1].author)
     assert.equal((await call('boss', 'POST', `/admin/category-requests/${id}/mail`, { subject: 'Hi', text: 'Hi' })).status, 503)
 
     assert.equal((await call('boss', 'POST', `/admin/category-requests/${id}/approve`, { name: 'Vinyl', icon: 'creative', tint: '#aa7755' })).status, 200)
+    assert.equal((await call('sam', 'GET', `/support/chat?thread=${threadId}`)).data.thread.outcome, 'approved')
     assert.equal((await call('sam', 'POST', '/seller/products', { ...listing, category: 'vinyl' })).status, 201)
     const second = await call('sam', 'POST', '/seller/category-requests', { ...ask, name: 'Other' })
     const other = second.data.requests.find((r: any) => r.name === 'Other').id
-    assert.equal((await call('boss', 'POST', `/admin/category-requests/${other}/decline`, { note: '' })).status, 422)
+    const thread = second.data.requests.find((r: any) => r.id === other).threadId
+    assert.equal((await call('boss', 'POST', `/admin/category-requests/${other}/decline`, { note: '' })).status, 200)
+    assert.equal((await call('boss', 'POST', `/admin/support/${thread}/status`, { status: 'open' })).data.thread.status, 'pending')
+    assert.equal((await call('boss', 'GET', '/admin/category-requests/' + other)).data.request.status, 'pending')
     assert.equal((await call('boss', 'POST', `/admin/category-requests/${other}/decline`, { note: 'Use Vinyl for this.' })).status, 200)
     const list = (await call('sam', 'GET', '/seller/category-requests')).data.requests
     assert.equal(list.find((r: any) => r.id === other).note, 'Use Vinyl for this.')

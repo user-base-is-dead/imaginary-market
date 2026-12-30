@@ -231,12 +231,15 @@ test('store places and badges, and panel-only moderation', async (t) => {
     assert.equal((await ask('What do you sell?', 0)).status, 200)
     assert.equal((await answer('Keys', 0)).status, 409)
     assert.equal((await answer('Keys', 1)).status, 200)
-    assert.equal((await call('chief', 'POST', `/admin/stores/${mine}/review`, { decision: 'reject', note: 'Too little', version: 2 })).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/stores/${mine}/review`, { decision: 'reject', version: 2 })).status, 200)
+    // Turned down without a reason, opened again, and turned down with one.
+    assert.equal((await call('chief', 'POST', `/admin/stores/${mine}/review`, { decision: 'reopen', version: 3 })).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/stores/${mine}/review`, { decision: 'reject', note: 'Too little', version: 4 })).status, 200)
     assert.equal((await answer('Why?', 3)).status, 409)
     assert.equal((await ask('Hm', 3)).status, 409)
     assert.equal((await call('mei', 'POST', '/seller/store', { ...apply, handle: 'meishop', name: 'Mei Shop', retryId: mine })).status, 201)
     const log = (await call('mei', 'GET', '/auth/me')).data.store.applicationMessages
-    assert.deepEqual(log.map((m: any) => m.kind ?? m.by), ['admin', 'seller', 'rejected', 'seller'])
+    assert.deepEqual(log.map((m: any) => m.kind ?? m.by), ['admin', 'seller', 'rejected', 'again', 'rejected', 'seller'])
     await db.delete(s.stores).where(eq(s.stores.id, mine))
   })
 

@@ -1,5 +1,5 @@
 import AdminSecurity from './AdminSecurity'
-import { ListingDesk } from './ListingDesk'
+import { ActionHistory } from './ListingDesk'
 import { StoreChats } from './store-chats'
 import { Initial } from './seed'
 import { Mail } from './Workspace'
@@ -147,12 +147,13 @@ export default function AdminApp() {
             <Route path="store" element={<ToProducts />} />
             <Route path="stores" element={<Stores />} />
             <Route path="applications" element={<Applications />} />
-            <Route path="listing-review" element={<ListingDesk key="review" />} />
-            <Route path="activity" element={<ListingDesk key="activity" history />} />
+            <Route path="listing-review" element={<SupportInbox key="listing" kind="listing" />} />
+            <Route path="activity" element={<ActionHistory />} />
+            <Route path="category-review" element={<SupportInbox key="category" kind="category" />} />
             <Route path="listings" element={<Listings />} />
             <Route path="orders" element={<Orders />} />
             <Route path="users" element={<Users />} />
-            <Route path="support" element={<SupportInbox />} />
+            <Route path="support" element={<SupportInbox key="support" kind="support" />} />
             <Route path="chat" element={<Groups />} />
             <Route path="layout" element={<LayoutEditor />} />
             <Route path="mail" element={<Mail />} />

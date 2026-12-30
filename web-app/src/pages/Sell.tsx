@@ -1,6 +1,8 @@
 import { getStore } from '../api'
 import type { PublicStore } from '../api/types'
-import { PriceEntry, StockBoxes, ReviewChat } from '../components/ListingTools'
+import ApprovalTicket from '../components/ApprovalTicket'
+import { PriceEntry, StockBoxes } from '../components/ListingTools'
+import { openSupport, supportMoved } from '../components/SupportChat'
 import Loading from '../components/Loading'
 import OrderChat from '../components/OrderChat'
 import { StoreChatId, StoreLog, StoreWrite } from '../components/StoreChat'
@@ -62,6 +64,7 @@ function useDraftActions() {
   const run = async (work: () => Promise<unknown>, done: string) => {
     try {
       await work()
+      supportMoved()
       toast({ title: done, tone: 'success' })
       return true
     } catch (e) {
@@ -991,6 +994,7 @@ function SellProductsPanel() {
     setBusy(p.id)
     try {
       const result=await sellerApi.setStatus(p.id, live ? 'draft' : 'active')
+      supportMoved()
       toast({ title: result.product.reviewState==='pending'?'Submitted for review': live ? t('Product is off sale', 'प्रोडक्ट बिक्री से हटा दिया गया', '商品已下架') : t('Product is on sale', 'प्रोडक्ट बिक्री पर है', '商品已上架'), tone: 'success' })
       await load()
     } catch (e) {
@@ -1133,8 +1137,11 @@ function SellProductsPanel() {
                           <td className="tnum" data-label={soldLabel}>{p.sold}</td>
                           <td>
                             {p.status!=='hidden' && p.reviewState!=='approved' ? (
-                              p.reviewState==='pending'? <Link className="slink" to={link('/sell/products/'+p.id)}>In review · Chat</Link> :
-                              <button className="btn btn--ghost btn--sm" disabled={busy===p.id} onClick={()=>toggle(p)}>{p.reviewState==='changes'?'Resubmit':'Submit for review'}</button>
+                              p.reviewState==='pending'? <button type="button" className="slink" onClick={()=>openSupport(p.ticket?.id)}>In review · Chat</button> :
+                              <>
+                                <button className="btn btn--ghost btn--sm" disabled={busy===p.id} onClick={()=>toggle(p)}>{p.reviewState==='changes'?'Resubmit':'Submit for review'}</button>{' '}
+                                {p.reviewState==='changes' && p.ticket && <button type="button" className="slink" onClick={()=>openSupport(p.ticket!.id)}>Declined · Chat</button>}
+                              </>
                             ) : p.status === 'hidden' ? (
                               <span className={`status ${cls}`}>{label}</span>
                             ) : (
@@ -1446,6 +1453,7 @@ function ProductEditorPanel() {
       if (mode === 'publish' && item.status === 'draft') item = (await sellerApi.setStatus(item.id, 'active')).product
       if (mode === 'unpublish' && item.status === 'active') item = (await sellerApi.setStatus(item.id, 'draft')).product
       setSaved(JSON.stringify(draft))
+      supportMoved()
       const title = {
         draft: shelfOf(item) === 'review' ? t('Changes saved', 'बदलाव सेव हुए', '更改已保存') : t('Draft saved', 'ड्राफ़्ट सेव हुआ', '草稿已保存'),
         publish: item.reviewState==='pending'?'Submitted for review':t('Product is on sale', 'प्रोडक्ट बिक्री पर है', '商品已上架'),
@@ -1547,9 +1555,9 @@ function ProductEditorPanel() {
             }}
           >
             <div className="oeditor__main">
-              {product && product.reviewState!=='new' && <section className="panel sform">
-                <h2 className="ssub">Listing review · {product.reviewState}</h2>
-                <ReviewChat key={product.id} id={product.id}/>
+              {product?.ticket && <section className="panel sform">
+                <h2 className="ssub">{t('Approval ticket', 'मंज़ूरी का टिकट', '审核工单')}</h2>
+                <ApprovalTicket ticket={product.ticket} />
               </section>}
               <p className="review-help">Each new listing needs approval. You can pause, restock and change prices after approval. Changing the product or its options requires a fresh review.</p>
               <section className="panel sform">

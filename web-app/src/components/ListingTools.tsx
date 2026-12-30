@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { call } from '../api'
+import { useState } from 'react'
 import { useRateFeed } from '../state/locale'
+import CurrencyLogo from './CurrencyLogo'
 import Icon from './Icon'
 import './ListingTools.css'
 
@@ -13,8 +13,8 @@ export function PriceEntry({ value, change, field }: { value: string; change: (v
         const rate = code === 'INR' ? 1 : rates?.inrPerUnit[code]
         const current = editing?.code === code ? editing : null
         return (
-          <label key={code}>
-            <span>{code}</span>
+          <label key={code} title={code}>
+            <CurrencyLogo code={code} size={22} />
             <input
               aria-label={'Price in ' + code}
               inputMode="decimal"
@@ -83,77 +83,6 @@ export function StockBoxes({ name, entries, change }: { name: string; entries: s
           </label>
         ))}
       </div>
-    </div>
-  )
-}
-
-type Message = { id: string; staff: boolean; message: string; at: string }
-export function ReviewChat({ id, admin = false }: { id: string; admin?: boolean }) {
-  const path = (admin ? '/admin/listing-review/messages/' : '/seller/listing-review/') + id
-  const [messages, setMessages] = useState<Message[]>([])
-  const [text, setText] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [revision, refresh] = useState(0)
-  useEffect(() => {
-    const ctrl = new AbortController()
-    const load = () =>
-      call<{ messages: Message[] }>('GET', path, undefined, ctrl.signal)
-        .then((r) => setMessages(r.messages))
-        .catch((e) => {
-          if (!ctrl.signal.aborted) setError(e.message)
-        })
-    void load()
-    const timer = setInterval(() => {
-      if (!document.hidden) void load()
-    }, 15000)
-    return () => {
-      clearInterval(timer)
-      ctrl.abort()
-    }
-  }, [path, revision])
-  async function send() {
-    setBusy(true)
-    try {
-      await call('POST', path, { message: text })
-      setError('')
-      setText('')
-      refresh((n) => n + 1)
-    } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <div className="listing-chat">
-      <b>Listing review chat</b>
-      {!messages.length && <small>Ask about this listing here. Keep delivery details private.</small>}
-      <div className="listing-log">
-        {messages
-          .slice()
-          .reverse()
-          .map((m) => (
-            <article key={m.id} className={m.staff ? 'staff' : ''}>
-              <small>
-                {m.staff ? 'Admin' : 'Seller'} · {new Date(m.at).toLocaleString()}
-              </small>
-              <p>{m.message}</p>
-            </article>
-          ))}
-      </div>
-      <textarea
-        aria-label="Review message"
-        placeholder={admin ? 'Ask the seller a question' : 'Message the reviewer'}
-        value={text}
-        disabled={busy}
-        maxLength={2000}
-        onChange={(e) => setText(e.target.value)}
-      />
-      {error && <p role="alert">{error}</p>}
-      <button type="button" className={admin ? 'adm-btn adm-btn--ghost' : 'btn btn--ghost'} disabled={busy || !text.trim()} onClick={send}>
-        Send message
-      </button>
     </div>
   )
 }
