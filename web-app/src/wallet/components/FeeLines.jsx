@@ -1,15 +1,15 @@
 import styles from './FeeLines.module.css'
 import { fullAmount } from '../crypto/amounts'
-import { coinOf, labelOf } from '../crypto/coins'
+import { coinOf, withCoin } from '../crypto/coins'
 
 function FeeLines({ prepared, from, to }) {
     const { network, symbol, decimals } = prepared
     const native = coinOf(network.chainId, network.native)
     const lines = prepared.gasless
         ? [
-            ['They get', `${fullAmount(prepared.amount, decimals)} ${symbol}`],
-            ['Network fee', `${fullAmount(prepared.networkFee, decimals)} ${symbol}`],
-            ['Imaginary Market fee', prepared.serviceFee > 0n ? `${fullAmount(prepared.serviceFee, decimals)} ${symbol}` : 'Free'],
+            ['They get', withCoin(fullAmount(prepared.amount, decimals), symbol)],
+            ['Network fee', withCoin(fullAmount(prepared.networkFee, decimals), symbol)],
+            ['Imaginary Market fee', prepared.serviceFee > 0n ? withCoin(fullAmount(prepared.serviceFee, decimals), symbol) : 'Free'],
         ]
         : [['Network fee (at most)', `${fullAmount(prepared.fee, native.decimals)} ${network.native}`]]
 
@@ -20,7 +20,7 @@ function FeeLines({ prepared, from, to }) {
             <div><dt>Network</dt><dd>{network.name}</dd></div>
             {prepared.memo && <div><dt>{network.kind === 'ripple' ? 'Destination tag' : network.kind === 'ton' ? 'Comment' : 'Memo'}</dt><dd>{prepared.memo}</dd></div>}
             {lines.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-            {prepared.gasless && <div className={styles.total}><dt>Total</dt><dd>{fullAmount(prepared.amount + prepared.fee, decimals)} {labelOf(symbol)}</dd></div>}
+            {prepared.gasless && <div className={styles.total}><dt>Total</dt><dd>{withCoin(fullAmount(prepared.amount + prepared.fee, decimals), symbol)}</dd></div>}
         </dl>
     )
 }

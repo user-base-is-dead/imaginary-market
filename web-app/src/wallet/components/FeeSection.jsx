@@ -2,12 +2,12 @@ import styles from './FeeSection.module.css'
 import CoinLogo from './CoinLogo'
 import { WordBone } from '../../chats/components/Skeleton/Skeleton'
 import { dollars, shortAmount, toNumber } from '../crypto/amounts'
-import { coinOf } from '../crypto/coins'
+import { coinOf, withCoin } from '../crypto/coins'
 
 function costText(amount, symbol, decimals, prices) {
     const price = prices?.[symbol]?.price
     const value = price ? ` (≈ ${dollars(toNumber(amount, decimals) * price)})` : ''
-    return `${shortAmount(amount, decimals)} ${symbol}${value}`
+    return withCoin(shortAmount(amount, decimals), symbol) + value
 }
 
 function FeeSection({ network, fee, mode, onMode, prices, waiting, onSwap }) {

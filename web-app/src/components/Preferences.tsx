@@ -54,7 +54,7 @@ function Converter() {
           <output key={currency} className="fx__result">
             {currencies.filter((c) => c !== currency).map((code) => (
               <span key={code}>
-                <CurrencyLogo code={code} size={16} /> {names[code]}
+                {names[code]}
                 <b>{!amount || amount === '.' ? '—' : symbols[code] + number.format(Number(amount) * rates.inrPerUnit[currency] / rates.inrPerUnit[code])}</b>
               </span>
             ))}

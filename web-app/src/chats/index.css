@@ -10,7 +10,7 @@
     --chroma: #BF5021;
     --doodle: url('./assets/doodle-pattern-light.svg');
     --doodle-solid: url('./assets/doodle-solid.svg');
-    --font-ui: 'Inter Variable', 'Noto Color Emoji', 'Noto Sans Devanagari Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    --font-ui: 'Coins', 'Inter Variable', 'Noto Color Emoji', 'Noto Sans Devanagari Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
     --font-display: var(--font-ui);
     --canvas: #F6F4F0;
     --bg: var(--canvas);

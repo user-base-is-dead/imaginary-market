@@ -62,9 +62,9 @@
   --on-signal: #ffffff;
 
   /* Type */
-  --font-ui: 'Inter Variable', 'Noto Sans Devanagari Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Coins', 'Inter Variable', 'Noto Sans Devanagari Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--font-ui);
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Consolas, monospace;
+  --font-mono: 'Coins', 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Consolas, monospace;
 
   --fs-11: 0.6875rem;
   --fs-12: 0.75rem;

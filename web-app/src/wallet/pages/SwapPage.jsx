@@ -17,7 +17,7 @@ import UnconfirmedStep from '../components/UnconfirmedStep'
 import { HistoryIcon, WalletIcon } from '../components/WalletIcons'
 import { getSwapNetworks, sendGaslessSwap } from '../api/wallets'
 import { dollars, fullAmount, parseAmount, shortAmount, shortNumber, toNumber } from '../crypto/amounts'
-import { coinOf, labelOf, symbolsOn } from '../crypto/coins'
+import { coinOf, labelOf, withCoin, symbolsOn } from '../crypto/coins'
 import { amountOn, listedHeld } from '../crypto/holdings'
 import { unlockPhrase } from '../crypto/keys'
 import { checkGasCoverage } from '../crypto/gasSwap'
@@ -259,17 +259,17 @@ function SwapPage({ wallet, networks, allNetworks, keyring, balances, prices, pr
             })
         }
         const rows = [
-            ['You pay', `${fullAmount(amount, from.decimals)} ${labelOf(from.symbol)}`],
+            ['You pay', withCoin(fullAmount(amount, from.decimals), from.symbol)],
             ['From', from.network.name],
-            ['You get about', `${shortAmount(gasless ? BigInt(gasless.toAmount) : quote.amountOut, to.decimals)} ${labelOf(to.symbol)}`],
-            ['You get at least', `${shortAmount(quote.least, to.decimals)} ${labelOf(to.symbol)}`],
+            ['You get about', withCoin(shortAmount(gasless ? BigInt(gasless.toAmount) : quote.amountOut, to.decimals), to.symbol)],
+            ['You get at least', withCoin(shortAmount(quote.least, to.decimals), to.symbol)],
             ['To network', to.network.name],
             ['Receiving address', own],
             ...(loss !== null ? [['Price difference', `${(loss * 100).toFixed(2)}%`]] : []),
             ['Time', timeText(quote.seconds)],
             ['Swap service', services[quote.engine]],
             ['Imaginary Market fee', 'Free'],
-            ...(gasless ? [['Network fee', `${shortAmount(gasless.fee, from.decimals)} USDT (paid in USDT)`], ['Total in USDT', `${fullAmount(amount + gasless.fee, from.decimals)} USDT`]] : []),
+            ...(gasless ? [['Network fee', `₮${shortAmount(gasless.fee, from.decimals)} (paid in USDT)`], ['Total in USDT', `₮${fullAmount(amount + gasless.fee, from.decimals)}`]] : []),
         ]
         return (
             <div className={form.page}>
@@ -300,7 +300,7 @@ function SwapPage({ wallet, networks, allNetworks, keyring, balances, prices, pr
     const lossMessage = value => `You would lose ${(value * 100).toFixed(0)}% of the value. Try a bigger amount or another coin.`
     const usdtShort = usdtMode && amount + usdtFeeNow > have && amount <= have
     const problem = selectionChanged ? 'Choose the networks and tokens again to get a quote.' : !amount ? ''
-        : usdtShort ? `Not enough USDT. You need ${shortAmount(amount + usdtFeeNow, from.decimals)} USDT with the network fee` : tooMuch ? `Not enough ${labelOf(from.symbol)} on ${from.network.name}`
+        : usdtShort ? `Not enough USDT. You need ₮${shortAmount(amount + usdtFeeNow, from.decimals)} with the network fee` : tooMuch ? `Not enough ${labelOf(from.symbol)} on ${from.network.name}`
         : loss > WORST_LOSS ? lossMessage(loss) : data.key === key ? data.error : ''
     const nativeHave = coins?.[from.network.native] ?? 0n
     const upfrontShort = gasMode && amount === gas.amount && gas.fees?.total > nativeHave
@@ -415,7 +415,7 @@ function SwapPage({ wallet, networks, allNetworks, keyring, balances, prices, pr
                         <section className={styles.side} aria-label="You pay">
                             <span className={styles.left}>
                                 <input className={styles.amount} type="text" inputMode="decimal" value={text} maxLength={40} placeholder="0" aria-label={`Amount in ${labelOf(from.symbol)}`} readOnly={gasMode} onChange={(e) => changeAmount(e.target.value.replace(',', '.'))} />
-                                <span className={styles.value}>{valueIn ? `≈ ${dollars(valueIn)}` : '$0.00'}</span>
+                                <span className={styles.value}>{valueIn ? `≈ ${dollars(valueIn)}` : dollars(0)}</span>
                             </span>
                             <span className={styles.right}>
                                 <TokenButton option={from} onClick={() => setPicking('from')} disabled={gasMode} />
@@ -426,7 +426,7 @@ function SwapPage({ wallet, networks, allNetworks, keyring, balances, prices, pr
                         <section className={styles.side} aria-label="You get" aria-busy={waiting}>
                             <span className={styles.left}>
                                 <span className={quote ? styles.amount : `${styles.amount} ${styles.dim}`}>{quote ? shortAmount(quote.amountOut, to.decimals) : waiting ? <Spinner size={22} /> : '0'}</span>
-                                <span className={styles.value}>{valueOut !== null ? dollars(valueOut) : '$0.00'}{valueIn && valueOut !== null ? ` (${loss > 0 ? '−' : '+'}${Math.abs(loss * 100).toFixed(2)}%)` : ''}</span>
+                                <span className={styles.value}>{valueOut !== null ? dollars(valueOut) : dollars(0)}{valueIn && valueOut !== null ? ` (${loss > 0 ? '−' : '+'}${Math.abs(loss * 100).toFixed(2)}%)` : ''}</span>
                             </span>
                             <span className={styles.right}>
                                 <TokenButton option={to} onClick={() => setPicking('to')} disabled={gasMode} />
@@ -444,7 +444,7 @@ function SwapPage({ wallet, networks, allNetworks, keyring, balances, prices, pr
                             <div><dt>Rate</dt><dd>1 {labelOf(from.symbol)} ≈ {shortNumber(rate)} {labelOf(to.symbol)}</dd></div>
                             <div><dt>Time</dt><dd>{timeText(quote.seconds)}</dd></div>
                             <div><dt>Swap service</dt><dd>{services[quote.engine]}</dd></div>
-                            {usdtMode && <div><dt>Network fee</dt><dd>{shortAmount(usdtFeeNow, from.decimals)} USDT (paid in USDT)</dd></div>}
+                            {usdtMode && <div><dt>Network fee</dt><dd>₮{shortAmount(usdtFeeNow, from.decimals)} (paid in USDT)</dd></div>}
                         </dl>
                     )}
                     <div className={styles.slider} data-disabled={gasMode} style={{ '--share': `${share}%` }}>

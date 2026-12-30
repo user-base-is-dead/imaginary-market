@@ -26,6 +26,11 @@ export function labelOf(symbol) {
     return isListedId(symbol) ? listedToken(symbol)?.symbol ?? 'Token' : symbol
 }
 
+/** "0.5 BNB". USDT has a sign of its own, which the font in styles/coins.css draws as its coin. */
+export function withCoin(amount, symbol) {
+    return symbol === 'USDT' ? `₮${amount}` : `${amount} ${labelOf(symbol)}`
+}
+
 export function coinName(symbol) {
     if (isListedId(symbol)) return listedToken(symbol)?.name ?? 'Token'
     return names[symbol] ?? symbol

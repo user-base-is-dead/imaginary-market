@@ -123,7 +123,7 @@ export function adminServer(api: string): Plugin {
         if (dev) {
           // Fonts too: when they arrive with the JS, the text re-flows a moment after it first paints.
           const fonts = ['jetbrains-mono', 'noto-sans-devanagari'].map((f) => `/node_modules/@fontsource-variable/${f}/index.css`)
-          const css = new Set([...fonts, '/src/styles/tokens.css', '/src/styles/base.css'])
+          const css = new Set([...fonts, '/src/styles/tokens.css', '/src/styles/coins.css', '/src/styles/base.css'])
           const seen = new Set<unknown>()
           const walk = (m?: { url: string; importedModules: Set<any> }) => {
             if (!m || seen.has(m)) return

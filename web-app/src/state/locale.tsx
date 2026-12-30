@@ -7,7 +7,8 @@ import { zone, zoneMark } from '../lib/zone'
 
 export const languages = { 'en-US': 'English (US)', 'hi-IN': 'हिन्दी', 'zh-CN': '简体中文' } as const
 export const currencies = ['INR', 'USD', 'USDT'] as const
-export const symbols = { INR: '₹', USD: '$', USDT: '₮' } as const
+/** The font in styles/coins.css draws these as the currency's coin. The dollar is the wide one, so a "$" somebody types stays as it is. */
+export const symbols = { INR: '₹', USD: '＄', USDT: '₮' } as const
 export type Language = keyof typeof languages
 export type Currency = typeof currencies[number]
 export type Translate = (en: string, hi: string, zh: string) => string
@@ -143,7 +144,7 @@ function usePreferences(rates: ExchangeRates | null) {
   const toDisplay = useCallback((n: number) => n / perUnit, [perUnit])
   const toINR = useCallback((n: number) => n * perUnit, [perUnit])
   const money = useMemo(() => {
-    // The browser knows no USDT, so it is written like dollars with its own sign.
+    // The browser knows no USDT, so it is written like dollars.
     const usdt = currency === 'USDT'
     const format = new Intl.NumberFormat(language, {
       style: 'currency',
@@ -152,10 +153,7 @@ function usePreferences(rates: ExchangeRates | null) {
       minimumFractionDigits: currency === 'INR' ? 0 : 2,
       maximumFractionDigits: usdt ? 4 : currency === 'INR' ? 0 : 2,
     })
-    return (n: number) => {
-      const text = format.format(toDisplay(n))
-      return usdt ? text.replace('$', symbols.USDT) : text
-    }
+    return (n: number) => format.format(toDisplay(n)).replace('$', symbols[currency])
   }, [language, currency, toDisplay])
 
   /** For cards: whole cents, rounded up so that it never promises less than the exact price on the product's page. */

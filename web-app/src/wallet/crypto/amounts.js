@@ -1,5 +1,7 @@
 import { formatUnits, parseUnits } from 'viem'
 
+/** Drawn as the dollar's coin by the font in styles/coins.css. */
+const DOLLAR = '＄'
 const SHOWN_DECIMALS = 6
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: SHOWN_DECIMALS })
 const dollarFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -38,8 +40,8 @@ export function shortNumber(value) {
 }
 
 export function dollars(value) {
-    if (value > 0 && value < 0.01) return '<$0.01'
-    return dollarFormat.format(value)
+    if (value > 0 && value < 0.01) return `<${DOLLAR}0.01`
+    return dollarFormat.format(value).replace('$', DOLLAR)
 }
 
 export function dollarsOrDash(value) {
@@ -47,21 +49,21 @@ export function dollarsOrDash(value) {
 }
 
 export function balanceDollars(value) {
-    if (value > 0 && value < 0.01) return `$${smallPriceFormat.format(value)}`
+    if (value > 0 && value < 0.01) return `${DOLLAR}${smallPriceFormat.format(value)}`
     return dollarsOrDash(value)
 }
 
 export function totalDollars(value) {
     if (value > 0 && value < 0.0001) return balanceDollars(value)
-    return totalFormat.format(value)
+    return totalFormat.format(value).replace('$', DOLLAR)
 }
 
 export function priceText(price) {
     if (!price) return '–'
-    if (price >= 100) return `$${largePriceFormat.format(price)}`
-    if (price >= 1.1) return `$${price.toFixed(4)}`
-    if (price >= 0.9) return `$${price.toFixed(5)}`
-    return `$${smallPriceFormat.format(price)}`
+    if (price >= 100) return `${DOLLAR}${largePriceFormat.format(price)}`
+    if (price >= 1.1) return `${DOLLAR}${price.toFixed(4)}`
+    if (price >= 0.9) return `${DOLLAR}${price.toFixed(5)}`
+    return `${DOLLAR}${smallPriceFormat.format(price)}`
 }
 
 export function percentText(percent) {

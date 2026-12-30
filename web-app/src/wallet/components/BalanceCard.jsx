@@ -1,5 +1,4 @@
 import styles from './BalanceCard.module.css'
-import CurrencyLogo from '../../components/CurrencyLogo'
 import SettingsIcon from '../../chats/components/Icons/SettingsIcon'
 import RefreshButton from './RefreshButton'
 import RollingNumber from '../../chats/components/RollingNumber/RollingNumber'
@@ -22,10 +21,7 @@ function BalanceCard({ wallet, testnet, total, partial, change, refreshing, onRe
             {wallet.note && <p className={styles.note}>{wallet.note}</p>}
             <div className={styles.main}>
                 <div className={styles.amounts}>
-                    <span className={styles.caption}>
-                        <CurrencyLogo code="USD" size={18} />
-                        {partial && total !== null ? 'Balance loaded so far' : 'Total balance'}
-                    </span>
+                    <span className={styles.caption}>{partial && total !== null ? 'Balance loaded so far' : 'Total balance'}</span>
                     <span className={styles.total}>
                         {total === null ? <WordBone w="4.5em" label="Loading balance" /> : <RollingNumber text={totalDollars(total)} />}
                     </span>

@@ -12,7 +12,7 @@ import SendingPopup from '../components/SendingPopup'
 import UnconfirmedStep from '../components/UnconfirmedStep'
 import { sendGasless, sendTransfer } from '../api/wallets'
 import { fullAmount, parseAmount, shortAddress } from '../crypto/amounts'
-import { coinOf, labelOf, networksOf } from '../crypto/coins'
+import { coinOf, labelOf, withCoin, networksOf } from '../crypto/coins'
 import { prepareGasless, signGasless } from '../crypto/gasless'
 import { amountOn } from '../crypto/holdings'
 import { unlockPhrase } from '../crypto/keys'
@@ -138,7 +138,7 @@ function SendPage({ symbol, wallet, wallets, networks, symbols, keyring, balance
                     <div className={styles.box}>
                         <span className={styles.coinTotal}>
                             <CoinLogo symbol={prepared.symbol} network={prepared.network} size={44} />
-                            <span className={styles.total}>{fullAmount(prepared.amount, prepared.decimals)} {labelOf(prepared.symbol)}</span>
+                            <span className={styles.total}>{withCoin(fullAmount(prepared.amount, prepared.decimals), prepared.symbol)}</span>
                         </span>
                         <FeeLines prepared={prepared} from={wallet.name} to={target ? target.name : 'Address'} />
                         <span className={styles.fullAddress}>{prepared.recipient}</span>
@@ -225,7 +225,7 @@ function SendPage({ symbol, wallet, wallets, networks, symbols, keyring, balance
 
     const hintOf = (item) => {
         const held = amountOn(balances, item.chainId, symbol)
-        return held === null ? '–' : `${fullAmount(held, coinOf(item.chainId, symbol).decimals)} ${labelOf(symbol)}`
+        return held === null ? '–' : withCoin(fullAmount(held, coinOf(item.chainId, symbol).decimals), symbol)
     }
 
     return (

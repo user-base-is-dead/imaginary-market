@@ -5,7 +5,7 @@ import styles from './HistoryPage.module.css'
 import CoinLogo from '../components/CoinLogo'
 import ScreenHeader from '../components/ScreenHeader'
 import { fullAmount, shortAddress, shortAmount } from '../crypto/amounts'
-import { coinOf, labelOf } from '../crypto/coins'
+import { coinOf, labelOf, withCoin } from '../crypto/coins'
 import { addressOn, transferLink } from '../crypto/networks'
 import { services } from '../crypto/routes'
 import HistoryExport from '../components/HistoryExport'
@@ -17,13 +17,18 @@ const dateLabel = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: '
 function units(item, raw, asset = item.asset, chainId = item.chainId) {
     const coin = coinOf(chainId, asset)
     if (raw == null) return 'Unavailable'
-    return coin ? fullAmount(BigInt(raw), coin.decimals) + ' ' + labelOf(asset) : `${raw} base units (${labelOf(asset)})`
+    return coin ? withCoin(fullAmount(BigInt(raw), coin.decimals), asset) : `${raw} base units (${labelOf(asset)})`
+}
+
+/** The PDF's font has no coins, so there the name is written out. */
+function plainFields(fields) {
+    return fields.map(([label, value]) => [label, typeof value === 'string' ? value.replace(/₮([\d.]+)/g, '$1 USDT') : value])
 }
 
 function shortUnits(raw, asset, chainId) {
     const coin = coinOf(chainId, asset)
     if (raw == null) return ''
-    return coin ? `${shortAmount(BigInt(raw), coin.decimals)} ${labelOf(asset)}` : labelOf(asset)
+    return coin ? withCoin(shortAmount(BigInt(raw), coin.decimals), asset) : labelOf(asset)
 }
 
 function kindOf(item) {
@@ -137,7 +142,7 @@ export default function HistoryPage({ wallet, networks, allNetworks = networks, 
             {!symbol && <button className={styles.exportAction} type="button" aria-expanded={exportOpen} aria-controls={exportId} onClick={() => setExportOpen(open => !open)}>Download PDF</button>}
         </ScreenHeader>
         {!symbol && <HistoryExport id={exportId} open={exportOpen} wallet={wallet} networks={allNetworks}
-            formatTransaction={item => ({ title: titleOf(item), fields: [['Record ID', item.id], ['Asset', labelOf(item.asset)], ...transactionFields(item, wallet, networkOf(item), allNetworks)] })}
+            formatTransaction={item => ({ title: titleOf(item), fields: [['Record ID', item.id], ['Asset', labelOf(item.asset)], ...plainFields(transactionFields(item, wallet, networkOf(item), allNetworks))] })}
             formatAmount={(row, raw, asset) => units(row, raw, asset)} />}
         <div className={styles.tabs} role="group" aria-label="Transaction type">
             {['All', 'Swaps'].map(name => <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>{name}</button>)}

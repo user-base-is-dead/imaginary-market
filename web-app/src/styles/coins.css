@@ -1,0 +1,10 @@
+/* Currency signs drawn as coins, wherever a price is written. Made by coins-font.mjs. It is inside the
+   stylesheet so that a price never shows its plain sign first. */
+@font-face {
+  font-family: 'Coins';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  src: url('./coins.ttf?inline') format('truetype');
+  unicode-range: U+20AE,U+20B9,U+FF04,U+FFE5;
+}
