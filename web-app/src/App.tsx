@@ -9,6 +9,7 @@ import Connection from './components/Connection'
 import BackRow from './components/Back'
 import { inApp } from './lib/host'
 import { signedOutElsewhere } from './lib/leaving'
+import { isPageScroll, pageScroller, scrollPage } from './lib/pageScroll'
 import { headedFor, sectionOf } from './lib/sections'
 import { useTrail } from './lib/trail'
 import Header, { CategoryNav } from './components/Header'
@@ -118,7 +119,9 @@ function ScrollPosition() {
   useEffect(() => {
     window.history.scrollRestoration = 'manual'
     // Chats and Wallet scroll inside themselves, so only the shop's places are kept.
-    const note = () => void (last.current.away || positions.set(last.current.slot, window.scrollY))
+    const note = (e: Event) => {
+      if (isPageScroll(e) && !last.current.away) positions.set(last.current.slot, pageScroller().scrollTop)
+    }
     const save = () => {
       try {
         sessionStorage.setItem(POSITIONS, JSON.stringify([...positions].slice(-50)))
@@ -126,10 +129,11 @@ function ScrollPosition() {
         /* storage blocked: a reload opens at the top */
       }
     }
-    window.addEventListener('scroll', note, { passive: true })
+    // capture: a scroll inside the page does not bubble up here
+    window.addEventListener('scroll', note, { passive: true, capture: true })
     window.addEventListener('pagehide', save)
     return () => {
-      window.removeEventListener('scroll', note)
+      window.removeEventListener('scroll', note, { capture: true })
       window.removeEventListener('pagehide', save)
     }
   }, [positions])
@@ -150,12 +154,12 @@ function ScrollPosition() {
     }
     const resumed = before.away && samePage && search === before.search
     if (how !== 'POP' && !resumed) {
-      if (!samePage || before.away) window.scrollTo(0, 0)
+      if (!samePage || before.away) scrollPage(0)
       return
     }
     if (hash) return // the browser goes to the anchor itself
     const y = positions.get(how === 'POP' ? slot : before.slot) ?? 0
-    window.scrollTo(0, y)
+    scrollPage(y)
     // The page may still be loading and too short: keep trying for a moment, unless the shopper scrolls.
     let frame = 0
     const until = performance.now() + 2000
@@ -163,7 +167,7 @@ function ScrollPosition() {
     const again = () => {
       if (performance.now() > until) return
       // Content arriving above can still push the page after it first lands.
-      if (Math.abs(window.scrollY - y) >= 2) window.scrollTo(0, y)
+      if (Math.abs(pageScroller().scrollTop - y) >= 2) scrollPage(y)
       frame = requestAnimationFrame(again)
     }
     frame = requestAnimationFrame(again)

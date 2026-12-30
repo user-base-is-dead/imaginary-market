@@ -718,6 +718,33 @@
     display: none;
   }
 }
+/* The page itself holds still: the filters and the results each scroll on their own.
+ * A very low window is left to scroll as a whole, or there would be no room for the results. */
+@media (min-width: 961px) and (min-height: 480px) {
+  .listing {
+    grid-template-rows: minmax(0, 1fr);
+    /* 1px is the line under the header */
+    height: calc(100vh - var(--header-h) - var(--catnav-h) - var(--backrow-h) - 1px);
+    height: calc(100dvh - var(--header-h) - var(--catnav-h) - var(--backrow-h) - 1px);
+    padding-bottom: 0;
+  }
+  .listing > .lside {
+    position: relative;
+    top: auto;
+    max-height: calc(100% - 16px);
+  }
+  .lmain {
+    align-content: start;
+    height: 100%;
+    /* room for a card to lift and show its shadow */
+    margin-left: -8px;
+    padding: 0 8px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+}
 .lbar__select {
   gap: 8px;
   height: 36px;

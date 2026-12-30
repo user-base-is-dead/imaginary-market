@@ -11,6 +11,7 @@ import { useTitle } from '../lib/useTitle'
 import CategoryIcon from '../components/art/CategoryIcon'
 import { RetryButton } from '../components/Connection'
 import { useReconnects } from '../lib/connection'
+import { pageScroller } from '../lib/pageScroll'
 import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
 import Dashed from '../components/art/Dashed'
@@ -373,7 +374,10 @@ export default function Listing({ mode }: { mode: Mode }) {
   const goPage = (n: number) => {
     update({ page: n <= 1 ? null : String(n) }, false)
     const el = top.current
-    el?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    // on a wide screen the results scroll by themselves, on a small one the page does
+    if (el && pageScroller() === el) el.scrollTo({ top: 0, behavior })
+    else el?.scrollIntoView({ block: 'start', behavior })
   }
 
   const chips: { label: string; clear: () => void }[] = [
@@ -523,7 +527,7 @@ export default function Listing({ mode }: { mode: Mode }) {
           </aside>
         )}
 
-        <div className="lmain" ref={top}>
+        <div className="lmain" ref={top} data-page-scroll>
           <section className="lhead">
             <BesideBack>
               <nav className="crumbs" aria-label={t('Breadcrumb', 'पेज का पथ', '面包屑导航')}>
