@@ -1,4 +1,5 @@
 import Loading from '../components/Loading'
+import { CopyButton } from '../components/PayParts'
 import OrderChat from '../components/OrderChat'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -165,7 +166,15 @@ function OrderCard({ order, link, onChange, onRated }: { order: Order; link?: bo
                 {order.status === 'paid' ? <span className={`status ${itemCls}`}>{itemLabel}</span> : null}
                 {it.deliveryNote ? (
                   <div className="delivery">
-                    <span className="eyebrow">{t('From the seller', 'विक्रेता का संदेश', '卖家留言')}</span>
+                    <div className="delivery__head">
+                      <span className="eyebrow">{t('From the seller', 'विक्रेता का संदेश', '卖家留言')}</span>
+                      <CopyButton
+                        label={t('From the seller', 'विक्रेता का संदेश', '卖家留言')}
+                        value={it.deliveryNote}
+                        copy={t('Copy', 'कॉपी करें', '复制')}
+                        copied={t('Copied', 'कॉपी किया', '已复制')}
+                      />
+                    </div>
                     <pre>{it.deliveryNote}</pre>
                   </div>
                 ) : null}

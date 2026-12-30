@@ -134,6 +134,21 @@
   background: var(--green-50);
   border: 1px solid color-mix(in srgb, var(--green-500) 25%, transparent);
 }
+.delivery__head,
+.delivery__head button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.delivery__head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.delivery__head button {
+  min-height: 36px;
+  color: var(--green-600);
+  font-weight: 600;
+}
 .delivery .eyebrow {
   color: var(--green-600);
 }
@@ -143,7 +158,6 @@
   font-size: var(--fs-13);
   white-space: pre-wrap;
   word-break: break-word;
-  user-select: all;
 }
 .pay {
   display: grid;

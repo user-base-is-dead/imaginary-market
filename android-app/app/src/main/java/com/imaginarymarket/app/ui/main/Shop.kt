@@ -371,8 +371,7 @@ object Shop {
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
-            settings.setSupportZoom(false)
-            settings.textZoom = 100
+            settings.lockPageScale()
             settings.userAgentString = agent
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, _ -> WindowInsetsCompat.CONSUMED }
             webViewClient = Client

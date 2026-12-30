@@ -1,0 +1,20 @@
+/* The site and the packaged Android wallet share these interaction rules.
+   Keep native editing handles, paste menus and keyboard shortcuts in fields. */
+html:not(.is-admin) body,
+html:not(.is-admin) body * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html:not(.is-admin) body :is(input, textarea, [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Keep one-finger scrolling in both directions inside the app. */
+:is(html.androidWallet, html[data-android-app]),
+:is(html.androidWallet, html[data-android-app]) body {
+  touch-action: pan-x pan-y;
+}

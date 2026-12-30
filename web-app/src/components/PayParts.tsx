@@ -16,8 +16,7 @@ export function Qr({ text, label }: { text: string; label: string }) {
   )
 }
 
-/** One value to copy exactly: an amount or an address. */
-export function CopyRow({ label, value, shown, copy, copied, strong }: { label: string; value: string; shown?: string; copy: string; copied: string; strong?: boolean }) {
+export function CopyButton({ label, value, copy, copied }: { label: string; value: string; copy: string; copied: string }) {
   const [done, setDone] = useState(false)
   const act = async () => {
     try {
@@ -25,18 +24,25 @@ export function CopyRow({ label, value, shown, copy, copied, strong }: { label: 
       setDone(true)
       window.setTimeout(() => setDone(false), 1800)
     } catch {
-      /* blocked: the value is on screen and can be selected */
+      window.prompt(copy, value)
     }
   }
+  return (
+    <button type="button" onClick={act} aria-label={`${copy}: ${label}`}>
+      <Icon name={done ? 'check' : 'copy'} size={16} /> <span aria-live="polite">{done ? copied : copy}</span>
+    </button>
+  )
+}
+
+/** One value to copy exactly: an amount or an address. */
+export function CopyRow({ label, value, shown, copy, copied, strong }: { label: string; value: string; shown?: string; copy: string; copied: string; strong?: boolean }) {
   return (
     <div className={'copyrow' + (strong ? ' copyrow--strong' : '')}>
       <div>
         <small>{label}</small>
         <b>{shown ?? value}</b>
       </div>
-      <button type="button" onClick={act} aria-label={`${copy}: ${label}`}>
-        <Icon name={done ? 'check' : 'copy'} size={16} /> <span aria-live="polite">{done ? copied : copy}</span>
-      </button>
+      <CopyButton label={label} value={value} copy={copy} copied={copied} />
     </div>
   )
 }

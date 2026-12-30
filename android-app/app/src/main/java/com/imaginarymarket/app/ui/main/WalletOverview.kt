@@ -97,10 +97,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
                     settings.blockNetworkLoads = true
-                    settings.setSupportZoom(false)
-                    settings.builtInZoomControls = false
-                    settings.displayZoomControls = false
-                    settings.textZoom = 100
+                    settings.lockPageScale()
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest) = true
                         override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse {
