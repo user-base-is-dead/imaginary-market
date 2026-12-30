@@ -64,7 +64,7 @@
 
 @media (max-width: 768px) {
     .list {
-        padding: calc(12px + var(--app-top, 0px)) 16px var(--support-foot, calc(16px + var(--app-bottom, env(safe-area-inset-bottom))));
+        padding: calc(12px + var(--app-top, 0px)) 16px var(--tabs-foot, calc(16px + var(--app-bottom, env(safe-area-inset-bottom))));
     }
 }
 
@@ -107,7 +107,7 @@
     bottom: calc(100% + 10px);
 }
 :global(.androidWallet) .list { padding-bottom: 0; }
-:global(.androidWallet) .rows { padding-bottom: var(--support-foot); }
+:global(.androidWallet) .rows { padding-bottom: var(--tabs-foot); }
 
 .listTools { display: flex; align-items: center; gap: 8px; }
 

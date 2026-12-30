@@ -1,0 +1,59 @@
+:root.is-inner {
+  --header-h: 56px;
+  --catnav-h: 0px;
+  --backrow-h: 0px;
+}
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding: 0 8px 0 4px;
+  border-bottom: 1px solid var(--line);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: var(--blur-bar);
+  backdrop-filter: var(--blur-bar);
+}
+.appbar strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.appbar__back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  transition: background var(--dur-1);
+}
+.appbar__back svg {
+  transform: scaleX(-1);
+}
+.appbar__back:active {
+  background: var(--surface-3);
+}
+/* The bar says it already. */
+.is-inner .checkout__head h1 {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .appbar strong {
+    animation: appbar-title var(--dur-2) var(--ease-out);
+  }
+  @keyframes appbar-title {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+  }
+}

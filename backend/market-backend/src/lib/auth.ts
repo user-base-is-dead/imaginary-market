@@ -13,15 +13,18 @@ import { fail, type AppEnv } from './http.js'
 const scryptAsync = promisify(scrypt) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }
 /*
- * Two kinds of session, each with its own cookie. The shop cookie lasts a month
- * and goes everywhere; the admin cookie lasts 12 hours and is only sent to the
- * admin API and /admin SSR routes, so signing in to the shop never opens the admin panel and the
- * reverse.
+ * Two kinds of session, each with its own cookie. The shop cookie goes everywhere; the admin cookie
+ * is only sent to the admin API and /admin SSR routes, so signing in to the shop never opens the
+ * admin panel and the reverse. Neither ends by itself: every day of use starts the time again, and
+ * it is the longest a browser keeps a cookie. Only signing out, from here or from the list of
+ * devices, ends one.
  */
 const SESSIONS = {
-  shop: { cookie: 'im_session', path: '/', ms: 30 * 86_400_000 },
-  admin: { cookie: 'im_admin', path: '/api/admin', ms: 12 * 3_600_000 },
+  shop: { cookie: 'im_session', path: '/' },
+  admin: { cookie: 'im_admin', path: '/api/admin' },
 } as const
+const DAY = 86_400_000
+const KEPT = 400 * DAY
 type SessionKind = keyof typeof SESSIONS
 
 export type User = Pick<typeof schema.users.$inferSelect, 'id' | 'name' | 'username' | 'role' | 'muted'> & { email: string; emailVerified: boolean; /** bought without an account: see lib/guests.ts */ guest: boolean; avatar?: string | null; cover?: string | null }
@@ -89,20 +92,25 @@ const device = (c: Context) => {
 const digest = (token: string) => createHash('sha256').update(token).digest('hex')
 
 export async function startSession(c: Context, userId: string, kind: SessionKind = 'shop') {
-  const s = SESSIONS[kind]
   const token = randomBytes(32).toString('base64url')
-  const expiresAt = new Date(Date.now() + s.ms)
+  const expiresAt = new Date(Date.now() + KEPT)
   const id = digest(token)
   await logins.insert(S).values({ id, userId, kind, expiresAt, device: device(c) })
   await noteUse(c, { id, userId, kind }, true)
-  if(kind==='admin') setCookie(c,s.cookie,token,{httpOnly:true,sameSite:'Strict',secure:env.production,path:'/admin',expires:expiresAt})
-  setCookie(c, s.cookie, token, {
-    httpOnly: true,
-    sameSite: kind === 'admin' ? 'Strict' : 'Lax',
-    secure: env.production,
-    path: s.path,
-    expires: expiresAt,
-  })
+  handCookie(c, kind, token)
+}
+
+function handCookie(c: Context, kind: SessionKind, token: string) {
+  const s = SESSIONS[kind]
+  const how = { httpOnly: true, sameSite: kind === 'admin' ? 'Strict' : 'Lax', secure: env.production, maxAge: KEPT / 1000 } as const
+  if (kind === 'admin') setCookie(c, s.cookie, token, { ...how, path: '/admin' })
+  setCookie(c, s.cookie, token, { ...how, path: s.path })
+}
+
+/** Every page asks who is signed in when it opens: the browser then keeps the cookie from today on. */
+export function keepSignedIn(c: Context, kind: SessionKind = 'shop') {
+  const token = getCookie(c, SESSIONS[kind].cookie)
+  if (token) handCookie(c, kind, token)
 }
 
 export async function endSession(c: Context, kind: SessionKind = 'shop') {
@@ -129,23 +137,20 @@ async function sessionUser(c: Context, kind: SessionKind): Promise<User | null> 
   const token = getCookie(c, s.cookie)
   if (!token) return null
   const [session] = await logins
-    .select({ userId: S.userId, device: S.device, email: A.email, emailVerifiedAt: A.emailVerifiedAt })
+    .select({ userId: S.userId, device: S.device, expiresAt: S.expiresAt, email: A.email, emailVerifiedAt: A.emailVerifiedAt })
     .from(S)
     .innerJoin(A, eq(A.id, S.userId))
     .where(and(eq(S.id, digest(token)), eq(S.kind, kind), gt(S.expiresAt, new Date())))
   const [person] = session ? await db.select().from(U).where(and(eq(U.id, session.userId), isNull(U.suspendedAt), isNull(U.deletedAt))) : []
-  const row = person && { user: { ...person, email: session.email, emailVerifiedAt: session.emailVerifiedAt }, device: session.device }
-  // An admin's cookie that turns up in another browser or system was copied from the real one.
-  // The shop cookie counts too: an admin can act on stores, people and chats from the main site.
-  if (row && (kind === 'admin' || row.user.role === 'admin') && row.device && row.device !== device(c)) {
-    await endSessions(eq(S.id, digest(token)))
-    return null
-  }
+  const row = person && { user: { ...person, email: session.email, emailVerifiedAt: session.emailVerifiedAt } }
   if (!row) {
     deleteCookie(c, s.cookie, { path: s.path })
     return null
   }
-  await noteUse(c, { id: digest(token), userId: row.user.id, kind }).catch((e) => console.error('Could not note a sign-in', e))
+  const now = device(c)
+  if (session.device !== now || session.expiresAt.getTime() < Date.now() + KEPT - DAY)
+    await logins.update(S).set({ expiresAt: new Date(Date.now() + KEPT), device: now }).where(eq(S.id, digest(token)))
+  await noteUse(c, { id: digest(token), userId: row.user.id, kind, admin: row.user.role === 'admin' }).catch((e) => console.error('Could not note a sign-in', e))
   const user = toUser(row.user)
   if (user.guest) {
     const [contact] = await db.select({ email: schema.guests.email }).from(schema.guests).where(eq(schema.guests.userId, user.id))

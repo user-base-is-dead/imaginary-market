@@ -129,10 +129,9 @@ private fun Layer(
             .graphicsLayer {
                 this.alpha = if (over) 1f else if (prime) maxOf(alpha.value, 0.01f) else alpha.value
                 if (!over && alpha.value > 0f && lift.value > 0f) {
-                    translationY = lift.value * 18f
-                    val s = 1f - lift.value * 0.015f
-                    scaleX = s
-                    scaleY = s
+                    // Neighbours in the switch slide past each other, from the side they are on.
+                    val other = if (transition.targetState == section) transition.currentState else transition.targetState
+                    translationX = lift.value * (section.ordinal - other.ordinal).coerceIn(-1, 1) * size.width * 0.12f
                 }
             }
             .layout { measurable, constraints ->
@@ -324,7 +323,7 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
 
         val native by transition.shownAlpha { it != Section.Shop }
         val inChat = section == Section.Chats && chats?.room != null
-        val walletOver = section == Section.Wallet && SupportSpot.walletOver
+        val walletOver = section == Section.Wallet && WalletCover.shown
         val shade by animateFloatAsState(if (walletOver) WALLET_SHADE else 0f, tween(APPEAR), label = "shade")
         AnimatedVisibility(
             visible = !inChat,
@@ -333,11 +332,6 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
             modifier = Modifier.zIndex(if (offline) 4f else 2f),
         ) {
             if (offline || native > 0f) SiteHeader(section, unread, inbox.unread, shade, Modifier.graphicsLayer { alpha = if (offline) 1f else native })
-        }
-        val covered = walletOver || (section == Section.Chats && (SupportSpot.covered || keyboardUp()))
-        val support by animateFloatAsState(if (covered) 0f else 1f, tween(140), label = "support")
-        if (native > 0f && support > 0f) {
-            SupportButton(Modifier.zIndex(2f).align(Alignment.BottomEnd).graphicsLayer { alpha = native * support })
         }
     }
 }

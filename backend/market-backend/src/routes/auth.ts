@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { z } from 'zod'
 import { db, schema } from '../db/client.js'
-import { endSession, hashPassword, limit, refuseWeak, requireUser, startSession, refuseSuspended, toUser, verifyNothing, verifyPassword, type User } from '../lib/auth.js'
+import { endSession, hashPassword, keepSignedIn, limit, refuseWeak, requireUser, startSession, refuseSuspended, toUser, verifyNothing, verifyPassword, type User } from '../lib/auth.js'
 import { accountByEmail, addAccount, isGuestLogin, takenBy } from '../lib/accounts.js'
 import { checkCode, RESEND_SECONDS, sendCode } from '../lib/email-codes.js'
 import { clientIp as ip } from '../lib/geo.js'
@@ -44,7 +44,10 @@ export async function me(user: User | null) {
 }
 
 export const auth = new Hono<AppEnv>()
-  .get('/me', async (c) => c.json(await me(c.get('user'))))
+  .get('/me', async (c) => {
+    if (c.get('user')) keepSignedIn(c)
+    return c.json(await me(c.get('user')))
+  })
 
   .post('/register', async (c) => {
     limit(`register:${ip(c)}`, 10, 60 * 60_000)

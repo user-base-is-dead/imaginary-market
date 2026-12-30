@@ -1,15 +1,11 @@
 const messages: Record<string, [string, string]> = {
   'Can’t reach the server. Check your connection and try again.': ['सर्वर से संपर्क नहीं हुआ। कनेक्शन जाँचकर फिर कोशिश करें।', '无法连接服务器，请检查网络后重试。'],
-  'Couldn’t load your cart': ['कार्ट लोड नहीं हुआ', '购物车加载失败'],
-  'It will load when the connection is back.': ['कनेक्शन लौटते ही लोड हो जाएगा।', '网络恢复后会自动加载。'],
-  'Your cart didn’t save': ['कार्ट सेव नहीं हुआ', '购物车保存失败'],
-  'We’ll save it when the connection is back.': ['कनेक्शन लौटते ही सेव कर देंगे।', '网络恢复后会自动保存。'],
   'Couldn’t update your wishlist': ['पसंदीदा सूची अपडेट नहीं हुई', '心愿单更新失败'],
   'Sign in to continue': ['आगे बढ़ने के लिए साइन इन करें', '请先登录'],
   'An account with this email already exists. Sign in instead.': ['इस ईमेल का खाता पहले से है। साइन इन करें।', '该邮箱已注册，请登录。'],
   'Email or password is wrong': ['ईमेल या पासवर्ड गलत है', '邮箱或密码错误'],
   'Too many attempts. Wait a few minutes and try again.': ['कुछ मिनट बाद फिर कोशिश करें।', '尝试次数过多，请稍后重试。'],
-  'Something in your cart is no longer available. Remove it and try again.': ['कार्ट में एक आइटम अब उपलब्ध नहीं है। उसे हटाकर फिर कोशिश करें।', '购物车中有商品已下架，请移除后重试。'],
+  'This is no longer available.': ['यह अब उपलब्ध नहीं है।', '此商品已下架。'],
   'Order not found': ['ऑर्डर नहीं मिला', '找不到订单'],
   'Listing not found': ['लिस्टिंग नहीं मिली', '找不到商品'],
   'Store not found': ['स्टोर नहीं मिला', '找不到店铺'],
@@ -64,11 +60,11 @@ export function localizedMessage(text: string) {
   if (missing) return lang === 'hi-IN' ? `${missing} नाम का कोई यूज़र नहीं है` : lang === 'zh-CN' ? `没有名为 ${missing} 的用户` : text
   const [, there] = /^(@.+) is already here$/.exec(text) ?? []
   if (there) return lang === 'hi-IN' ? `${there} पहले से ग्रुप में हैं` : lang === 'zh-CN' ? `${there} 已在群中` : text
-  // the cart: somebody else was faster
+  // somebody else was faster
   const [, left, some] = /^Only (\d+) left of (.+)\. Lower the quantity and try again\.$/.exec(text) ?? []
   if (left) return lang === 'hi-IN' ? `${some} के सिर्फ़ ${left} बचे हैं। मात्रा कम करके फिर कोशिश करें।` : lang === 'zh-CN' ? `${some} 仅剩 ${left} 件，请减少数量后重试。` : text
-  const [, gone] = /^(.+) just sold out\. Remove it and try again\.$/.exec(text) ?? []
-  if (gone) return lang === 'hi-IN' ? `${gone} अभी-अभी बिक गया। उसे हटाकर फिर कोशिश करें।` : lang === 'zh-CN' ? `${gone} 刚刚售罄，请移除后重试。` : text
+  const [, gone] = /^(.+) just sold out\.$/.exec(text) ?? []
+  if (gone) return lang === 'hi-IN' ? `${gone} अभी-अभी बिक गया।` : lang === 'zh-CN' ? `${gone} 刚刚售罄。` : text
   if (!Object.hasOwn(messages, text)) return text
   return lang === 'hi-IN' ? messages[text][0] : lang === 'zh-CN' ? messages[text][1] : text
 }

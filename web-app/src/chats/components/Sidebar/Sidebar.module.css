@@ -398,7 +398,7 @@
     }
 
     .list {
-        padding: 4px 8px calc(218px + env(safe-area-inset-bottom));
+        padding: 4px 8px calc(152px + env(safe-area-inset-bottom));
     }
 }
 

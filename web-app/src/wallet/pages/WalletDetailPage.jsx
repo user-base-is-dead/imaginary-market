@@ -53,7 +53,7 @@ function WalletDetailPage({ wallet, networks, symbols, balances, prices, marks, 
                     <div className={styles.actions}>
                         {actions.map(({ label, Icon, screen }) => (
                             <button key={screen} className={screen === 'send' ? `${styles.action} ${styles.main}` : styles.action} type="button" onClick={() => onOpen(screen)}>
-                                <span className={styles.actionIcon}><Icon /></span>
+                                <span className={screen === 'send' ? styles.actionIcon + ' ci-plain' : styles.actionIcon}><Icon /></span>
                                 {label}
                             </button>
                         ))}

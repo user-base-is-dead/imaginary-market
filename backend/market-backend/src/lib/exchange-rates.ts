@@ -7,15 +7,15 @@ const coinbaseRate = z.string().transform(Number).pipe(positive)
 const coinbase = z.object({
   data: z.object({
     currency: z.literal('USD'),
-    rates: z.object({ INR: coinbaseRate, CNY: coinbaseRate.optional(), USDT: coinbaseRate }),
+    rates: z.object({ INR: coinbaseRate, USDT: coinbaseRate }),
   }),
 })
 const gecko = z.object({
-  tether: z.object({ usd: positive, cny: positive.optional(), inr: positive, last_updated_at: positive }),
+  tether: z.object({ usd: positive, inr: positive, last_updated_at: positive }),
 })
 
 export interface Quote {
-  inrPerUnit: { INR: 1; USD: number; USDT: number; CNY?: number }
+  inrPerUnit: { INR: 1; USD: number; USDT: number }
   asOf: number
   source: 'Coinbase' | 'CoinGecko'
 }
@@ -29,20 +29,20 @@ async function request(url: string) {
 export async function fetchQuote(): Promise<Quote> {
   try {
     const result = await request('https://api.coinbase.com/v2/exchange-rates?currency=USD')
-    const { INR, USDT, CNY } = coinbase.parse(result).data.rates
+    const { INR, USDT } = coinbase.parse(result).data.rates
     return {
-      inrPerUnit: { INR: 1, USD: INR, ...(CNY && { CNY: INR / CNY }), USDT: positive.parse(INR / USDT) },
+      inrPerUnit: { INR: 1, USD: INR, USDT: positive.parse(INR / USDT) },
       source: 'Coinbase',
       asOf: Date.now(),
     }
   } catch {
-    // CoinGecko quotes both fiat currencies against the same unit of Tether.
-    const result = await request('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr,usd,cny&include_last_updated_at=true')
-    const { inr, usd, cny, last_updated_at } = gecko.parse(result).tether
+    // CoinGecko quotes both currencies against the same unit of Tether.
+    const result = await request('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=inr,usd&include_last_updated_at=true')
+    const { inr, usd, last_updated_at } = gecko.parse(result).tether
     const asOf = last_updated_at * 1000
     if (asOf < Date.now() - 120_000 || asOf > Date.now() + 60_000) throw new Error('Outdated quote')
     return {
-      inrPerUnit: { INR: 1, USD: positive.parse(inr / usd), USDT: inr, ...(cny && { CNY: inr / cny }) },
+      inrPerUnit: { INR: 1, USD: positive.parse(inr / usd), USDT: inr },
       source: 'CoinGecko',
       asOf,
     }

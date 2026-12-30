@@ -6,5 +6,5 @@
   font-style: normal;
   font-display: block;
   src: url('./coins.ttf?inline') format('truetype');
-  unicode-range: U+20AE,U+20B9,U+FF04,U+FFE5;
+  unicode-range: U+20AE,U+20B9,U+FF04;
 }

@@ -121,10 +121,9 @@ import com.imaginarymarket.app.data.roomLabel
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.chats.formatCount
 import com.imaginarymarket.app.ui.main.FrostedNavigation
-import com.imaginarymarket.app.ui.main.SupportSpot
-import com.imaginarymarket.app.ui.main.keyboardUp
 import com.imaginarymarket.app.ui.rooms.MemberListScreen
 import com.imaginarymarket.app.ui.rooms.RoomInfoScreen
+import com.imaginarymarket.app.ui.theme.tintOr
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
@@ -705,7 +704,7 @@ fun ChatScreen(
                     visible = showJump,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 11.pageDp, bottom = if (keyboardUp() || SupportSpot.covered) 12.dp else 98.pageDp),
+                        .padding(end = 11.pageDp, bottom = 12.dp),
                 ) {
                     JumpButton(
                         unread = chat.unreadCount,
@@ -975,7 +974,7 @@ fun ChatScreen(
         val plural = many != null && many.messages.size > 1
         AlertDialog(
             onDismissRequest = { confirm = null },
-            icon = if (deleting != null || many != null) ({ Icon(painterResource(R.drawable.ic_delete), null, tint = Danger, modifier = Modifier.size(34.dp)) }) else null,
+            icon = if (deleting != null || many != null) ({ Icon(painterResource(R.drawable.ic_delete), null, tint = Color.Unspecified, modifier = Modifier.size(34.dp)) }) else null,
             title = {
                 Text(
                     when {
@@ -1315,7 +1314,7 @@ private fun BarIcon(icon: Int, label: String, tint: Color, onClick: () -> Unit) 
             .background(if (icon == R.drawable.ic_delete) Danger.copy(alpha = 0.10f) else Color.Transparent)
             .pressClickable(onClick = onClick),
     ) {
-        Icon(painterResource(icon), label, tint = tint, modifier = Modifier.size(if (icon == R.drawable.ic_delete) 28.dp else 22.dp))
+        Icon(painterResource(icon), label, tint = icon.tintOr(tint), modifier = Modifier.size(if (icon == R.drawable.ic_delete) 28.dp else 22.dp))
     }
 }
 
@@ -1328,7 +1327,7 @@ private fun IconBox(icon: Int, label: String, tint: Color, onClick: () -> Unit) 
             .clip(CircleShape)
             .pressClickable(onClick = onClick),
     ) {
-        Icon(painterResource(icon), label, tint = tint, modifier = Modifier.size(24.dp))
+        Icon(painterResource(icon), label, tint = icon.tintOr(tint), modifier = Modifier.size(24.dp))
     }
 }
 

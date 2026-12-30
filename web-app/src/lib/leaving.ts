@@ -8,7 +8,6 @@ export const stay = () => void (leaving = false)
 
 export function goodbye() {
   leaving = true
-  localStorage.removeItem('im.cart')
   localStorage.removeItem('im.searches')
   window.location.assign('/')
 }
@@ -17,7 +16,6 @@ export function goodbye() {
 export function signedOutElsewhere() {
   if (leaving || /^\/admin(\/|$)/.test(location.pathname)) return
   leaving = true
-  localStorage.removeItem('im.cart')
   localStorage.removeItem('im.searches')
   window.location.reload()
 }

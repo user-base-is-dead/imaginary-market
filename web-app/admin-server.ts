@@ -49,7 +49,7 @@ export function adminServer(api: string): Plugin {
         const device = req.headers.cookie?.match(/(?:^|;\s*)im_device=([\w-]+)/)?.[1]
         async function get(path: string) {
           const result = await fetch(api + '/api/admin/' + path, {
-            // The API ties an admin session to its browser, so it has to see the real one.
+            // The API lists where an admin is signed in, so it has to see the real browser.
             headers: {
               cookie: 'im_admin=' + cookie + (device ? '; im_device=' + device : ''),
               'user-agent': req.headers['user-agent'] ?? '',

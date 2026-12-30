@@ -55,7 +55,7 @@ export function deviceId(c: Context) {
 }
 
 const last = new Map<string, { from: string; zone: string; at: number }>()
-type Seen = { id: string; userId: string; kind: 'shop' | 'admin' }
+type Seen = { id: string; userId: string; kind: 'shop' | 'admin'; admin?: boolean }
 
 /** Notes that a session is in use here and now. Cheap when nothing changed: it writes every few minutes. */
 export async function noteUse(c: Context, s: Seen, signingIn = false) {
@@ -82,20 +82,24 @@ export async function noteUse(c: Context, s: Seen, signingIn = false) {
     .returning()
   if (row.firstAt.getTime() !== now.getTime()) return
   changed(s.userId)
-  await warn(row, signingIn).catch((e) => console.error('Could not send a sign-in warning', e))
+  await warn(row, signingIn, s.admin).catch((e) => console.error('Could not send a sign-in warning', e))
 }
 
-/** An email when a new device signs in, or a signed-in one turns up in a country it was never in. */
-async function warn(row: typeof P.$inferSelect, signingIn: boolean) {
-  const known = await logins.select({ device: P.device, country: P.country }).from(P).where(and(eq(P.userId, row.userId), ne(P.id, row.id)))
+/**
+ * An email when a new device signs in, or a signed-in one turns up in a country it was never in. An admin also hears
+ * of a session that turns up in a browser or system never seen on the account: its cookie may have been copied.
+ */
+async function warn(row: typeof P.$inferSelect, signingIn: boolean, admin = false) {
+  const known = await logins.select({ device: P.device, country: P.country, browser: P.browser, system: P.system }).from(P).where(and(eq(P.userId, row.userId), ne(P.id, row.id)))
   if (!known.length) return
   const newDevice = signingIn && !known.some((k) => k.device === row.device)
   const newCountry = Boolean(row.country) && !known.some((k) => !k.country || k.country === row.country)
-  if (!newDevice && !newCountry) return
+  const newBrowser = admin && !signingIn && !known.some((k) => k.browser === row.browser && k.system === row.system)
+  if (!newDevice && !newCountry && !newBrowser) return
   const where = [row.city, row.region !== row.city ? row.region : '', row.country && new Intl.DisplayNames('en', { type: 'region' }).of(row.country)].filter(Boolean).join(', ')
   await tell(row.userId, {
-    title: newDevice ? 'New sign-in to your account' : 'Your account was used from a new country',
-    intro: newDevice ? 'Someone signed in to your account on a device we haven’t seen before.' : 'A device that is signed in to your account turned up in another country.',
+    title: newDevice ? 'New sign-in to your account' : newBrowser ? 'Your admin session is used in another browser' : 'Your account was used from a new country',
+    intro: newDevice ? 'Someone signed in to your account on a device we haven’t seen before.' : newBrowser ? 'A signed-in session of yours turned up in a browser we haven’t seen on your account. If that isn’t you, sign it out.' : 'A device that is signed in to your account turned up in another country.',
     facts: [
       ['Device', [row.browser, row.system].filter(Boolean).join(' on ') || 'Unknown device'],
       ['Place', where || 'Unknown'],

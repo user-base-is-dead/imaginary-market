@@ -41,7 +41,7 @@ export const sessions = pgTable(
       .references(() => accounts.id, { onDelete: 'cascade' }),
     /** 'shop' for the storefront; 'admin' for the admin panel, which has its own sign-in and cookie */
     kind: text('kind').$type<SessionKind>().notNull().default('shop'),
-    /** browser and system at sign-in; an admin session only works on the same ones */
+    /** browser and system it was last used on */
     device: text('device').notNull().default(''),
     /** the same sign-in in the chat server, and where the app's notifications for it go */
     deviceId: bigint('device_id', { mode: 'number' }).notNull().unique().default(sql`(floor(random() * 9007199254740990) + 1)::bigint`),

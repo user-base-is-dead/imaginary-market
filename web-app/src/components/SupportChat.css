@@ -1,75 +1,20 @@
-.schat,
-.support-trigger {
-  --support-accent: var(--ember-600);
-  --tab: clamp(30px, 3.5vw, 40px);
-  --edge: calc(var(--tab) + 12px);
-  --bottom: max(24px, env(safe-area-inset-bottom));
+/* A layer over the page: it hangs under the top bar on a wide screen and rises from below on a phone. */
+.schat-veil {
   position: fixed;
-  right: var(--edge);
-  z-index: 58;
-}
-/* Anchored permanently on the right edge; pages keep --support-room / --support-foot clear. */
-.support-trigger {
-  right: 0;
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  bottom: var(--bottom);
-  padding: 16px 0;
-  width: var(--tab);
-  border-radius: 10px 0 0 10px;
-  border: 1px solid var(--ember-700);
-  border-right: 0;
-  background: var(--gloss-btn-primary);
-  color: #fff;
-  box-shadow: -4px 8px 22px -6px rgba(163, 67, 27, 0.45);
-  font-size: 14px;
-  font-weight: 620;
-  letter-spacing: -0.01em;
-  transition:
-    box-shadow 180ms,
-    background 160ms;
-}
-@media (hover: hover) and (pointer: fine) {
-  .support-trigger:hover {
-    background: var(--gloss-btn-primary-hover);
-    box-shadow: -6px 10px 26px -4px rgba(163, 67, 27, 0.55);
-  }
-}
-@media (hover: none) {
-  .support-trigger:focus-visible {
-    outline: none;
-  }
-}
-.support-trigger span {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-.support-trigger span:lang(zh) {
-  transform: none;
-}
-.support-trigger b {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  padding: 1px 8px;
-  min-width: 21px;
-  background: var(--gloss-btn-ink);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--on-ink);
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 16px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  inset: 0;
+  z-index: 89;
+  background: rgba(12, 14, 20, 0.46);
+  touch-action: none;
 }
 .schat {
-  bottom: var(--bottom);
+  position: fixed;
+  z-index: 90;
+  top: calc(var(--header-h, 64px) + 8px);
+  right: max(16px, calc((100vw - var(--container, 1280px)) / 2));
   display: flex;
   flex-direction: column;
-  width: min(398px, calc(100vw - 2 * var(--edge)));
-  height: min(644px, calc(100dvh - 122px - var(--bottom)));
+  width: min(420px, calc(100vw - 32px));
+  height: min(680px, calc(100dvh - var(--header-h, 64px) - 24px));
   border-radius: var(--r-xl);
   border: 1px solid var(--line-2);
   background: var(--glass-pop);
@@ -79,6 +24,7 @@
   overflow: hidden;
   outline: none;
 }
+.schat-veil[hidden],
 .schat[hidden] {
   display: none;
 }
@@ -110,10 +56,11 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-sm);
-  color: #c9c3b8;
+  width: 40px;
+  height: 40px;
+  margin-block: -4px;
+  border-radius: 50%;
+  color: #fff;
 }
 .schat__head > button:hover {
   background: rgba(255, 255, 255, 0.12);
@@ -244,85 +191,87 @@
 .schat__error button {
   text-decoration: underline;
 }
+/* A phone: the whole width, down to the edge or to the keyboard, so it never gets small. */
 @media (max-width: 760px) {
-  .schat,
-  .support-trigger {
-    --edge: 12px;
-    --bottom: calc(96px + env(safe-area-inset-bottom));
-  }
   .schat {
-    bottom: calc(var(--bottom) + 60px);
-    height: min(644px, calc(100dvh - 182px - var(--bottom)));
-  }
-  .support-trigger {
-    right: var(--edge);
-    padding: 0;
-    flex: none;
-    width: 48px;
-    min-width: 48px;
-    height: 48px;
-    min-height: 48px;
-    border-right: 1px solid var(--ember-700);
-    border-radius: 50%;
-    box-shadow: var(--gloss-lip), 0 8px 22px rgba(163, 67, 27, 0.38);
-  }
-  .support-trigger b {
-    top: -6px;
-    right: -4px;
-    left: auto;
-  }
-  .support-trigger span {
-    display: none;
+    inset: 28px 0 0;
+    width: auto;
+    height: auto;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .schat__fields input,
   .schat__fields textarea {
     font-size: 16px;
   }
 }
-.support-over,
-.support-over body {
-  background: transparent;
-}
-.support-over #root > :not(.schat, .support-trigger),
-.support-over #root > :not(.schat, .support-trigger) * {
-  visibility: hidden !important;
-  transition: none !important;
-}
-@media (max-width: 560px) {
+/* The keyboard is open, or the window is very low: every line counts. */
+@media (max-height: 640px) and (max-width: 760px), (max-height: 480px) {
   .schat {
-    height: min(644px, calc(100dvh - 72px - var(--bottom)));
-    z-index: 60;
-  }
-}
-@media (max-height: 530px) {
-  .schat {
-    bottom: max(10px, env(safe-area-inset-bottom));
-    height: calc(100dvh - 20px - env(safe-area-inset-bottom));
-    z-index: 60;
-  }
-}
-/* A phone with its keyboard open: the chat takes the whole width and lies over the button, which keeps its place. */
-@media (max-height: 530px) and (max-width: 760px) {
-  .schat {
-    bottom: max(4px, env(safe-area-inset-bottom));
-    height: calc(100dvh - 8px - env(safe-area-inset-bottom));
+    inset: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
   }
   .schat__head {
     padding-block: 8px;
   }
-  .support-trigger[aria-expanded='true'] b {
-    display: none;
-  }
+}
+.support-over,
+.support-over body {
+  background: transparent;
+}
+.support-over #root > :not(.schat, .schat-veil),
+.support-over #root > :not(.schat, .schat-veil) * {
+  visibility: hidden !important;
+  transition: none !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .schat:not([hidden]) {
-    transform-origin: bottom right;
-    animation: schat-in var(--dur-2) var(--ease-out);
+  .schat {
+    transform-origin: top right;
+    transition:
+      opacity 180ms ease,
+      transform var(--dur-2) var(--ease-out),
+      display var(--dur-2) allow-discrete;
   }
-  @keyframes schat-in {
-    from {
+  .schat[hidden] {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  .schat-veil {
+    transition:
+      opacity var(--dur-2) ease,
+      display var(--dur-2) allow-discrete;
+  }
+  .schat-veil[hidden] {
+    opacity: 0;
+  }
+  @starting-style {
+    .schat:not([hidden]) {
       opacity: 0;
-      transform: translateY(14px) scale(0.97);
+      transform: translateY(-10px) scale(0.96);
+    }
+    .schat-veil:not([hidden]) {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .schat {
+      transition:
+        transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1),
+        display 320ms allow-discrete;
+    }
+    .schat[hidden] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+    @starting-style {
+      .schat:not([hidden]) {
+        opacity: 1;
+        transform: translateY(100%);
+      }
     }
   }
 }
@@ -574,9 +523,6 @@
   content: '·';
   margin-right: 8px;
 }
-.support-trigger .live-dot {
-  background: #7bed9f;
-}
 .schat__away {
   display: flex;
   gap: 12px;
@@ -623,16 +569,6 @@
   padding: 0;
   border-radius: 50%;
 }
-@media (max-width: 760px) {
-  .support-trigger .live-dot {
-    position: absolute;
-    right: 6px;
-    bottom: 6px;
-    width: 8px;
-    height: 8px;
-  }
-}
-
 [data-theme='dark'] .schat__head {
   background: linear-gradient(180deg, #2f2d29 0%, #22201d 100%);
   color: #faf8f4;

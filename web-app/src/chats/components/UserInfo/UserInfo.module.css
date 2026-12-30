@@ -241,7 +241,7 @@ button.row:hover,
     }
 
     .body {
-        padding-bottom: var(--support-foot, 18px);
+        padding-bottom: var(--tabs-foot, 18px);
     }
 
     .back {

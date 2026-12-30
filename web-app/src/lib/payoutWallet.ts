@@ -4,7 +4,7 @@ import { useStore } from '../state/store'
 import { ME_CHANGED } from './leaving'
 
 /*
- * Where my USDT goes: sales and refunds. One copy for the whole page, so the profile, the cart, an order and the Seller
+ * Where my USDT goes: sales and refunds. One copy for the whole page, so the profile, checkout, an order and the Seller
  * Center always show the same address. Saving it on another device arrives as news about my account (ME_CHANGED).
  */
 let owner = ''

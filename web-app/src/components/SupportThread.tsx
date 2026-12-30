@@ -26,6 +26,8 @@ export type Ticket = {
   createdAt?: string
   /** staff only: the name replies go out under in this chat */
   agentName?: string
+  /** staff only: the person can see this chat */
+  shared?: boolean
 }
 type Page = { thread: Ticket | null; messages: SupportMessage[]; more: boolean }
 
@@ -276,7 +278,7 @@ export function Composer({ feed, staff = false }: { feed: ReturnType<typeof useS
       />
       <button type="submit" aria-label={t('Send', 'भेजें', '发送')} disabled={busy || (!text.trim() && !photo.file)}>
         {staff && 'Send'}
-        <Icon name="send" size={18} />
+        <Icon name="send" className="ci-plain" size={18} />
       </button>
     </form>
   )

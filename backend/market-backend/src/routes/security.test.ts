@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
 import { addAccounts } from '../test/accounts.js'
@@ -162,6 +162,27 @@ test('devices, places, signing out and passwords', async (t) => {
     assert.equal((await browser(PHONE, JIO).go('GET', '/security')).status, 401)
   })
 
+  await t.test('a sign-in lasts as long as it is used, on the shop and in the admin panel', async () => {
+    const S = loginSchema.sessions
+    const panel = browser(WINDOWS, JIO)
+    assert.equal((await panel.go('POST', '/admin/login', { email: 'boss@example.test', password: 'first-password-1' })).status, 200)
+    const year = 365 * 86_400_000
+    const ends = async (kind: 'shop' | 'admin', user: string) => {
+      const rows = await logins.select({ at: S.expiresAt }).from(S).where(and(eq(S.kind, kind), eq(S.userId, user)))
+      return Math.max(...rows.map((r) => r.at.getTime())) - Date.now()
+    }
+    // almost over, as sessions from before this rule are
+    await logins.update(S).set({ expiresAt: new Date(Date.now() + 60_000) })
+    assert.equal(await laptop.signedIn(), true)
+    assert.equal((await panel.go('GET', '/admin/me')).json.admin.username, 'boss')
+    assert.ok((await ends('shop', asha.id)) > year)
+    assert.ok((await ends('admin', boss.id)) > year)
+    const cookies = async (path: string, jar: Map<string, string>) =>
+      (await site.request('/api' + path, { headers: { 'user-agent': WINDOWS, 'x-forwarded-for': JIO, cookie: [...jar].map(([k, v]) => k + '=' + v).join('; ') } })).headers.getSetCookie()
+    assert.ok((await cookies('/auth/me', laptop.jar)).some((x) => x.startsWith('im_session=') && x.includes('Max-Age=34560000')))
+    assert.equal((await cookies('/admin/me', panel.jar)).filter((x) => x.startsWith('im_admin=') && x.includes('Max-Age=34560000')).length, 2)
+  })
+
   await t.test('all the others, then everything', async () => {
     await phone.login()
     await laptop.go('POST', '/security/sign-out', { scope: 'others' })
@@ -186,7 +207,7 @@ test('devices, places, signing out and passwords', async (t) => {
     assert.ok(mails.some((m) => /Your password was changed/.test(m)))
   })
 
-  await t.test('an admin cookie copied to another browser stops working everywhere', async () => {
+  await t.test('an admin session seen in another browser is told about, and ends when the others are signed out', async () => {
     const desk = browser(WINDOWS, JIO)
     assert.equal((await desk.go('POST', '/admin/login', { email: 'boss@example.test', password: 'first-password-1' })).status, 200)
     assert.equal((await desk.go('GET', '/admin/me')).json.admin?.username, 'boss')
@@ -203,9 +224,11 @@ test('devices, places, signing out and passwords', async (t) => {
     assert.equal((await desk.go('POST','/admin/security/password',{current:'first-password-1',next:'new-admin-password-2'})).status,200)
     assert.equal(await desk.signedIn(),true)
     assert.equal((await desk.go('GET','/admin/me')).json.admin.username,'boss')
-    const thief = browser(PHONE, SERVER)
-    thief.jar.set('im_admin', desk.jar.get('im_admin')!)
-    assert.notEqual((await thief.go('GET', '/admin/fees')).status, 200)
-    assert.notEqual((await desk.go('GET', '/admin/fees')).status, 200)
+    const other = browser(PHONE, SERVER)
+    other.jar.set('im_admin', desk.jar.get('im_admin')!)
+    assert.equal((await other.go('GET', '/admin/fees')).status, 200)
+    assert.ok(mails.some((m) => /Your admin session is used in another browser/.test(m)))
+    assert.equal((await desk.go('POST', '/admin/logout')).status, 200)
+    assert.notEqual((await other.go('GET', '/admin/fees')).status, 200)
   })
 })

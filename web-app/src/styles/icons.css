@@ -1,0 +1,72 @@
+/* Icons of things are solid and in a colour of their own. See components/Icon. */
+.ci .b {
+  fill: var(--ic);
+  stroke: var(--ic);
+}
+.ci .o {
+  stroke: var(--ic);
+}
+.ci .f {
+  fill: var(--ic);
+  stroke: none;
+}
+.ci .d {
+  fill: none;
+  stroke: #fff;
+}
+.ci .e {
+  fill: #fff;
+  stroke: none;
+}
+/* On a coloured button, a warning or anything else that speaks in one colour. */
+:is(
+    .btn--primary,
+    .btn--ink,
+    .btn--danger,
+    .hdr__action--sell,
+    .catnav__sell,
+    .catnav__all,
+    .schat__head,
+    .schat__new-big,
+    .form-error,
+    .line__problem,
+    .toast,
+    .adm-btn--primary,
+    .adm-btn--danger,
+    .ci-plain
+  )
+  .ci,
+.ci.ci-plain {
+  .b {
+    fill: none;
+    stroke: currentColor;
+  }
+  :is(.o, .d) {
+    stroke: currentColor;
+  }
+  :is(.e, .f) {
+    fill: currentColor;
+  }
+}
+/* A white sign on a tile of the icon's colour, as in Settings. */
+.icon-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--ic);
+}
+.icon-tile .ci :is(.b, .f) {
+  fill: #fff;
+}
+.icon-tile .ci :is(.b, .o) {
+  stroke: #fff;
+}
+.icon-tile .ci .d {
+  stroke: var(--ic);
+}
+.icon-tile .ci .e {
+  fill: var(--ic);
+}

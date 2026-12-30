@@ -25,7 +25,7 @@ export interface AdminCategories {
 
 /** INR per unit of each display currency, with a Unix timestamp in milliseconds. */
 export interface ExchangeRates {
-  inrPerUnit: { INR: 1; USD: number; USDT: number; CNY?: number }
+  inrPerUnit: { INR: 1; USD: number; USDT: number }
   asOf: number
   source: 'Coinbase' | 'CoinGecko'
   stale: boolean
@@ -72,20 +72,12 @@ export interface Product {
   redeem: string[]
   specs: [string, string][]
   reviewState?: 'new' | 'pending' | 'changes' | 'approved'
-  /** the seller's own list only: the support ticket about its latest approval */
-  ticket?: TicketInfo | null
+  /** the seller's own list only: why it was declined, when an admin said so */
+  reviewNote?: string
   status: ProductStatus
   isNew: boolean
   createdAt: string
   store: StoreRef
-}
-
-export interface TicketInfo {
-  id: string
-  status: 'pending' | 'open' | 'closed'
-  /** how the approval ended; empty while open, or closed without a decision */
-  outcome: '' | 'approved' | 'declined'
-  closeReason: string
 }
 
 export type SortKey = 'relevance' | 'popular' | 'price-asc' | 'price-desc' | 'newest' | 'discount' | 'rating'
@@ -420,7 +412,8 @@ export interface Me {
   stores?: MyStore[]
 }
 
-export interface CartLine {
+/** What is bought: an option of a product, and how many. */
+export interface OrderLine {
   variantId: string
   qty: number
 }

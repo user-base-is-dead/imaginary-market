@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.data.ReplyRef
-import com.imaginarymarket.app.ui.main.SupportRoom
+import com.imaginarymarket.app.ui.theme.tintOr
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
@@ -138,7 +138,7 @@ fun ActionMenu(
                 Icon(
                     painter = painterResource(action.icon),
                     contentDescription = null,
-                    tint = if (action.danger) Danger else Ink,
+                    tint = action.icon.tintOr(if (action.danger) Danger else Ink),
                     modifier = Modifier.size(22.dp),
                 )
                 Text(action.label, color = if (action.danger) Danger else Ink, fontSize = 16.sp)
@@ -206,7 +206,7 @@ fun SwipeReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () ->
                     .clip(CircleShape)
                     .background(Chroma.copy(alpha = 0.16f)),
             ) {
-                Icon(painterResource(R.drawable.ic_reply), "Reply", tint = Chroma, modifier = Modifier.size(20.dp))
+                Icon(painterResource(R.drawable.ic_reply), "Reply", tint = Color.Unspecified, modifier = Modifier.size(20.dp))
             }
         }
         Box(modifier = Modifier.offset { IntOffset(offset.value.roundToInt(), 0) }) { content() }
@@ -220,7 +220,7 @@ fun ReplyQuote(reply: ReplyRef, nameColor: Color, onOpen: () -> Unit) {
         verticalAlignment = Alignment.Bottom,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 27.dp, end = SupportRoom, top = 2.dp),
+            .padding(start = 27.dp, end = 12.dp, top = 2.dp),
     ) {
         Box(
             modifier = Modifier
@@ -306,7 +306,7 @@ fun InputStrip(mode: InputMode, name: String, onClose: () -> Unit) {
         Icon(
             painter = painterResource(if (editing) R.drawable.ic_edit else R.drawable.ic_reply),
             contentDescription = null,
-            tint = Chroma,
+            tint = Color.Unspecified,
             modifier = Modifier.size(20.dp),
         )
         Box(
@@ -361,7 +361,7 @@ fun PinnedBar(message: Message, canUnpin: Boolean, onOpen: () -> Unit, onUnpin: 
             .pressClickable(onClick = onOpen)
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
     ) {
-        Icon(painterResource(R.drawable.ic_pin), null, tint = Chroma, modifier = Modifier.size(20.dp))
+        Icon(painterResource(R.drawable.ic_pin), null, tint = Color.Unspecified, modifier = Modifier.size(20.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text("Pinned message", color = Chroma, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Text(

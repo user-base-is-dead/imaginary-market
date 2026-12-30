@@ -76,7 +76,6 @@ import com.imaginarymarket.app.ui.chat.PeerStatus
 import com.imaginarymarket.app.ui.chat.copyText
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
-import com.imaginarymarket.app.ui.main.PageFootOverButton
 import com.imaginarymarket.app.ui.main.aboveButtons
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Canvas
@@ -235,7 +234,7 @@ fun RoomInfoScreen(
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .riseIn(0)
-                            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = if (shown == InfoView.Roles) PageFoot else PageFootOverButton),
+                            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = PageFoot),
                     ) {
                         when (shown) {
                             InfoView.Roles -> RoleListContent(
@@ -335,7 +334,7 @@ fun RoomInfoScreen(
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .riseIn(0)
-                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = PageFootOverButton),
+                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = PageFoot),
                     ) {
                         RoomForm(chat.kind, draft, rooms) { draft = it }
                     }

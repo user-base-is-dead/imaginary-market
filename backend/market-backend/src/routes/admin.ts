@@ -28,7 +28,7 @@ import { userChanged } from '../lib/chat-server.js'
 import { notifyStoreUser, watchAdminEvents } from '../lib/store-events.js'
 import { db, schema } from '../db/client.js'
 import { rowsOf } from '../db/raw.js'
-import { endSession, limit, refuseSuspended, requireAdmin, startSession, toUser, verifyNothing, verifyPassword } from '../lib/auth.js'
+import { endSession, keepSignedIn, limit, refuseSuspended, requireAdmin, startSession, toUser, verifyNothing, verifyPassword } from '../lib/auth.js'
 import { accountByEmail, countUnverified, emailsOf } from '../lib/accounts.js'
 import { productsByIds } from '../lib/catalog.js'
 import { adminFeedbackPage } from '../lib/feedback.js'
@@ -53,7 +53,10 @@ const offset = (c: Context) => z.coerce.number().int().min(0).max(2147483647).ca
 export const admin = new Hono<AppEnv>()
   /* ------------------------- Admin panel sign-in -------------------------- */
   // These three answer before the guard below; everything after it needs an admin session.
-  .get('/me', (c) => c.json({ admin: c.get('admin') }))
+  .get('/me', (c) => {
+    if (c.get('admin')) keepSignedIn(c, 'admin')
+    return c.json({ admin: c.get('admin') })
+  })
 
   .post('/login', async (c) => {
     const input = await body(c, z.object({ email: z.string().trim().toLowerCase().max(254), password: z.string().min(1).max(200) }))
@@ -138,6 +141,7 @@ export const admin = new Hono<AppEnv>()
   })
   /** Cheap counters the admin panel polls to light up badges and refresh itself. */
   .get('/live', async (c) => {
+    keepSignedIn(c, 'admin')
     c.header('Cache-Control', 'no-store')
     const { mailbox: M, orderItems: I, reviews: R } = schema
     const [unconfirmed, result] = await Promise.all([countUnverified(), db.execute(sql`select

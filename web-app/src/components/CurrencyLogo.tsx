@@ -6,10 +6,9 @@ const line = (d: string) => (
     <path d={d} />
   </g>
 )
-const coins: Record<'INR' | 'USD' | 'USDT' | 'CNY', [string, ReactNode]> = {
+const coins: Record<'INR' | 'USD' | 'USDT', [string, ReactNode]> = {
   INR: ['#e8751a', line('M6.5 4h11M6.5 8.7h11M6.5 4h3.2c6.2 0 6.2 9.4 0 9.4H6.5l7.6 6.8')],
   USD: ['#2f6fd0', line('M12 2.5v19M16.6 6.2H9.9a3 3 0 0 0 0 5.9h4.2a3 3 0 0 1 0 5.9H7')],
-  CNY: ['#d3343a', line('M12 11.5V20.5M12 11.5L6.5 3.8M12 11.5l5.5-7.7M7 11.8h10M7 16h10')],
   USDT: [
     '#26a17b',
     <path

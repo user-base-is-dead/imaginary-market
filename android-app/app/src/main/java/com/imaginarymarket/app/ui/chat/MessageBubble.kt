@@ -52,7 +52,6 @@ import com.imaginarymarket.app.data.PostStats
 import com.imaginarymarket.app.data.REACTIONS
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.chats.formatTime
-import com.imaginarymarket.app.ui.main.SupportRoom
 import com.imaginarymarket.app.ui.theme.BubbleMine
 import com.imaginarymarket.app.ui.theme.BubbleMineFailed
 import com.imaginarymarket.app.ui.theme.BubbleMineMuted
@@ -118,7 +117,7 @@ fun MessageBubble(
         RoundedCornerShape(round, round, if (mine) corner else round, if (mine) round else corner)
     }
     val screen = LocalConfiguration.current.screenWidthDp
-    val maxWidth = (screen * 0.76f).dp.let { if (showSender) minOf(it, screen.pageDp - 74.dp - SupportRoom) else it }
+    val maxWidth = (screen * 0.76f).dp.let { if (showSender) minOf(it, screen.pageDp - 82.dp) else it }
 
     Box(
         contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart,

@@ -3,13 +3,11 @@
     height: calc(100dvh - var(--app-header-height));
     contain: layout paint;
     outline: none;
-    --support-room: calc(clamp(30px, 3.5vw, 40px) + 8px);
 }
 
 @media (max-width: 760px) {
     .stage {
-        --support-room: 0px;
-        --support-foot: calc(158px + env(safe-area-inset-bottom));
+        --tabs-foot: calc(92px + env(safe-area-inset-bottom));
     }
 }
 

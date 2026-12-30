@@ -16,6 +16,8 @@ import { AdminProductActions } from '../components/AdminTools'
 import { BadgeList } from '../components/StoreBadges'
 import Rail from '../components/Rail'
 import { useStore } from '../state/store'
+import Quantity, { MAX_QTY } from '../components/Quantity'
+import { checkoutPath } from './Checkout'
 import BuyModeChoice, { useBuyMode } from '../components/BuyMode'
 import { BesideBack } from '../components/Back'
 import NotFound from './NotFound'
@@ -33,7 +35,7 @@ function facts(p: Product, stock: number, t: ReturnType<typeof useLocale>['t']):
     out.push(
       p.region === 'Global'
         ? { icon: 'globe', title: t('Works worldwide', 'दुनिया भर में उपलब्ध', '全球通用'), body: t('The seller lists no region lock', 'विक्रेता के अनुसार क्षेत्र की कोई पाबंदी नहीं है', '卖家注明无地区限制') }
-        : { icon: 'globe', title: `${t('Region', 'क्षेत्र', '地区')} · ${p.region}`, body: t('Check that it matches your account', 'अपने खाते के क्षेत्र से मिलान करें', '请确认与您的账户地区一致') },
+        : { icon: 'globe', title: t('Region', 'क्षेत्र', '地区'), body: p.region },
     )
   if (p.platform) out.push({ icon: 'monitor', title: p.platform, body: t('Platform', 'प्लैटफ़ॉर्म', '平台') })
   if (stock <= 0) out.push({ icon: 'info', title: t('Sold out', 'स्टॉक ख़त्म', '已售罄'), body: t('This option is out of stock right now', 'यह विकल्प अभी उपलब्ध नहीं है', '此选项暂时缺货') })
@@ -159,7 +161,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
-  const { addToCart, toast, wishlist, toggleWish, me } = useStore()
+  const { toast, wishlist, toggleWish, me } = useStore()
 
   const vParam = Number(params.get('v'))
   // By its id: the seller may add, move or remove options while this page is open.
@@ -174,7 +176,6 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   const count = p.ratingCount.toLocaleString(language)
   const reviewCount = t(`${count} ${p.ratingCount === 1 ? 'review' : 'reviews'}`, `${count} समीक्षाएँ`, `${count} 条评价`)
   const discount = (pct: number) => t(`${pct}% off`, `${pct}% छूट`, `省 ${pct}%`)
-  const addLabel = t('Add to cart', 'कार्ट में डालें', '加入购物车')
   const buyNow = t('Buy now', 'अभी खरीदें', '立即购买')
   const wished = wishlist.includes(p.id)
   const soldOut = v.stock <= 0
@@ -189,11 +190,10 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
     setParams(next, { replace: true })
   }
 
-  const add = (go: boolean) => {
-    if (soldOut || own) return
-    addToCart({ variantId: v.id })
-    if (go) navigate('/cart')
-    else toast({ title: t('Added to cart', 'कार्ट में जोड़ा गया', '已加入购物车'), body: `${p.title} · ${v.label}`, tone: 'success', action: { label: t('View cart', 'कार्ट देखें', '查看购物车'), run: () => void navigate('/cart') } })
+  const [wanted, setQty] = useState(1)
+  const qty = Math.max(1, Math.min(wanted, MAX_QTY, v.stock))
+  const buy = () => {
+    if (!soldOut && !own) navigate(checkoutPath(v.id, qty))
   }
 
   const share = async () => {
@@ -316,14 +316,18 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
               </div>
             ) : null}
 
-            {buyLabel ? null : <BuyModeChoice amounts={[v.price]} mode={mode} onChange={setMode} />}
+            {buyLabel ? null : (
+              <div className="pinfo__block pinfo__qty">
+                <span className="pinfo__label">{t('Quantity', 'मात्रा', '数量')}</span>
+                <Quantity value={qty} stock={v.stock} onChange={setQty} />
+              </div>
+            )}
+
+            {buyLabel ? null : <BuyModeChoice amounts={[v.price * qty]} mode={mode} onChange={setMode} />}
 
             <div className="pdp__cta">
-              <button type="button" className="btn btn--lg btn--cart" onClick={() => add(false)} disabled={Boolean(buyLabel)}>
-                {buyLabel ?? addLabel}
-              </button>
-              <button type="button" className="btn btn--lg btn--primary" onClick={() => add(true)} disabled={Boolean(buyLabel)}>
-                {buyNow}
+              <button type="button" className="btn btn--lg btn--primary" onClick={buy} disabled={Boolean(buyLabel)}>
+                {buyLabel ?? buyNow}
               </button>
             </div>
             {own ? (
@@ -343,10 +347,12 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
             <div className="sellerbox__row">
               <div className="sellerbox__main">
                 <span className="eyebrow">{t('Sold by', 'विक्रेता', '卖家')}</span>
-                <Link to={`/store/${encodeURIComponent(p.store.slug)}`} className="sellerbox__name">
-                  {p.store.name}
-                </Link>
-                <BadgeList store={p.store} />
+                <div className="sellerbox__who">
+                  <Link to={`/store/${encodeURIComponent(p.store.slug)}`} className="sellerbox__name">
+                    {p.store.name}
+                  </Link>
+                  <BadgeList store={p.store} />
+                </div>
               </div>
               <Link to={`/store/${encodeURIComponent(p.store.slug)}`} className="btn btn--ghost btn--sm">
                 {t('All products', 'सभी प्रोडक्ट', '全部商品')}
@@ -460,14 +466,11 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
 
       <div className="pdp__bar">
         <div className="pdp__bar-price">
-          <b className="tnum">{money(v.price)}</b>
+          <b key={qty} className="tnum">{money(v.price * qty)}</b>
           {off > 0 ? <span>{discount(off)}</span> : null}
         </div>
-        <button type="button" className="btn btn--cart" onClick={() => add(false)} disabled={Boolean(buyLabel)}>
-          {buyLabel ?? addLabel}
-        </button>
-        <button type="button" className="btn btn--primary" onClick={() => add(true)} disabled={Boolean(buyLabel)}>
-          {buyNow}
+        <button type="button" className="btn btn--primary" onClick={buy} disabled={Boolean(buyLabel)}>
+          {buyLabel ?? buyNow}
         </button>
       </div>
     </main>

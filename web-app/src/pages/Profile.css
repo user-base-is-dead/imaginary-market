@@ -217,6 +217,3 @@
     flex-basis: 100%;
   }
 }
-.is-aside :is(.hdr, .catnav) {
-  display: none;
-}

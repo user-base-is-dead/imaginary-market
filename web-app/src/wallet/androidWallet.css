@@ -1,4 +1,4 @@
-.androidWallet { --support-foot: calc(158px + var(--app-bottom, 0px)); }
+.androidWallet { --tabs-foot: calc(92px + var(--app-bottom, 0px)); }
 .androidWallet #root { position: fixed; inset: 0; }
 .androidWallet body::before,
 .androidWallet body::after {

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { eq } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { AppEnv } from '../lib/http.js'
 import { addAccounts } from '../test/accounts.js'
@@ -154,18 +154,27 @@ test('marketplace rules', async (t) => {
     assert.equal((await call('sam', 'POST', '/seller/products', offer)).status, 409)
     const path = '/seller/products/' + p.id
     const review = '/admin/listing-review/' + p.id
-    const ticket = async (id = p.id) => (await call('sam', 'GET', '/seller/products/' + id)).data.product.ticket
+    const ticket = async (id = p.id) => {
+      const [t] = await db.select().from(s.supportThreads).where(eq(s.supportThreads.refId, id)).orderBy(desc(s.supportThreads.createdAt)).limit(1)
+      return t && { id: t.id, status: t.status, outcome: t.outcome, closeReason: t.closeReason }
+    }
     const status = (status: string) => call('sam', 'POST', path + '/status', { status })
     const decide = (version: number) => call('boss', 'POST', review, { approve: true, version, message: 'Approved' })
-    assert.equal(await ticket(), null)
+    assert.equal(await ticket(), undefined)
     assert.equal((await status('active')).data.product.status, 'draft')
-    // Sending it in opened a support ticket of its own, which only its seller and the admins see.
+    // Sending it in put a ticket in the admins’ queue. Its seller sees it once an admin writes in it, and nobody else does.
     const { id: tid } = await ticket()
     const queue = (kind: string) => call('boss', 'GET', '/admin/support?status=pending&kind=' + kind).then((r) => r.data.threads.map((x: any) => x.id))
     assert.ok((await queue('listing')).includes(tid))
     assert.ok(!(await queue('support')).includes(tid))
-    assert.equal((await call('anna', 'GET', '/support/chat?thread=' + tid)).data.thread, null)
+    const mine = async () => (await call('sam', 'GET', '/support/threads')).data.threads.some((x: any) => x.id === tid)
+    assert.equal(await mine(), false)
+    assert.equal((await call('sam', 'GET', '/support/chat?thread=' + tid)).data.thread, null)
+    assert.equal((await call('sam', 'POST', '/support/chat', { body: 'Hello', threadId: tid })).status, 409)
+    assert.equal((await call('boss', 'GET', '/admin/support/' + tid)).data.thread.shared, false)
     assert.equal((await call('boss', 'POST', '/admin/support/' + tid, { body: 'Which edition?' })).status, 201)
+    assert.equal(await mine(), true)
+    assert.equal((await call('anna', 'GET', '/support/chat?thread=' + tid)).data.thread, null)
     const seen = (await call('sam', 'GET', '/support/chat?thread=' + tid)).data
     assert.deepEqual([seen.thread.kind, seen.thread.refId, seen.messages.at(-1).body], ['listing', p.id, 'Which edition?'])
     assert.equal((await call('sam', 'POST', '/support/chat', { body: 'Standard', threadId: tid })).status, 201)
@@ -230,16 +239,26 @@ test('marketplace rules', async (t) => {
     const waiting = (await call('boss', 'GET', '/admin/listing-review/item/' + again.id)).data.listing
     assert.equal(waiting.review_state, 'pending')
     assert.equal((await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: waiting.review_version, message: 'Clarify the region' })).status, 200)
-    assert.equal((await ticket(again.id)).closeReason, 'Clarify the region')
+    assert.equal((await call('sam', 'GET', '/seller/products/' + again.id)).data.product.reviewNote, 'Clarify the region')
     await call('sam', 'POST', '/seller/products/' + again.id + '/status', { status: 'active' })
     const next = await ticket(again.id)
     assert.notEqual(next.id, declined.id)
-    assert.equal((await call('sam', 'GET', '/support/chat?thread=' + next.id)).data.thread.previousId, declined.id)
+    assert.equal((await call('boss', 'GET', '/admin/support/' + next.id)).data.thread.previousId, declined.id)
     assert.equal((await call('boss', 'POST', '/admin/support/' + declined.id + '/status', { status: 'open' })).status, 409)
     const last = (await call('boss', 'GET', '/admin/listing-review/item/' + again.id)).data.listing
     assert.equal((await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: last.review_version })).status, 200)
     assert.equal((await call('sam', 'GET', '/seller/products/' + again.id)).data.product.reviewState, 'changes')
     assert.equal((await call('sam', 'DELETE', '/seller/products/' + again.id)).status, 200)
+  })
+
+  await t.test('the time a seller takes is picked, not written, and may be left out', async () => {
+    const add = async (title: string, eta?: string) => (await call('sam', 'POST', '/seller/products', { ...listing, title, eta, region: 'Works worldwide, except China and Iran. '.repeat(6) })).data.product
+    for (const [i, [sent, kept]] of [['2 hours', '2 hours'], ['within 1 hour', '1 hour'], ['1–3 days', '3 days'], ['900 days', '30 days'], ['whenever I like', ''], [undefined, '']].entries()) {
+      const p = await add('Timed ' + i, sent)
+      assert.equal(p.eta, kept)
+      assert.ok(p.region.length > 200)
+      assert.equal((await call('sam', 'DELETE', '/seller/products/' + p.id)).status, 200)
+    }
   })
 
   await t.test('the delivery method can change, and stock never promises a unit that is not there', async () => {

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import type { CategoryRequest, CategoryRequestInput } from '../api/types'
 import CategoryIcon from '../components/art/CategoryIcon'
 import { ask } from '../components/confirm'
-import { openSupport, supportMoved } from '../components/SupportChat'
+import { supportMoved } from '../components/SupportChat'
 import { usePoll } from '../lib/usePoll'
 import Icon from '../components/Icon'
 import { useCategories } from '../lib/categories'
@@ -167,11 +167,6 @@ function Request({ r, onChange, onRetry }: { r: CategoryRequest; onChange: (r: C
         <p className="creqs__text">{r.status === 'approved' ? t('It’s open to everyone now. You can add products in it.', 'यह अब सबके लिए खुली है। आप इसमें प्रोडक्ट जोड़ सकते हैं।', '该分类已对所有人开放，你可以在其中添加商品。') : r.reason}</p>
       )}
       <div className="creqs__do">
-        {r.threadId && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => openSupport(r.threadId!)}>
-            <Icon name="chat" size={16} /> {t('Chat', 'चैट', '会话')}
-          </button>
-        )}
         {r.status === 'approved' && r.categoryId && (
           <Link className="btn btn--ghost btn--sm" to={link('/sell/products/new?category=' + encodeURIComponent(r.categoryId))}>
             {t('Add product', 'प्रोडक्ट जोड़ें', '添加商品')}

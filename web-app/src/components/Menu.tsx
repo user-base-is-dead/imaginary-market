@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { NavLink } from 'react-router'
-import Icon, { type IconName } from './Icon'
+import Icon, { iconColor, type IconName } from './Icon'
 import './Menu.css'
 
 export interface MenuRow {
@@ -32,7 +32,9 @@ export default function Menu({ groups, label, replace }: { groups: MenuGroup[]; 
           {rows.map((r) => {
             const inside = (
               <>
-                <Icon name={r.icon} size={20} />
+                <span className="icon-tile" style={{ '--ic': iconColor(r.icon) } as CSSProperties}>
+                  <Icon name={r.icon} size={19} />
+                </span>
                 <span className="menu__name">{r.name}</span>
                 {r.value != null && <span className="menu__value">{r.value}</span>}
                 {(r.to || r.opens) && <Icon name="chevronRight" size={16} className="menu__go" />}

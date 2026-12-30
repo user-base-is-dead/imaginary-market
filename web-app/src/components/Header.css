@@ -93,6 +93,13 @@
   place-items: center;
   font-variant-numeric: tabular-nums;
 }
+.hdr__action--support .live-dot {
+  position: absolute;
+  top: 8px;
+  left: 27px;
+  width: 8px;
+  height: 8px;
+}
 .hdr__badge--dot {
   top: -6px;
   left: auto;
@@ -522,11 +529,11 @@
     height: 44px;
     padding: 0;
   }
-  .hdr__action--cart {
-    grid-area: 1 / 2;
+  .hdr__action--support {
+    grid-area: 1 / 3;
   }
   .hdr__action--me {
-    grid-area: 1 / 3;
+    grid-area: 1 / 2;
   }
   .search {
     grid-area: 2 / 1;

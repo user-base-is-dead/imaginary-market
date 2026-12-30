@@ -151,6 +151,7 @@ function StoreView({ slug }: { slug: string }) {
           <div className="spage__who">
             <h1>
               {store?.name ?? '\u00a0'}
+              {store && <BadgeList store={store} size={22} />}
             </h1>
             {store && (
               <div className="store-facts">
@@ -160,7 +161,6 @@ function StoreView({ slug }: { slug: string }) {
                 {store.owner && <Link to={`/u/${store.owner}`}><Icon name="user" size={15}/>{t('Owner','मालिक','店主')} @{store.owner}</Link>}
               </div>
             )}
-            {store && <BadgeList store={store} />}
           </div>
           {store?.allowContact && store.owner && !mine && (
             <Link

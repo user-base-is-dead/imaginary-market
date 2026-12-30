@@ -6,7 +6,7 @@ import { supportClosed, tellApp } from '../lib/host'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import type { SupportStatus } from '../api/types'
-import { clock, useSupportStatus } from '../lib/support'
+import { clock, setSupportUnread, useSupportStatus } from '../lib/support'
 import { fromIndia, sameDay, zoneMark } from '../lib/zone'
 import Icon from './Icon'
 import PhoneField from './PhoneField'
@@ -14,7 +14,7 @@ import { Composer, History, TicketId, useSupportEvents, useSupportThread, type S
 import './SupportChat.css'
 
 /*
- * Live support, on every shop page. One shopper can have several chats, one per
+ * Live support, a layer over any page that the button in the top bar opens. One shopper can have several chats, one per
  * problem: "Chats" holds the open and waiting ones (latest activity on top),
  * "Closed" the finished ones (latest closed on top). Support can reopen a
  * closed chat. The event stream refreshes everything within a moment.
@@ -84,7 +84,7 @@ function Widget({ email }: { email: string }) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [listError, setListError] = useState('')
   const panel = useRef<HTMLElement>(null)
-  const toggle = useRef<HTMLButtonElement>(null)
+  const back = useRef<HTMLElement | null>(null)
   const status = useSupportStatus(open)
   const hours = useHours(status)
 
@@ -141,6 +141,7 @@ function Widget({ email }: { email: string }) {
   }, [pathname, search])
   useEffect(() => {
     if (open) {
+      back.current ??= document.activeElement as HTMLElement | null
       panel.current?.focus({ preventScroll: true })
       void refresh()
     }
@@ -153,7 +154,8 @@ function Widget({ email }: { email: string }) {
 
   const hide = () => {
     setOpen(false)
-    toggle.current?.focus({ preventScroll: true })
+    back.current?.focus({ preventScroll: true })
+    back.current = null
   }
 
   const active = rows?.filter((r) => r.status !== 'closed') ?? []
@@ -161,6 +163,7 @@ function Widget({ email }: { email: string }) {
   const unread = rows?.reduce((n, r) => n + (r.unread || 0), 0) ?? 0
   const online = Boolean(status?.online)
   useEffect(() => tellApp({ event: 'support', online, unread }), [online, unread])
+  useEffect(() => setSupportUnread(unread), [unread])
   const title = t('Customer support', 'कस्टमर सपोर्ट', '客服')
   const shown = tab === 'active' ? active : closed
   const when = (iso: string) => {
@@ -182,12 +185,14 @@ function Widget({ email }: { email: string }) {
 
   return (
     <>
+      <div className="schat-veil" hidden={!open} onClick={hide} />
       <section
         className="schat"
         id="support-panel"
         ref={panel}
         hidden={!open}
         role="dialog"
+        aria-modal="true"
         tabIndex={-1}
         aria-label={title}
         onKeyDown={(e) => {
@@ -234,8 +239,8 @@ function Widget({ email }: { email: string }) {
                   {status?.showHours && hours && <span>{hours.line}</span>}
                 </small>
               </div>
-              <button type="button" aria-label={t('Minimize chat', 'चैट छोटी करें', '最小化聊天')} onClick={hide}>
-                <Icon name="x" size={18} />
+              <button type="button" aria-label={t('Close', 'बंद करें', '关闭')} onClick={hide}>
+                <Icon name="x" size={20} />
               </button>
             </header>
 
@@ -310,22 +315,6 @@ function Widget({ email }: { email: string }) {
           </>
         )}
       </section>
-
-      <button
-        ref={toggle}
-        type="button"
-        aria-expanded={open}
-        aria-controls="support-panel"
-        aria-label={title}
-        className="support-trigger"
-        onClick={() => setOpen((v) => !v)}
-      >
-        {/* It looks the same open and closed: one press opens the chat, the next one closes it. */}
-        <Icon name="headset" size={22} />
-        <span>{t('Support', 'सपोर्ट', '客服')}</span>
-        {status?.online && <i className="live-dot is-on" role="img" aria-label={t('Online now', 'अभी ऑनलाइन', '在线')} />}
-        {unread > 0 && <b>{unread}</b>}
-      </button>
     </>
   )
 }
@@ -382,8 +371,8 @@ function ThreadView({
           <strong title={thread?.subject}>{thread?.subject ?? '…'}</strong>
           <TicketId id={id} />
         </div>
-        <button type="button" aria-label={t('Minimize chat', 'चैट छोटी करें', '最小化聊天')} onClick={onHide}>
-          <Icon name="x" size={18} />
+        <button type="button" aria-label={t('Close', 'बंद करें', '关闭')} onClick={onHide}>
+          <Icon name="x" size={20} />
         </button>
       </header>
       {feed.error && (
@@ -498,8 +487,8 @@ function NewChat({
           <strong>{t('New chat', 'नई चैट', '新会话')}</strong>
           <small>{t('One chat per problem helps us answer faster', 'हर समस्या की अलग चैट से जवाब जल्दी मिलता है', '每个问题单独开会话，回复更快')}</small>
         </div>
-        <button type="button" aria-label={t('Minimize chat', 'चैट छोटी करें', '最小化聊天')} onClick={onHide}>
-          <Icon name="x" size={18} />
+        <button type="button" aria-label={t('Close', 'बंद करें', '关闭')} onClick={onHide}>
+          <Icon name="x" size={20} />
         </button>
       </header>
       <form className="schat__request" onSubmit={submit}>

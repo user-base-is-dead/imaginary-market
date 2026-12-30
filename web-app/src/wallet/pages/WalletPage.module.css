@@ -3,7 +3,7 @@
     box-sizing: border-box;
     display: flex;
     gap: 8px;
-    padding: 8px var(--support-room, 8px) 8px 8px;
+    padding: 8px 8px 8px 8px;
     color: var(--text);
 }
 
@@ -68,7 +68,7 @@
 
 @media (max-width: 768px) {
     .page {
-        padding: 0 var(--support-room, 0px) 0 0;
+        padding: 0;
     }
 
     .side {
@@ -79,7 +79,7 @@
         display: none;
         flex-direction: column;
         justify-content: flex-start;
-        padding: calc(12px + var(--app-top, 0px)) 16px var(--support-foot, calc(24px + var(--app-bottom, env(safe-area-inset-bottom))));
+        padding: calc(12px + var(--app-top, 0px)) 16px var(--tabs-foot, calc(24px + var(--app-bottom, env(safe-area-inset-bottom))));
         border: none;
         border-radius: 0;
         background: transparent;

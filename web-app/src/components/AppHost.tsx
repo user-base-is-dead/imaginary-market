@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { setUnread } from '../chats/api/unread.js'
 import { showTheme } from '../chats/utils/theme.js'
-import { closeTop, markAside, noteAside, tellApp, visitSupport } from '../lib/host'
+import { closeTop, noteAside, tellApp, visitSupport } from '../lib/host'
 import { goodbye } from '../lib/leaving'
 import { sectionOf } from '../lib/sections'
 import { step } from '../lib/steps'
@@ -58,7 +58,6 @@ export default function AppHost() {
     }, 50)
     return () => window.clearInterval(look)
   }, [])
-  useLayoutEffect(() => markAside(pathname), [pathname, key])
   useEffect(() => tellApp({ event: 'page' }), [key])
 
   const user = me?.user

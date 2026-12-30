@@ -59,10 +59,10 @@ const productInput = z
     title: z.string().trim().min(3, 'Title needs at least 3 characters').max(140),
     brand: z.string().trim().min(1, 'Enter the brand').max(60),
     category: z.string().trim().min(1, 'Pick a category').max(60),
-    region: z.string().trim().max(40).default(''),
-    platform: z.string().trim().max(60).nullable().default(null),
+    region: z.string().trim().max(500).default(''),
+    platform: z.string().trim().max(200).nullable().default(null),
     delivery: z.enum(['instant', 'manual']),
-    eta: z.string().trim().min(1, 'Say how fast you deliver').max(40),
+    eta: z.string().max(40).default('').transform(readEta),
     variantLabel: z.string().trim().min(1).max(40).default('Option'),
     description: z.string().trim().max(5000).default(''),
     highlights: z.array(line(200)).max(10).default([]),
@@ -89,6 +89,16 @@ const productInput = z
       .max(30),
   })
   .refine((p) => p.variants.every((v) => v.mrp >= v.price), { message: 'MRP can’t be lower than the price', path: ['variants'] })
+
+/** "2 hours", as the picker writes it, or nothing. Other words for a time, from an older page, become one; anything else is left out. */
+function readEta(text: string) {
+  if (/^instant/i.test(text.trim())) return 'Instant'
+  const hit = /(\d+)\s*(min|h(?:ou)?rs?|days?)\w*\s*$/i.exec(text.trim())
+  if (!hit) return ''
+  const [unit, most] = /^m/i.test(hit[2]) ? ['min', 59] as const : /^h/i.test(hit[2]) ? ['hour', 48] as const : ['day', 30] as const
+  const n = Math.min(most, Math.max(1, Number(hit[1])))
+  return n + ' ' + unit + (unit !== 'min' && n > 1 ? 's' : '')
+}
 
 type ProductInput = z.infer<typeof productInput>
 
@@ -156,10 +166,10 @@ const fields = (p: ProductInput) => ({
 
 /** Saves the option list: updates the ones sent back, adds new ones, removes or archives the rest. */
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
-/** The seller's own view of their products: with the ticket about each one's approval. */
+/** The seller's own view of their products: with the reason when one was declined. */
 async function ownProducts(ids: string[]) {
   const [list, tickets] = await Promise.all([productsByIds(ids), latestTickets('listing', ids)])
-  return list.map((p) => ({ ...p, ticket: tickets.get(p.id) ?? null }))
+  return list.map((p) => ({ ...p, reviewNote: p.reviewState === 'changes' ? (tickets.get(p.id)?.closeReason ?? '') : '' }))
 }
 
 async function saveVariants(tx: Tx, productId: string, input: ProductInput, was: ProductInput['delivery'] = input.delivery) {

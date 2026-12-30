@@ -122,12 +122,10 @@ test('store places and badges, and panel-only moderation', async (t) => {
     }
     assert.equal((await call('boss', 'GET', '/admin/users')).status, 401)
     assert.equal((await call('chief', 'GET', '/admin/mod/users/anna')).status, 200)
-    // A copied panel cookie in another browser ends that session.
-    const kept = cookies.chief
-    assert.equal((await call('chief', 'GET', '/admin/mod/users/anna', undefined, 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0')).status, 401)
-    cookies.chief = kept
-    assert.equal((await call('chief', 'GET', '/admin/mod/users/anna')).status, 401)
-    await login('chief', '/admin/login')
+    // A browser that changes its name (an update, "desktop site", a phone preview) stays signed in.
+    const other = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0'
+    assert.equal((await call('chief', 'GET', '/admin/mod/users/anna', undefined, other)).status, 200)
+    assert.equal((await call('chief', 'GET', '/admin/mod/users/anna')).status, 200)
     await db.update(s.users).set({ role: 'buyer' }).where(eq(s.users.id, id.chief))
     assert.equal((await call('chief', 'GET', '/admin/mod/users/anna')).status, 401)
     await db.update(s.users).set({ role: 'admin' }).where(eq(s.users.id, id.chief))

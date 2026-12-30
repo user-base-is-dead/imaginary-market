@@ -117,6 +117,7 @@ import com.imaginarymarket.app.ui.rooms.RoomCreateScreen
 import com.imaginarymarket.app.ui.rooms.RoomsScreen
 import com.imaginarymarket.app.ui.settings.SettingsScreen
 import com.imaginarymarket.app.ui.settings.SettingsView
+import com.imaginarymarket.app.ui.theme.tintOr
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Danger
@@ -156,8 +157,8 @@ private enum class Pane(val order: Int) { Chats(0), Requests(0), Find(0), Create
     val inner get() = this == Requests || this == Find || this == Create || this == Permissions
 }
 
-private val ListFoot = 218.pageDp
-private val FindFoot = 156.pageDp
+private val ListFoot = 152.pageDp
+private val FindFoot = 88.pageDp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -679,7 +680,7 @@ private fun FindMenuRow(@DrawableRes icon: Int, label: String, onClick: () -> Un
             .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(30.dp)) {
-            Icon(painterResource(icon), null, tint = InkMuted, modifier = Modifier.size(21.dp))
+            Icon(painterResource(icon), null, tint = icon.tintOr(InkMuted), modifier = Modifier.size(22.dp))
         }
         Text(label, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
@@ -790,9 +791,9 @@ private fun Dock(active: Tab, onChange: (Tab) -> Unit, backdrop: GraphicsLayer, 
                         Icon(
                             painter = painterResource(item.icon),
                             contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(21.dp).graphicsLayer {
-                                val scale = 1f + 0.08f * lift
+                            tint = item.icon.tintOr(tint),
+                            modifier = Modifier.size(22.dp).graphicsLayer {
+                                val scale = 1f + 0.14f * lift
                                 scaleX = scale
                                 scaleY = scale
                             },

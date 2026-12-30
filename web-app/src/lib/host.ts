@@ -83,20 +83,6 @@ if (inApp) {
 /** The step at which the app opened a page from Chats or Wallet: going back past it returns there. */
 let aside: number | null = null
 
-/**
- * A profile page opened from the app's own Settings shows without the shop's header, like one more page of those. The mark
- * stays a little longer than the page: the app is still fading it out.
- */
-let clearing = 0
-const PLAIN = /^\/(profile|account|wishlist|orders)(\/|$)/
-export function markAside(path: string) {
-  window.clearTimeout(clearing)
-  const root = document.documentElement.classList
-  if (aside !== null && PLAIN.test(path)) root.add('is-aside')
-  else if (aside !== null) root.remove('is-aside')
-  else clearing = window.setTimeout(() => root.remove('is-aside'), 400)
-}
-
 /** Called right before the page the app asked for is opened, which will be the next step. */
 export const noteAside = (on: boolean) => void (aside = on ? step() + 1 : null)
 
@@ -113,21 +99,16 @@ const supportPanel = () => document.querySelector('#support-panel:not([hidden])'
 
 /** Support was opened over Chats or Wallet: closing it returns there. */
 let visiting = false
-const pressedOutside = (e: PointerEvent) => {
-  if ((e.target as Element).closest('.schat, .support-trigger')) return
-  const panel = supportPanel()
-  if (panel) escape(panel)
-}
 export function visitSupport(on: boolean) {
   visiting = on
   document.documentElement.classList.toggle('support-over', on)
-  if (on) return document.addEventListener('pointerdown', pressedOutside)
-  document.removeEventListener('pointerdown', pressedOutside)
+  if (on) return
   const panel = supportPanel()
   if (panel) escape(panel)
 }
 export function supportClosed() {
-  if (visiting) tellApp({ event: 'back' })
+  // once it has slid away
+  if (visiting) window.setTimeout(() => tellApp({ event: 'back' }), 220)
   visiting = false
 }
 

@@ -174,11 +174,11 @@ function MessageInput({ placeholder = 'Message', clearKey = 0, onSend, onTyping,
                     )}
                 </div>
                 {onMic && !text.trim() ? (
-                    <button className={styles.sendButton} type="button" aria-label="Record voice message" onClick={onMic}>
+                    <button className={styles.sendButton + ' ci-plain'} type="button" aria-label="Record voice message" onClick={onMic}>
                         <MicIcon />
                     </button>
                 ) : (
-                    <button className={styles.sendButton} type="submit" aria-label="Send">
+                    <button className={styles.sendButton + ' ci-plain'} type="submit" aria-label="Send">
                         <SendIcon />
                     </button>
                 )}

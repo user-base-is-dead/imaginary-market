@@ -1,8 +1,10 @@
 import { getStore } from '../api'
 import type { PublicStore } from '../api/types'
-import ApprovalTicket from '../components/ApprovalTicket'
+import DeliveryTime from '../components/DeliveryTime'
+import Grow from '../components/Grow'
+import { deliveryText } from '../components/ProductCard'
 import { PriceEntry, StockBoxes } from '../components/ListingTools'
-import { openSupport, supportMoved } from '../components/SupportChat'
+import { supportMoved } from '../components/SupportChat'
 import Loading from '../components/Loading'
 import OrderChat from '../components/OrderChat'
 import { StoreChatId, StoreLog, StoreWrite } from '../components/StoreChat'
@@ -329,13 +331,14 @@ export function SellShell({ title, sub, action, children }: { title: string; sub
             <span>
               <b>
                 {store.name}
+                <BadgeList store={store} size={18} />
               </b>
               <small>@{store.slug} · {countryName(store.country,language)}</small>
               <Link to={`/store/${store.slug}`} className="slink">
                 {t('View my store', 'मेरा स्टोर देखें', '查看我的店铺')}
               </Link>
             </span>
-            <div className="seller-summary"><BadgeList store={store}/><StoreFacts key={store.slug} slug={store.slug}/>{store.about && <p>{store.about}</p>}</div>
+            <div className="seller-summary"><StoreFacts key={store.slug} slug={store.slug}/>{store.about && <p>{store.about}</p>}</div>
           </div>
         )}
         <SwitchStore />
@@ -636,10 +639,12 @@ function StoreProfile({ store, onSaved }: { store: MyStore; onSaved: () => void 
         </span>
         <div className="sprofile__main">
           <div className="sprofile__name">
-            <h3>{store.name}</h3>
+            <h3>
+              {store.name}
+              <BadgeList store={store} />
+            </h3>
             <span className="status status--good">{t('Open', 'खुला', '营业中')}</span>
           </div>
-          <BadgeList store={store} />
           <small className="muted">
             @{store.slug} · {store.country && countryName(store.country, language) + ' · '}
             {store.allowContact ? t('Buyer messages enabled','खरीदारों के संदेश चालू','已允许买家私信') : t('Buyer messages disabled','खरीदारों के संदेश बंद','已关闭买家私信')}
@@ -1137,10 +1142,10 @@ function SellProductsPanel() {
                           <td className="tnum" data-label={soldLabel}>{p.sold}</td>
                           <td>
                             {p.status!=='hidden' && p.reviewState!=='approved' ? (
-                              p.reviewState==='pending'? <button type="button" className="slink" onClick={()=>openSupport(p.ticket?.id)}>In review · Chat</button> :
+                              p.reviewState==='pending'? <span className="status status--wait">{t('In review', 'जाँच में', '审核中')}</span> :
                               <>
                                 <button className="btn btn--ghost btn--sm" disabled={busy===p.id} onClick={()=>toggle(p)}>{p.reviewState==='changes'?'Resubmit':'Submit for review'}</button>{' '}
-                                {p.reviewState==='changes' && p.ticket && <button type="button" className="slink" onClick={()=>openSupport(p.ticket!.id)}>Declined · Chat</button>}
+                                {p.reviewState==='changes' && <small className="srow__why">{t('Declined', 'अस्वीकृत', '未通过')}{p.reviewNote && ': ' + p.reviewNote}</small>}
                               </>
                             ) : p.status === 'hidden' ? (
                               <span className={`status ${cls}`}>{label}</span>
@@ -1212,7 +1217,7 @@ const blank: Draft = {
   region: '',
   platform: '',
   delivery: 'manual',
-  eta: 'within 1 hour',
+  eta: '',
   variantLabel: 'Option',
   description: '',
   highlights: '',
@@ -1311,7 +1316,6 @@ function findProblems(d: Draft, t: ReturnType<typeof useLocale>['t']): Problem[]
     need(Boolean(v.mrp) && (Number(v.mrp) < price || Number(v.mrp) > 10_000_000), `v${i}.mrp`, t('MRP can’t be lower than the price. Or leave it empty.', 'MRP कीमत से कम नहीं हो सकती। या इसे खाली छोड़ें।', '原价不能低于售价，也可以留空。'))
     need(d.delivery==='manual' && (!v.stock || Number(v.stock) > 1_000_000), `v${i}.stock`, t('Enter how many you have, 0 or more.', 'लिखें कि आपके पास कितने हैं, 0 या ज़्यादा।', '请填写库存数量，0 或以上。'))
   })
-  need(d.delivery==='manual' && !d.eta.trim(), 'eta', t('Say how fast you will send it.', 'लिखें कि आप कितनी जल्दी भेजेंगे।', '请填写发货时间。'))
   need(tooMany(lines(d.highlights), 10, 200), 'highlights', t('Up to 10 lines, 200 letters each.', 'ज़्यादा से ज़्यादा 10 लाइन, हर एक 200 अक्षर तक।', '最多 10 行，每行不超过 200 个字符。'))
   need(tooMany(lines(d.redeem), 12, 300), 'redeem', t('Up to 12 lines, 300 letters each.', 'ज़्यादा से ज़्यादा 12 लाइन, हर एक 300 अक्षर तक।', '最多 12 行，每行不超过 300 个字符。'))
   const specs = toSpecs(d.specs)
@@ -1555,10 +1559,11 @@ function ProductEditorPanel() {
             }}
           >
             <div className="oeditor__main">
-              {product?.ticket && <section className="panel sform">
-                <h2 className="ssub">{t('Approval ticket', 'मंज़ूरी का टिकट', '审核工单')}</h2>
-                <ApprovalTicket ticket={product.ticket} />
-              </section>}
+              {product?.reviewState === 'changes' && product.reviewNote && (
+                <p className="form-error">
+                  {t('Declined:', 'अस्वीकृत:', '未通过：')} {product.reviewNote}
+                </p>
+              )}
               <p className="review-help">Each new listing needs approval. You can pause, restock and change prices after approval. Changing the product or its options requires a fresh review.</p>
               <section className="panel sform">
                 <div className="ofield" data-field="category">
@@ -1599,12 +1604,12 @@ function ProductEditorPanel() {
                 </div>
                 <label className="field">
                   <span>{t('Product title', 'प्रोडक्ट का नाम', '商品标题')}</span>
-                  <input {...mark('title')} value={draft.title} onChange={(e) => set('title', e.target.value)} required maxLength={140} placeholder={t('e.g. Steam Wallet Gift Card (India)', 'जैसे Steam Wallet गिफ़्ट कार्ड (भारत)', '例如 Steam 钱包礼品卡（印度）')} />
+                  <Grow oneLine {...mark('title')} value={draft.title} onChange={(e) => set('title', e.target.value)} required maxLength={140} placeholder={t('e.g. Steam Wallet Gift Card (India)', 'जैसे Steam Wallet गिफ़्ट कार्ड (भारत)', '例如 Steam 钱包礼品卡（印度）')} />
                   {note('title')}
                 </label>
                 <label className="field">
                   <span>{t('Game or brand', 'गेम या ब्रांड', '游戏或品牌')}</span>
-                  <input {...mark('brand')} value={draft.brand} onChange={(e) => set('brand', e.target.value)} required maxLength={60} placeholder="Steam, BGMI, Netflix…" />
+                  <Grow oneLine {...mark('brand')} value={draft.brand} onChange={(e) => set('brand', e.target.value)} required maxLength={60} placeholder="Steam, BGMI, Netflix…" />
                   {note('brand')}
                 </label>
                   <label className="field">
@@ -1722,19 +1727,10 @@ function ProductEditorPanel() {
                   </small>
                 )}
                 {draft.delivery==='instant'?draft.variants.map((v,i)=><StockBoxes key={v.id??i} name={v.label||'Standard'} entries={v.entries??['']} change={entries=>set('variants',draft.variants.map((r,j)=>i===j?{...r,entries}:r))}/>):(
-                <label className="field sform__narrow">
-                  <span>{t('How fast will you send it?', 'आप कितनी जल्दी भेजेंगे?', '多久能发货？')}</span>
-                  <input {...mark('eta')} value={draft.eta} onChange={(e) => set('eta', e.target.value)} required maxLength={40} list="eta-options" />
-                  <datalist id="eta-options">
-                    <option value="~5 min" />
-                    <option value="within 15 min" />
-                    <option value="within 1 hour" />
-                    <option value="within 6 hours" />
-                    <option value="within 24 hours" />
-                    <option value="1–3 days" />
-                  </datalist>
-                  {note('eta')}
-                </label>)}
+                <div className="field">
+                  <span>{t('How fast will you send it? (optional)', 'आप कितनी जल्दी भेजेंगे? (वैकल्पिक)', '多久能发货？（选填）')}</span>
+                  <DeliveryTime value={draft.eta} onChange={(eta) => set('eta', eta)} />
+                </div>)}
               </section>
 
               <Fold
@@ -1748,12 +1744,12 @@ function ProductEditorPanel() {
                   <div className="sgrid">
                     <label className="field">
                       <span>{t('Where does it work?', 'यह कहाँ चलता है?', '适用地区')}</span>
-                      <input {...mark('region')} value={draft.region} onChange={(e) => set('region', e.target.value)} maxLength={40} placeholder={t('India, Global, US…', 'भारत, दुनिया भर में, अमेरिका…', '印度、全球、美国…')} />
+                      <Grow {...mark('region')} value={draft.region} onChange={(e) => set('region', e.target.value)} maxLength={500} rows={2} placeholder={t('e.g. Works worldwide, except China and Iran', 'जैसे चीन और ईरान को छोड़कर पूरी दुनिया में चलता है', '例如：全球可用，中国和伊朗除外')} />
                       {note('region')}
                     </label>
                     <label className="field">
                       <span>{t('Platform', 'प्लेटफ़ॉर्म', '平台')}</span>
-                      <input {...mark('platform')} value={draft.platform} onChange={(e) => set('platform', e.target.value)} maxLength={60} placeholder="PC, PlayStation, Android…" />
+                      <Grow oneLine {...mark('platform')} value={draft.platform} onChange={(e) => set('platform', e.target.value)} maxLength={200} placeholder="PC, PlayStation, Android…" />
                       {note('platform')}
                     </label>
                   </div>
@@ -1820,7 +1816,7 @@ function ProductEditorPanel() {
                   {prices.length ? (prices.length > 1 ? t('From ', '', '') : '') + money(Math.min(...prices)) + (prices.length > 1 ? t('', ' से', ' 起') : '') : '–'}
                 </span>
                 <span className="opreview__eta">
-                  <Icon name={draft.delivery === 'instant' ? 'boltLine' : 'clock'} size={14} /> {draft.eta}
+                  <Icon name={draft.delivery === 'instant' ? 'boltLine' : 'clock'} size={14} /> {deliveryText(draft, t)}
                 </span>
               </div>
             </aside>

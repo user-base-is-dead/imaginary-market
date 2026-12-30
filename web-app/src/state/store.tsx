@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { ApiError, auth, cartApi, securityApi, wishlistApi } from '../api'
-import type { CartLine, Me } from '../api/types'
+import { ApiError, auth, securityApi, wishlistApi } from '../api'
+import type { Me } from '../api/types'
 import { ask, askEither } from '../components/confirm'
 import { useReconnects } from '../lib/connection'
 import { tellApp } from '../lib/host'
@@ -24,12 +24,6 @@ interface Store {
   setMe: (me: Me) => void
   refreshMe: () => Promise<void>
   signOut: () => Promise<void>
-  cart: CartLine[]
-  cartCount: number
-  addToCart: (line: { variantId: string; qty?: number }) => void
-  setQty: (variantId: string, qty: number) => void
-  removeLine: (variantId: string) => void
-  clearCart: () => void
   wishlist: string[]
   /** Saves or unsaves a product. Offers sign-in to someone signed out and returns null. */
   toggleWish: (productId: string) => Promise<boolean | null>
@@ -39,84 +33,20 @@ interface Store {
 }
 
 const Ctx = createContext<Store | null>(null)
-const GUEST_CART = 'im.cart'
-const MAX_QTY = 10
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-/**
- * The cart a signed-out shopper keeps in this browser. Lines the server would refuse
- * (left over from older versions of the site, say) are dropped here, so they can't
- * break the merge at sign-in.
- */
-function loadGuestCart(): CartLine[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(GUEST_CART) ?? '[]')
-    return Array.isArray(raw)
-      ? mergeLines(
-          [],
-          raw
-            .filter((l) => typeof l?.variantId === 'string' && UUID.test(l.variantId) && Number.isInteger(l?.qty) && l.qty >= 1)
-            .map((l) => ({ variantId: l.variantId, qty: Math.min(MAX_QTY, l.qty) })),
-        )
-      : []
-  } catch {
-    return []
-  }
-}
-
-function saveGuestCart(lines: CartLine[]) {
-  try {
-    localStorage.setItem(GUEST_CART, JSON.stringify(lines))
-  } catch {
-    /* storage blocked or full: keep cart in memory for this session */
-  }
-}
-
-function clearGuestCart() {
-  try {
-    localStorage.removeItem(GUEST_CART)
-  } catch {
-    /* storage blocked */
-  }
-}
-
-function mergeLines(a: CartLine[], b: CartLine[]) {
-  const out = a.map((l) => ({ ...l }))
-  for (const l of b) {
-    const hit = out.find((x) => x.variantId === l.variantId)
-    if (hit) hit.qty = Math.min(MAX_QTY, hit.qty + l.qty)
-    else out.push({ ...l })
-  }
-  return out
-}
-
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { t } = useLocale()
   const navigate = useNavigate()
   const location = useLocation()
   const [me, setMeState] = useState<Me | undefined>(undefined)
-  const [cart, setCart] = useState<CartLine[]>(loadGuestCart)
   const [wishlist, setWishlist] = useState<string[]>([])
   const [toasts, setToasts] = useState<Toast[]>([])
   const seq = useRef(0)
-  /** set once the server's copy of a signed-in cart has been loaded, so we never overwrite it with stale state */
+  /** the account's wishlist has arrived */
   const synced = useRef(false)
-  /** the cart as the server has it, as text: only a cart that differs is sent */
-  const held = useRef('')
-  /** put in the cart before the account's own cart had arrived */
-  const early = useRef<CartLine[]>([])
   const turn = useRef(0)
   const wishing = useRef(0)
   const known = useRef<string | undefined>(undefined)
   known.current = me?.user?.id
-  const buyingAsGuest = useRef(false)
-  buyingAsGuest.current = Boolean(me?.user?.guest)
-  const guest = useRef(false)
-  guest.current = me?.user === null
-  const here = useRef(cart)
-  here.current = cart
-
   const dismissToast = useCallback((id: number) => setToasts((ts) => ts.filter((t) => t.id !== id)), [])
   const toast = useCallback(
     (t: Omit<Toast, 'id'>) => {
@@ -127,58 +57,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [dismissToast],
   )
 
-  /** Called after sign-in or sign-up: folds the guest cart into the account's cart. */
-  const setMe = useCallback(
-    (next: Me) => {
-      setMeState(next)
-      // The same person with a new name or photo: their cart stays as it is here.
-      if (synced.current && next.user && next.user.id === known.current) return
-      const mine = ++turn.current
-      // A guest who signs in brings their cart along.
-      if (synced.current && buyingAsGuest.current && next.user) early.current.push(...here.current)
-      synced.current = false
-      if (!next.user) {
-        early.current = []
-        // Signed out: the account's cart is the account's, not this browser's.
-        if (known.current) {
-          setCart([])
-          setWishlist([])
-        }
-        return
-      }
-      Promise.all([cartApi.get(), wishlistApi.get()])
-        .then(async ([server, wish]) => {
-          if (mine !== turn.current) return
-          const extra = [...loadGuestCart(), ...early.current]
-          early.current = []
-          clearGuestCart()
-          // If the guest lines can't be saved, keep the account's own cart rather than failing.
-          const saved = extra.length ? await cartApi.put(mergeLines(server.lines, extra)).then((r) => r.lines, () => server.lines) : server.lines
-          if (mine !== turn.current) return
-          held.current = JSON.stringify(saved)
-          setCart(early.current.length ? mergeLines(saved, early.current) : saved)
-          early.current = []
-          setWishlist(wish.ids)
-          synced.current = true
-        })
-        .catch(() => mine === turn.current && toast({ title: 'Couldn’t load your cart', body: 'It will load when the connection is back.', tone: 'error' }))
-    },
-    [toast],
-  )
+  /** Called after sign-in or sign-up, and whenever the account was asked for again. */
+  const setMe = useCallback((next: Me) => {
+    setMeState(next)
+    // The same person with a new name or photo: their wishlist stays as it is here.
+    if (synced.current && next.user && next.user.id === known.current) return
+    const mine = ++turn.current
+    synced.current = false
+    if (!next.user) {
+      if (known.current) setWishlist([])
+      return
+    }
+    wishlistApi.get().then(
+      (wish) => {
+        if (mine !== turn.current) return
+        setWishlist(wish.ids)
+        synced.current = true
+      },
+      () => undefined, // asked for again when the connection is back
+    )
+  }, [])
 
-  /** The cart and the wishlist may have changed on another device. What isn't saved yet here comes first. */
-  const pullCart = useCallback(async () => {
-    const before = held.current
+  /** The wishlist may have changed on another device. */
+  const pullWishes = useCallback(async () => {
     const mine = turn.current
-    if (!synced.current || JSON.stringify(here.current) !== before) return
     try {
-      const [server, wish] = await Promise.all([cartApi.get(), wishlistApi.get()])
-      if (mine !== turn.current || !synced.current) return
-      if (!wishing.current) setWishlist(wish.ids)
-      const text = JSON.stringify(server.lines)
-      if (text === before || held.current !== before || JSON.stringify(here.current) !== before) return
-      held.current = text
-      setCart(server.lines)
+      const wish = await wishlistApi.get()
+      if (mine === turn.current && synced.current && !wishing.current) setWishlist(wish.ids)
     } catch {
       /* what is here stays; it is asked for again later */
     }
@@ -189,7 +94,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const next = await auth.me()
       const again = synced.current && next.user?.id === known.current
       setMe(next)
-      if (again) void pullCart()
+      if (again) void pullWishes()
       window.dispatchEvent(new Event(ME_CHANGED))
     } catch (e) {
       // No answer is not "signed out": keep what we know, and ask again once the server is back.
@@ -198,12 +103,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (status === 0 || (known.current && status !== 401)) return
       setMe({ user: null, store: null })
     }
-  }, [setMe, pullCart])
+  }, [setMe, pullWishes])
 
   const reconnects = useReconnects()
   useEffect(() => {
     if (me === undefined) void refreshMe()
-    // the account is known, but its cart never arrived
+    // the account is known, but its wishlist never arrived
     else if (me.user && !synced.current) setMe(me)
     else if (me.user) void refreshMe()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -259,25 +164,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     last.current = account
   }, [account])
 
-  // keep a copy: in the browser for guests, on the server for accounts
-  useEffect(() => {
-    if (account === undefined) return
-    if (!signedIn) {
-      saveGuestCart(cart)
-      return
-    }
-    const text = JSON.stringify(cart)
-    if (!synced.current || text === held.current) return
-    const t = window.setTimeout(() => {
-      held.current = text
-      cartApi.put(cart).catch(() => {
-        if (held.current === text) held.current = ''
-        toast({ title: 'Your cart didn’t save', body: 'We’ll save it when the connection is back.', tone: 'error' })
-      })
-    }, 400)
-    return () => window.clearTimeout(t)
-  }, [cart, signedIn, account, toast, reconnects])
-
   const asGuest = Boolean(me?.user?.guest)
   const signOut = useCallback(async () => {
     const answer = asGuest
@@ -308,21 +194,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     goodbye()
   }, [t, toast, asGuest])
-
-  const addToCart = useCallback<Store['addToCart']>(({ variantId, qty = 1 }) => {
-    if (!synced.current && !guest.current) early.current.push({ variantId, qty })
-    setCart((c) => mergeLines(c, [{ variantId, qty }]))
-  }, [])
-
-  const setQty = useCallback((variantId: string, qty: number) => {
-    setCart((c) => c.map((l) => (l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l)))
-  }, [])
-
-  const removeLine = useCallback((variantId: string) => setCart((c) => c.filter((l) => l.variantId !== variantId)), [])
-  const clearCart = useCallback(() => {
-    clearGuestCart()
-    setCart([])
-  }, [])
 
   const toggleWish = useCallback(
     async (id: string) => {
@@ -356,19 +227,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setMe,
       refreshMe,
       signOut,
-      cart,
-      cartCount: cart.reduce((n, l) => n + l.qty, 0),
-      addToCart,
-      setQty,
-      removeLine,
-      clearCart,
       wishlist,
       toggleWish,
       toasts,
       toast,
       dismissToast,
     }),
-    [me, setMe, refreshMe, signOut, cart, addToCart, setQty, removeLine, clearCart, wishlist, toggleWish, toasts, toast, dismissToast],
+    [me, setMe, refreshMe, signOut, wishlist, toggleWish, toasts, toast, dismissToast],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

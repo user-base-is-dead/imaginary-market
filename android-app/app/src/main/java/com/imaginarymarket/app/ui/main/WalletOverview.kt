@@ -133,7 +133,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
                         @JavascriptInterface fun navStrip() = currentStrip
                         @JavascriptInterface fun topInset() = currentTop
                         @JavascriptInterface fun close() { scope.launch { onClose() } }
-                        @JavascriptInterface fun over(on: Boolean) { scope.launch { SupportSpot.walletOver = on } }
+                        @JavascriptInterface fun over(on: Boolean) { scope.launch { WalletCover.shown = on } }
                         @JavascriptInterface fun themeChoice() = Appearance.theme.name.lowercase()
                         @JavascriptInterface fun chooseTheme(value: String) {
                             val choice = ThemeChoice.entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: return
@@ -199,7 +199,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
                 }
             },
             onRelease = {
-                SupportSpot.walletOver = false
+                WalletCover.shown = false
                 it.removeJavascriptInterface("WalletHost")
                 it.destroy()
             },

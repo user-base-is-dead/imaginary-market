@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.chats.formatDateTime
-import com.imaginarymarket.app.ui.main.SupportRoom
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
@@ -187,7 +186,7 @@ fun GroupMessage(
                     verticalAlignment = Alignment.Top,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 8.dp, end = SupportRoom, top = 1.dp, bottom = 1.dp),
+                        .padding(start = 8.dp, end = 8.dp, top = 1.dp, bottom = 1.dp),
                 ) {
                     Box(
                         contentAlignment = Alignment.TopCenter,

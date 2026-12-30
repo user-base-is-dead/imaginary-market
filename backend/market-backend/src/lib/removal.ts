@@ -14,7 +14,7 @@ import { dropPhoto } from './photos.js'
  * other side of the deal still needs its receipt. Those rows are emptied of
  * personal data and hidden instead; everything else is really deleted.
  */
-const { payments: PAY, users: U, stores: S, products: P, variants: V, orders: O, orderItems: OI, cartItems: C, wishlist: W } = schema
+const { payments: PAY, users: U, stores: S, products: P, variants: V, orders: O, orderItems: OI, wishlist: W } = schema
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 /** Paid for but not finished: waiting for delivery, or the money is still held. */
@@ -36,7 +36,6 @@ export async function removeStore(tx: Tx, id: string) {
   const kept = tx.select({ id: OI.productId }).from(OI).where(eq(OI.storeId, id))
   await tx.delete(P).where(and(eq(P.storeId, id), notInArray(P.id, kept)))
   const left = tx.select({ id: P.id }).from(P).where(eq(P.storeId, id))
-  await tx.delete(C).where(inArray(C.variantId, tx.select({ id: V.id }).from(V).where(inArray(V.productId, left))))
   await tx.delete(W).where(inArray(W.productId, left))
   await tx.update(P).set({ status: 'draft', updatedAt: new Date() }).where(eq(P.storeId, id))
   await tx.delete(schema.storeFollows).where(eq(schema.storeFollows.storeId, id))
@@ -100,7 +99,6 @@ export async function removeAccount(id: string) {
     // What others said about this person goes; what they said keeps its like or dislike without the words.
     await tx.delete(schema.feedback).where(eq(schema.feedback.targetId, id))
     await tx.update(schema.feedback).set({ body: '' }).where(eq(schema.feedback.authorId, id))
-    await tx.delete(C).where(eq(C.userId, id))
     await tx.delete(W).where(eq(W.userId, id))
     await tx.delete(schema.storeFollows).where(eq(schema.storeFollows.userId, id))
     await tx.delete(schema.supportThreads).where(eq(schema.supportThreads.userId, id))

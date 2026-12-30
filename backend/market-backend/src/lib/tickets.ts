@@ -6,8 +6,9 @@ import { pickAgentName } from './agent-names.js'
 import { fail } from './http.js'
 
 /*
- * Approvals are support tickets. Every listing and category a seller sends in opens a chat with its own
- * ID, next to the seller's other chats with support. The admin's decision closes it; sending the same
+ * Approvals are support tickets. Every listing and category a seller sends in gets one with its own ID in
+ * the admins' queue. The seller sees it, next to their other chats with support, only once an admin opens it
+ * to them by writing something. The admin's decision closes it; sending the same
  * thing in again later opens a new one that points back to the last. Store applications have their own
  * chat (lib/store-review), because that one goes on for the life of the store.
  */
@@ -43,7 +44,7 @@ export async function sendTicket(tx: Tx, from: Awaited<ReturnType<typeof ticketF
     const [last] = await tx.select({ id: T.id }).from(T).where(mine).orderBy(desc(T.createdAt)).limit(1)
     ;[t] = await tx
       .insert(T)
-      .values({ ...from, kind, refId, subject: subject.slice(0, 120), previousId: last?.id, status: 'pending', adminUnread: 1, lastAt: now })
+      .values({ ...from, kind, refId, subject: subject.slice(0, 120), previousId: last?.id, status: 'pending', shared: false, adminUnread: 1, lastAt: now })
       .returning()
   }
   await tx.insert(M).values({ threadId: t.id, body, authorId: from.userId })
@@ -85,7 +86,7 @@ export async function reopenTicket(tx: Tx, id: string, adminId: string, reason: 
   }
   const [open] = await tx
     .update(T)
-    .set({ status: again ? 'pending' : 'open', outcome: '', closeReason: '', closedAt: null, adminUnread: 0, userUnread: sql`${T.userUnread} + 1`, lastAt: new Date() })
+    .set({ status: again ? 'pending' : 'open', outcome: '', closeReason: '', closedAt: null, adminUnread: 0, userUnread: sql`${T.userUnread} + 1`, lastAt: new Date(), ...(reason && { shared: true }) })
     .where(eq(T.id, id))
     .returning()
   if (reason) await tx.insert(M).values({ threadId: id, body: reason, authorId: adminId, fromAdmin: true, agentName: t.agentName })

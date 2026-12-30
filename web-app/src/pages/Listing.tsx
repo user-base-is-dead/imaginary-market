@@ -390,6 +390,8 @@ export default function Listing({ mode }: { mode: Mode }) {
   ]
 
   const facets = data?.facets
+  // A seller may write a whole explanation as the region, which is nothing to filter by.
+  const places = facets?.regions.filter((r) => r.name.length <= 30 && !/[,\n]/.test(r.name)) ?? []
   const total = data?.total ?? 0
   const start = data ? (data.page - 1) * 24 + 1 : 0
   const end = data ? start + data.items.length - 1 : 0
@@ -494,9 +496,9 @@ export default function Listing({ mode }: { mode: Mode }) {
         </div>
       </Section>
 
-      {facets && facets.regions.length > 1 ? (
+      {places.length > 1 ? (
         <Section title={t('Works in', 'उपलब्ध क्षेत्र', '适用地区')}>
-          <FacetList facets={facets.regions} selected={regions} onToggle={(r) => toggleIn('region', r)} />
+          <FacetList facets={places} selected={regions} onToggle={(r) => toggleIn('region', r)} />
         </Section>
       ) : null}
 

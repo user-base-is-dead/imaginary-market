@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { Product } from '../api/types'
 import { useLocale } from '../state/locale'
 import { offPct, ratingClass } from '../lib/format'
+import { etaName, readEta } from '../lib/eta'
 import { useStore } from '../state/store'
 import Icon from './Icon'
 import { AdminTileAction } from './AdminTools'
@@ -10,10 +11,10 @@ import ProductImage, { stageTint } from './ProductImage'
 import './ProductCard.css'
 
 export function deliveryText(p: Pick<Product, 'delivery' | 'eta'>, t: ReturnType<typeof useLocale>['t']) {
-  if (p.delivery === 'manual') return t(`Seller delivers · ${p.eta}`, `विक्रेता द्वारा डिलीवरी · ${p.eta}`, `卖家发货 · ${p.eta}`)
-  return /^instant/i.test(p.eta)
-    ? t('Instant delivery', 'तुरंत डिलीवरी', '即时发货')
-    : t(`Delivered in ${p.eta}`, `${p.eta} में डिलीवरी`, `${p.eta} 内发货`)
+  const at = readEta(p.eta)
+  const time = at && etaName(at.n, at.unit, t)
+  if (p.delivery === 'instant') return t('Instant delivery', 'तुरंत डिलीवरी', '即时发货')
+  return time ? t(`Seller delivers in ${time}`, `विक्रेता ${time} में डिलीवर करता है`, `卖家 ${time}内发货`) : t('Seller delivers', 'विक्रेता डिलीवर करता है', '卖家发货')
 }
 
 /* The whole tile opens the product page; buying decisions happen there. */

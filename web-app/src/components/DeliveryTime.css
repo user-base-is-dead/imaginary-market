@@ -1,0 +1,105 @@
+.dtime {
+  display: grid;
+  gap: 16px;
+}
+.dtime__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dtime__quick button {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--gloss-btn-ghost);
+  color: var(--ink-2);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  transition:
+    background var(--dur-1),
+    color var(--dur-1),
+    border-color var(--dur-1),
+    transform var(--dur-1) var(--ease-out);
+}
+.dtime button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.dtime__quick button[aria-pressed='true'] {
+  border-color: var(--ember-700);
+  background: var(--gloss-btn-primary);
+  color: #fff;
+}
+.dtime__exact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.dtime__dial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dtime__dial button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--gloss-btn-ghost);
+  color: var(--ember-ink);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.dtime__dial button:disabled {
+  color: var(--ink-4);
+}
+.dtime__dial output {
+  min-width: 64px;
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.dtime__units {
+  display: flex;
+  flex: 1 1 240px;
+  max-width: 360px;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+}
+.dtime__units button {
+  flex: 1;
+  height: 36px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  transition:
+    background var(--dur-1),
+    color var(--dur-1);
+}
+.dtime__units button[aria-checked='true'] {
+  background: var(--surface);
+  color: var(--ink-1);
+  box-shadow: 0 1px 3px rgba(16, 18, 24, 0.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dtime__exact {
+    animation: rise-in var(--dur-2) var(--ease-out);
+  }
+  .dtime__dial output {
+    animation: dtime-tick var(--dur-2) var(--ease-out);
+  }
+  @keyframes dtime-tick {
+    from {
+      opacity: 0.2;
+      transform: translateY(8px) scale(0.92);
+    }
+  }
+}

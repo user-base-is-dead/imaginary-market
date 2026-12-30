@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import type { StoreBadge } from '../api/types'
 import { useLocale } from '../state/locale'
 import Icon, { type IconName } from './Icon'
@@ -6,6 +8,8 @@ import './StoreBadges.css'
 type Marks = { verified: boolean; badges: StoreBadge[] }
 type Mark = 'verified' | StoreBadge
 const ICONS: Record<Mark, IconName> = { verified: 'verified', admin: 'shieldCheck', official: 'badgeOfficial', premium: 'badgePremium', best: 'badgeBest' }
+/** The shield is green elsewhere. */
+const hue = (m: Mark) => (m === 'admin' ? ({ '--ic': '#2563eb' } as CSSProperties) : undefined)
 const marksOf = (s: Marks): Mark[] => [...(s.verified ? (['verified'] as const) : []), ...s.badges]
 
 export function useBadgeNames() {
@@ -27,25 +31,69 @@ export default function StoreBadges({ store, size = 15 }: { store: Marks; size?:
   return (
     <span className="marks">
       {marks.slice(0, store.verified ? 2 : 1).map((m) => (
-        <Icon key={m} name={ICONS[m]} size={size} className={'mark mark--' + m} title={names[m][0]} />
+        <Icon key={m} name={ICONS[m]} size={size} className={'mark mark--' + m} style={hue(m)} title={names[m][0]} />
       ))}
     </span>
   )
 }
 
-/** Every mark with its name, for the store's own page. Nothing at all for a store without one. */
-export function BadgeList({ store }: { store: Marks }) {
-  const names = useBadgeNames()
+/** Every mark of a store, beside its name. A press, or the mouse over one, says below it what it means. */
+export function BadgeList({ store, size = 20 }: { store: Marks; size?: number }) {
   const marks = marksOf(store)
   if (!marks.length) return null
   return (
-    <ul className="badges">
+    <span className="marks marks--told">
       {marks.map((m) => (
-        <li key={m} className={'mark--' + m} title={names[m][1]}>
-          <Icon name={ICONS[m]} size={16} />
-          {names[m][0]}
-        </li>
+        <Told key={m} mark={m} size={size} />
       ))}
-    </ul>
+    </span>
+  )
+}
+
+function Told({ mark, size }: { mark: Mark; size: number }) {
+  const [name, why] = useBadgeNames()[mark]
+  const button = useRef<HTMLButtonElement>(null)
+  const tip = useRef<HTMLSpanElement>(null)
+  const [open, setOpen] = useState(false)
+  useLayoutEffect(() => {
+    if (!open) return
+    const [at, box] = [button.current!.getBoundingClientRect(), tip.current!]
+    const wide = document.documentElement.clientWidth
+    box.style.left = Math.max(8, Math.min(at.left + at.width / 2 - box.offsetWidth / 2, wide - box.offsetWidth - 8)) + 'px'
+    box.style.top = at.bottom + 8 + 'px'
+    const close = () => setOpen(false)
+    const outside = (e: Event) => !button.current?.contains(e.target as Node) && close()
+    window.addEventListener('scroll', close, { passive: true, capture: true })
+    document.addEventListener('pointerdown', outside)
+    return () => {
+      window.removeEventListener('scroll', close, { capture: true })
+      document.removeEventListener('pointerdown', outside)
+    }
+  }, [open])
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        className={'mark mark--' + mark}
+        aria-label={name}
+        aria-expanded={open}
+        onClick={(e) => setOpen(e.detail === 0 || !matchMedia('(hover: hover)').matches ? !open : true)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+      >
+        <Icon name={ICONS[mark]} size={size} style={hue(mark)} />
+      </button>
+      {open &&
+        createPortal(
+          <span ref={tip} role="tooltip" className="mark-tip">
+            <b>{name}</b>
+            {why}
+          </span>,
+          document.body,
+        )}
+    </>
   )
 }

@@ -98,9 +98,9 @@ Notifications while the app is closed need a Firebase project of your own: `goog
 
 | Part | What happens |
 | --- | --- |
-| Accounts | Email and password. Passwords are hashed with scrypt; sessions are an httpOnly cookie that lasts 30 days. Sign-up emails a 6-digit code (10 minutes, 5 tries) that must be entered before ordering or selling. The same session counts in the shop, in chats, in the wallet and in the Android app. |
+| Accounts | Email and password. Passwords are hashed with scrypt; sessions are an httpOnly cookie that stays until the person signs out (or is away for 400 days). Sign-up emails a 6-digit code (10 minutes, 5 tries) that must be entered before ordering or selling. The same session counts in the shop, in chats, in the wallet and in the Android app. |
 | Selling | Any account can open a store at `/sell`, add listings with options, prices, stock and an image, and publish them. Listings start as drafts. |
-| Buying | The cart is kept on the server once you sign in. Placing an order holds the stock for 30 minutes; unpaid orders are cancelled after that and the stock goes back. |
+| Buying | There is no cart: Buy now goes straight to checkout with the chosen quantity. Placing an order holds the stock for 30 minutes; unpaid orders are cancelled after that and the stock goes back. |
 | Payment | USDT on BNB Smart Chain (BEP20), straight into the wallet set in **Admin → Payments**. No wallet is filled in by default, and until one is set nobody can pay. Simulated payments are available only with `NODE_ENV=test` and `PAYMENT_MODE=test`. The market refuses to start with test payments when `NODE_ENV=production`. |
 | Delivery | Paid items appear under **Orders** in the seller dashboard. The seller enters the code or handover details, and only that buyer sees them. |
 | Reviews | Only buyers whose item was delivered can review, once per product. |
@@ -175,7 +175,7 @@ backend/market-backend/
 └─ src/
    ├─ db/                schema and the database connection
    ├─ lib/               auth, catalog queries, orders, payments, photos, what the chat server is told
-   ├─ routes/            auth, catalog, cart and wishlist, orders, seller, support, admin; internal: what the chat server asks
+   ├─ routes/            auth, catalog, wishlist, orders, seller, support, admin; internal: what the chat server asks
    └─ scripts/           make-admin, backup, app-release
 backend/cpp-backend/
 ├─ config/               networks and coins of the wallet, fixed settings

@@ -12,7 +12,7 @@ import './BuyMode.css'
  */
 const KEY = 'im.buymode'
 
-/** The choice travels from the product page to the cart within this tab. Escrow is the default. */
+/** The choice travels from the product page to checkout within this tab. Escrow is the default. */
 export function useBuyMode() {
   const [mode, set] = useState<BuyMode>(() => {
     try {

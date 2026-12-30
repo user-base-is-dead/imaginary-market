@@ -67,7 +67,7 @@ import com.imaginarymarket.app.data.RoomRepository
 import com.imaginarymarket.app.data.roomLabel
 import com.imaginarymarket.app.data.smallPhoto
 import com.imaginarymarket.app.ui.chats.Avatar
-import com.imaginarymarket.app.ui.main.PageFootOverButton
+import com.imaginarymarket.app.ui.main.PageFoot
 import com.imaginarymarket.app.ui.theme.BorderStrong
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
@@ -268,7 +268,7 @@ fun RoomForm(kind: String, draft: RoomDraft, rooms: RoomRepository, onChange: (R
             when {
                 uploading -> LoadingSpinner(onAccent = true, modifier = Modifier.size(26.dp))
                 draft.photo.isNotEmpty() -> Avatar(draft.title.ifEmpty { label }, 96.dp, photo = draft.photo)
-                else -> Icon(painterResource(R.drawable.ic_camera), "Choose photo", tint = Color.White, modifier = Modifier.size(34.dp))
+                else -> Icon(painterResource(R.drawable.ic_camera_line), "Choose photo", tint = Color.White, modifier = Modifier.size(34.dp))
             }
         }
         if (photoError.isNotEmpty()) {
@@ -383,7 +383,7 @@ fun MemberPicker(
             people.isEmpty() -> Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Text(if (searching) "No users found" else "Search a username to add people", color = InkMuted, fontSize = 14.sp)
             }
-            else -> LazyColumn(contentPadding = PaddingValues(bottom = PageFootOverButton), modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
+            else -> LazyColumn(contentPadding = PaddingValues(bottom = PageFoot), modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp)) {
                 itemsIndexed(people, key = { _, it -> it.id }) { index, person ->
                     Box(Modifier.riseIn(index.introOrder(intro))) {
                         val picked = selected.any { it.id == person.id }
@@ -497,7 +497,7 @@ fun RoomCreateScreen(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = PageFootOverButton),
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = PageFoot),
             ) {
                 RoomForm(kind, draft, rooms) { draft = it }
             }

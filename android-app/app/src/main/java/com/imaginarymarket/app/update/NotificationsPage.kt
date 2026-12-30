@@ -211,7 +211,7 @@ private fun AlertCard(alert: AppAlert, fresh: Boolean) {
                 Icon(
                     painter = painterResource(R.drawable.ic_bell),
                     contentDescription = null,
-                    tint = DockAccent,
+                    tint = androidx.compose.ui.graphics.Color.Unspecified,
                     modifier = Modifier.size(20.dp),
                 )
             }

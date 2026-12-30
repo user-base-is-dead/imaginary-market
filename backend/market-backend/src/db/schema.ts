@@ -205,21 +205,6 @@ export const variants = pgTable(
   (t) => [index('variants_product_idx').on(t.productId)],
 )
 
-/** Buyers once typed an account ID. Its empty columns (player_id, here, in products and order_items) stay, so older backups still fit. */
-export const cartItems = pgTable(
-  'cart_items',
-  {
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-    variantId: uuid('variant_id')
-      .notNull()
-      .references(() => variants.id, { onDelete: 'cascade' }),
-    qty: integer('qty').notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.userId, t.variantId] })],
-)
-
 export const wishlist = pgTable(
   'wishlist',
   {
@@ -251,7 +236,7 @@ export const orders = pgTable(
     paymentRef: text('payment_ref'),
     /** the currency the shopper was viewing prices in; the order itself is always charged in INR */
     currency: text('currency').notNull().default('INR'),
-    /** made by the cart, so that asking twice (a lost answer, a double press) makes one order */
+    /** made by checkout, so that asking twice (a lost answer, a double press) makes one order */
     requestKey: uuid('request_key'),
     /** cancelled because time ran out, not by a person: money that still comes may bring it back */
     expired: boolean('expired').notNull().default(false),
@@ -261,6 +246,7 @@ export const orders = pgTable(
   (t) => [index('orders_buyer_idx').on(t.buyerId), uniqueIndex('orders_request_idx').on(t.buyerId, t.requestKey)],
 )
 
+/** Buyers once typed an account ID. Its empty columns (player_id, here and in products) stay, so older backups still fit. */
 export const orderItems = pgTable(
   'order_items',
   {
@@ -399,6 +385,8 @@ export const supportThreads = pgTable(
     refId: uuid('ref_id'),
     /** how an approval ended; empty while it is open, or closed without a decision */
     outcome: text('outcome').$type<'' | 'approved' | 'declined'>().notNull().default(''),
+    /** the person can see it. Something to approve is only the admins' until one of them writes in it. */
+    shared: boolean('shared').notNull().default(true),
     contactEmail: text('contact_email').notNull().default(''),
     phone: text('phone').notNull().default(''),
     previousId: uuid('previous_id'),

@@ -13,9 +13,11 @@ import CategoryIcon, { type RailId } from './art/CategoryIcon'
 import { Logo, Mark } from './Brand'
 import StoreBadges from './StoreBadges'
 import Icon from './Icon'
+import { openSupport } from './SupportChat'
 import ModeSwitch from './ModeSwitch'
 import { Face } from './Photo'
 import ProductImage, { stageTint } from './ProductImage'
+import { useSupportStatus, useSupportUnread } from '../lib/support'
 import { useCategories } from '../lib/categories'
 import AccountAvatar from './AccountAvatar'
 import { useAndroidRelease } from './AppDownload'
@@ -742,11 +744,25 @@ function SellLink({ className }: { className: string }) {
   )
 }
 
+/** Customer support, on every page, for everybody. It opens over the page: components/SupportChat. */
+export function SupportButton() {
+  const { t } = useLocale()
+  const unread = useSupportUnread()
+  const online = Boolean(useSupportStatus()?.online)
+  const title = t('Customer support', 'कस्टमर सपोर्ट', '客服')
+  return (
+    <button type="button" className="hdr__action hdr__action--support" aria-haspopup="dialog" aria-controls="support-panel" title={title} aria-label={title + (unread ? `, ${unread}` : '')} onClick={() => openSupport()}>
+      <Icon name="headset" />
+      {unread > 0 ? <span className="hdr__badge">{unread > 9 ? '9+' : unread}</span> : online && <i className="live-dot is-on" role="img" aria-label={t('Online now', 'अभी ऑनलाइन', '在线')} />}
+    </button>
+  )
+}
+
 export default function Header({ section = 'shop', signingIn = false }: { section?: Section; signingIn?: boolean }) {
-  // Chats and Wallet have a slim header of their own: no search, no cart.
+  // Chats and Wallet have a slim header of their own: no search.
   const app = section !== 'shop'
   const { t } = useLocale()
-  const { cartCount, wishlist, me } = useStore()
+  const { wishlist, me } = useStore()
   const androidApp = useAndroidRelease()
   const user = me?.user
   const signedInAs = user && (user.guest ? t('Your orders', 'आपके ऑर्डर', '我的订单') : user.name.trim() || `@${user.username}`)
@@ -797,12 +813,9 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
                   <Icon name="heart" />
                   {wishlist.length ? <span className="hdr__badge">{wishlist.length}</span> : null}
                 </Link>
-                <Link to="/cart" className="hdr__action hdr__action--cart" title={t('Cart', 'कार्ट', '购物车')} aria-label={`${t('Cart', 'कार्ट', '购物车')}, ${cartCount}`}>
-                  <Icon name="bag" />
-                  {cartCount ? <span className="hdr__badge">{cartCount}</span> : null}
-                </Link>
               </>
             )}
+            <SupportButton />
           </nav>
         </div>
       </header>

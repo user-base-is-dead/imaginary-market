@@ -203,7 +203,6 @@ function DeleteAccount() {
           onClose={() => setLeaving(false)}
           onConfirm={async (password) => {
             await profileApi.remove(password)
-            localStorage.removeItem('im.cart')
             window.location.assign('/')
           }}
         />

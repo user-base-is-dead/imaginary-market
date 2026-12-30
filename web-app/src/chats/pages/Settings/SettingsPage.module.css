@@ -178,6 +178,6 @@
 
 @media (max-width: 768px) {
     .page {
-        padding: 2px 12px var(--support-foot, calc(16px + env(safe-area-inset-bottom)));
+        padding: 2px 12px var(--tabs-foot, calc(16px + env(safe-area-inset-bottom)));
     }
 }

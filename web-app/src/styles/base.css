@@ -404,7 +404,17 @@ dialog[open] {
     background var(--dur-1);
 }
 .field textarea {
+  field-sizing: content;
+  max-height: 60vh;
+}
+.field textarea.grow {
+  resize: none;
+  overflow-wrap: anywhere;
+}
+.field textarea:not(.grow) {
   resize: vertical;
+}
+.field textarea {
   line-height: 1.5;
 }
 .field input:focus,

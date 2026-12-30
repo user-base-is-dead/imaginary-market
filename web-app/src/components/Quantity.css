@@ -1,0 +1,42 @@
+.qty {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--gloss-btn-ghost);
+  box-shadow: var(--gloss-lip-soft);
+  overflow: hidden;
+}
+.qty button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  color: var(--ember-ink);
+  transition: background var(--dur-1);
+}
+.qty button:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.qty button:disabled {
+  color: var(--ink-4);
+  cursor: default;
+}
+.qty span {
+  min-width: 32px;
+  text-align: center;
+  font-size: var(--fs-16);
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qty span {
+    animation: qty-in var(--dur-2) var(--ease-out);
+  }
+  @keyframes qty-in {
+    from {
+      opacity: 0.3;
+      transform: scale(0.8);
+    }
+  }
+}

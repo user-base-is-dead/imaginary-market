@@ -47,9 +47,6 @@
   color: var(--ink-3);
   font-size: var(--fs-14);
 }
-.spage__who .badges {
-  margin-top: 8px;
-}
 @media (max-width: 540px) {
   .spage__manage { flex: 1 1 auto; }
 }

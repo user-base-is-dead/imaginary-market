@@ -9,7 +9,7 @@ export function PriceEntry({ value, change, field }: { value: string; change: (v
   const [editing, setEditing] = useState<{ code: string; text: string; rate: number }>()
   return (
     <div className="quote-fields" data-field={field}>
-      {(['USD', 'USDT', 'INR', 'CNY'] as const).map((code) => {
+      {(['USD', 'USDT', 'INR'] as const).map((code) => {
         const rate = code === 'INR' ? 1 : rates?.inrPerUnit[code]
         const current = editing?.code === code ? editing : null
         return (

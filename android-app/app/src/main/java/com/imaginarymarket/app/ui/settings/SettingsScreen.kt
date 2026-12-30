@@ -70,6 +70,7 @@ import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
+import com.imaginarymarket.app.ui.theme.Hue
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.MutedIcon
@@ -78,6 +79,7 @@ import com.imaginarymarket.app.ui.theme.StyleChoice
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
 import com.imaginarymarket.app.ui.theme.ThemeChoice
 import com.imaginarymarket.app.ui.theme.glassPanel
+import com.imaginarymarket.app.ui.theme.pressScale
 import com.imaginarymarket.app.ui.theme.softSpring
 import com.imaginarymarket.app.update.AppUpdate
 import com.imaginarymarket.app.update.UpdateCount
@@ -148,17 +150,14 @@ private fun SettingsMain(
         ) {
             Hero(user) { Shop.open("/profile/details") }
             Titled("Profile") {
-                SettingsRow(R.drawable.ic_row_details, "My profile") { Shop.open("/profile/details") }
-                RowLine()
-                SettingsRow(R.drawable.ic_row_payout, "Payout wallet") { Shop.open("/profile/wallet") }
-                RowLine()
-                SettingsRow(R.drawable.ic_row_security, "Security") { Shop.open("/profile/security") }
+                SettingsRow(R.drawable.ic_row_details, Hue.Blue, "My profile") { Shop.open("/profile/details") }
+                SettingsRow(R.drawable.ic_row_payout, Hue.Indigo, "Payout wallet") { Shop.open("/profile/wallet") }
+                SettingsRow(R.drawable.ic_row_security, Hue.Green, "Security") { Shop.open("/profile/security") }
             }
             Titled("Buy & Sell") {
-                SettingsRow(R.drawable.ic_row_orders, "My orders") { Shop.open("/account") }
-                RowLine()
+                SettingsRow(R.drawable.ic_row_orders, Hue.Orange, "My orders") { Shop.open("/account") }
                 if (Shop.storeId.isEmpty()) {
-                    SettingsRow(R.drawable.ic_row_store, "Start selling") { Shop.open("/sell?store=new") }
+                    SettingsRow(R.drawable.ic_row_store, Hue.Purple, "Start selling") { Shop.open("/sell?store=new") }
                 } else {
                     val status = when (Shop.storeStatus) {
                         "pending" -> "Pending"
@@ -166,34 +165,28 @@ private fun SettingsMain(
                         "suspended" -> "Suspended"
                         else -> ""
                     }
-                    SettingsRow(R.drawable.ic_row_store, "My store", value = status) { Shop.open("/sell?store=" + Shop.storeId) }
+                    SettingsRow(R.drawable.ic_row_store, Hue.Purple, "My store", value = status) { Shop.open("/sell?store=" + Shop.storeId) }
                     if (Shop.storeChat.isNotEmpty()) {
-                        RowLine()
                         SettingsRow(
                             icon = R.drawable.ic_row_store_chat,
+                            tile = Hue.Green,
                             label = "Store chat",
                             trailing = if (Shop.storeChatNew) ({ Text("New", color = Chroma, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }) else null,
                         ) { Shop.open(Shop.storeChat) }
                     }
                 }
-                RowLine()
-                SettingsRow(R.drawable.ic_row_wishlist, "Wishlist") { Shop.open("/wishlist") }
-                RowLine()
-                SettingsRow(R.drawable.ic_row_feedback, "Sales and feedback") { Shop.open("/profile/feedback") }
+                SettingsRow(R.drawable.ic_row_wishlist, Hue.Pink, "Wishlist") { Shop.open("/wishlist") }
+                SettingsRow(R.drawable.ic_row_feedback, Hue.Sky, "Sales and feedback") { Shop.open("/profile/feedback") }
             }
             Titled("Chats") {
-                SettingsRow(R.drawable.ic_row_privacy, "Privacy") { onViewChange(SettingsView.Privacy) }
-                RowLine()
-                SettingsRow(R.drawable.ic_row_notifications, "Notifications") { onViewChange(SettingsView.Notifications) }
-                RowLine()
-                SettingsRow(R.drawable.ic_row_appearance, "Appearance") { onViewChange(SettingsView.Appearance) }
+                SettingsRow(R.drawable.ic_row_privacy, Hue.Purple, "Privacy") { onViewChange(SettingsView.Privacy) }
+                SettingsRow(R.drawable.ic_row_notifications, Hue.Red, "Notifications") { onViewChange(SettingsView.Notifications) }
+                SettingsRow(R.drawable.ic_row_appearance, Hue.Amber, "Appearance") { onViewChange(SettingsView.Appearance) }
             }
             Titled("Help") {
-                SettingsRow(R.drawable.ic_row_support, "Customer support", chevron = false, onClick = Shop::openSupport)
-                RowLine()
-                SettingsRow(R.drawable.ic_row_updates, "Updates", trailing = { UpdateCount(AppUpdate.unreadUpdateCount) }) { onViewChange(SettingsView.Updates) }
-                RowLine()
-                SettingsRow(R.drawable.ic_row_signout, "Sign out", danger = true, chevron = false) { confirmLogout = true }
+                SettingsRow(R.drawable.ic_row_support, Hue.Teal, "Customer support", chevron = false, onClick = Shop::openSupport)
+                SettingsRow(R.drawable.ic_row_updates, Hue.Green, "Updates", trailing = { UpdateCount(AppUpdate.unreadUpdateCount) }) { onViewChange(SettingsView.Updates) }
+                SettingsRow(R.drawable.ic_row_signout, Hue.Red, "Sign out", danger = true, chevron = false) { confirmLogout = true }
             }
         }
     }
@@ -326,7 +319,6 @@ private fun AppearanceSettings(onBack: () -> Unit) {
     FormPage("Appearance", onBack) {
         Titled("Mode") {
             ThemeChoice.entries.forEachIndexed { index, item ->
-                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(BubbleBorder))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -351,7 +343,6 @@ private fun AppearanceSettings(onBack: () -> Unit) {
         }
         Titled("Theme") {
             StyleChoice.entries.forEachIndexed { index, item ->
-                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(BubbleBorder))
                 val lightBg = if (item == StyleChoice.Slate) Color(0xFFF1F3F7) else Color(0xFFF6F4F0)
                 val darkBg = if (item == StyleChoice.Slate) Color(0xFF0C0D11) else Color(0xFF1E1D1B)
                 val accentBg = if (item == StyleChoice.Slate) Color(0xFFF04E16) else Color(0xFFBF5021)
@@ -397,6 +388,7 @@ private fun AppearanceSettings(onBack: () -> Unit) {
 @Composable
 private fun SettingsRow(
     @DrawableRes icon: Int,
+    tile: Color,
     label: String,
     value: String = "",
     danger: Boolean = false,
@@ -413,10 +405,13 @@ private fun SettingsRow(
             .fillMaxWidth()
             .background(if (pressed) SurfaceStrong.copy(alpha = 0.6f) else Color.Transparent)
             .clickable(interactionSource = source, indication = null, onClick = onClick)
-            .height(48.dp)
+            .height(52.dp)
+            .pressScale(source)
             .padding(horizontal = 16.dp),
     ) {
-        Icon(painterResource(icon), null, tint = if (danger) Danger else InkMuted, modifier = Modifier.size(20.dp))
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(30.dp).background(tile, RoundedCornerShape(9.dp))) {
+            Icon(painterResource(icon), null, tint = Color.Unspecified, modifier = Modifier.size(19.dp))
+        }
         Text(
             text = label,
             color = if (danger) Danger else Ink,
@@ -430,9 +425,4 @@ private fun SettingsRow(
         trailing?.invoke()
         if (chevron) Icon(painterResource(R.drawable.ic_chevron), null, tint = MutedIcon, modifier = Modifier.size(16.dp))
     }
-}
-
-@Composable
-private fun RowLine() {
-    Box(Modifier.fillMaxWidth().padding(start = 52.dp).height(1.dp).background(BubbleBorder))
 }

@@ -70,7 +70,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
     }
   }
 
-  const buying = next === '/cart'
+  const buying = next.startsWith('/buy/')
   const other = `${mode === 'login' ? '/register' : '/login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`
 
   return (
@@ -136,7 +136,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
         <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={busy}>
           {busy ? t('Please wait…', 'कृपया इंतज़ार करें…', '请稍候…') : mode === 'login' ? signIn : create}
         </button>
-        <Link className="btn btn--ghost btn--lg btn--block" to={buying ? '/cart?guest=1' : me?.user ? '/account' : '/'}>
+        <Link className="btn btn--ghost btn--lg btn--block" to={buying ? next + (next.includes('?') ? '&' : '?') + 'guest=1' : me?.user ? '/account' : '/'}>
           {buying ? t('Continue as guest', 'गेस्ट के रूप में जारी रखें', '以访客身份继续') : me?.user ? t('Back to my guest orders', 'मेरे गेस्ट ऑर्डर पर वापस', '返回我的访客订单') : t('Look around without an account', 'बिना खाते के स्टोर देखें', '不登录，先逛逛')}
         </Link>
         <p className="auth__switch">

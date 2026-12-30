@@ -22,7 +22,7 @@ const labels = { pending: 'Requests', open: 'Open', closed: 'Closed' }
 /* Approvals are chats like any other. Each kind has its own page, so customers' questions don't get lost between them. */
 const pages: Record<Kind, { title: string; first: string; intro: string; none: string }> = {
   support: { title: 'Support chat', first: 'Requests', intro: 'Choose a request to see contact details and approve or decline.', none: 'No requests to review' },
-  listing: { title: 'Listing approvals', first: 'Waiting', intro: 'Choose a listing to check it, ask the seller something, and approve or decline it.', none: 'No listings waiting' },
+  listing: { title: 'Listing approvals', first: 'Waiting', intro: 'Choose a listing to check it, open a ticket to ask the seller something, and approve or decline it.', none: 'No listings waiting' },
   category: { title: 'Category approvals', first: 'Waiting', intro: 'Choose a request to read why the seller wants the category, and approve or decline it.', none: 'No category requests waiting' },
 }
 const when = new Intl.DateTimeFormat('en-IN', {
@@ -191,7 +191,7 @@ export function SupportInbox({ kind }: { kind: Kind }) {
                   ? 'Select a conversation to read and reply.'
                   : 'Closed chats are read-only. Customers can reference them in a new request.'}
             </p>
-            <small>{kind === 'support' ? 'Chats close after 7 days of inactivity.' : 'Every approval has its own ticket. It closes when you decide.'}</small>
+            <small>{kind === 'support' ? 'Chats close after 7 days of inactivity.' : 'The seller sees a ticket in Support only if you open one. It closes when you decide.'}</small>
           </div>
         )}
       </section>
@@ -199,7 +199,7 @@ export function SupportInbox({ kind }: { kind: Kind }) {
   )
 }
 
-type Form = 'close' | 'decline' | 'reopen' | 'mail'
+type Form = 'ticket' | 'close' | 'decline' | 'reopen' | 'mail'
 
 function Conversation({
   id,
@@ -275,8 +275,9 @@ function Conversation({
     return adminApi.declineCategory(request!.id, text.trim())
   }
   const words: Record<Form, { label: string; hint: string; send: string; danger?: boolean; needed?: boolean; run: () => Promise<unknown>; done?: string }> = {
+    ticket: { label: 'Message to the seller', hint: 'What do you need from them?', send: 'Open ticket', needed: true, run: () => call('POST', path, { body: text.trim() }), done: 'Ticket opened with the seller' },
     close: { label: 'Reason (optional)', hint: 'Left empty, no reason is sent', send: thread?.status === 'pending' ? 'Decline' : approvals ? 'Close ticket' : 'Close chat', danger: true, run: () => status('closed') },
-    decline: { label: 'Reason (optional)', hint: 'Left empty, no reason is sent', send: 'Decline', danger: true, run: () => decide(false), done: 'Declined, ticket closed' },
+    decline: { label: 'Reason (optional)', hint: 'Left empty, no reason is sent', send: 'Decline', danger: true, run: () => decide(false), done: 'Declined' },
     reopen: { label: 'Message (optional)', hint: 'Left empty, no message is sent', send: 'Reopen', run: () => status('open') },
     mail: { label: 'Email to the seller', hint: 'What would you like to know?', send: 'Send email', needed: true, run: () => adminApi.mailAboutCategory(request!.id, `Your category request: ${request!.name}`, text.trim()), done: 'Email sent' },
   }
@@ -365,7 +366,7 @@ function Conversation({
         >
           <label>
             {words[form].label}
-            <textarea rows={2} autoFocus required={words[form].needed} minLength={words[form].needed ? 5 : undefined} value={text} maxLength={form === 'mail' ? 2000 : 500} onChange={(e) => setText(e.target.value)} placeholder={words[form].hint} />
+            <textarea rows={2} autoFocus required={words[form].needed} minLength={words[form].needed ? 2 : undefined} value={text} maxLength={form === 'mail' ? 2000 : 500} onChange={(e) => setText(e.target.value)} placeholder={words[form].hint} />
           </label>
           <div>
             <button type="button" className={btn + 'ghost'} disabled={busy} onClick={() => open(null)}>
@@ -400,16 +401,21 @@ function Conversation({
                 <Icon name="mail" size={16} /> Email
               </button>
             )}
+            {!thread?.shared && (
+              <button type="button" className="adm-btn adm-btn--ghost" disabled={busy} onClick={() => open('ticket')}>
+                <Icon name="chat" size={16} /> Open ticket
+              </button>
+            )}
             <button type="button" className="adm-btn adm-btn--danger" disabled={busy} onClick={() => open('decline')}>
               Decline
             </button>
-            <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => (request ? setApproving(true) : run(() => decide(true), 'Published, ticket closed'))}>
+            <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => (request ? setApproving(true) : run(() => decide(true), 'Published'))}>
               <Icon name="check" size={16} /> {request ? 'Approve' : 'Approve & publish'}
             </button>
           </div>
         )
       )}
-      {thread && thread.status !== 'closed' && !form && (thread.status === 'open' || approvals) && (
+      {thread && thread.status !== 'closed' && !form && (approvals ? thread.shared : thread.status === 'open') && (
         <>
           {!approvals && <AgentName id={thread.id} name={thread.agentName ?? ''} onSaved={pull} />}
           <Composer feed={feed} staff />

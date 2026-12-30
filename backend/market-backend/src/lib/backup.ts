@@ -93,6 +93,7 @@ export async function restoreBackup(data: Table[]) {
 
 async function fill(tx: Tx, data: Table[]) {
   const known = await tables(tx)
+  data = data.filter((t) => t.name !== 'cart_items') // the shop had a cart once
   const unknown = data.filter((t) => !known.includes(t.name))
   if (unknown.length) throw Error('This backup is from a newer version of the site. Update the code first.')
   // Only what the migrations themselves put into a new database.

@@ -1,5 +1,5 @@
 import { notices } from './listing-review.js'
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { parseAddress } from '../lib/bsc.js'
 import { siteAddress } from '../lib/site-wallet.js'
@@ -17,12 +17,7 @@ import { setUserPhoto } from '../lib/photos.js'
 import { saveUpload, uploadLimit } from '../lib/uploads.js'
 import { handleTaken } from '../lib/handles.js'
 
-const { cartItems: C, wishlist: W, variants: V, products: P } = schema
-
-export const cartLine = z.object({
-  variantId: z.uuid(),
-  qty: z.number().int().min(1).max(10),
-})
+const { wishlist: W, products: P } = schema
 
 const PW = schema.payoutWallets
 
@@ -95,32 +90,6 @@ export const account = new Hono<AppEnv>()
     await endSession(c, 'shop')
     if (c.get('admin')?.id === user.id) await endSession(c, 'admin')
     return c.json({ ok: true })
-  })
-
-  /* --------------------------------- Cart --------------------------------- */
-  .get('/cart', async (c) => {
-    const user = requireUser(c)
-    const lines = await db.select({ variantId: C.variantId, qty: C.qty }).from(C).where(eq(C.userId, user.id))
-    return c.json({ lines })
-  })
-
-  /** Replaces the whole cart. The client owns the cart's shape; the server keeps a copy per account. */
-  .put('/cart', async (c) => {
-    const user = requireUser(c)
-    const { lines } = await body(c, z.object({ lines: z.array(cartLine).max(50) }))
-    const merged = new Map<string, z.infer<typeof cartLine>>()
-    for (const l of lines) {
-      const prev = merged.get(l.variantId)
-      merged.set(l.variantId, { ...l, qty: Math.min(10, (prev?.qty ?? 0) + l.qty) })
-    }
-    const wanted = [...merged.values()]
-    const known = wanted.length ? new Set((await db.select({ id: V.id }).from(V).where(inArray(V.id, wanted.map((l) => l.variantId)))).map((r) => r.id)) : new Set()
-    const keep = wanted.filter((l) => known.has(l.variantId))
-    await db.transaction(async (tx) => {
-      await tx.delete(C).where(eq(C.userId, user.id))
-      if (keep.length) await tx.insert(C).values(keep.map((l) => ({ ...l, userId: user.id })))
-    })
-    return c.json({ lines: keep })
   })
 
   /* ------------------------------- Wishlist ------------------------------- */

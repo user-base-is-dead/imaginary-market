@@ -54,6 +54,7 @@ import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
 import com.imaginarymarket.app.ui.main.Shop
 import com.imaginarymarket.app.ui.main.aboveButtons
+import com.imaginarymarket.app.ui.theme.tintOr
 import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Canvas
@@ -335,7 +336,7 @@ fun ActionRow(icon: Int, label: String, color: Color, onClick: () -> Unit) {
             .pressClickable(onClick = onClick)
             .padding(12.dp),
     ) {
-        Icon(painterResource(icon), null, tint = color)
+        Icon(painterResource(icon), null, tint = icon.tintOr(color))
         Text(label, color = color, fontSize = 16.sp, fontWeight = FontWeight.Medium)
     }
 }

@@ -167,7 +167,7 @@
 
 @media (max-width: 768px) {
     .subPanel {
-        --list-foot: calc(var(--support-foot, 92px) - 74px);
+        --list-foot: calc(var(--tabs-foot, 92px) - 74px);
     }
 
     .subBody {
@@ -175,7 +175,7 @@
     }
 
     .subBody:last-child {
-        padding-bottom: var(--support-foot, 16px);
+        padding-bottom: var(--tabs-foot, 16px);
     }
 }
 

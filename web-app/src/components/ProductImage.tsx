@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, SyntheticEvent } from 'react'
 import type { CategoryId } from '../api/types'
 import { categoryTint } from '../lib/categories'
 import CategoryIcon from './art/CategoryIcon'
@@ -7,6 +7,12 @@ import './ProductImage.css'
 
 /** The tint a stage around a product image takes, from its department. */
 export const stageTint = (category: CategoryId) => ({ '--tint': categoryTint(category) }) as CSSProperties
+
+/** The product page's frame takes the picture's own shape, except that a very tall or very wide one is trimmed. */
+function takeShape(e: SyntheticEvent<HTMLImageElement>) {
+  const { naturalWidth: w, naturalHeight: h, parentElement } = e.currentTarget
+  if (w && h) parentElement?.style.setProperty('--shape', String(Math.min(2, Math.max(0.8, w / h))))
+}
 
 /** The small copy our own server made when the photo was uploaded; the big one steps in if it is missing. */
 export const smallFirst = (url: string) => [url.replace(/(\/[a-f0-9]{32})\.webp$/, '$1-s.webp'), url]
@@ -27,7 +33,16 @@ const PAPERS = [
 const paperFor = (seed: string) => PAPERS[[...seed.toLowerCase()].reduce((n, c) => (n * 31 + c.codePointAt(0)!) >>> 0, 7) % PAPERS.length]
 
 export default function ProductImage({ image, category, size = 'md', seed }: { image: string | null; category: CategoryId; size?: 'sm' | 'md' | 'lg'; seed?: string }) {
-  if (image) return <Photo className="art art--photo" sources={size === 'lg' ? [image] : smallFirst(image)} loading="lazy" decoding="async" />
+  if (image)
+    return (
+      <Photo
+        className="art art--photo"
+        sources={size === 'lg' ? [image] : smallFirst(image)}
+        loading={size === 'lg' ? 'eager' : 'lazy'}
+        decoding="async"
+        onLoad={size === 'lg' ? takeShape : undefined}
+      />
+    )
   return (
     <span className="art art--fallback" style={seed ? ({ '--paper': paperFor(seed)[0], '--paper-dark': paperFor(seed)[1] } as CSSProperties) : undefined} aria-hidden="true">
       <CategoryIcon id={category} size={size === 'sm' ? 30 : size === 'lg' ? 120 : 72} />

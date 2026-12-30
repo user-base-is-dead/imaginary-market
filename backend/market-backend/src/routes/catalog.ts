@@ -259,7 +259,7 @@ export const catalog = new Hono<AppEnv>()
     return c.json({ stores })
   })
 
-  /** Product and option details for a cart, signed in or not. */
+  /** Product and option details for checkout, signed in or not. */
   .post('/lookup/variants', async (c) => {
     const { ids } = await body(c, z.object({ ids: z.array(z.uuid()).max(100) }))
     if (!ids.length) return c.json({ items: [] })

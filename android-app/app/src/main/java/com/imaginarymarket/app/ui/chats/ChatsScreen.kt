@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
 import com.imaginarymarket.app.data.Chat
+import com.imaginarymarket.app.ui.theme.tintOr
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.DockAccent
@@ -336,7 +337,7 @@ private fun ChatSelectionBar(
                     actions.forEach { it.onClick() }
                     onClear()
                 }) {
-                    Icon(painterResource(icon), label, tint = Ink)
+                    Icon(painterResource(icon), label, tint = icon.tintOr(Ink))
                 }
             } else {
                 Text(
@@ -409,7 +410,7 @@ fun EmptyState(@androidx.annotation.DrawableRes icon: Int, title: String, hint: 
                     drawCircle(Ink.copy(alpha = 0.45f), size.minDimension / 2 - line / 2, style = Stroke(line, pathEffect = dash))
                 },
         ) {
-            Icon(painterResource(icon), null, tint = Chroma, modifier = Modifier.size(38.dp))
+            Icon(painterResource(icon), null, tint = icon.tintOr(Chroma), modifier = Modifier.size(38.dp))
         }
         Text(
             text = title,
@@ -491,7 +492,7 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
                 .background(Chroma.copy(alpha = 0.12f))
                 .border(1.dp, Chroma.copy(alpha = 0.22f), CircleShape),
         ) {
-            Icon(painterResource(R.drawable.ic_requests), null, tint = Chroma, modifier = Modifier.size(21.dp))
+            Icon(painterResource(R.drawable.ic_requests), null, tint = R.drawable.ic_requests.tintOr(Chroma), modifier = Modifier.size(21.dp))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text("Message Requests", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)

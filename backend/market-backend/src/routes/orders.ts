@@ -12,9 +12,14 @@ import { orderChat, orderOfChat, writeAsBuyer } from '../lib/order-chats.js'
 import { mailGuestOrder } from '../lib/guests.js'
 import { getFees } from '../lib/market-settings.js'
 import { claimPayment, getPay, getPayment, isPaymentBusy, openPayment, paymentView } from '../lib/usdt.js'
-import { cartLine } from './account.js'
 
-const { orders: O, orderItems: OI, variants: V, products: P, stores: S, cartItems: C } = schema
+const { orders: O, orderItems: OI, variants: V, products: P, stores: S } = schema
+
+/** One option of a product, and how many of it. */
+const orderLine = z.object({
+  variantId: z.uuid(),
+  qty: z.number().int().min(1).max(10),
+})
 
 class CheckoutError extends Error {}
 
@@ -56,7 +61,7 @@ export const orders = new Hono<AppEnv>()
     return c.json({ order })
   })
 
-  /** Places an order from cart lines. Stock is reserved now and released if it isn't paid in time. */
+  /** Places an order. Stock is reserved now and released if it isn't paid in time. */
   .post('/orders', async (c) => {
     const user = requireBuyer(c)
     if (user.guest) limit('guest-order:' + user.id, 15, 60 * 60_000)
@@ -65,7 +70,7 @@ export const orders = new Hono<AppEnv>()
     const { lines, currency, mode, checkNote, key, expect } = await body(
       c,
       z.object({
-        lines: z.array(cartLine).min(1, 'Your cart is empty').max(50),
+        lines: z.array(orderLine).min(1, 'Choose what to buy').max(50),
         currency: z.enum(['INR', 'USD', 'USDT']).default('INR'),
         /** required, so nobody ends up in the risky mode without choosing it */
         mode: z.enum(['direct', 'escrow'], { message: 'Choose escrow or direct buy' }),
@@ -77,7 +82,7 @@ export const orders = new Hono<AppEnv>()
       }),
     )
     // No wallet to pay into, so an order could never be paid.
-    if (paymentMode() === 'off' && !(await getPay()).on) fail(503, 'This shop can’t take payments yet. Your cart is kept, so try again later.')
+    if (paymentMode() === 'off' && !(await getPay()).on) fail(503, 'This shop can’t take payments yet. Try again later.')
     const ids = [...new Set(lines.map((l) => l.variantId))]
     const fees = await getFees()
     let orderId: string
@@ -103,7 +108,7 @@ export const orders = new Hono<AppEnv>()
         const byId = new Map(rows.map((r) => [r.v.id, r]))
         const items = lines.map((l) => {
           const r = byId.get(l.variantId)
-          if (!r || r.v.archived || r.p.status !== 'active' || r.storeStatus !== 'approved') throw new CheckoutError('Something in your cart is no longer available. Remove it and try again.')
+          if (!r || r.v.archived || r.p.status !== 'active' || r.storeStatus !== 'approved') throw new CheckoutError('This is no longer available.')
           if (r.ownerId === user.id) throw new CheckoutError(`You can’t buy your own listing (${r.p.title}).`)
           return { ...l, r, ...feesFor(r.v.price * l.qty, mode, fees) }
         })
@@ -121,7 +126,7 @@ export const orders = new Hono<AppEnv>()
             // as it is now, not as it was a moment ago when this checkout began
             const [now] = await tx.select({ stock: V.stock }).from(V).where(eq(V.id, it.variantId))
             const name = `${it.r.p.title} · ${it.r.v.label}`
-            throw new CheckoutError(now?.stock ? `Only ${now.stock} left of ${name}. Lower the quantity and try again.` : `${name} just sold out. Remove it and try again.`)
+            throw new CheckoutError(now?.stock ? `Only ${now.stock} left of ${name}. Lower the quantity and try again.` : `${name} just sold out.`)
           }
           await tx.insert(OI).values({
             orderId: order.id,
@@ -137,7 +142,6 @@ export const orders = new Hono<AppEnv>()
             escrowFee: it.escrowFee,
           })
         }
-        await tx.delete(C).where(eq(C.userId, user.id))
         made = true
         return order.id
       })

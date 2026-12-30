@@ -45,7 +45,7 @@ function who(c: Context<AppEnv>, create = false): Who | null {
   }
   return { userId: null, guestKey: createHash('sha256').update(token).digest('hex') }
 }
-const owns = (w: Who) => (w.userId ? eq(T.userId, w.userId) : eq(T.guestKey, w.guestKey!))
+const owns = (w: Who) => and(w.userId ? eq(T.userId, w.userId) : eq(T.guestKey, w.guestKey!), T.shared)!
 
 // The stream carries only invalidations. Each subsequent read rechecks permissions.
 // Normal periodic reads also cover events from a different API instance.
@@ -155,7 +155,7 @@ async function read(c: Context<AppEnv>, t: Thread, staff: boolean) {
       .set(staff ? { adminUnread: 0 } : { userUnread: 0 })
       .where(and(eq(T.id, t.id), eq(staff ? T.adminUnread : T.userUnread, staff ? t.adminUnread : t.userUnread)))
   }
-  return c.json({ thread: { ...info(t), ...(staff && { agentName: t.agentName }) }, messages: await withTags(messages), more })
+  return c.json({ thread: { ...info(t), ...(staff && { agentName: t.agentName, shared: t.shared }) }, messages: await withTags(messages), more })
 }
 
 async function reply(c: Context<AppEnv>, staff: boolean) {
@@ -178,7 +178,7 @@ async function reply(c: Context<AppEnv>, staff: boolean) {
       .set({
         lastAt: new Date(),
         ...(staff
-          ? { adminUnread: 0, userUnread: sql`${T.userUnread}+1`, status: 'open' as const }
+          ? { adminUnread: 0, userUnread: sql`${T.userUnread}+1`, status: 'open' as const, shared: true }
           : { adminUnread: sql`${T.adminUnread}+1` }),
       })
       // Anything not closed takes messages: a shopper can keep writing while waiting, and a staff reply opens it.

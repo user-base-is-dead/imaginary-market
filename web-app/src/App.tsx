@@ -8,6 +8,7 @@ import { useUnreadFeed } from './chats/api/unread.js'
 import Connection from './components/Connection'
 import BackRow from './components/Back'
 import { inApp } from './lib/host'
+import AppBar, { hasAppBar } from './components/AppBar'
 import { signedOutElsewhere } from './lib/leaving'
 import { isPageScroll, pageScroller, scrollPage } from './lib/pageScroll'
 import { headedFor, sectionOf } from './lib/sections'
@@ -19,7 +20,7 @@ import { useStore } from './state/store'
 import Toasts from './components/Toast'
 import { AccountPage, OrderPage, WishlistPage } from './pages/Account'
 import Auth from './pages/Auth'
-import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
 import Home from './pages/Home'
 import Listing from './pages/Listing'
 import NotFound from './pages/NotFound'
@@ -147,8 +148,11 @@ function ScrollPosition() {
     last.current = { slot, pathname, search, away: false }
     const samePage = pathname === before.pathname
     if (!samePage && !before.away && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelector('main')?.animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], {
-        duration: 260,
+      // On a phone a page comes in from the right and going back brings the earlier one from the left.
+      const phone = inApp || window.matchMedia('(max-width: 760px)').matches
+      const from = phone ? (how === 'POP' ? '-28px 0' : '40px 0') : '0 10px'
+      document.querySelector('main')?.animate([{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }], {
+        duration: phone ? 300 : 260,
         easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       })
     }
@@ -186,9 +190,9 @@ function Shop() {
   const { pathname, search } = useLocation()
   return (
     <>
-      {headedFor(pathname, search) === 'shop' && <CategoryNav />}
+      {headedFor(pathname, search) === 'shop' && !(inApp && hasAppBar(pathname)) && <CategoryNav />}
       <ShopLayout>
-        {pathname !== '/' && <BackRow />}
+        {pathname !== '/' && !inApp && <BackRow />}
         <Suspense fallback={<main id="main" className="container"><Loading /></main>}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -207,7 +211,7 @@ function Shop() {
               }
             />
             <Route path="/p/:slug" element={<ProductPage />} />
-            <Route path="/cart" element={<Cart />} />
+            <Route path="/buy/:variant" element={<Checkout />} />
             <Route path="/login" element={<Auth mode="login" />} />
             <Route path="/guest/:code" element={<GuestLink />} />
             <Route path="/register" element={<Auth mode="register" />} />
@@ -385,6 +389,8 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
   // The Android app shows Chats and Wallet itself, so there this page stays the shop.
   const section = inApp ? 'shop' : asked
   useTrail()
+  const bar = inApp && !admin && asked === 'shop' && hasAppBar(pathname)
+  useLayoutEffect(() => void document.documentElement.classList.toggle('is-inner', bar), [bar])
   const refreshAccount = useCallback(() => void refreshMe(), [refreshMe])
   useUnreadFeed(admin || inApp ? undefined : me?.user?.id, signedOutElsewhere, refreshAccount)
   useEffect(() => onSignedOut(() => void refreshMe()), [refreshMe])
@@ -439,7 +445,7 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
       <AdminTools />
       <ScrollIndicator />
       {/* The header stays; what is under it is one of the three parts. */}
-      <Header section={section === 'shop' && asked === 'shop' ? headed : section} signingIn={asked === 'shop' && headed !== 'shop'} />
+      {bar ? <AppBar /> : <Header section={section === 'shop' && asked === 'shop' ? headed : section} signingIn={asked === 'shop' && headed !== 'shop'} />}
       <Connection />
       {section === 'shop' && <ShopRefresh />}
       {parts.shop && (

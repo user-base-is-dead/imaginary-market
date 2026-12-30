@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.imaginarymarket.app.R
-import com.imaginarymarket.app.ui.main.SupportSpot
+import com.imaginarymarket.app.ui.theme.tintOr
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Ink
@@ -183,10 +183,6 @@ fun InputBar(
         if (sentCount == 0) return@LaunchedEffect
         nudge.snapTo(1f)
         nudge.animateTo(0f, softSpring())
-    }
-    DisposableEffect(emojiOpen || keyboardRising) {
-        SupportSpot.covered = emojiOpen || keyboardRising
-        onDispose { SupportSpot.covered = false }
     }
     val closeForKeyboard = {
         if (emojiOpen) {
@@ -393,6 +389,6 @@ private fun BarButton(icon: Int, label: String, active: Boolean, onClick: () -> 
             .background(if (active) Chroma.copy(alpha = 0.11f) else Color.Transparent)
             .clickable(interactionSource = source, indication = null, onClick = onClick),
     ) {
-        Icon(painterResource(icon), label, tint = if (active) Chroma else androidx.compose.ui.graphics.lerp(InkMuted, Ink, 0.5f))
+        Icon(painterResource(icon), label, tint = icon.tintOr(if (active) Chroma else androidx.compose.ui.graphics.lerp(InkMuted, Ink, 0.5f)))
     }
 }

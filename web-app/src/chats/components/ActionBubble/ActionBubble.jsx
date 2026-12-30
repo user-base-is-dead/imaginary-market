@@ -66,7 +66,7 @@ function ActionBubble({ tab = 'chats', onSelect }) {
                 </div>
             )}
             <button
-                className={styles.button}
+                className={styles.button + ' ci-plain'}
                 type="button"
                 aria-label="Find or create"
                 title="Find or create"

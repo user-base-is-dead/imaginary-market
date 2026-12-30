@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 
-export type DashedName = 'bag' | 'receipt' | 'shop' | 'search' | 'heart' | 'wallet'
+export type DashedName = 'receipt' | 'shop' | 'search' | 'heart' | 'wallet'
 
 /**
- * What isn't there yet, drawn as a cut-out line: an empty cart, no orders, a shop without products. Always one dashed
+ * What isn't there yet, drawn as a cut-out line: no orders, a shop without products. Always one dashed
  * outline and one solid stroke of the accent, so every empty page is recognisably ours.
  */
 const shapes: Record<DashedName, [outline: ReactNode, solid: ReactNode]> = {
-  bag: [<path d="M23 36h50l5 42a5 5 0 0 1-5 6H23a5 5 0 0 1-5-6Z" />, <path d="M35 46V28a13 13 0 0 1 26 0v18" />],
   receipt: [<path d="M24 12h48v72l-8-6-8 6-8-6-8 6-8-6-8 6Z" />, <path d="M36 32h24M36 46h14" />],
   shop: [<path d="M20 48v32a4 4 0 0 0 4 4h48a4 4 0 0 0 4-4V48M40 84V62h16v22" />, <path d="M24 16h48l10 20a8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0 8.5 8.5 0 0 1-17 0Z" />],
   search: [<circle cx="42" cy="42" r="28" />, <path d="m63 63 20 20" />],

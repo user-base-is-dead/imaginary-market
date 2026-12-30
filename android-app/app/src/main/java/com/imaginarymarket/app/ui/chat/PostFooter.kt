@@ -95,7 +95,7 @@ fun PostFooter(
                 modifier = Modifier.padding(bottom = 2.dp),
             ) {
                 if (stats != null) {
-                    Icon(painterResource(R.drawable.ic_eye), "Views", tint = BubbleMuted, modifier = Modifier.size(15.dp))
+                    Icon(painterResource(R.drawable.ic_eye), "Views", tint = Color.Unspecified, modifier = Modifier.size(15.dp))
                     Text(formatCount(stats.views), color = BubbleMuted, fontSize = 11.sp)
                     Box(modifier = Modifier.size(4.dp))
                 }
@@ -115,7 +115,7 @@ fun PostFooter(
                     .heightIn(min = 44.dp)
                     .pressClickable(onClick = onOpenComments),
             ) {
-                Icon(painterResource(R.drawable.ic_comment), null, tint = Chroma, modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.ic_comment), null, tint = Color.Unspecified, modifier = Modifier.size(18.dp))
                 Text(
                     text = when (stats.comments) {
                         0 -> "Leave a comment"

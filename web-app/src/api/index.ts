@@ -33,7 +33,7 @@ import type {
   AdminStore,
   AdminUser,
   User,
-  CartLine,
+  OrderLine,
   CategoryId,
   HomeData,
   LookupItem,
@@ -279,11 +279,6 @@ export const profileApi = {
   saveWallet: (address: string, password: string) => put<{ address: string }>('/wallet', { address, password }),
 }
 
-export const cartApi = {
-  get: () => get<{ lines: CartLine[] }>('/cart'),
-  put: (lines: CartLine[]) => put<{ lines: CartLine[] }>('/cart', { lines }),
-}
-
 export const wishlistApi = {
   get: () => get<{ ids: string[]; products: Product[] }>('/wishlist'),
   add: (productId: string) => put<{ ok: true }>(`/wishlist/${productId}`),
@@ -295,7 +290,7 @@ export const ordersApi = {
   list: () => get<{ orders: Order[] }>('/orders'),
   get: (code: string) => get<{ order: Order }>(`/orders/${encodeURIComponent(code)}`),
   /** `key` is the same for every try of one checkout, so it makes one order; `expect` is the total the buyer saw */
-  place: (o: { lines: CartLine[]; currency: string; mode: BuyMode; checkNote: string; key?: string; expect: number }) => post<{ order: Order }>('/orders', o),
+  place: (o: { lines: OrderLine[]; currency: string; mode: BuyMode; checkNote: string; key?: string; expect: number }) => post<{ order: Order }>('/orders', o),
   confirm: (itemId: string) => post<{ order: Order }>(`/orders/items/${itemId}/confirm`),
   dispute: (itemId: string, reason: string) => post<{ order: Order }>(`/orders/items/${itemId}/dispute`, { reason }),
   /** the exact USDT amount and address for this order, and how far the payment is */
