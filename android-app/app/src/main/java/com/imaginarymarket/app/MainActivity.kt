@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.WindowManager
 import com.imaginarymarket.app.security.AppIntegrity
 import androidx.activity.ComponentActivity
@@ -53,6 +54,26 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val LOGO_LIMIT = 1_800L
 
 class MainActivity : ComponentActivity() {
+    // Cancel the first touch before either WebView or Compose receives a pinch.
+    // Ignore the rest of that gesture so lifting one finger cannot trigger a tap.
+    private var ignoringPinch = false
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) ignoringPinch = false
+        if (ignoringPinch) return true
+        if (event.pointerCount == 1) return super.dispatchTouchEvent(event)
+
+        ignoringPinch = true
+        val cancel = MotionEvent.obtainNoHistory(event)
+        try {
+            cancel.action = MotionEvent.ACTION_CANCEL
+            super.dispatchTouchEvent(cancel)
+        } finally {
+            cancel.recycle()
+        }
+        return true
+    }
+
     override fun onStart() {
         super.onStart()
         AppState.visible = true
