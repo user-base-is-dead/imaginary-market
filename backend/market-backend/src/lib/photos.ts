@@ -25,24 +25,25 @@ import { getSetting, setSetting } from './settings.js'
 
 /**
  * The size each kind of picture is kept at. `crop` cuts it to exactly that shape, the others keep
- * their own. `kb` is what it should weigh at most: quality is only lowered while it is heavier.
+ * their own. `kb` is what it may weigh at most, always under 1 MB. Few pictures get near it: a heavier one is made
+ * a little smaller, never blurrier, because a slightly smaller picture still looks clean.
  */
 const KINDS = {
-  product: { width: 1200, height: 1200, crop: false, kb: 170 },
+  product: { width: 1200, height: 1200, crop: false, kb: 500 },
   /** goes next to a product photo, for cards and lists */
-  small: { width: 600, height: 600, crop: false, kb: 50 },
+  small: { width: 600, height: 600, crop: false, kb: 160 },
   /** profile and store pictures */
-  avatar: { width: 320, height: 320, crop: true, kb: 30 },
+  avatar: { width: 320, height: 320, crop: true, kb: 80 },
   /** the wide background of a profile or store */
-  cover: { width: 1600, height: 500, crop: true, kb: 160 },
+  cover: { width: 1600, height: 500, crop: true, kb: 500 },
   /** the home page's slides */
-  banner: { width: 2000, height: 2000, crop: false, kb: 300 },
-  /** sent to Support, for a day */
-  chat: { width: 1280, height: 1280, crop: false, kb: 140 },
+  banner: { width: 2000, height: 2000, crop: false, kb: 900 },
+  /** sent to Support, for a day. A whole phone screenshot keeps its size, so its small text can be read. */
+  chat: { width: 2400, height: 2400, crop: false, kb: 900 },
 } as const
 export type PhotoKind = Exclude<keyof typeof KINDS, 'small'>
-/** High enough that text and faces stay clean; below 66 WebP starts to look bad. */
-const QUALITY = [84, 78, 72, 66]
+/** The least that still looks like the original: below it small text and faces get soft, above it files only get bigger. */
+const QUALITY = 84
 
 /** One picture for each processor at a time, on one thread each: more would not be faster, only take more memory. */
 sharp.concurrency(1)
@@ -111,13 +112,15 @@ async function shrink(input: Buffer, kind: keyof typeof KINDS) {
       .toColourspace('srgb')
       .raw()
       .toBuffer({ resolveWithObject: true })
-    let photo: Buffer
-    let step = 0
-    do {
-      photo = await sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
-        .webp({ quality: QUALITY[step], effort: 4, smartSubsample: true })
-        .toBuffer()
-    } while (photo.length > kb * 1024 && ++step < QUALITY.length)
+    const raw = { width: info.width, height: info.height, channels: info.channels }
+    const at = (scale: number) => {
+      const picture = sharp(data, { raw })
+      if (scale < 1) picture.resize(Math.max(1, Math.round(info.width * scale)))
+      return picture.webp({ quality: QUALITY, effort: 4, smartSubsample: true }).toBuffer()
+    }
+    let photo = await at(1)
+    // One that is cut to a shape has to keep it, and is too small to ever weigh much.
+    for (let scale = 1; !crop && photo.length > kb * 1024; ) photo = await at((scale *= Math.min(0.92, Math.sqrt((kb * 1024) / photo.length))))
     return photo
   } catch {
     return fail(415, 'Use a PNG, JPG or WebP image')

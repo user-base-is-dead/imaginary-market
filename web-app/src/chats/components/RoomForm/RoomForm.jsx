@@ -6,8 +6,6 @@ import Spinner from '../Spinner/Spinner'
 import { uploadPhoto } from '../../api/rooms'
 import { shrink } from '../../../lib/shrink'
 
-const MAX_PHOTO = 5 * 1024 * 1024
-
 function RoomForm({ kind, value, onChange }) {
     const [uploading, setUploading] = useState(false)
     const [photoError, setPhotoError] = useState('')
@@ -22,9 +20,7 @@ function RoomForm({ kind, value, onChange }) {
         setPhotoError('')
         setUploading(true)
         try {
-            const small = await shrink(file, 'avatar')
-            if (small.size > MAX_PHOTO) throw new Error('Photo must be under 5 MB')
-            const photo = await uploadPhoto(small)
+            const photo = await uploadPhoto(await shrink(file, 'avatar'))
             change({ photoId: photo.id, photo: photo.url })
         } catch (error) {
             setPhotoError(error.message)

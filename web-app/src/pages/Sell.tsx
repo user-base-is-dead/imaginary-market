@@ -1503,16 +1503,15 @@ function ProductEditorPanel() {
                   </div>
                   {note('category')}
                   {cats.length ? (
-                    <div className="ocats" role="radiogroup" aria-label={t('Category', 'श्रेणी', '分类')} aria-describedby={errors.category ? 'err-category' : undefined}>
+                    <div className="ocats" role="group" aria-label={t('Category', 'श्रेणी', '分类')} aria-describedby={errors.category ? 'err-category' : undefined}>
                       {cats.map((c) => (
                         <button
                           key={c.id}
                           type="button"
-                          role="radio"
-                          aria-checked={draft.category === c.id}
+                          aria-pressed={draft.category === c.id}
                           className={'ocat' + (draft.category === c.id ? ' is-on' : '')}
                           style={{ ['--tint' as string]: c.tint }}
-                          onClick={() => set('category', c.id)}
+                          onClick={() => set('category', draft.category === c.id ? '' : c.id)}
                         >
                           <span className="ocat__icon">
                             <CategoryIcon id={c.id} size={28} />
@@ -1562,7 +1561,7 @@ function ProductEditorPanel() {
                       </button>
                     ) : null}
                   </div>
-                  <small>{t('Optional. PNG, JPG or WebP, up to 10 MB. We make it smaller for you.', 'वैकल्पिक। PNG, JPG या WebP, 10 MB तक। हम इसे अपने आप छोटा कर देते हैं।', '选填。PNG、JPG 或 WebP，不超过 10 MB，我们会自动压缩。')}</small>
+                  <small>{t('Optional. PNG, JPG or WebP. We make it smaller for you.', 'वैकल्पिक। PNG, JPG या WebP। हम इसे अपने आप छोटा कर देते हैं।', '选填。PNG、JPG 或 WebP，我们会自动压缩。')}</small>
                   {imageError && (
                     <small className="oerr" role="alert">
                       {imageError}

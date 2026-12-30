@@ -20,7 +20,7 @@ const messages: Record<string, [string, string]> = {
   'This item is not waiting for delivery': ['इस आइटम की डिलीवरी बाकी नहीं है', '此商品不在待发货状态'],
   'This order changed meanwhile. Load the page again.': ['इस बीच ऑर्डर बदल गया। पेज फिर से खोलें।', '订单已有变动，请刷新页面。'],
   'Only unpaid orders can be cancelled here': ['सिर्फ़ बकाया भुगतान वाले ऑर्डर रद्द कर सकते हैं', '仅可取消未付款订单'],
-  'Images can be at most 10 MB': ['फ़ोटो अधिकतम 10 MB की हो सकती है', '图片不能超过 10 MB'],
+  'Photos can be at most 1 MB': ['फ़ोटो अधिकतम 1 MB की हो सकती है', '照片不能超过 1 MB'],
   'The photo could not be saved. Try again in a moment.': ['फ़ोटो सेव नहीं हो पाई। थोड़ी देर में फिर कोशिश करें।', '图片保存失败，请稍后重试。'],
   'Use a PNG, JPG or WebP image': ['PNG, JPG या WebP फ़ोटो चुनें', '请选择 PNG、JPG 或 WebP 图片'],
   'Verify your email address first': ['पहले अपना ईमेल सत्यापित करें', '请先验证你的邮箱'],

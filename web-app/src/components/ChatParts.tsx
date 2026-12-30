@@ -127,7 +127,6 @@ export function BigPhoto({ src, note, close }: { src: string; note?: string; clo
 
 /* ------------------------------- Writing ------------------------------- */
 
-const MAX = 10 * 1024 * 1024
 const TYPES = ['image/png', 'image/jpeg', 'image/webp']
 
 /** The photo chosen for the next message. */
@@ -146,9 +145,7 @@ export function usePhotoDraft() {
     if (!f) return
     const wrong = !TYPES.includes(f.type)
       ? t('Use a PNG, JPG or WebP image', 'PNG, JPG या WebP फ़ोटो चुनें', '请使用 PNG、JPG 或 WebP 图片')
-      : f.size > MAX
-        ? t('Images can be at most 10 MB', 'फ़ोटो अधिकतम 10 MB की हो सकती है', '图片不能超过 10 MB')
-        : ''
+      : ''
     setError(wrong)
     if (!wrong) setFile(f)
   }

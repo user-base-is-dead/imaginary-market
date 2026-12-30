@@ -15,7 +15,7 @@ using core::http::ApiError;
 using core::http::errorResponse;
 using core::http::jsonResponse;
 
-constexpr size_t kMaxPhotoSize = 5 * 1024 * 1024;
+constexpr size_t kMaxPhotoSize = 1024 * 1024;
 constexpr size_t kUploadsPerMinute = 12;
 constexpr int64_t kStoragePerUser = 20 * 1024 * 1024;
 
@@ -35,8 +35,8 @@ drogon::Task<drogon::HttpResponsePtr> MediaController::uploadPhoto(drogon::HttpR
         const auto userId = core::auth::currentUserId(request);
         core::http::takeTurn("media.upload", userId, kUploadsPerMinute);
         const auto body = request->body();
-        if (body.empty() || body.size() > kMaxPhotoSize)
-            throw ApiError(drogon::k400BadRequest, "invalid_photo", "Photo must be under 5 MB");
+        if (body.size() > kMaxPhotoSize)
+            throw ApiError(drogon::k413RequestEntityTooLarge, "photo_too_big", "Photos can be at most 1 MB");
         if (!isPhoto(body))
             throw ApiError(drogon::k400BadRequest, "invalid_photo", "Photo must be JPG, PNG or WebP");
 

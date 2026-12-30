@@ -56,8 +56,6 @@ export function Face({ src, children }: { src?: string | null; children: ReactNo
   return <img key={photo.src} ref={photo.ref} className="face" src={photo.src} alt="" decoding="async" onError={photo.onError} />
 }
 
-const MAX = 10 * 1024 * 1024
-
 /**
  * The button that adds, changes or removes one of your pictures. The first time it goes straight
  * to choosing a file; once there is a picture it asks what to do with it.
@@ -98,7 +96,6 @@ export function PhotoButton({
   }
   const choose = (f?: File) => {
     if (!f) return
-    if (f.size > MAX) return toast({ title: t('Images can be at most 10 MB', 'फ़ोटो अधिकतम 10 MB की हो सकती है', '图片不能超过 10 MB'), tone: 'error' })
     void run(() => save(f), t('Photo saved', 'फ़ोटो सेव हो गई', '照片已保存'))
   }
   const drop = async () => {

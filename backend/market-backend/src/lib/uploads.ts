@@ -7,7 +7,9 @@ import { fail, type AppEnv } from './http.js'
 import { savePhoto, type PhotoKind } from './photos.js'
 import { queue } from './queue.js'
 
-const MAX_IMAGE = 10 * 1024 * 1024
+/** The most a photo may weigh when it arrives. Pages and apps can be changed by anyone, so this is checked here and nowhere else. */
+export const MAX_IMAGE = 1024 * 1024
+export const TOO_BIG = 'Photos can be at most 1 MB'
 const HOUR = 3_600_000
 /** A photo sent in a chat is removed after this long. */
 export const CHAT_PHOTO_HOURS = 24
@@ -25,12 +27,20 @@ export const roomForUpload = createMiddleware(async (c, next) => {
   await (size <= SMALL ? small : big)(next, { size })
 })
 
-const maxSize = bodyLimit({ maxSize: MAX_IMAGE + 64 * 1024, onError: () => fail(413, 'Images can be at most 10 MB') })
+/**
+ * Refuses a photo that is too big. An answer in the middle of an upload reads as a broken connection, so the rest of one that
+ * is only a photo too big is let run out first, unread and unkept. Anything bigger than that is cut off.
+ */
+export async function tooBig(c: Context): Promise<never> {
+  if (Number(c.req.header('content-length')) <= 24 * MB) await c.req.raw.body?.pipeTo(new WritableStream()).catch(() => undefined)
+  return fail(413, TOO_BIG)
+}
+const maxSize = bodyLimit({ maxSize: MAX_IMAGE + 64 * 1024, onError: tooBig })
 export const uploadLimit = createMiddleware((c, next) => maxSize(c, () => roomForUpload(c, next) as Promise<void>))
 
 async function bytesOf(file: unknown) {
   if (!(file instanceof File)) fail(400, 'Choose an image to upload')
-  if (file.size > MAX_IMAGE) fail(413, 'Images can be at most 10 MB')
+  if (file.size > MAX_IMAGE) fail(413, TOO_BIG)
   return Buffer.from(await file.arrayBuffer())
 }
 

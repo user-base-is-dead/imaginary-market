@@ -439,7 +439,7 @@ function SlideEditor({
           </label>
         </div>
         <small className="le-hint">
-          Click or drag the picture to choose what stays in view. PNG, JPG or WebP up to 10 MB, made smaller by itself; wide images (about 1800 × 600) look
+          Click or drag the picture to choose what stays in view. PNG, JPG or WebP, made smaller by itself; wide images (about 1800 × 600) look
           best.
         </small>
       </div>

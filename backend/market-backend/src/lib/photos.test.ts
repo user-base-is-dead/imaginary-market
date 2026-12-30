@@ -35,9 +35,9 @@ test('uploaded photos are made small and kept in the media folder, and backups c
   site.route('/', seller)
   site.route('/', account)
 
-  // A noisy 4000 × 3000 phone photo, turned on its side, with a place in it.
-  const photo = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: '#a65', noise: { type: 'gaussian', mean: 128, sigma: 12 } } })
-    .jpeg({ quality: 92 })
+  // A noisy 2400 × 1800 phone photo, just under 1 MB, turned on its side, with a place in it.
+  const photo = await sharp({ create: { width: 2400, height: 1800, channels: 3, background: '#a65', noise: { type: 'gaussian', mean: 128, sigma: 12 } } })
+    .jpeg({ quality: 50 })
     .withExif({ IFD0: { Make: 'Phone' }, IFD3: { GPSLatitude: '20/1 27/1 0/1' } })
     .withMetadata({ orientation: 6 })
     .toBuffer()
@@ -66,17 +66,37 @@ test('uploaded photos are made small and kept in the media folder, and backups c
     assert.deepEqual(stored.names().sort(), [name, name + '-s'].sort())
     const sizes = await Promise.all([name, name + '-s'].map((n) => sharp(stored.get(n)).metadata()))
     assert.deepEqual(sizes.map((i) => [i.format, i.width, i.height, i.exif]), [['webp', 900, 1200, undefined], ['webp', 450, 600, undefined]])
-    assert.ok(stored.get(name).length < photo.length / 5, `${photo.length} -> ${stored.get(name).length}`)
+    assert.ok(photo.length < 1024 * 1024 && stored.get(name).length < photo.length, `${photo.length} -> ${stored.get(name).length}`)
   })
 
   await t.test('only real pictures, and only our own addresses', async () => {
     assert.equal((await upload(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'))).status, 415)
     assert.equal((await upload(Buffer.from('not a picture'))).status, 415)
-    assert.equal((await upload(Buffer.alloc(11 * 1024 * 1024))).status, 413)
+    // Past 1 MB nothing gets in, however good a picture it is, and a video never does, whatever it calls itself.
+    const heavy = await sharp({ create: { width: 2400, height: 1800, channels: 3, background: '#a65', noise: { type: 'gaussian', mean: 128, sigma: 40 } } }).jpeg({ quality: 90 }).toBuffer()
+    assert.ok(heavy.length > 1024 * 1024)
+    assert.equal((await upload(heavy)).status, 413)
+    assert.equal((await upload(Buffer.concat([photo, Buffer.alloc(1024 * 1024 + 1 - photo.length)]))).status, 413)
+    assert.equal((await upload(Buffer.alloc(101 * 1024 * 1024))).status, 413)
+    assert.equal((await upload(Buffer.concat([Buffer.from('\0\0\0\x20ftypisom', 'latin1'), Buffer.alloc(5000)]))).status, 415)
     assert.equal(stored.size, 2)
     for (const bad of [first.replace('.webp', '-s.webp'), 'https://other.example' + first, '//other.example' + first, first + '?x', '/uploads/../a.webp']) assert.equal(photoUrl.test(bad), false, bad)
     assert.equal((await send('POST', '/products', product('https://other.example' + first))).status, 422)
     assert.equal((await sharp(await compress(await sharp({ create: { width: 50, height: 40, channels: 4, background: '#0000' } }).png().toBuffer(), 'product')).metadata()).width, 50)
+  })
+
+  await t.test('photos stay clean and always under 1 MB', async () => {
+    const words = Array.from({ length: 60 }, (_, i) => `<text x="30" y="${40 + i * 39}" font-size="24" fill="${['#111', '#c00', '#06c'][i % 3]}">Order #${1000 + i} paid 853.87 USDT</text>`).join('')
+    const screenshot = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2400"><rect width="100%" height="100%" fill="#fff"/>${words}</svg>`)).png().toBuffer()
+    const sent = await compress(screenshot, 'chat')
+    const { width, height } = await sharp(sent).metadata()
+    assert.deepEqual([width, height], [1080, 2400])
+    const [was, is] = await Promise.all([screenshot, sent].map((p) => sharp(p).removeAlpha().greyscale().raw().toBuffer()))
+    const off = was.reduce((sum, v, i) => sum + (v - is[i]) ** 2, 0) / was.length
+    assert.ok(10 * Math.log10(255 ** 2 / off) > 38, 'text got blurry: ' + off)
+    // The worst there is: pure noise, which hardly gets smaller.
+    const noise = await sharp({ create: { width: 2600, height: 2600, channels: 3, background: '#777', noise: { type: 'gaussian', mean: 128, sigma: 90 } } }).jpeg({ quality: 80 }).toBuffer()
+    for (const kind of ['product', 'small', 'avatar', 'cover', 'banner', 'chat'] as const) assert.ok((await compress(noise, kind)).length <= 1024 * 1024, kind)
   })
 
   await t.test('a photo made small on the device is kept as it is, but never what is hidden in it', async () => {
@@ -118,7 +138,7 @@ test('uploaded photos are made small and kept in the media folder, and backups c
     const shape = async (url: string) => {
       const file = stored.get(url.slice(-37, -5))
       const { width, height } = await sharp(file).metadata()
-      return [width, height, file.length < 170 * 1024]
+      return [width, height, file.length < 1024 * 1024]
     }
     const avatar = (await put('/profile/photos/avatar')).url
     const cover = (await put('/profile/photos/cover')).url
