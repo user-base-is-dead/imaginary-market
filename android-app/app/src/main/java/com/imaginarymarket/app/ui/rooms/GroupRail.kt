@@ -141,10 +141,10 @@ fun GroupRail(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .padding(end = 6.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(CircleShape)
                             .background(Surface)
                             .padding(2.dp)
-                            .clip(RoundedCornerShape(5.dp))
+                            .clip(CircleShape)
                             .background(if (group.muted) InkMuted else Danger)
                             .heightIn(min = 18.dp)
                             .widthIn(min = 18.dp)

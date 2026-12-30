@@ -58,7 +58,7 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
                 modifier = Modifier
                     .padding(top = 12.dp, bottom = 6.dp)
                     .size(width = 36.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(CircleShape)
                     .background(BorderStrong),
             )
         },

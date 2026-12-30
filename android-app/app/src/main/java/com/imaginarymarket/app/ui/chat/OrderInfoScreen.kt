@@ -172,7 +172,7 @@ private fun MemberLine(name: String, hint: String, role: String, avatar: @Compos
                 color = InkMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(SurfaceStrong).padding(horizontal = 9.dp, vertical = 3.dp),
+                modifier = Modifier.clip(CircleShape).background(SurfaceStrong).padding(horizontal = 9.dp, vertical = 3.dp),
             )
         }
     }

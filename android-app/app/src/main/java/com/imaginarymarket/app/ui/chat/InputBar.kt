@@ -88,7 +88,7 @@ private const val KEYBOARD_RISE = 900L
 private const val KEYBOARD_SETTLE = 120L
 private const val INPUT_PREFS = "input"
 private const val KEYBOARD_KEY = "keyboard_height"
-private val BarShape = RoundedCornerShape(14.dp)
+private val BarShape = RoundedCornerShape(24.dp)
 private val PanelStart = 300.dp
 private val PanelFloor = 150.dp
 private val PanelMax = 520.dp
@@ -318,7 +318,7 @@ fun InputBar(
             modifier = Modifier
                 .size(48.dp)
                 .pressScale(sendSource, pressed = 0.88f)
-                .glossPrimary(RoundedCornerShape(14.dp), elevation = 5.dp)
+                .glossPrimary(CircleShape, elevation = 5.dp)
                 .clickable(interactionSource = sendSource, indication = null) {
                     when {
                         ready -> if (onSend(value.text.trim())) finishSend()

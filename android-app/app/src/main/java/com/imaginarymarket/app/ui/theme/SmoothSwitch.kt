@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -48,8 +48,8 @@ fun SmoothSwitch(checked: Boolean, enabled: Boolean = true, onChange: (Boolean) 
     val trackTop = androidx.compose.ui.graphics.lerp(SwitchOff, ChromaHighlight, mix)
     val trackBottom = androidx.compose.ui.graphics.lerp(SwitchOff, ChromaDeep, mix)
     val trackBorder = androidx.compose.ui.graphics.lerp(BorderStrong, ChromaBorder, mix)
-    val trackShape = RoundedCornerShape(9.dp)
-    val thumbShape = RoundedCornerShape(6.dp)
+    val trackShape = CircleShape
+    val thumbShape = CircleShape
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier

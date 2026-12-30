@@ -455,7 +455,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   background: var(--ember-50);
   color: var(--ember-ink);
   font-family: var(--font-display);

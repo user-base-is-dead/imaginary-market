@@ -342,10 +342,10 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(20.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .border(2.dp, if (chosen) Chroma else MutedIcon, RoundedCornerShape(6.dp)),
+                            .clip(CircleShape)
+                            .border(2.dp, if (chosen) Chroma else MutedIcon, CircleShape),
                     ) {
-                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, RoundedCornerShape(3.dp)))
+                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, CircleShape))
                     }
                 }
             }
@@ -384,10 +384,10 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(20.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .border(2.dp, if (chosen) Chroma else MutedIcon, RoundedCornerShape(6.dp)),
+                            .clip(CircleShape)
+                            .border(2.dp, if (chosen) Chroma else MutedIcon, CircleShape),
                     ) {
-                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, RoundedCornerShape(3.dp)))
+                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, CircleShape))
                     }
                 }
             }

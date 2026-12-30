@@ -120,7 +120,7 @@
 .an-quick button {
   height: 26px;
   padding: 0 10px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   border: 1px solid var(--line-2);
   background: var(--gloss-btn-ghost);
   box-shadow: var(--gloss-lip-soft);

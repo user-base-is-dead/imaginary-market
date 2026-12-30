@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,7 +104,7 @@ fun FloatingDay(label: String) {
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier
-            .glassPanel(RoundedCornerShape(8.dp), elevation = 3.dp)
+            .glassPanel(CircleShape, elevation = 3.dp)
             .padding(horizontal = 12.dp, vertical = 5.dp),
     )
 }

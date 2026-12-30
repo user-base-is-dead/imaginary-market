@@ -57,7 +57,7 @@
     margin: 14px 0;
     padding: 5px 12px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 999px;
     background: var(--panel);
     box-shadow: var(--shadow-small);
     font-size: 12.5px;
@@ -171,7 +171,7 @@
 .dayLine span {
     padding: 4px 12px;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: 999px;
     background: var(--panel);
     box-shadow: var(--shadow-small);
 }
@@ -192,7 +192,7 @@
     gap: 4px;
     padding: 5px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 999px;
     background: var(--panel);
     box-shadow: var(--shadow);
     animation: barIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
@@ -222,7 +222,7 @@
 .selectAction {
     padding: 9px 14px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 999px;
     background: transparent;
     font: inherit;
     font-size: 14.5px;

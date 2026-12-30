@@ -205,9 +205,9 @@ private fun AlertCard(alert: AppAlert, fresh: Boolean) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(CircleShape)
                     .background(SurfaceStrong)
-                    .border(1.dp, BubbleBorder, RoundedCornerShape(10.dp)),
+                    .border(1.dp, BubbleBorder, CircleShape),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_bell),
@@ -254,7 +254,7 @@ private fun Tag(label: String, color: androidx.compose.ui.graphics.Color) {
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(CircleShape)
             .background(SurfaceStrong)
             .padding(horizontal = 7.dp, vertical = 2.dp),
     )

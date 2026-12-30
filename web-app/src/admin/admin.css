@@ -332,7 +332,7 @@ html.is-admin body {
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--r-md);
+  border-radius: 50%;
   background: var(--surface-3);
   border: 1px solid var(--line);
   color: var(--accent);
@@ -729,7 +729,7 @@ html.is-admin body {
 .adm-seg button span {
   min-width: 20px;
   padding: 1px 6px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   background: rgba(16, 18, 24, 0.06);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -928,7 +928,7 @@ a.adm-strong:hover {
   gap: 6px;
   height: 24px;
   padding: 0 8px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   border: 1px solid var(--line);
   font-size: var(--fs-12);
   font-weight: 600;
@@ -940,6 +940,13 @@ a.adm-strong:hover {
   height: 6px;
   border-radius: 50%;
   background: currentColor;
+}
+/* A tag with its own icon has no dot, and the icon keeps its size. */
+.adm-chip:has(> svg)::before {
+  display: none;
+}
+.adm-chip > svg {
+  flex: none;
 }
 .adm-chip--good {
   background: var(--green-50);
@@ -1064,7 +1071,7 @@ a.adm-strong:hover {
   flex: none;
   width: 42px;
   height: 24px;
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   border: 1px solid var(--line-2);
   background: var(--surface-3);
   transition: background var(--dur-2), border-color var(--dur-2);
@@ -1076,7 +1083,7 @@ a.adm-strong:hover {
   left: 2px;
   width: 18px;
   height: 18px;
-  border-radius: var(--r-xs);
+  border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
   transition: transform var(--dur-2) var(--ease-out);
@@ -1228,7 +1235,7 @@ a.adm-strong:hover {
 .adm-apps__n {
   margin-left: 6px;
   padding: 1px 7px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   background: var(--amber-50);
   color: var(--amber-500);
   font-size: 12px;

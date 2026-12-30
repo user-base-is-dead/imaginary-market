@@ -26,7 +26,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--r-md);
+  border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--gloss-btn-ghost);
   box-shadow: var(--gloss-lip-soft);
@@ -47,7 +47,7 @@
 }
 .device h3 em {
   padding: 2px 8px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-3);
   color: var(--ink-2);

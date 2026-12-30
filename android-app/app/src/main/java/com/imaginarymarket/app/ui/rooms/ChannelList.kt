@@ -245,7 +245,7 @@ fun ChannelColumn(
                         )
                         if (unread && !open) Box(
                             contentAlignment = Alignment.Center,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Danger).heightIn(min = 20.dp).widthIn(min = 20.dp).padding(horizontal = 6.dp),
+                            modifier = Modifier.clip(CircleShape).background(Danger).heightIn(min = 20.dp).widthIn(min = 20.dp).padding(horizontal = 6.dp),
                         ) {
                             Text(formatCount(channel.unreadCount), color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }

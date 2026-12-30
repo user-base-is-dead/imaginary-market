@@ -73,9 +73,9 @@ fun PostFooter(
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         modifier = Modifier
                             .height(30.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(CircleShape)
                             .background(if (mine) Chroma else SurfaceStrong)
-                            .border(1.dp, if (mine) Chroma else BubbleBorder, RoundedCornerShape(8.dp))
+                            .border(1.dp, if (mine) Chroma else BubbleBorder, CircleShape)
                             .pressClickable { onReact(reaction.emoji) }
                             .padding(start = 8.dp, end = 10.dp),
                     ) {

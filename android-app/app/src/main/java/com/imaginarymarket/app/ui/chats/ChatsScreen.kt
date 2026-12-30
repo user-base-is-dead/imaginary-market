@@ -479,7 +479,7 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 8.dp, end = 8.dp, top = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .pressClickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
@@ -487,9 +487,9 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(CircleShape)
                 .background(Chroma.copy(alpha = 0.12f))
-                .border(1.dp, Chroma.copy(alpha = 0.22f), RoundedCornerShape(12.dp)),
+                .border(1.dp, Chroma.copy(alpha = 0.22f), CircleShape),
         ) {
             Icon(painterResource(R.drawable.ic_requests), null, tint = Chroma, modifier = Modifier.size(21.dp))
         }
@@ -523,7 +523,7 @@ private fun Folders(model: ChatsViewModel, ordersOnly: Boolean, onChange: (Boole
 
 @Composable
 private fun FolderPill(label: String, count: Int, chosen: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = CircleShape
     val styling = if (chosen) {
         Modifier.glossPrimary(shape, elevation = 2.dp)
     } else {
@@ -545,7 +545,7 @@ private fun FolderPill(label: String, count: Int, chosen: Boolean, onClick: () -
                 modifier = Modifier
                     .height(18.dp)
                     .defaultMinSize(minWidth = 18.dp)
-                    .clip(RoundedCornerShape(5.dp))
+                    .clip(CircleShape)
                     .background(if (chosen) Color.White else MutedBadge)
                     .padding(horizontal = 5.dp),
             ) {

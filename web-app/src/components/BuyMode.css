@@ -150,7 +150,7 @@
   align-items: center;
   gap: 5px;
   padding: 3px 8px 3px 6px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--green-500) 24%, transparent);
   background: var(--green-50);
   color: var(--green-600);

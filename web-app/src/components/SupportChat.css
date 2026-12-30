@@ -59,7 +59,7 @@
   background: var(--gloss-btn-ink);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--on-ink);
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   font-size: 11px;
   line-height: 16px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
@@ -258,7 +258,7 @@
     width: 48px;
     height: 48px;
     border-right: 1px solid var(--ember-700);
-    border-radius: var(--r-lg);
+    border-radius: 50%;
     box-shadow: var(--gloss-lip), 0 8px 22px rgba(163, 67, 27, 0.38);
   }
   .support-trigger b {
@@ -357,7 +357,7 @@
 .schat__tabs button span {
   margin-left: 4px;
   padding: 1px 6px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   background: var(--surface-3);
   font-size: 11px;
 }
@@ -455,7 +455,7 @@
   flex: none;
   min-width: 18px;
   padding: 0 5px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   background: var(--gloss-btn-primary);
   color: #fff;
   font-size: 11px;
@@ -467,7 +467,7 @@
 .schat__chip {
   flex: none;
   padding: 1px 7px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   border: 1px solid var(--line);
   font-size: 11px;
   font-weight: 650;
@@ -599,12 +599,12 @@
 }
 .schat .st-compose textarea {
   padding-inline: 14px;
-  border-radius: var(--r-md);
+  border-radius: 21px;
 }
 .schat .st-compose button[type='submit'] {
   width: 42px;
   padding: 0;
-  border-radius: var(--r-md);
+  border-radius: 50%;
 }
 @media (max-width: 760px) {
   .support-trigger .live-dot {

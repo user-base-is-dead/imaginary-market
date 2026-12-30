@@ -1057,9 +1057,9 @@ private fun UnreadLine() {
             fontSize = 12.5.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(CircleShape)
                 .background(Panel)
-                .border(1.dp, BubbleBorder, RoundedCornerShape(8.dp))
+                .border(1.dp, BubbleBorder, CircleShape)
                 .padding(horizontal = 14.dp, vertical = 5.dp),
         )
     }
@@ -1088,7 +1088,7 @@ private fun JumpButton(
     LaunchedEffect(clicks) {
         if (clicks > 0) listScroll()
     }
-    val btnShape = RoundedCornerShape(14.dp)
+    val btnShape = CircleShape
     Box(modifier = modifier) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1114,7 +1114,7 @@ private fun JumpButton(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .offset(y = (-12).dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(CircleShape)
                     .background(Chroma)
                     .padding(horizontal = 7.dp, vertical = 2.dp),
             )
@@ -1146,7 +1146,7 @@ private fun Header(
             action()
         }
     }
-    val barShape = RoundedCornerShape(14.dp)
+    val barShape = CircleShape
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1171,9 +1171,9 @@ private fun Header(
                 .height(HeaderPillHeight)
                 .floatingPill(barShape)
                 .pressClickable(onClick = onOpenInfo)
-                .padding(start = 6.dp, end = 8.dp),
+                .padding(start = 6.dp, end = 14.dp),
         ) {
-            Avatar(chat.name, 34.dp, disabled = chat.peerDisabled, deleted = chat.peerDeleted, photo = chat.photo, order = chat.isOrder, shape = RoundedCornerShape(10.dp))
+            Avatar(chat.name, 34.dp, disabled = chat.peerDisabled, deleted = chat.peerDeleted, photo = chat.photo, order = chat.isOrder)
             Column(
                 modifier = Modifier
                     .padding(start = 10.dp)
@@ -1245,7 +1245,7 @@ private fun SelectionBar(
     onClose: () -> Unit,
 ) {
     var moreOpen by remember { mutableStateOf(false) }
-    val barShape = RoundedCornerShape(14.dp)
+    val barShape = CircleShape
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

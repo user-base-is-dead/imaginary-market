@@ -581,7 +581,7 @@ private fun FindButton(tab: Tab, onChoose: (FindKind) -> Unit, onCreate: (String
     val turn by animateFloatAsState(if (menu.targetState) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 500f), label = "findTurn")
     val lift = with(androidx.compose.ui.platform.LocalDensity.current) { 66.dp.roundToPx() }
     val close = { menu.targetState = false }
-    val fabShape = RoundedCornerShape(15.dp)
+    val fabShape = CircleShape
     Box(modifier = modifier) {
         Box(
             contentAlignment = Alignment.Center,

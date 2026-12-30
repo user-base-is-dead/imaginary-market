@@ -261,7 +261,7 @@ fun ChatRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(if (selected) SurfaceStrong else Color.Transparent)
             .drawBehind { if (pressed.value || tapFlash != 0) drawRect(pressTint) }
             .combinedClickable(
@@ -359,9 +359,9 @@ fun ChatRow(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(CircleShape)
                             .background(Surface)
-                            .border(1.dp, BubbleBorder, RoundedCornerShape(6.dp))
+                            .border(1.dp, BubbleBorder, CircleShape)
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                     ) {
                         Icon(

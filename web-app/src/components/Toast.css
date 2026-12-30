@@ -34,7 +34,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
 }
 .toast--success .toast__icon {

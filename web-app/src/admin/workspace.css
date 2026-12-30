@@ -75,7 +75,7 @@
   font-weight: 650;
   width: 36px;
   height: 36px;
-  border-radius: var(--r-md);
+  border-radius: 50%;
   list-style: none;
 }
 .work-account > div {
@@ -203,7 +203,7 @@
   height: 36px;
   padding: 0 14px;
   border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   background: var(--gloss-btn-ghost);
   box-shadow: var(--gloss-lip-soft);
   color: var(--ink-2);
@@ -283,7 +283,7 @@
 .retention__queue h3 span {
   min-width: 22px;
   padding: 1px 7px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   background: var(--surface-3);
   color: var(--ink-2);
   font-size: 12px;
@@ -375,7 +375,7 @@
   display: inline-block;
   margin-right: 6px;
   padding: 1px 7px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   background: var(--surface-3);
   color: var(--ink-2);
   font-size: 11px;
@@ -417,7 +417,7 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: var(--r-xs);
+  border-radius: 999px;
   background: var(--red-500);
   color: #fff;
   font-size: 11px;

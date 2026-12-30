@@ -170,16 +170,15 @@ private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () 
         modifier = Modifier
             .zIndex(if (unread > 0) 1f else 0f)
             .height(34.dp)
-            .then(lift)
             .quietClickable(onClick)
             .semantics {
                 selected = chosen
                 contentDescription = if (unread > 0) "$label, $unread unread" else label
-            }
-            .padding(horizontal = 8.76.dp),
+            },
     ) {
-        Text(label, color = if (chosen) Ink else InkSoft, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = TitleWeight, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
-        if (unread > 0) HeaderCount(if (unread > MOST_SHOWN) "$MOST_SHOWN+" else "$unread", Modifier.align(Alignment.TopEnd).offset(16.dp, (-7).dp))
+        Box(Modifier.matchParentSize().then(lift))
+        Text(label, modifier = Modifier.padding(horizontal = 8.76.dp), color = if (chosen) Ink else InkSoft, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = TitleWeight, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
+        if (unread > 0) HeaderCount(if (unread > MOST_SHOWN) "$MOST_SHOWN+" else "$unread", Modifier.align(Alignment.TopEnd).offset(7.24.dp, (-7).dp))
     }
 }
 
@@ -187,7 +186,7 @@ private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () 
 private fun HeaderCount(text: String, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.height(18.dp).widthIn(min = 18.dp).background(CountRed, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp),
+        modifier = modifier.height(18.dp).widthIn(min = 18.dp).background(CountRed, CircleShape).padding(horizontal = 5.dp),
     ) {
         Text(text, color = Color.White, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
     }
@@ -195,15 +194,18 @@ private fun HeaderCount(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun HeaderTool(@DrawableRes icon: Int, label: String, size: Dp, count: Int = 0, onClick: () -> Unit) {
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)).pressClickable(onClick = onClick)) {
-        Icon(painterResource(icon), label, tint = Ink, modifier = Modifier.size(size))
+    // The count is outside the round button, which would cut its corner off.
+    Box(Modifier.size(42.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().clip(CircleShape).pressClickable(onClick = onClick)) {
+            Icon(painterResource(icon), label, tint = Ink, modifier = Modifier.size(size))
+        }
         if (count > 0) HeaderCount(if (count > 9) "9+" else "$count", Modifier.align(Alignment.TopEnd).offset(0.dp, 1.dp))
     }
 }
 
 @Composable
 fun SupportButton(modifier: Modifier = Modifier) = PageSizes {
-    val fabShape = RoundedCornerShape(15.dp)
+    val fabShape = CircleShape
     Box(modifier.navigationBarsPadding().padding(end = 12.dp, bottom = 96.dp).size(50.dp)) {
         Box(
             contentAlignment = Alignment.Center,
@@ -225,7 +227,7 @@ fun SupportButton(modifier: Modifier = Modifier) = PageSizes {
                     .offset(4.dp, (-6).dp)
                     .height(18.dp)
                     .widthIn(min = 20.dp)
-                    .background(Ink, RoundedCornerShape(6.dp))
+                    .background(Ink, CircleShape)
                     .padding(horizontal = 6.dp),
             ) {
                 Text("${Shop.supportUnread}", color = OnFab, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
