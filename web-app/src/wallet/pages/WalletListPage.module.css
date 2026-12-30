@@ -38,7 +38,7 @@
 
 .notice {
     margin: 0;
-    padding: 10px 14px;
+    padding: 8px 16px;
     border-radius: var(--radius-control);
     background: var(--accent-soft);
     font-size: 13px;
@@ -76,9 +76,11 @@
     top: calc(100% + 6px);
     z-index: 3;
     width: min(320px, 100%);
-    padding: 6px;
+    padding: 8px;
     box-sizing: border-box;
-    background: var(--panel);
+    background: var(--glass-pop);
+    -webkit-backdrop-filter: var(--blur-pop);
+    backdrop-filter: var(--blur-pop);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
 
@@ -126,7 +128,7 @@
     min-height: 36px;
     padding: 0 12px;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 8px;
     background: var(--panel);
     box-shadow: 0 1px 2px rgba(40, 32, 20, 0.05);
     color: var(--text);
@@ -180,35 +182,35 @@
 .walletItem[data-dragging] .drag { cursor: grabbing; }
 .drag span { width: 14px; height: 20px; background: radial-gradient(circle, currentColor 1px, transparent 1.7px) 0 0 / 7px 7px; }
 
-:global(:root) .listTools { gap: 6px; }
+:global(:root) .listTools { gap: 8px; }
 :global(:root) .reorder {
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 12px;
     border: 0;
     border-radius: 12px;
     background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
 }
 :global(:root) .reorder[aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 :global(:root) .listTools > .round {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border: 0;
     border-radius: 12px;
     background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
 }
 :global(:root) .listTools > .round svg { width: 19px; height: 19px; }
 :global(.androidWallet) .picker > button {
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
     border: 0;
     box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
 }
-:global(:root) .popover { border-radius: 20px; padding: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); }
-:global(:root) .rows { gap: 6px; }
-:global(:root) .empty { margin-top: 56px; font-size: 15px; }
-:global(:root) .drag { height: 40px; border-radius: 10px; }
+:global(:root) .popover { border-radius: 20px; padding: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); }
+:global(:root) .rows { gap: 8px; }
+:global(:root) .empty { margin-top: 56px; font-size: 16px; }
+:global(:root) .drag { height: 40px; border-radius: 12px; }
 .emptyState { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
 :global(:root) .emptyState { margin-top: 64px; }
 :global(:root) .emptyIcon {
@@ -218,9 +220,9 @@
     place-items: center;
     color: var(--text);
 }
-:global(:root) .emptyIcon svg:not(:global(.dashed)) { width: 30px; height: 30px; }
+:global(:root) .emptyIcon svg:not(:global(.dashed)) { width: 32px; height: 32px; }
 :global(:root) .emptyState .empty { margin: 16px 0 0; font-size: 18px; font-weight: 700; color: var(--text); }
-:global(:root) .emptyHint { display: block; margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+:global(:root) .emptyHint { display: block; margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
 
 @keyframes menuIn {
     from { opacity: 0; transform: scale(0.9) translateY(-6px); }
@@ -284,7 +286,7 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 650;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -292,3 +294,7 @@
     text-overflow: ellipsis;
 }
 :global(:root) .reorder { width: 84px; padding: 0; flex-shrink: 0; }
+
+@media (min-width: 769px) {
+    .list { padding: 12px 16px 16px; }
+}

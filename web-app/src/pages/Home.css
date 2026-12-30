@@ -8,18 +8,18 @@
 
 /* ---------- Generic block ---------- */
 .block {
-  padding: 18px 20px 20px;
+  padding: 16px 20px 20px;
   background: var(--gloss-panel);
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  box-shadow: var(--glass-rim), var(--shadow-1);
+  box-shadow: var(--glass-shine), var(--shadow-1);
 }
 .block__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .block__title {
   font-family: var(--font-display);
@@ -29,7 +29,7 @@
   line-height: 1.15;
 }
 .block__sub {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
@@ -38,8 +38,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 30px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line-2);
   background: var(--gloss-btn-ghost);
@@ -61,13 +61,13 @@
   background: var(--gloss-panel);
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
-  box-shadow: var(--glass-rim), var(--shadow-1);
+  box-shadow: var(--glass-shine), var(--shadow-1);
   overflow: hidden;
 }
 .budget h2 {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 16px 20px;
   font-size: var(--fs-18);
   font-weight: 680;
@@ -80,7 +80,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  padding: 16px clamp(14px, 2vw, 28px);
+  padding: 16px clamp(16px, 2vw, 24px);
   border-left: 1px solid var(--line);
   transition:
     background var(--dur-1) var(--ease-out),
@@ -121,12 +121,12 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
-  margin-inline: -6px;
+  margin-inline: -8px;
 }
 .mini {
   display: grid;
   gap: 2px;
-  padding: 6px 6px 10px;
+  padding: 8px 8px 8px;
   border: 1px solid transparent;
   border-radius: var(--r-md);
   transition:
@@ -180,18 +180,18 @@
 .reco {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 .reco__head {
-  padding-top: 10px;
+  padding-top: 8px;
 }
 
 /* ---------- Empty and loading ---------- */
 .home-empty {
   display: grid;
   justify-items: start;
-  gap: 6px 20px;
-  padding: clamp(18px, 3vw, 26px);
+  gap: 8px 20px;
+  padding: clamp(16px, 3vw, 24px);
 }
 .home-empty h2 {
   font-size: var(--fs-20);
@@ -204,7 +204,7 @@
   line-height: 1.55;
 }
 .home-empty .btn {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 @media (min-width: 720px) {
   .home-empty {
@@ -237,14 +237,14 @@
 }
 @media (max-width: 760px) {
   .home {
-    gap: 18px;
+    gap: 16px;
     padding-top: 12px;
   }
   .budget {
     grid-template-columns: 1fr 1fr;
   }
   .budget__tile {
-    padding: 14px;
+    padding: 16px;
   }
   .budget__tile:nth-of-type(odd) {
     border-left: 0;
@@ -260,7 +260,7 @@
     gap: 4px;
   }
   .block {
-    padding: 14px;
+    padding: 16px;
     border-radius: var(--r-md);
   }
   .block__title {

@@ -6,10 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.imaginarymarket.app.data.ApiClient
 import com.imaginarymarket.app.data.ApiError
+import java.time.Instant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
-import java.time.Instant
 
 enum class InboxTab(val label: String) { Actions("Actions"), Stores("Stores"), Updates("Updates") }
 

@@ -25,18 +25,19 @@
     align-items: center;
     gap: 2px;
     height: 48px;
-    padding: 0 6px;
+    padding: 0 8px;
     border: 1px solid var(--border);
     border-radius: 24px;
-    background: var(--surface-strong);
+    background: var(--glass-card), var(--surface-strong);
+    box-shadow: var(--glass-shine), var(--float-1);
     border: 0;
     flex-shrink: 0;
 }
 
 .iconButton,
 .emojiButton {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
     border: none;
     border-radius: 50%;
@@ -70,7 +71,7 @@
     border: none;
     background: transparent;
     color: var(--text);
-    font-size: 15.5px;
+    font-size: 16px;
     outline: none;
 }
 
@@ -104,7 +105,7 @@
 }
 
 .sendButton[type="submit"] svg {
-    margin-left: 3px;
+    margin-left: 4px;
 }
 
 .sendButton:active {
@@ -119,7 +120,7 @@
 @media (max-width: 768px) {
     .iconButton,
     .emojiButton {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
     }
 }

@@ -45,7 +45,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-control);
     background: var(--panel);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--text);
 }
@@ -60,16 +60,16 @@
 
 .warning {
     margin: 0;
-    padding: 12px 14px;
+    padding: 12px 16px;
     border-radius: var(--radius-control);
     background: var(--danger-soft);
     color: var(--text);
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
 }
 
 .copy {
-    height: 50px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -79,7 +79,7 @@
     background: var(--panel);
     color: var(--text);
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
 }

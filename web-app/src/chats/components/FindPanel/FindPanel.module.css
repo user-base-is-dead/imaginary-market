@@ -1,14 +1,14 @@
 .header {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 12px 8px 4px;
+    gap: 8px;
+    padding: 8px 12px 8px 4px;
     flex-shrink: 0;
 }
 
 .back {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -58,13 +58,13 @@
 
 .search {
     width: 100%;
-    height: 38px;
+    height: 40px;
     padding: 0 12px 0 37px;
     border: 1px solid var(--field-focus);
     border-radius: 12px;
     background: var(--field);
     color: var(--text);
-    font-size: 15px;
+    font-size: 16px;
     outline: none;
     transition: border-color 0.2s, background 0.2s;
 }
@@ -82,7 +82,7 @@
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar) transparent;
-    padding: 4px 10px 24px;
+    padding: 4px 12px 24px;
 }
 
 .loading {
@@ -93,8 +93,8 @@
 }
 
 .sectionTitle {
-    padding: 10px 10px 6px;
-    font-size: 17px;
+    padding: 8px 12px 8px;
+    font-size: 18px;
     font-weight: 700;
     color: var(--text);
 }
@@ -103,10 +103,10 @@
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 13px;
-    padding: 10px 12px 10px 10px;
+    gap: 12px;
+    padding: 8px 12px 8px 12px;
     border: none;
-    border-radius: 14px;
+    border-radius: 12px;
     background: transparent;
     text-align: left;
     cursor: pointer;
@@ -139,11 +139,11 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
 }
 
 .personName {
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
@@ -161,7 +161,7 @@
 
 @media (max-width: 768px) {
     .header {
-        padding: 10px 16px 8px 8px;
+        padding: 8px 16px 8px 8px;
     }
 
     .list {

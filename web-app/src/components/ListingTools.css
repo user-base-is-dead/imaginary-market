@@ -10,7 +10,7 @@
   color: var(--ink-2);
   font-weight: 650;
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 .quote-fields input,
 .unit-controls input,
@@ -19,7 +19,7 @@
   font-size: 14px;
   min-width: 0;
   width: 100%;
-  padding: 11px;
+  padding: 12px;
   background: var(--surface);
   color: var(--ink-1);
   border: 1px solid var(--line-2);
@@ -39,7 +39,7 @@
 .unit-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   align-items: end;
 }
 .unit-controls input {
@@ -48,7 +48,7 @@
 .unit-scroll,
 .listing-log {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   max-height: 50dvh;
   overflow: auto;
   padding: 2px;
@@ -65,7 +65,7 @@
 .listing-log article {
   background: var(--surface-3);
   border: 1px solid var(--line);
-  padding: 10px 14px;
+  padding: 8px 16px;
   border-radius: var(--r-md);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -79,7 +79,7 @@
   opacity: 0.75;
 }
 .review-help {
-  padding: 14px 16px;
+  padding: 16px 16px;
   border: 1px solid color-mix(in srgb, var(--ember-500) 24%, transparent);
   border-radius: var(--r-lg);
   font-size: 14px;
@@ -92,7 +92,7 @@
 .seller-summary {
   grid-column: 1/-1;
   display: grid;
-  gap: 10px;
+  gap: 8px;
   overflow-wrap: anywhere;
   font-size: 13px;
   color: var(--ink-2);
@@ -106,7 +106,7 @@
   flex-wrap: wrap;
 }
 .scenter__side > .btn {
-  margin-block: 6px;
+  margin-block: 8px;
 }
 .scenter .svariants__row {
   background: var(--surface-2);

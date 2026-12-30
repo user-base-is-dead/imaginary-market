@@ -15,8 +15,8 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 14px;
-  padding: 18px 22px;
+  gap: 4px 16px;
+  padding: 16px 24px;
 }
 .fb-impression.is-empty p {
   color: var(--ink-3);
@@ -24,7 +24,7 @@
 .fb-empty {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 16px;
 }
 .fb-empty > svg {
   flex: none;
@@ -45,13 +45,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 18px;
+  gap: 8px 16px;
 }
 .fb-score p {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 4px 8px;
 }
 .fb-score p b {
   font-size: var(--fs-28);
@@ -66,8 +66,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 4px 14px;
-  padding: 10px 0;
+  gap: 4px 16px;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
 }
 .fb-impression dt {
@@ -76,7 +76,7 @@
 .fb-impression dd {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   color: var(--ink-3);
 }
 .fb-impression dd b {
@@ -87,10 +87,10 @@
 .fb-thumbs > span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 .fb-thumbs {
-  gap: 14px;
+  gap: 16px;
   color: var(--ink-1);
 }
 .fb-thumbs .is-up svg,
@@ -136,7 +136,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 8px 8px;
 }
 .fb-rate--done p {
   display: grid;

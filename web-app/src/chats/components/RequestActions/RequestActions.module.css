@@ -2,7 +2,7 @@
     width: calc(100% - 24px);
     max-width: 840px;
     margin: 0 auto;
-    padding: 14px;
+    padding: 16px;
     border-radius: var(--radius-card);
     background: var(--panel);
     border: 1px solid var(--border);
@@ -25,7 +25,7 @@
 
 .buttons {
     display: flex;
-    gap: 10px;
+    gap: 8px;
 }
 
 .delete, .accept {
@@ -33,7 +33,7 @@
     height: 48px;
     border: none;
     border-radius: var(--radius-control);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s, filter 0.2s, transform 0.25s var(--ease-spring);

@@ -52,17 +52,18 @@ import com.imaginarymarket.app.R
 import com.imaginarymarket.app.data.Chat
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
-import com.imaginarymarket.app.ui.main.aboveButtons
 import com.imaginarymarket.app.ui.main.Shop
+import com.imaginarymarket.app.ui.main.aboveButtons
 import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BubbleBorder
+import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Cover
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.MutedIcon
-import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.Surface
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.bouncySpring
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.riseIn
@@ -100,7 +101,7 @@ fun InfoBar(title: String, scroll: ScrollState, cover: Color = Cover, onBack: ()
                 onClick = {},
             )
             .statusBarsPadding()
-            .padding(10.dp),
+            .padding(8.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -157,7 +158,7 @@ fun UserInfoScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Panel)
+            .ambient()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -191,9 +192,9 @@ fun UserInfoScreen(
                         alpha = pop.value.coerceIn(0f, 1f)
                     }
                     .clip(CircleShape)
-                    .background(Panel)
+                    .background(Canvas)
                     .border(1.dp, BubbleBorder, CircleShape)
-                    .padding(6.dp),
+                    .padding(8.dp),
             ) {
                 Avatar(
                     name = chat.name,
@@ -214,7 +215,7 @@ fun UserInfoScreen(
                 Text(
                     text = chat.name,
                     color = if (chat.peerDisabled) MutedIcon else if (chat.peerDeleted) InkMuted else Ink,
-                    fontSize = 27.sp,
+                    fontSize = 28.sp,
                     lineHeight = 30.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -226,7 +227,7 @@ fun UserInfoScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .offset(y = -AvatarSize / 2 + 26.dp)
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 16.dp),
             ) {
                 InfoCard(order = 2) {
                     if (hidden) {
@@ -290,9 +291,9 @@ fun InfoCard(order: Int? = null, content: @Composable () -> Unit) {
         modifier = Modifier
             .riseIn(order)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Surface)
-            .padding(6.dp),
+            .padding(8.dp),
     ) {
         content()
     }
@@ -309,17 +310,17 @@ fun InfoRow(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .then(if (onClick != null) Modifier.pressClickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Text(
             text = value,
             color = if (muted) InkMuted else Ink,
-            fontSize = 15.5.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
         )
-        Text(label, color = InkMuted, fontSize = 12.5.sp)
+        Text(label, color = InkMuted, fontSize = 12.sp)
     }
 }
 
@@ -327,14 +328,14 @@ fun InfoRow(
 fun ActionRow(icon: Int, label: String, color: Color, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .pressClickable(onClick = onClick)
             .padding(12.dp),
     ) {
         Icon(painterResource(icon), null, tint = color)
-        Text(label, color = color, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = color, fontSize = 16.sp, fontWeight = FontWeight.Medium)
     }
 }

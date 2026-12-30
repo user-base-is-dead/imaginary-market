@@ -8,8 +8,8 @@
 .site-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 10px;
+  gap: 8px;
+  padding: 0 12px;
   min-width: 0;
   color: #f1ece3;
   font-size: 13px;
@@ -26,8 +26,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 34px;
-  padding: 0 10px 0 4px;
+  height: 36px;
+  padding: 0 12px 0 4px;
   border-radius: var(--r-md);
   color: #fff;
 }
@@ -43,7 +43,7 @@
   gap: 2px;
 }
 .site-bar__quick a {
-  padding: 6px 9px;
+  padding: 8px 8px;
   border-radius: var(--r-sm);
   color: #c9c4ba;
   font-weight: 560;
@@ -59,7 +59,7 @@
   align-items: center;
   gap: 2px;
   min-width: 160px;
-  height: 34px;
+  height: 36px;
   padding: 0 4px;
   border-radius: var(--r-md);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -81,7 +81,7 @@
   flex: 1 1 auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   margin-left: 4px;
   color: #8f897f;
@@ -98,7 +98,7 @@
 .site-bar__spin {
   width: 14px;
   height: 14px;
-  margin-right: 6px;
+  margin-right: 8px;
   border: 2px solid rgba(255, 255, 255, 0.2);
   border-top-color: #eba57f;
   border-radius: 50%;
@@ -112,8 +112,8 @@
 .site-bar__mode {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
+  gap: 4px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid rgba(217, 98, 43, 0.35);
   background: rgba(217, 98, 43, 0.18);
@@ -156,8 +156,8 @@
 .site-bar__quick b {
   display: inline-block;
   min-width: 18px;
-  margin-left: 6px;
-  padding: 0 5px;
+  margin-left: 8px;
+  padding: 0 4px;
   border-radius: 999px;
   background: var(--gloss-btn-primary);
   color: #fff;
@@ -174,7 +174,7 @@
 @media (max-width: 600px) {
   .site-bar {
     gap: 4px;
-    padding: 0 6px;
+    padding: 0 8px;
   }
   .site-bar__back {
     padding-right: 4px;

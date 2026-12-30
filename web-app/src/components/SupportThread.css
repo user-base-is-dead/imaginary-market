@@ -2,7 +2,7 @@
 .st-older {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--ink-3);
   font-size: 12px;
   font-weight: 500;
@@ -26,7 +26,7 @@
   flex-direction: column;
   gap: 12px;
   background: var(--surface-2);
-  padding: 18px;
+  padding: 16px;
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
 }
@@ -44,20 +44,20 @@
   line-height: 1.5;
 }
 .st-line .cpic + p {
-  margin-top: 5px;
+  margin-top: 4px;
 }
 .st-line--sent :is(.cpic, .cpic-gone) {
   margin-left: auto;
 }
 .st-compose .cbox__add {
-  height: 42px;
+  height: 44px;
 }
 .st-line p {
   background: var(--surface);
   border: 1px solid var(--line-2);
   box-shadow: var(--shadow-1);
   margin: 0;
-  padding: 10px 13px;
+  padding: 8px 12px;
   border-radius: 10px 10px 10px 3px;
   white-space: pre-wrap;
 }
@@ -94,10 +94,10 @@
 .st-compose textarea {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 42px;
-  height: 42px;
+  min-height: 44px;
+  height: 44px;
   max-height: min(120px, 18dvh);
-  padding: 10px 12px;
+  padding: 8px 12px;
   line-height: 20px;
   font-size: 14px;
   background: var(--surface);
@@ -119,8 +119,8 @@
   background: var(--support-accent);
   box-shadow: var(--gloss-lip), 0 2px 6px rgba(16, 18, 24, 0.16);
   color: white;
-  padding: 0 14px;
-  height: 42px;
+  padding: 0 16px;
+  height: 44px;
   border-radius: var(--r-md);
   font-size: 14px;
   font-weight: 600;

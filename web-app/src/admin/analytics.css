@@ -17,7 +17,7 @@
 }
 .an-range h2,
 .an-card__head h2 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   color: #28251f;
 }
@@ -31,7 +31,7 @@
 .an-ranges,
 .an-seg {
   display: inline-flex;
-  padding: 3px;
+  padding: 4px;
   gap: 2px;
   border: 1px solid var(--line);
   background: var(--surface-3);
@@ -40,8 +40,8 @@
 }
 .an-ranges button,
 .an-seg button {
-  height: 30px;
-  padding: 0 13px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: var(--r-sm);
   border: 1px solid transparent;
   font-size: 13px;
@@ -56,7 +56,7 @@
 }
 .an-seg button {
   height: 26px;
-  padding: 0 10px;
+  padding: 0 12px;
   font-size: 12px;
 }
 .an-ranges button:hover,
@@ -81,7 +81,7 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-right: 7px;
+  margin-right: 8px;
   border-radius: 50%;
   background: var(--ember-500, var(--ember-500));
   animation: an-pulse 0.9s ease-in-out infinite;
@@ -95,8 +95,8 @@
 /* the custom date & time block, its own strip under the presets */
 .an-custom {
   display: grid;
-  gap: 10px;
-  padding: 14px 20px 14px;
+  gap: 8px;
+  padding: 16px 20px 16px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
 }
@@ -115,11 +115,11 @@
 .an-quick {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .an-quick button {
   height: 26px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
   background: var(--gloss-btn-ghost);
@@ -136,11 +136,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px 12px;
+  gap: 8px 12px;
 }
 .an-custom fieldset {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -160,8 +160,8 @@
 }
 .an-custom input,
 .an-custom select {
-  height: 34px;
-  padding: 0 9px;
+  height: 36px;
+  padding: 0 8px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   font: inherit;
@@ -176,7 +176,7 @@
   color: var(--ink-4);
 }
 .an-custom .adm-btn {
-  height: 34px;
+  height: 36px;
 }
 .an-custom__note {
   font-size: 12px;
@@ -202,7 +202,7 @@
 }
 .an-card,
 .an-currency {
-  padding: 16px 18px 14px;
+  padding: 16px 16px 16px;
   min-width: 0;
 }
 .an-card__head {
@@ -210,7 +210,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 8px 16px;
 }
 .an-card__tools {
   display: flex;
@@ -221,9 +221,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 14px;
+  gap: 4px 16px;
   min-height: 44px;
-  margin: 10px 0 6px;
+  margin: 8px 0 8px;
 }
 .an-quote__value {
   font-size: 28px;
@@ -237,7 +237,7 @@
   font-size: 24px;
 }
 .an-quote__at {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 .an-quote__at b {
@@ -276,7 +276,7 @@
   font-variant-numeric: tabular-nums;
 }
 .an-ohlc b {
-  margin-right: 6px;
+  margin-right: 8px;
   color: var(--ink-1);
   font-weight: 650;
 }
@@ -345,13 +345,13 @@
   display: grid;
   gap: 12px;
   list-style: none;
-  padding: 14px 0 6px;
+  padding: 16px 0 8px;
 }
 .an-bars li {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) minmax(150px, auto);
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 .an-bars b {
   font-size: 13px;
@@ -382,12 +382,12 @@
   font-variant-numeric: tabular-nums;
 }
 .an-bar-val small {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-3);
 }
 .an-empty {
-  padding: 18px 0;
+  padding: 16px 0;
   font-size: 13px;
   color: var(--ink-3);
 }

@@ -6,17 +6,17 @@
     position: relative;
     z-index: 3;
     flex-shrink: 0;
-    padding: 10px 12px 6px;
+    padding: 8px 12px 8px;
     background: transparent;
 }
 
 .backButton,
 .peer,
 .actions {
-    height: 46px;
+    height: 48px;
     border: 0;
-    background: var(--surface-strong);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    background: var(--glass-card), var(--surface-strong);
+    box-shadow: var(--glass-shine), var(--float-1);
 }
 
 .backButton {
@@ -39,13 +39,13 @@
 @media (max-width: 768px) {
     .header {
         padding: 8px 8px 4px;
-        gap: 6px;
+        gap: 8px;
     }
 
     .backButton,
     .peer,
     .actions {
-        height: 46px;
+        height: 48px;
     }
 
     .backButton {
@@ -112,7 +112,7 @@
     align-items: center;
     gap: 2px;
     flex-shrink: 0;
-    padding: 0 3px;
+    padding: 0 4px;
     border-radius: 999px;
 }
 

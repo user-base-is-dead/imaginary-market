@@ -93,7 +93,7 @@ private val PanelStart = 300.dp
 private val PanelFloor = 150.dp
 private val PanelMax = 520.dp
 private val PanelWithKeyboard = 240.dp
-private val MessageTextStyle = TextStyle(fontFamily = Inter, fontSize = 17.5.sp, lineHeight = 23.sp)
+private val MessageTextStyle = TextStyle(fontFamily = Inter, fontSize = 18.sp, lineHeight = 23.sp)
 
 private class SentText(val text: String) {
     val fade = Animatable(0f)
@@ -233,13 +233,13 @@ fun InputBar(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
             modifier = Modifier
-                .padding(start = 8.dp, end = 8.dp, bottom = 6.dp)
+                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
                 .fillMaxWidth(),
         ) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .glassPanel(BarShape, elevation = 4.dp)
+                .glassPanel(BarShape, elevation = 6.dp, over = true)
                 .padding(2.dp),
         ) {
         strip?.invoke()
@@ -269,7 +269,7 @@ fun InputBar(
                     .heightIn(min = 44.dp)
                     .padding(horizontal = 8.dp, vertical = 8.dp),
             ) {
-                if (value.text.isEmpty() && departure == null) Text(placeholder, color = androidx.compose.ui.graphics.lerp(Panel, Ink, 0.72f), fontSize = 17.5.sp)
+                if (value.text.isEmpty() && departure == null) Text(placeholder, color = androidx.compose.ui.graphics.lerp(Panel, Ink, 0.72f), fontSize = 18.sp)
                 BasicTextField(
                     value = value,
                     onValueChange = {
@@ -331,7 +331,7 @@ fun InputBar(
                 contentDescription = if (showSend) "Send" else null,
                 tint = Color.White,
                 modifier = Modifier
-                    .padding(start = 3.dp)
+                    .padding(start = 4.dp)
                     .size(23.dp)
                     .graphicsLayer {
                         alpha = 1f - sendTurn

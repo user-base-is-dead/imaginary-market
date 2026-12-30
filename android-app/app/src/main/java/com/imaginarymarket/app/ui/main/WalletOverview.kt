@@ -9,7 +9,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.StyleChoice
 import com.imaginarymarket.app.ui.theme.ThemeChoice
+import com.imaginarymarket.app.ui.theme.ambient
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
@@ -85,7 +85,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
         val view = current
         if (view != null && view.canGoBack()) view.goBack() else onClose()
     }
-    Box(Modifier.fillMaxSize().background(Canvas)) {
+    Box(Modifier.fillMaxSize().ambient()) {
 
         AndroidView(
             modifier = Modifier.fillMaxSize().padding(bottom = with(density) { lift.toDp() }),

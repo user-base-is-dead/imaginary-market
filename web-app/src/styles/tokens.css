@@ -35,11 +35,8 @@
   --ember-700: #a3431b;
   --focus: #1f1d1a;
 
-  /* Warm optical glass & glossy lacquer finishes (crisp, zero mud) */
-  --glass-bar: rgba(252, 251, 248, 0.88);
-  --glass-pop: rgba(255, 255, 255, 0.96);
-  --glass-rim: 0 0 0 transparent;
-  --gloss-panel: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+  /* Glossy lacquer finishes. The glass itself is in ambient.css */
+  --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
   --gloss-btn-primary: linear-gradient(180deg, #df6a33 0%, #bf5021 100%);
   --gloss-btn-primary-hover: linear-gradient(180deg, #e77740 0%, #cc5624 100%);
   --gloss-btn-ink: linear-gradient(180deg, #33302a 0%, #1a1815 100%);
@@ -81,17 +78,17 @@
   --fs-28: 1.75rem;
   --fs-32: 2rem;
 
-  /* Stepped architectural radii */
+  /* Radii, on the same grid as the spacing */
   --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 11px;
-  --r-xl: 14px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
 
   /* Warm precision elevation */
-  --shadow-1: 0 1px 2px rgba(40, 32, 20, 0.05), 0 1px 1px rgba(40, 32, 20, 0.03);
-  --shadow-2: 0 2px 4px rgba(40, 32, 20, 0.04), 0 12px 28px -12px rgba(40, 32, 20, 0.14);
-  --shadow-3: 0 4px 10px rgba(40, 32, 20, 0.06), 0 24px 48px -16px rgba(40, 32, 20, 0.22);
+  --shadow-1: var(--float-1);
+  --shadow-2: var(--float-2);
+  --shadow-3: var(--float-3);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -103,8 +100,8 @@
   /* Layout */
   --container: 100vw;
   --gutter: clamp(16px, 3.5vw, 48px);
-  --header-h: 68px;
-  --catnav-h: 47px;
+  --header-h: 72px;
+  --catnav-h: 48px;
 }
 
 /* Dark: original warm charcoals matched across Chats, Wallet and Android */
@@ -131,10 +128,7 @@
   --ember-300: #a8633f;
   --ember-ink: #f0966a;
   --focus: #f7f6f3;
-  --glass-bar: rgba(40, 39, 37, 0.88);
-  --glass-pop: rgba(45, 44, 42, 0.96);
-  --glass-rim: 0 0 0 transparent;
-  --gloss-panel: linear-gradient(180deg, #2d2c2a 0%, #262523 100%);
+  --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
   --gloss-btn-primary: linear-gradient(180deg, #df6a33 0%, #bf5021 100%);
   --gloss-btn-primary-hover: linear-gradient(180deg, #e77740 0%, #cc5624 100%);
   --gloss-btn-ink: linear-gradient(180deg, #faf8f4 0%, #e4dfd5 100%);
@@ -154,9 +148,9 @@
   --ink-hover: #dedbd3;
   --on-ink: #1f1d1a;
   --on-signal: #1f1d1a;
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-2: 0 8px 24px -12px rgb(0 0 0 / 0.5);
-  --shadow-3: 0 20px 44px -22px rgb(0 0 0 / 0.7);
+  --shadow-1: var(--float-1);
+  --shadow-2: var(--float-2);
+  --shadow-3: var(--float-3);
 }
 
 /* Studio Slate palette: crisp porcelain light & smoked obsidian dark */
@@ -187,9 +181,7 @@
   --ember-600: #d63b08;
   --ember-700: #b32d03;
   --focus: #101218;
-  --glass-bar: rgba(255, 255, 255, 0.88);
-  --glass-pop: rgba(255, 255, 255, 0.96);
-  --gloss-panel: linear-gradient(180deg, #ffffff 0%, #f9fafd 100%);
+  --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
   --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
   --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
   --gloss-btn-ink: linear-gradient(180deg, #272b36 0%, #101218 100%);
@@ -209,9 +201,9 @@
   --ink-hover: #242834;
   --on-ink: #ffffff;
   --on-signal: #ffffff;
-  --shadow-1: 0 1px 2px rgba(16, 18, 24, 0.05), 0 1px 1px rgba(16, 18, 24, 0.03);
-  --shadow-2: 0 2px 4px rgba(16, 18, 24, 0.05), 0 12px 28px -12px rgba(16, 18, 24, 0.14);
-  --shadow-3: 0 4px 10px rgba(16, 18, 24, 0.07), 0 24px 48px -16px rgba(16, 18, 24, 0.22);
+  --shadow-1: var(--float-1);
+  --shadow-2: var(--float-2);
+  --shadow-3: var(--float-3);
 }
 
 :root[data-theme='dark'][data-style='slate'] {
@@ -237,9 +229,7 @@
   --ember-300: #fb9a71;
   --ember-ink: #ff8559;
   --focus: #f5f6f9;
-  --glass-bar: rgba(18, 20, 27, 0.86);
-  --glass-pop: rgba(24, 27, 36, 0.96);
-  --gloss-panel: linear-gradient(180deg, #1a1d27 0%, #14161e 100%);
+  --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
   --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
   --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
   --gloss-btn-ink: linear-gradient(180deg, #ffffff 0%, #e4e7ef 100%);
@@ -257,13 +247,13 @@
   --ink-hover: #e5e8f0;
   --on-ink: #101218;
   --on-signal: #101218;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --shadow-2: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
-  --shadow-3: 0 24px 52px -16px rgba(0, 0, 0, 0.85);
+  --shadow-1: var(--float-1);
+  --shadow-2: var(--float-2);
+  --shadow-3: var(--float-3);
 }
 
 @media (max-width: 760px) {
   :root {
-    --header-h: 110px;
+    --header-h: 112px;
   }
 }

@@ -51,7 +51,7 @@ fun PostDialog(draft: PostDraft, onSubmit: (String, PostSwitches) -> Unit, onClo
         containerColor = Panel,
         title = { Text(if (editing) "Edit post" else "New broadcast", color = Ink, fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = field,
                     onValueChange = { if (it.text.length <= POST_MAX_LENGTH) field = it },

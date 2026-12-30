@@ -3,7 +3,7 @@
     order: 3;
     margin-inline-start: auto;
     flex-shrink: 0;
-    padding: 8px 13px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--surface);
@@ -17,9 +17,9 @@
 
 .exportAction[aria-expanded=true] { background: var(--surface-strong); }
 
-.tabs { display: flex; gap: 14px; margin-top: 12px; border-bottom: 1px solid var(--border); }
+.tabs { display: flex; gap: 16px; margin-top: 12px; border-bottom: 1px solid var(--border); }
 .tabs button, .row { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.tabs button { position: relative; min-width: 60px; padding: 12px 10px; color: var(--text-muted); font-weight: 550; }
+.tabs button { position: relative; min-width: 60px; padding: 12px 12px; color: var(--text-muted); font-weight: 550; }
 .tabs button[aria-pressed=true] { color: var(--text); }
 .tabs button[aria-pressed=true]::after {
     content: '';
@@ -36,55 +36,55 @@
 .explorer.older { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 132px; font: inherit; }
 .older:disabled { cursor: default; }
 .page h3, .peer small, .details dt, .page p { color: var(--text-muted); }
-.page h3 { margin: 18px 0 6px; font-size: 14px; font-weight: 500; }
-.row { width: 100%; display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 12px; align-items: center; text-align: left; min-height: 64px; padding: 8px 8px; border-radius: 14px; }
+.page h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 500; }
+.row { width: 100%; display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 12px; align-items: center; text-align: left; min-height: 64px; padding: 8px 8px; border-radius: 12px; }
 .row:hover { background: var(--surface); }
 .pairLogo { position: relative; width: 40px; height: 40px; }
 .pairLogo > :first-child { position: absolute; top: 0; left: 0; }
 .pairLogo > :last-child { position: absolute; right: 0; bottom: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--panel); }
 .peer { display: grid; gap: 4px; min-width: 0; }
-.peer strong { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 15px; }
-.peer small { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+.peer strong { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+.peer small { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
 .kind { display: inline-grid; flex-shrink: 0; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
 .kind svg { width: 13px; height: 13px; stroke-width: 2.4; }
 .receive { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
 .send { background: color-mix(in srgb, #E8833A 18%, transparent); color: #E8833A; }
 .swap { background: var(--accent-soft); color: var(--accent); }
 .permission { background: var(--surface-strong); color: var(--text-muted); }
-.status { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.45; }
+.status { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.45; }
 .status.pending { background: color-mix(in srgb, #E5A50A 18%, transparent); color: #B7830A; }
 :global([data-theme="dark"]) .status.pending { color: #F0B429; }
 .status.failed { background: var(--danger-soft); color: var(--danger); text-decoration: none; }
-.amount { display: grid; justify-items: end; gap: 3px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
+.amount { display: grid; justify-items: end; gap: 4px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 16px; }
 .amount > :nth-child(2) { font-size: 13px; font-weight: 550; }
 .credit { color: var(--success); }
 .failed { color: var(--text-muted); text-decoration: line-through; }
 .details { margin: 12px 0; }
 .details div { display: grid; grid-template-columns: minmax(7em, 1fr) 2fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .details dd { margin: 0; overflow-wrap: anywhere; text-align: right; user-select: text; }
-.explorer { display: block; margin: 12px auto; width: fit-content; padding: 10px 18px; color: var(--text); background: var(--surface); border: 0; border-radius: 12px; cursor: pointer; }
+.explorer { display: block; margin: 12px auto; width: fit-content; padding: 8px 16px; color: var(--text); background: var(--surface); border: 0; border-radius: 12px; cursor: pointer; }
 
 :global(:root) .exportAction {
-    height: 38px;
-    padding: 0 14px;
+    height: 40px;
+    padding: 0 16px;
     border: none;
     border-radius: 12px;
     background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
-    font-size: 13.5px;
+    font-size: 14px;
 }
 :global(:root) .exportAction[aria-expanded=true] { background: var(--accent-soft); color: var(--accent); }
 :global(:root) .tabs {
     gap: 0;
-    margin-top: 6px;
-    padding: 3px;
+    margin-top: 8px;
+    padding: 4px;
     border: none;
     border-radius: 12px;
     background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
 }
-:global(:root) .tabs button { flex: 1; min-height: 32px; padding: 0 10px; border-radius: 9px; font-size: 13.5px; font-weight: 600; }
+:global(:root) .tabs button { flex: 1; min-height: 32px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; }
 :global(:root) .tabs button[aria-pressed=true] { background: var(--panel); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
 :global(:root) .tabs button[aria-pressed=true]::after { display: none; }
-:global(:root) .row { min-height: 60px; padding: 8px 6px; }
+:global(:root) .row { min-height: 60px; padding: 8px 8px; }
 :global(:root) .row:active { background: var(--surface); }
 :global(:root) .page h3 { margin: 16px 0 4px; font-size: 13px; font-weight: 600; }
 :global(:root) .explorer { border-radius: 12px; }

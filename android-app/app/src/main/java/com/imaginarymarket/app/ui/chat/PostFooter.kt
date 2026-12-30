@@ -59,25 +59,25 @@ fun PostFooter(
         Row(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         ) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.weight(1f),
             ) {
                 reactions.forEach { reaction ->
                     val mine = stats?.myReaction == reaction.emoji
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier
                             .height(30.dp)
                             .clip(CircleShape)
                             .background(if (mine) Chroma else SurfaceStrong)
                             .border(1.dp, if (mine) Chroma else BubbleBorder, CircleShape)
                             .pressClickable { onReact(reaction.emoji) }
-                            .padding(start = 8.dp, end = 10.dp),
+                            .padding(start = 8.dp, end = 12.dp),
                     ) {
                         Text(reaction.emoji, fontSize = 15.sp)
                         Text(
@@ -139,7 +139,7 @@ private fun PostSettings(stats: PostStats, onEditPost: () -> Unit, onToggleSwitc
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     ) {
         SettingLabel("Comments", stats.allowComments)
         Box(modifier = Modifier.size(3.dp).clip(CircleShape).background(BubbleMuted))
@@ -158,7 +158,7 @@ private fun PostSettings(stats: PostStats, onEditPost: () -> Unit, onToggleSwitc
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 containerColor = Panel,
             ) {
                 MenuItem("Edit post") {
@@ -183,7 +183,7 @@ private fun SettingLabel(label: String, on: Boolean) {
     Text(
         text = "$label ${if (on) "on" else "off"}",
         color = if (on) Chroma else BubbleMuted,
-        fontSize = 12.5.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
     )
 }

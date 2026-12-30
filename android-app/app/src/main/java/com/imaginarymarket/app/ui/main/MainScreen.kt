@@ -124,14 +124,16 @@ import com.imaginarymarket.app.ui.theme.Dock
 import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.DockPill
 import com.imaginarymarket.app.ui.theme.Fab
+import com.imaginarymarket.app.ui.theme.GlassBar
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.OnInkGloss
 import com.imaginarymarket.app.ui.theme.OnFab
-import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.OnInkGloss
 import com.imaginarymarket.app.ui.theme.RefreshSpinner
 import com.imaginarymarket.app.ui.theme.SoftShadow
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.bouncySpring
+import com.imaginarymarket.app.ui.theme.drawAmbient
 import com.imaginarymarket.app.ui.theme.glassPanel
 import com.imaginarymarket.app.ui.theme.glossInk
 import com.imaginarymarket.app.ui.theme.pageDp
@@ -297,7 +299,7 @@ fun MainScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Canvas)
+            .ambient()
             .graphicsLayer {
                 translationX = -size.width * 0.18f * covered
                 alpha = 1f - 0.3f * covered
@@ -329,7 +331,7 @@ fun MainScreen(
                 .onGloballyPositioned { backdropOrigin = it.positionInRoot() }
                 .drawWithContent {
                     backdrop.record {
-                        drawRect(Canvas)
+                        drawAmbient(Canvas, backdropOrigin.y)
                         this@drawWithContent.drawContent()
                     }
                     drawLayer(backdrop)
@@ -619,8 +621,8 @@ private fun FindButton(tab: Tab, onChoose: (FindKind) -> Unit, onCreate: (String
                     Column(
                         modifier = Modifier
                             .width(232.dp)
-                            .glassPanel(RoundedCornerShape(14.dp), elevation = 10.dp)
-                            .padding(6.dp),
+                            .glassPanel(RoundedCornerShape(16.dp), elevation = 10.dp, over = true)
+                            .padding(8.dp),
                     ) {
                         FindMenuLabel("Find")
                         val findKinds = when (tab) {
@@ -641,7 +643,7 @@ private fun FindButton(tab: Tab, onChoose: (FindKind) -> Unit, onCreate: (String
                             }
                             FindMenuRow(icon, label) { close(); onChoose(kind) }
                         }
-                        Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(0.6.dp).background(BubbleBorder))
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).height(0.6.dp).background(BubbleBorder))
                         FindMenuLabel("Create")
                         if (tab != Tab.Channels) FindMenuRow(R.drawable.ic_groups, "New Group") { close(); onCreate("group") }
                         if (tab != Tab.Groups) FindMenuRow(R.drawable.ic_channels, "New Channel") { close(); onCreate("channel") }
@@ -659,7 +661,7 @@ private fun FindMenuLabel(text: String) {
         color = InkMuted,
         fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 2.dp),
+        modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 2.dp),
     )
 }
 
@@ -672,9 +674,9 @@ private fun FindMenuRow(@DrawableRes icon: Int, label: String, onClick: () -> Un
         modifier = Modifier
             .fillMaxWidth()
             .pressScale(source, pressed = 0.97f)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(interactionSource = source, indication = null, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(30.dp)) {
             Icon(painterResource(icon), null, tint = InkMuted, modifier = Modifier.size(21.dp))
@@ -705,12 +707,12 @@ internal fun FrostedNavigation(backdrop: GraphicsLayer, backdropOrigin: () -> Of
         .drawBehind {
             val offset = origin - backdropOrigin()
             if (blur) {
-                val radius = 10.dp.toPx()
+                val radius = 20.dp.toPx()
                 frosted.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
                 frosted.record { translate(-offset.x, -offset.y) { drawLayer(backdrop) } }
                 drawLayer(frosted)
             }
-            drawRect(Dock.copy(alpha = if (blur) 0.86f else 0.96f))
+            drawRect(if (blur) GlassBar else Dock.copy(alpha = 0.96f))
         })
 }
 
@@ -724,23 +726,23 @@ private fun Dock(active: Tab, onChange: (Tab) -> Unit, backdrop: GraphicsLayer, 
     var dockOrigin by remember { mutableStateOf(Offset.Zero) }
     val blurs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val dockShape = RoundedCornerShape(16.dp)
-    val pillShape = RoundedCornerShape(11.dp)
+    val pillShape = RoundedCornerShape(12.dp)
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, bottom = 10.dp)
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             .shadow(4.dp, dockShape, ambientColor = SoftShadow, spotColor = SoftShadow)
             .clip(dockShape)
             .onGloballyPositioned { dockOrigin = it.positionInRoot() }
             .drawBehind {
                 val shift = dockOrigin - backdropOrigin()
-                val radius = 10.dp.toPx()
+                val radius = 20.dp.toPx()
                 if (blurs) frosted.renderEffect = BlurEffect(radius, radius, TileMode.Clamp)
                 frosted.record { translate(-shift.x, -shift.y) { drawLayer(backdrop) } }
                 drawLayer(frosted)
             }
-            .background(Dock.copy(alpha = if (blurs) 0.86f else 0.96f))
+            .background(if (blurs) GlassBar else Dock.copy(alpha = 0.96f))
             .border(1.dp, BubbleBorder, dockShape)
             .padding(4.dp),
     ) {

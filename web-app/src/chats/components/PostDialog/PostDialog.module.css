@@ -14,15 +14,17 @@
     max-width: 440px;
     padding: 24px 20px 20px;
     border-radius: var(--radius-sheet);
-    background: var(--panel);
+    background: var(--glass-window);
+    -webkit-backdrop-filter: var(--blur-pop);
+    backdrop-filter: var(--blur-pop);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--glass-shine), var(--float-3);
 }
 
 .title {
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.1;
@@ -33,13 +35,13 @@
     width: 100%;
     min-height: 96px;
     max-height: 40vh;
-    padding: 12px 14px;
+    padding: 12px 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius-control);
     background: var(--surface-base);
     color: var(--text);
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.45;
     resize: vertical;
     outline: none;
@@ -53,7 +55,7 @@
 .switches {
     display: flex;
     flex-direction: column;
-    margin: 12px 0 18px;
+    margin: 12px 0 16px;
 }
 
 .switchRow {
@@ -61,7 +63,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 2px;
+    padding: 8px 2px;
     cursor: pointer;
 }
 
@@ -73,7 +75,7 @@
 }
 
 .switchLabel {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--text);
 }
@@ -90,7 +92,7 @@
     width: 42px;
     height: 26px;
     margin: 0;
-    border-radius: 13px;
+    border-radius: 12px;
     background: var(--switch-off);
     -webkit-tap-highlight-color: transparent;
     cursor: pointer;
@@ -118,7 +120,7 @@
 
 .buttons {
     display: flex;
-    gap: 10px;
+    gap: 8px;
 }
 
 .cancel,
@@ -131,7 +133,7 @@
     border: none;
     border-radius: var(--radius-control);
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
 }

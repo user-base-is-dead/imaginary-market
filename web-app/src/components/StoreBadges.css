@@ -27,7 +27,7 @@
 .badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -35,15 +35,15 @@
 .badges li {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 28px;
-  padding: 0 10px 0 8px;
+  padding: 0 12px 0 8px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   background: var(--gloss-btn-ghost);
   box-shadow: var(--gloss-lip-soft);
   color: var(--ink-1);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 620;
   white-space: nowrap;
 }

@@ -56,7 +56,7 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
         dragHandle = {
             Box(
                 modifier = Modifier
-                    .padding(top = 12.dp, bottom = 6.dp)
+                    .padding(top = 12.dp, bottom = 8.dp)
                     .size(width = 36.dp, height = 4.dp)
                     .clip(CircleShape)
                     .background(BorderStrong),
@@ -67,7 +67,7 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 16.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
         ) {
             Avatar(user.name, 76.dp, photo = user.photo)
             Text(
@@ -77,7 +77,7 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 10.dp),
+                modifier = Modifier.padding(top = 8.dp),
             )
             Text(
                 text = "Sign out?",
@@ -90,13 +90,13 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
             Text(
                 text = "You can sign out here only, or on every phone and computer at once.",
                 color = InkMuted,
-                fontSize = 14.5.sp,
+                fontSize = 14.sp,
                 lineHeight = 20.sp,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 6.dp, start = 8.dp, end = 8.dp, bottom = 22.dp),
+                modifier = Modifier.padding(top = 8.dp, start = 8.dp, end = 8.dp, bottom = 24.dp),
             )
             SheetButton("Sign out of this device", Danger, Color.White) { close { onConfirm(false) } }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             SheetButton("Sign out of all devices", SurfaceStrong, Danger) { close { onConfirm(true) } }
             Spacer(Modifier.height(4.dp))
             SheetButton("Cancel", Color.Transparent, InkMuted) { close {} }
@@ -106,7 +106,7 @@ fun LogoutSheet(user: User, onConfirm: (Boolean) -> Unit, onClose: () -> Unit) {
 
 @Composable
 private fun SheetButton(label: String, color: Color, ink: Color, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(11.dp)
+    val shape = RoundedCornerShape(12.dp)
     val style = when (color) {
         Color.Transparent -> Modifier.clip(shape)
         Danger -> Modifier.clip(shape).background(color).border(1.dp, color, shape)
@@ -120,6 +120,6 @@ private fun SheetButton(label: String, color: Color, ink: Color, onClick: () -> 
             .then(style)
             .pressClickable(onClick = onClick),
     ) {
-        Text(label, color = ink, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
     }
 }

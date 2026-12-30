@@ -3,7 +3,7 @@
 .cat-list {
   display: grid;
   grid-template-columns: minmax(240px, 2.4fr) repeat(5, minmax(70px, 0.8fr)) auto;
-  column-gap: 14px;
+  column-gap: 16px;
   overflow: hidden;
 }
 .cat-row {
@@ -11,7 +11,7 @@
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
-  padding: 14px 20px;
+  padding: 16px 20px;
   border-top: 1px solid var(--line);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -20,7 +20,7 @@
   border-top: 0;
 }
 .cat-row--head {
-  padding-block: 11px;
+  padding-block: 12px;
   background: var(--surface-2, #fcf9f7);
   font-size: 12px;
   font-weight: 650;
@@ -38,7 +38,7 @@
   min-width: 0;
 }
 .cat-name b {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   color: var(--ink-1);
 }
@@ -48,7 +48,7 @@
 }
 .cat-name em {
   font-style: normal;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -58,8 +58,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--r-lg);
   background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--tint) 16%, var(--surface-2)) 100%);
   box-shadow: var(--gloss-lip-soft), inset 0 0 0 1px color-mix(in srgb, var(--tint) 28%, transparent);
@@ -68,13 +68,13 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 8px;
 }
 .cat-icon-btn {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--r-sm);
   color: var(--ink-3);
 }
@@ -88,7 +88,7 @@
 .cat-empty-cta {
   display: flex;
   justify-content: center;
-  padding: 0 0 26px;
+  padding: 0 0 24px;
 }
 
 .cat-orphans {
@@ -106,7 +106,7 @@
   margin-top: 2px;
 }
 .cat-orphans p {
-  margin: 4px 0 10px;
+  margin: 4px 0 8px;
   font-size: 13px;
 }
 .cat-orphans ul {
@@ -117,12 +117,12 @@
 .cat-orphans li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 13px;
 }
 .cat-orphans code {
-  padding: 2px 6px;
-  border-radius: 6px;
+  padding: 2px 8px;
+  border-radius: 8px;
   background: #fff;
   border: 1px solid #f1d9a8;
 }
@@ -133,7 +133,7 @@
   }
   .cat-row {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px 14px;
+    gap: 8px 16px;
   }
   .cat-row--head {
     display: none;
@@ -149,7 +149,7 @@
   .cat-row > span[data-label]::before {
     content: attr(data-label);
     display: block;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--ink-3);
   }
 }
@@ -176,7 +176,7 @@
 .cat-form__preview {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding: 12px;
   border-radius: 12px;
   background: var(--surface-2, #fcf9f7);
@@ -194,7 +194,7 @@
   font-size: 16px;
 }
 .cat-form__preview small {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 .cat-form .adm-field input:disabled {
@@ -241,8 +241,8 @@
 }
 .cat-tints button,
 .cat-tints__custom {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px var(--line-2);
@@ -265,7 +265,7 @@
 .cat-form__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   padding-top: 4px;
 }
 @media (max-width: 520px) {
@@ -278,7 +278,7 @@
 .acc-note {
   display: flex;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -292,7 +292,7 @@
 }
 .acc-pass {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 .acc-pass input {
   flex: 1 1 auto;
@@ -300,7 +300,7 @@
 }
 .acc-pass button {
   flex: none;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
   background: var(--gloss-btn-ghost);
@@ -321,7 +321,7 @@
   margin: 0;
 }
 .acc-roles legend {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
@@ -329,8 +329,8 @@
 .acc-role {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--surface);
@@ -342,7 +342,7 @@
   box-shadow: var(--gloss-lip-soft);
 }
 .acc-role input {
-  margin-top: 3px;
+  margin-top: 4px;
   accent-color: var(--ember-600);
 }
 .acc-role b {
@@ -368,15 +368,15 @@
 }
 .acc-actions {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
 }
 
 .cat-form__note {
-  padding: 12px 14px;
-  border-radius: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
   background: var(--surface-3);
   color: var(--ink-2);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
 }

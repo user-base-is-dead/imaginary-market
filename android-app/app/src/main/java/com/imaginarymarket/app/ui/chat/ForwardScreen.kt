@@ -44,12 +44,12 @@ import com.imaginarymarket.app.data.Chat
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Canvas
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Chroma
+import com.imaginarymarket.app.ui.theme.GlassCard
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.rememberIntro
@@ -132,7 +132,7 @@ fun ForwardScreen(options: ForwardOptions, count: Int, onPick: (String, String) 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Canvas)
+            .ambient()
             .pressClickable {}
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -161,15 +161,15 @@ fun ForwardScreen(options: ForwardOptions, count: Int, onPick: (String, String) 
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxWidth()
                 .height(44.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Card)
+                .background(GlassCard)
                 .border(1.dp, BubbleBorder, RoundedCornerShape(12.dp))
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 16.dp),
         ) {
             Icon(painterResource(R.drawable.ic_search), null, tint = InkMuted, modifier = Modifier.size(20.dp))
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -201,9 +201,9 @@ fun ForwardScreen(options: ForwardOptions, count: Int, onPick: (String, String) 
                         is ForwardRow.Title -> Text(
                             text = row.label,
                             color = InkMuted,
-                            fontSize = 13.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 6.dp),
+                            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp),
                         )
                         is ForwardRow.Target -> TargetRow(row.chat.name, row.subtitle, row.chat.photo, order = row.chat.isOrder) { onPick(row.chat.id, row.chat.name) }
                         is ForwardRow.Group -> TargetRow(row.group.name, if (row.open) "Pick a channel" else "Group", row.group.photo, chevron = true) {
@@ -219,12 +219,12 @@ fun ForwardScreen(options: ForwardOptions, count: Int, onPick: (String, String) 
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .pressClickable { onPick(row.id, "${row.group.name} #${row.name}") }
-                                .padding(start = 76.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+                                .padding(start = 76.dp, end = 20.dp, top = 8.dp, bottom = 8.dp),
                         ) {
                             Icon(painterResource(R.drawable.ic_hash), null, tint = InkMuted, modifier = Modifier.size(18.dp))
                             Text(row.name, color = Ink, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        is ForwardRow.Loading -> Box(Modifier.padding(start = 28.dp, top = 8.dp, bottom = 8.dp)) {
+                        is ForwardRow.Loading -> Box(Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp)) {
                             LoadingSpinner(Modifier.size(18.dp))
                         }
                         is ForwardRow.Note -> Text(
@@ -244,7 +244,7 @@ fun ForwardScreen(options: ForwardOptions, count: Int, onPick: (String, String) 
 private fun TargetRow(name: String, subtitle: String, photo: String, chevron: Boolean = false, order: Boolean = false, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .fillMaxWidth()
             .pressClickable(onClick = onClick)
@@ -252,7 +252,7 @@ private fun TargetRow(name: String, subtitle: String, photo: String, chevron: Bo
     ) {
         Avatar(name, 46.dp, photo = photo, order = order)
         Column(modifier = Modifier.weight(1f)) {
-            Text(name, color = Ink, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle.isNotEmpty()) Text(subtitle, color = InkMuted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (chevron) Icon(painterResource(R.drawable.ic_chevron), null, tint = InkMuted, modifier = Modifier.size(20.dp))

@@ -2,7 +2,7 @@
     position: relative;
     z-index: 4;
     flex-shrink: 0;
-    padding: 10px 12px 6px;
+    padding: 8px 12px 8px;
 }
 
 .bar {
@@ -12,8 +12,8 @@
 }
 
 .back {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
     flex-shrink: 0;
     display: grid;
     place-items: center;
@@ -27,13 +27,13 @@
 .field {
     flex: 1;
     min-width: 0;
-    height: 46px;
+    height: 48px;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 14px;
+    gap: 8px;
+    padding: 0 16px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--surface-strong);
     color: var(--text-muted);
 }
@@ -51,7 +51,7 @@
     outline: none;
     background: transparent;
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--text);
     appearance: none;
 }
@@ -64,19 +64,21 @@
     max-height: min(360px, 50vh);
     overflow-y: auto;
     margin-top: 8px;
-    padding: 6px;
+    padding: 8px;
     border: 1px solid var(--border);
-    border-radius: 18px;
-    background: var(--panel);
-    box-shadow: var(--shadow);
+    border-radius: 16px;
+    background: var(--glass-pop);
+    -webkit-backdrop-filter: var(--blur-pop);
+    backdrop-filter: var(--blur-pop);
+    box-shadow: var(--glass-shine), var(--float-3);
 }
 
 .hit {
     width: 100%;
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 9px 12px;
+    gap: 8px;
+    padding: 8px 12px;
     border: 0;
     border-radius: 12px;
     background: transparent;
@@ -113,7 +115,7 @@
 .hitText {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 14.5px;
+    font-size: 14px;
     color: var(--text-muted);
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -126,7 +128,7 @@
 }
 
 .status {
-    margin: 10px 12px;
+    margin: 8px 12px;
     font-size: 14px;
     color: var(--text-muted);
 }

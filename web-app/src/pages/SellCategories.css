@@ -3,7 +3,7 @@
   gap: 20px;
 }
 .creq-form__in .muted {
-  margin-top: 6px;
+  margin-top: 8px;
   max-width: 68ch;
   line-height: 1.55;
 }
@@ -16,7 +16,7 @@
 .creqs li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 20px;
+  gap: 8px 20px;
   align-items: center;
   padding: 16px 0;
   border-top: 1px solid var(--line);
@@ -32,10 +32,10 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 8px 8px;
 }
 .creqs__top b {
-  font-size: var(--fs-15);
+  font-size: var(--fs-16);
   overflow-wrap: anywhere;
 }
 .creqs__top time {
@@ -66,19 +66,19 @@
 .ccats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 .ccats a {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   height: 100%;
-  padding: 12px 14px 12px 12px;
+  padding: 12px 16px 12px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
   background: var(--gloss-panel);
-  box-shadow: var(--glass-rim), var(--shadow-1);
+  box-shadow: var(--glass-shine), var(--shadow-1);
   transition:
     border-color var(--dur-1) var(--ease-out),
     box-shadow var(--dur-1) var(--ease-out),
@@ -86,7 +86,7 @@
 }
 .ccats a:hover {
   border-color: var(--line-strong);
-  box-shadow: var(--glass-rim), var(--shadow-2);
+  box-shadow: var(--glass-shine), var(--shadow-2);
 }
 .ccats a > svg {
   color: var(--ink-4);

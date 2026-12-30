@@ -10,7 +10,7 @@
 .count {
     flex: 1;
     min-width: 0;
-    padding-left: 6px;
+    padding-left: 8px;
     font-size: 18px;
     font-weight: 600;
     color: var(--text);

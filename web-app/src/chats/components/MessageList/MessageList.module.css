@@ -12,10 +12,12 @@
     left: 50%;
     z-index: 2;
     display: flex;
-    padding: 7px;
+    padding: 8px;
     border-radius: 50%;
-    background: var(--panel);
-    box-shadow: var(--shadow);
+    background: var(--glass-pop);
+    -webkit-backdrop-filter: var(--blur-pop);
+    backdrop-filter: var(--blur-pop);
+    box-shadow: var(--glass-shine), var(--float-3);
     color: var(--chroma);
     transform: translateX(-50%);
 }
@@ -27,7 +29,7 @@
     scrollbar-color: var(--scrollbar) transparent;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     padding: 12px max(16px, calc((100% - 800px) / 2)) 8px;
     scroll-padding-top: 12px;
 }
@@ -54,13 +56,13 @@
 
 .unreadLine {
     align-self: center;
-    margin: 14px 0;
-    padding: 5px 12px;
+    margin: 16px 0;
+    padding: 4px 12px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--panel);
     box-shadow: var(--shadow-small);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     text-align: center;
     color: color-mix(in srgb, var(--chroma) 78%, var(--text));
@@ -78,8 +80,10 @@
     height: 44px;
     border: 1px solid var(--border);
     border-radius: 50%;
-    background: var(--panel);
-    box-shadow: var(--shadow);
+    background: var(--glass-pop);
+    -webkit-backdrop-filter: var(--blur-pop);
+    backdrop-filter: var(--blur-pop);
+    box-shadow: var(--glass-shine), var(--float-3);
     color: var(--text);
     cursor: pointer;
     animation: jumpIn 0.3s var(--ease-out);
@@ -111,11 +115,11 @@
     left: 50%;
     min-width: 24px;
     height: 24px;
-    padding: 0 7px;
+    padding: 0 8px;
     border-radius: 12px;
     background: var(--chroma);
     border: 2px solid var(--panel);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 20px;
     text-align: center;
@@ -146,9 +150,9 @@
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin: 24px 16px 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text);
     pointer-events: none;
@@ -185,24 +189,26 @@
     position: relative;
     flex-shrink: 0;
     height: 56px;
-    margin: 10px 12px 6px;
+    margin: 8px 12px 8px;
     z-index: 5;
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 5px;
+    padding: 4px;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: var(--panel);
-    box-shadow: var(--shadow);
+    background: var(--glass-pop);
+    -webkit-backdrop-filter: var(--blur-pop);
+    backdrop-filter: var(--blur-pop);
+    box-shadow: var(--glass-shine), var(--float-3);
     animation: barIn 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
 .selectClose {
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border: 0;
     border-radius: 50%;
     background: transparent;
@@ -212,7 +218,7 @@
 
 .selectCount {
     flex: 1;
-    padding-left: 6px;
+    padding-left: 8px;
     font-size: 16px;
     font-weight: 600;
     color: var(--text);
@@ -220,12 +226,12 @@
 }
 
 .selectAction {
-    padding: 9px 14px;
+    padding: 8px 16px;
     border: 0;
     border-radius: 999px;
     background: transparent;
     font: inherit;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text);
     cursor: pointer;
@@ -264,5 +270,5 @@
 }
 
 @media (max-width: 768px) {
-    .selectBar { height: 50px; margin: 8px 8px 4px; }
+    .selectBar { height: 48px; margin: 8px 8px 4px; }
 }

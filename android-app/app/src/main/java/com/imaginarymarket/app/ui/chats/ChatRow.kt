@@ -273,7 +273,7 @@ fun ChatRow(
                 },
                 onLongClick = onLongPress ?: if (actionsFor == null) null else ({ menuOpen = true }),
             )
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Box {
             Avatar(chat.name, 52.dp, disabled = chat.peerDisabled, deleted = chat.peerDeleted, photo = chat.photo, order = chat.isOrder)
@@ -299,7 +299,7 @@ fun ChatRow(
                         .size(15.dp)
                         .clip(CircleShape)
                         .background(Canvas)
-                        .padding(3.dp)
+                        .padding(4.dp)
                         .clip(CircleShape)
                         .background(Online),
                 )
@@ -308,7 +308,7 @@ fun ChatRow(
                 DropdownMenu(
                     expanded = true,
                     onDismissRequest = { menuOpen = false },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     containerColor = Panel,
                 ) {
                     actionsFor(chat).forEach { action ->
@@ -362,7 +362,7 @@ fun ChatRow(
                             .clip(CircleShape)
                             .background(Surface)
                             .border(1.dp, BubbleBorder, CircleShape)
-                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_pin),
@@ -376,7 +376,7 @@ fun ChatRow(
                     Text(
                         text = time,
                         color = if (chat.unreadCount > 0 && !chat.muted) Chroma else InkMuted,
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                     )
                 }
             }
@@ -407,9 +407,9 @@ fun CountBadge(count: Int, muted: Boolean = false) {
         modifier = Modifier
             .height(20.dp)
             .defaultMinSize(minWidth = 20.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(if (muted) MutedBadge else Chroma)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 8.dp),
     ) {
         AnimatedContent(
             targetState = count,
@@ -424,7 +424,7 @@ fun CountBadge(count: Int, muted: Boolean = false) {
             Text(
                 text = formatCount(shown),
                 color = if (muted) InkMuted else Color.White,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
         }

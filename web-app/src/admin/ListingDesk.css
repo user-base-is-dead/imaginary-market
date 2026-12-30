@@ -57,7 +57,7 @@
 .review-what small,
 .review-event small {
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .review-body {
@@ -65,7 +65,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: start;
   gap: 24px;
-  padding: 6px 20px 20px;
+  padding: 8px 20px 20px;
 }
 .review-desk .review-body p,
 .review-event p {
@@ -78,11 +78,11 @@
 .review-options {
   width: 100%;
   margin: 8px 0 12px;
-  font-size: 13.5px;
+  font-size: 14px;
   border-collapse: collapse;
 }
 .review-options :is(th, td) {
-  padding: 7px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--line);
   text-align: left;
   font-weight: 500;
@@ -110,7 +110,7 @@
 .review-pages {
   display: flex;
   gap: 8px;
-  padding: 14px 20px;
+  padding: 16px 20px;
   border-top: 1px solid var(--line);
 }
 .decision > div {
@@ -121,8 +121,8 @@
 .decision textarea {
   width: 100%;
   min-height: 84px;
-  margin: 14px 0 10px;
-  padding: 10px 12px;
+  margin: 16px 0 8px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--surface);
@@ -133,14 +133,14 @@
 @media (max-width: 650px) {
   .review-desk summary {
     flex-wrap: wrap;
-    padding: 12px 14px;
+    padding: 12px 16px;
   }
   .review-what {
     flex-basis: calc(100% - 64px);
   }
   .review-event {
     display: grid;
-    gap: 6px;
+    gap: 8px;
   }
   .review-event small {
     text-align: left;

@@ -38,7 +38,7 @@
   position: relative;
   display: grid;
   align-items: center;
-  padding: 28px var(--inset) 62px;
+  padding: 24px var(--inset) 62px;
   opacity: 0;
   visibility: hidden;
   transition: opacity 300ms ease, visibility 0s linear 300ms;
@@ -60,7 +60,7 @@
   letter-spacing: -0.04em;
 }
 .slide__body {
-  margin-top: 10px;
+  margin-top: 8px;
   max-width: 43ch;
   font-size: clamp(14px, 1.7cqi, 15px);
   line-height: 1.52;
@@ -74,7 +74,7 @@
   margin-top: 20px;
 }
 .slide__btn {
-  gap: 10px;
+  gap: 8px;
   background: linear-gradient(180deg, #ffffff 0%, #f4f1ec 100%);
   border: 1px solid var(--line-2);
   box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45);
@@ -102,7 +102,7 @@
   align-items: center;
   width: 34px;
   height: 32px;
-  padding-right: 6px;
+  padding-right: 8px;
   border-radius: var(--r-xs);
 }
 .carousel__dot::after {
@@ -121,7 +121,7 @@
 }
 .carousel__nav {
   margin-left: auto;
-  gap: 6px;
+  gap: 8px;
 }
 .carousel__nav button {
   display: grid;
@@ -147,11 +147,11 @@
   }
   .slide__btn {
     font-size: var(--fs-13);
-    padding-inline: 14px;
+    padding-inline: 16px;
   }
 }
 @container (max-width: 570px) {
-  .slide { padding: 24px 18px 58px; }
+  .slide { padding: 24px 16px 56px; }
   .slide__copy { width: 56%; }
   .slide__title {
     font-size: clamp(22px, 7cqi, 28px);
@@ -160,8 +160,8 @@
   .slide__body { display: none; }
   .slide__cta { margin-top: 16px; }
   .slide__btn {
-    gap: 5px;
-    padding-inline: 10px;
+    gap: 4px;
+    padding-inline: 12px;
     font-size: 12px;
     white-space: normal;
     text-align: center;

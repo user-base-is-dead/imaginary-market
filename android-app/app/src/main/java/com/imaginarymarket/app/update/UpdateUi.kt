@@ -64,14 +64,14 @@ import com.imaginarymarket.app.ui.main.PageFoot
 import com.imaginarymarket.app.ui.settings.FormPage
 import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Canvas
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
+import com.imaginarymarket.app.ui.theme.GlassCard
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.Inter
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
@@ -96,7 +96,7 @@ internal fun UpdateButton(label: String, modifier: Modifier = Modifier) {
         animationSpec = androidx.compose.animation.core.tween(300),
         label = "download",
     )
-    val btnShape = RoundedCornerShape(11.dp)
+    val btnShape = RoundedCornerShape(12.dp)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -110,7 +110,7 @@ internal fun UpdateButton(label: String, modifier: Modifier = Modifier) {
                 }
             }
             .pressClickable(enabled = !busy) { AppUpdate.updateNow(context, http) }
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
             text = when (AppUpdate.download) {
@@ -169,8 +169,8 @@ fun UpdateAnnouncement() {
 private fun FullScreenUpdate(release: Release?, onLater: (() -> Unit)?) {
     val required = onLater == null
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(Canvas).statusBarsPadding().navigationBarsPadding(),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 28.dp),
+        modifier = Modifier.fillMaxSize().ambient().statusBarsPadding().navigationBarsPadding(),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         item {
@@ -179,7 +179,7 @@ private fun FullScreenUpdate(release: Release?, onLater: (() -> Unit)?) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Image(painterResource(R.drawable.logo), contentDescription = null, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(15.dp)))
+                Image(painterResource(R.drawable.logo), contentDescription = null, modifier = Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
                 Text(if (required) "Update required" else "Software update", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 if (required) Text("This version of Imaginary Market is no longer supported. Update to keep using it.", color = InkMuted, fontSize = 15.sp, textAlign = TextAlign.Center)
             }
@@ -226,7 +226,7 @@ fun UpdatesPage(active: Boolean, onBack: () -> Unit, onHistory: () -> Unit) {
                 }
             }
         }
-        OutlinedButton(onClick = onHistory, shape = RoundedCornerShape(11.dp), modifier = Modifier.fillMaxWidth()) { Text("Update History", color = Chroma) }
+        OutlinedButton(onClick = onHistory, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) { Text("Update History", color = Chroma) }
     }
 }
 
@@ -255,12 +255,12 @@ fun UpdateHistoryPage(onBack: () -> Unit) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(start = 8.dp, top = 10.dp, end = 16.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(38.dp).clip(CircleShape).pressClickable(onClick = onBack)) {
                 Icon(painterResource(R.drawable.ic_back), "Back", tint = Ink, modifier = Modifier.size(22.dp))
             }
-            Text("Update History", color = Ink, fontSize = 20.5.sp, letterSpacing = (-0.02).em, fontWeight = FontWeight.Bold)
+            Text("Update History", color = Ink, fontSize = 20.sp, letterSpacing = (-0.02).em, fontWeight = FontWeight.Bold)
         }
         val releases = history
         val intro = rememberIntro(releases)
@@ -273,7 +273,7 @@ fun UpdateHistoryPage(onBack: () -> Unit) {
             releases.isEmpty() -> Text("No releases yet", color = InkMuted, modifier = Modifier.padding(16.dp))
             else -> LazyColumn(
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = PageFoot),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 itemsIndexed(releases, key = { _, it -> it.code }) { index, release -> Box(Modifier.riseIn(index.introOrder(intro))) { ReleaseDetails(release) } }
             }
@@ -283,9 +283,9 @@ fun UpdateHistoryPage(onBack: () -> Unit) {
 
 @Composable
 private fun ReleaseDetails(release: Release) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(
-        modifier = Modifier.fillMaxWidth().clip(shape).background(Card).border(1.dp, BubbleBorder, shape).padding(16.dp),
+        modifier = Modifier.fillMaxWidth().clip(shape).background(GlassCard).border(1.dp, BubbleBorder, shape).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

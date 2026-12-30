@@ -1,7 +1,7 @@
 .store-switch,
 .store-switch .sel {
   width: 100%;
-  min-height: 38px;
+  min-height: 40px;
   padding-inline: 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
@@ -17,7 +17,7 @@
 }
 .store-switch__alert {
   overflow-wrap: anywhere;
-  padding: 8px 10px;
+  padding: 8px 12px;
   font-size: var(--fs-13);
   color: var(--ember-ink);
   background: var(--ember-50);
@@ -25,7 +25,7 @@
   border-radius: var(--r-md);
 }
 .ssub {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: var(--fs-16);
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -35,8 +35,8 @@
 }
 .sform {
   display: grid;
-  gap: 18px;
-  padding: clamp(18px, 3vw, 28px);
+  gap: 16px;
+  padding: clamp(16px, 3vw, 24px);
 }
 .sform > .btn {
   justify-self: start;
@@ -47,7 +47,7 @@
 .sgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 .scheck {
   display: flex;
@@ -72,7 +72,7 @@
     gap: 8px;
   }
   .sstats .sstat {
-    padding: 14px;
+    padding: 16px;
   }
 }
 .sstats:has(> :nth-child(4)) {
@@ -83,12 +83,12 @@
   align-content: start;
   gap: 8px;
   overflow-wrap: anywhere;
-  padding: 18px 20px;
+  padding: 16px 20px;
   transition: border-color var(--dur-1), box-shadow var(--dur-1);
 }
 a.sstat:hover {
   border-color: var(--line-strong);
-  box-shadow: var(--glass-rim), var(--shadow-2);
+  box-shadow: var(--glass-shine), var(--shadow-2);
 }
 .sstat b {
   font-size: var(--fs-28);
@@ -108,7 +108,7 @@ a.sstat:hover {
 .srow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .srow__thumb {
   flex: none;
@@ -130,7 +130,7 @@ a.sstat:hover {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 8px;
 }
 
 /* ---------- Editor ---------- */
@@ -179,7 +179,7 @@ a.sstat:hover {
 .svariants__row input {
   width: 100%;
   height: 40px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   background: var(--surface);
@@ -215,7 +215,7 @@ a.sstat:hover {
 .sorder {
   display: grid;
   gap: 8px;
-  padding: 16px 18px;
+  padding: 16px 16px;
 }
 .sorder header {
   display: flex;
@@ -279,9 +279,9 @@ a.sstat:hover {
 .sprofile__body {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 18px;
+  gap: 16px;
   align-items: start;
-  padding: clamp(18px, 3vw, 26px) clamp(18px, 3vw, 28px);
+  padding: clamp(16px, 3vw, 24px) clamp(16px, 3vw, 24px);
 }
 .sprofile__avatar {
   position: relative;
@@ -293,7 +293,7 @@ a.sstat:hover {
   background: var(--gloss-btn-ink);
   box-shadow: var(--shadow-1);
   color: var(--on-ink);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -307,7 +307,7 @@ a.sstat:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .sprofile__name h3 {
   margin: 0;
@@ -338,7 +338,7 @@ a.sstat:hover {
 .sform__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 @media (max-width: 640px) {
   .sprofile__body {
@@ -362,18 +362,18 @@ a.sstat:hover {
   position: sticky;
   top: calc(var(--header-h) + 16px);
   display: grid;
-  gap: 6px;
-  padding: 14px;
+  gap: 8px;
+  padding: 16px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
   background: var(--gloss-panel);
-  box-shadow: var(--glass-rim), var(--shadow-1);
+  box-shadow: var(--glass-shine), var(--shadow-1);
 }
 .scenter__store {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 6px 12px;
+  gap: 8px;
+  padding: 8px 8px 12px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--line);
   color: inherit;
@@ -396,8 +396,8 @@ a.sstat:hover {
   flex: none;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--r-md);
   background: var(--gloss-btn-ink);
   box-shadow: none;
@@ -411,9 +411,9 @@ a.sstat:hover {
 .scenter__nav a {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 40px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--r-md);
   border: 1px solid transparent;
   color: var(--ink-2);
@@ -465,7 +465,7 @@ a.sstat:hover {
   display: grid;
   justify-items: start;
   gap: 8px;
-  padding: clamp(20px, 3vw, 28px);
+  padding: clamp(20px, 3vw, 24px);
 }
 .snext h2 {
   font-size: var(--fs-20);
@@ -481,10 +481,10 @@ a.sstat:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .sprofile__link code {
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -516,7 +516,7 @@ a.sstat:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding: 3px;
+  padding: 4px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
   background: var(--surface-3);
@@ -524,9 +524,9 @@ a.sstat:hover {
 .soffers__tabs button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 32px;
-  padding: 0 11px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid transparent;
   color: var(--ink-2);
@@ -535,7 +535,7 @@ a.sstat:hover {
 }
 .soffers__tabs button span {
   min-width: 20px;
-  padding: 1px 6px;
+  padding: 1px 8px;
   border-radius: 999px;
   background: var(--surface-4);
   font-size: var(--fs-11);
@@ -574,8 +574,8 @@ a.sstat:hover {
 .soffers__search {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 10px;
+  gap: 8px;
+  padding: 0 12px;
   color: var(--ink-3);
 }
 .soffers__search input {
@@ -672,7 +672,7 @@ a.sstat:hover {
 }
 .oeditor__main {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 .oeditor__main > section {
@@ -699,7 +699,7 @@ a.sstat:hover {
 }
 .ofields {
   display: grid;
-  gap: 18px;
+  gap: 16px;
 }
 .ocategory-head {
   display: flex;
@@ -720,7 +720,7 @@ a.sstat:hover {
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 6px;
+  gap: 8px;
   padding: 12px 8px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
@@ -775,14 +775,14 @@ a.sstat:hover {
 .odelivery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 .odelivery__opt {
   display: grid;
   grid-template-columns: 24px 1fr;
-  column-gap: 10px;
+  column-gap: 8px;
   align-items: center;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
   background: var(--gloss-btn-ghost);
@@ -812,8 +812,8 @@ a.sstat:hover {
 }
 .opreview {
   display: grid;
-  gap: 6px;
-  padding: 14px;
+  gap: 8px;
+  padding: 16px;
 }
 .opreview__label {
   font-size: var(--fs-11);
@@ -866,11 +866,13 @@ a.sstat:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
   background: var(--glass-pop);
-  box-shadow: var(--glass-rim), var(--shadow-3);
+  -webkit-backdrop-filter: var(--blur-pop);
+  backdrop-filter: var(--blur-pop);
+  box-shadow: var(--glass-shine), var(--shadow-3);
 }
 @media (min-width: 761px) {
   .oeditor__bar {
@@ -890,7 +892,7 @@ a.sstat:hover {
   .oeditor__bar {
     flex-wrap: nowrap;
     align-items: stretch;
-    gap: 6px;
+    gap: 8px;
     padding: 8px;
   }
   .oeditor__bar .btn {
@@ -931,11 +933,11 @@ a.sstat:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
   background: var(--gloss-panel);
-  box-shadow: var(--glass-rim);
+  box-shadow: var(--glass-shine);
   color: var(--ink-3);
   font-size: var(--fs-14);
   font-weight: 600;
@@ -970,7 +972,7 @@ a.sstat:hover {
   overflow-wrap: anywhere;
 }
 .sapply__quote {
-  padding: 12px 14px;
+  padding: 12px 16px;
   border-left: 3px solid var(--line-2);
   background: var(--surface-3);
   border-radius: 0 var(--r-md) var(--r-md) 0;
@@ -998,7 +1000,7 @@ a.sstat:hover {
   color: var(--red-500);
 }
 @media (max-width: 540px) {
-  .sapply__steps li { padding: 8px 3px; flex-direction: column; text-align: center; }
+  .sapply__steps li { padding: 8px 4px; flex-direction: column; text-align: center; }
 }
 
 .smoney {
@@ -1006,7 +1008,7 @@ a.sstat:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--ink-2);
 }
 .smoney small {
@@ -1079,8 +1081,8 @@ td .smoney {
   .stack tr {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    padding: 14px;
+    gap: 8px;
+    padding: 16px;
     border-bottom: 1px solid var(--line);
   }
   .stack tr:last-child {

@@ -26,13 +26,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import com.imaginarymarket.app.ui.main.Shop
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,14 +44,14 @@ import com.imaginarymarket.app.R
 import com.imaginarymarket.app.ui.chat.dayLabel
 import com.imaginarymarket.app.ui.chat.sameDay
 import com.imaginarymarket.app.ui.main.PageFoot
+import com.imaginarymarket.app.ui.main.Shop
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Canvas
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.DockPill
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.glassPanel
 import com.imaginarymarket.app.ui.theme.glossGhost
 import com.imaginarymarket.app.ui.theme.introOrder
@@ -64,6 +62,7 @@ import com.imaginarymarket.app.ui.theme.softSpring
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private sealed interface AlertRow {
     val key: String
@@ -102,7 +101,7 @@ internal fun NotificationsPage(inbox: AccountInbox) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Canvas)
+                .ambient()
                 .pressClickable {},
         ) {
             Row(
@@ -124,23 +123,23 @@ internal fun NotificationsPage(inbox: AccountInbox) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(SurfaceStrong.copy(alpha = 0.72f))
-                    .border(1.dp, BubbleBorder, RoundedCornerShape(10.dp))
-                    .padding(3.dp),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    .border(1.dp, BubbleBorder, RoundedCornerShape(12.dp))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 InboxTab.entries.forEach { section ->
                     val count = entries.count { it.tab == section && it.fresh }
                     val selected = section == tab
-                    val itemShape = RoundedCornerShape(7.dp)
+                    val itemShape = RoundedCornerShape(8.dp)
                     Box(
                         Modifier
                             .weight(1f)
                             .then(if (selected) Modifier.glossGhost(itemShape) else Modifier.clip(itemShape))
                             .pressClickable { tab = section }
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(section.label + if (count > 0) " ($count)" else "", color = if (selected) DockAccent else InkMuted,
@@ -166,7 +165,7 @@ internal fun NotificationsPage(inbox: AccountInbox) {
             }
             val intro = rememberIntro()
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = PageFoot),
                 modifier = Modifier.fillMaxSize().navigationBarsPadding(),
             ) {
@@ -176,9 +175,9 @@ internal fun NotificationsPage(inbox: AccountInbox) {
                             is AlertDay -> Text(
                                 text = row.label,
                                 color = InkMuted,
-                                fontSize = 13.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(start = 4.dp, top = 10.dp),
+                                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
                             )
                             is AlertItem -> AlertCard(row.alert, row.fresh)
                         }
@@ -197,8 +196,8 @@ private fun AlertCard(alert: AppAlert, fresh: Boolean) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .glassPanel(RoundedCornerShape(14.dp), highlight = if (fresh) DockAccent.copy(alpha = 0.45f) else null)
-            .padding(14.dp),
+            .glassPanel(RoundedCornerShape(16.dp), highlight = if (fresh) DockAccent.copy(alpha = 0.45f) else null)
+            .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
@@ -217,7 +216,7 @@ private fun AlertCard(alert: AppAlert, fresh: Boolean) {
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = alert.title,
                         color = Ink,
@@ -256,6 +255,6 @@ private fun Tag(label: String, color: androidx.compose.ui.graphics.Color) {
         modifier = Modifier
             .clip(CircleShape)
             .background(SurfaceStrong)
-            .padding(horizontal = 7.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }

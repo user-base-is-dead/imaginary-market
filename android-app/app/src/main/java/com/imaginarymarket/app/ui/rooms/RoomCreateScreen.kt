@@ -70,9 +70,9 @@ import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFootOverButton
 import com.imaginarymarket.app.ui.theme.BorderStrong
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
+import com.imaginarymarket.app.ui.theme.GlassCard
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.Inter
@@ -105,20 +105,20 @@ data class RoomDraft(
 fun ScreenHeader(title: String, note: String = "", onBack: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 10.dp),
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(44.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .pressClickable(onClick = onBack),
         ) {
             Icon(painterResource(R.drawable.ic_back), "Back", tint = Ink)
         }
         Column {
             Text(title, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (note.isNotEmpty()) Text(note, color = InkMuted, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (note.isNotEmpty()) Text(note, color = InkMuted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -128,7 +128,7 @@ fun PrimaryButton(label: String, busy: Boolean, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = !busy,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Chroma, disabledContainerColor = Chroma),
         modifier = Modifier
             .fillMaxWidth()
@@ -151,8 +151,8 @@ private fun Field(
     singleLine: Boolean = true,
     plain: Boolean = false,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, color = InkMuted, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, color = InkMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
         BasicTextField(
             value = value,
             onValueChange = { onChange(it.take(limit)) },
@@ -166,10 +166,10 @@ private fun Field(
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(Card)
-                .border(1.dp, BubbleBorder, RoundedCornerShape(14.dp))
-                .padding(horizontal = 14.dp, vertical = 13.dp),
+                .clip(RoundedCornerShape(16.dp))
+                .background(GlassCard)
+                .border(1.dp, BubbleBorder, RoundedCornerShape(16.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         )
     }
 }
@@ -180,9 +180,9 @@ private fun TypeSwitch(isPublic: Boolean, onChange: (Boolean) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(46.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Card)
-            .border(1.dp, BubbleBorder, RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(GlassCard)
+            .border(1.dp, BubbleBorder, RoundedCornerShape(16.dp))
             .padding(4.dp),
     ) {
         val half = maxWidth / 2
@@ -208,7 +208,7 @@ private fun TypeSwitch(isPublic: Boolean, onChange: (Boolean) -> Unit) {
                     Text(
                         text = label,
                         color = if (isPublic == value) Color.White else InkMuted,
-                        fontSize = 14.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -253,7 +253,7 @@ fun RoomForm(kind: String, draft: RoomDraft, rooms: RoomRepository, onChange: (R
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -330,10 +330,10 @@ fun MemberPicker(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .height(46.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(Card)
-                .border(1.dp, BubbleBorder, RoundedCornerShape(14.dp))
-                .padding(horizontal = 14.dp),
+                .clip(RoundedCornerShape(16.dp))
+                .background(GlassCard)
+                .border(1.dp, BubbleBorder, RoundedCornerShape(16.dp))
+                .padding(horizontal = 16.dp),
         ) {
             if (query.isEmpty()) Text("Search by username", color = InkMuted, fontSize = 15.sp)
             BasicTextField(
@@ -351,27 +351,27 @@ fun MemberPicker(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 10.dp)
+                .padding(top = 8.dp)
                 .height(34.dp)
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
         ) {
-            if (selected.isEmpty() && people.isNotEmpty()) Text("Pick the people to add", color = InkMuted, fontSize = 13.5.sp)
+            if (selected.isEmpty() && people.isNotEmpty()) Text("Pick the people to add", color = InkMuted, fontSize = 14.sp)
             selected.asReversed().forEach { person ->
                 Text(
                     text = "${person.displayName}  ×",
                     color = Ink,
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .background(Chroma.copy(alpha = 0.14f))
                         .pressClickable { toggle(person) }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
         }
@@ -497,14 +497,14 @@ fun RoomCreateScreen(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = PageFootOverButton),
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = PageFootOverButton),
             ) {
                 RoomForm(kind, draft, rooms) { draft = it }
             }
         }
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (error.isNotEmpty()) {
-                Text(error, color = Danger, fontSize = 13.5.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
+                Text(error, color = Danger, fontSize = 14.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
             }
             PrimaryButton(if (choosing) "Create $label" else "Next", busy, if (choosing) create else next)
         }

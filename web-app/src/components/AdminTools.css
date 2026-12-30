@@ -3,25 +3,25 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 10px 0;
-  padding: 10px 14px;
+  margin: 8px 0;
+  padding: 8px 16px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
   background: var(--gloss-panel);
-  box-shadow: var(--glass-rim), var(--shadow-1);
+  box-shadow: var(--glass-shine), var(--shadow-1);
   color: var(--ink-1);
   font-size: 13px;
 }
 .atools-inline > span:first-child {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-weight: 700;
   color: var(--ember-ink);
 }
 .atools-inline__state {
   margin-right: 4px;
-  padding: 3px 8px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-3);
@@ -30,7 +30,7 @@
   font-weight: 600;
 }
 .atools-inline button {
-  height: 34px;
+  height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
@@ -55,7 +55,7 @@
 }
 .atools-inline a {
   margin-left: auto;
-  padding: 6px 2px;
+  padding: 8px 2px;
   color: var(--ink-3);
   font-weight: 600;
 }
@@ -94,14 +94,14 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 10px;
+  gap: 8px;
   border-radius: inherit;
   background: rgba(26, 24, 21, 0.84);
   color: #fff;
 }
 .atools-gone button {
-  height: 34px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: var(--r-sm);
   background: var(--gloss-btn-ghost);
   color: #1f1d1a;
@@ -115,8 +115,10 @@
   overflow-y: auto;
   border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
-  background: var(--glass-pop);
-  box-shadow: var(--glass-rim), var(--shadow-3);
+  background: var(--glass-window);
+  -webkit-backdrop-filter: var(--blur-pop);
+  backdrop-filter: var(--blur-pop);
+  box-shadow: var(--glass-shine), var(--shadow-3);
   color: var(--ink-1);
   font-size: 14px;
 }
@@ -133,14 +135,14 @@
   overflow-wrap: anywhere;
 }
 .bdialog p {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   color: var(--ink-3);
 }
 .bdialog label {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
-  padding: 11px 12px;
+  gap: 12px;
+  padding: 12px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface);
@@ -186,7 +188,7 @@
 }
 .atools-inline.is-panel {
   margin: 0;
-  padding: 14px 20px;
+  padding: 16px 20px;
   border-width: 1px 0 0;
   border-radius: 0;
   background: none;

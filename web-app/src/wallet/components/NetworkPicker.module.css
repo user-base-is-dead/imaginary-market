@@ -1,21 +1,21 @@
 .picker {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
 }
 
 .current {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 50px;
-    padding: 0 14px;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-control);
     background: var(--panel);
     color: var(--text);
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -46,9 +46,9 @@
 
 .search {
     margin: 8px;
-    padding: 9px 12px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 8px;
     background: var(--canvas);
     color: var(--text);
     font: inherit;
@@ -76,14 +76,14 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 46px;
-    padding: 0 14px;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 16px;
     border: none;
     background: none;
     color: var(--text);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 500;
     text-align: left;
     cursor: pointer;
@@ -121,18 +121,18 @@
 
 .empty {
     margin: 0;
-    padding: 14px;
+    padding: 16px;
     font-size: 14px;
     color: var(--text-muted);
 }
 
 :global(:root) .current {
-    min-height: 46px;
+    min-height: 48px;
     border: 1px solid transparent;
     border-radius: 12px;
     background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
 }
 :global(:root) .current[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
 :global(:root) .panel { border-radius: 16px; }
-:global(:root) .search { border: 1px solid transparent; border-radius: 10px; background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent); }
+:global(:root) .search { border: 1px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent); }
 :global(:root) .search:focus { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }

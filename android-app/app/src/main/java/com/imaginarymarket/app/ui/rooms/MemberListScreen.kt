@@ -41,12 +41,12 @@ import com.imaginarymarket.app.data.separateRoleOf
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Chroma
+import com.imaginarymarket.app.ui.theme.GlassBar
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.SkeletonRows
-import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.introOrder
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.rememberIntro
@@ -121,14 +121,14 @@ fun MemberListScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Canvas),
+            .ambient(),
     ) {
         androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxSize()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Panel)
+                    .background(GlassBar)
                     .drawBehind { drawLine(BubbleBorder, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
                     .statusBarsPadding()
                     .padding(horizontal = 4.dp, vertical = 8.dp),
@@ -170,7 +170,7 @@ fun MemberListScreen(
                             is MoreLine -> Text(
                                 text = item.text,
                                 color = InkMuted,
-                                fontSize = 12.5.sp,
+                                fontSize = 12.sp,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 12.dp),
@@ -188,10 +188,10 @@ private fun MemberListRow(member: RoomMember, self: Boolean, muted: Boolean, col
     val roleName = if (member.role == "owner") "Owner" else ""
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Avatar(member.name, 32.dp, disabled = member.disabled, deleted = member.deleted, photo = member.photo)
         Text(

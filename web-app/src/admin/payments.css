@@ -1,6 +1,6 @@
 .paywallet {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   padding: 20px;
 }
 .paywallet__top {
@@ -16,13 +16,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: var(--fs-16);
   font-weight: 650;
 }
 .paywallet__addr {
   display: block;
-  margin-top: 6px;
+  margin-top: 8px;
   overflow-wrap: anywhere;
 }
 .paywallet a:not(.adm-btn),
@@ -42,7 +42,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px 24px;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 .paywallet__facts > div {
@@ -75,7 +75,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 16px 18px;
+  padding: 16px 16px;
   border-radius: var(--r-lg);
   border: 1px solid color-mix(in srgb, var(--ember-500) 24%, var(--line));
   background: linear-gradient(180deg, #ffffff 0%, var(--ember-50) 100%);
@@ -83,7 +83,7 @@
 }
 .paywallet__offer p {
   max-width: 640px;
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--ink-2);
 }
 .paywallet__offer b {
@@ -101,18 +101,18 @@
 }
 .paywallet__pick legend {
   padding: 0;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-weight: 600;
 }
 .paywallet__pick label {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
 }
 .paywallet__pick input {
   flex: none;
-  margin-top: 3px;
+  margin-top: 4px;
   accent-color: var(--ember-600);
 }
 .paywallet__pick b,
@@ -131,7 +131,7 @@
   justify-items: start;
   gap: 16px;
   max-width: 560px;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 .paywallet__form .adm-field {
@@ -145,8 +145,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  padding: 10px 12px;
+  gap: 8px 8px;
+  padding: 8px 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
   background: var(--surface-2);
@@ -177,8 +177,8 @@
 }
 .pay1 {
   display: grid;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 16px;
+  padding: 16px 20px;
 }
 .pay1 + .pay1 {
   border-top: 1px solid var(--line);
@@ -192,7 +192,7 @@
 .pay1__amount,
 .pay1__who {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 .pay1__amount b {
@@ -211,7 +211,7 @@
 }
 .pay1__send {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   padding: 16px;
   border-radius: var(--r-lg);
   border: 1px solid var(--line);
@@ -221,18 +221,18 @@
 .pay1__do {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 .payfee {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   max-width: 640px;
 }
 .payfee dl {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   max-width: 420px;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 .payfee dl > div {
   display: flex;
@@ -247,7 +247,7 @@
   font-variant-numeric: tabular-nums;
 }
 .payfee dl > div:last-child {
-  padding-top: 6px;
+  padding-top: 8px;
   border-top: 1px solid var(--line-2);
 }
 .payfee dl > div:last-child * {
@@ -271,7 +271,7 @@
 .pay1__qr {
   display: grid;
   gap: 8px;
-  padding: 10px 10px 12px;
+  padding: 8px 12px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-lg);
   background: var(--surface);
@@ -367,8 +367,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 14px;
-  padding: 7px 0;
+  gap: 16px;
+  padding: 8px 0;
 }
 .paybook dt {
   color: var(--ink-2);
@@ -376,7 +376,7 @@
 .paybook dt small {
   display: block;
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .paybook dd {
   flex: none;
@@ -385,8 +385,8 @@
   font-variant-numeric: tabular-nums;
 }
 .paybook .paybook__total {
-  margin: 5px 0;
-  padding: 11px 0;
+  margin: 4px 0;
+  padding: 12px 0;
   border-block: 1px solid var(--line);
 }
 .paybook__total dt {
@@ -394,7 +394,7 @@
   font-weight: 650;
 }
 .paybook__total dd {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 650;
 }
 .paybook p {

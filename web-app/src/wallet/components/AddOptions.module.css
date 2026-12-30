@@ -8,7 +8,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px;
+    padding: 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--panel);
@@ -34,7 +34,7 @@
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--accent);
     color: var(--on-accent);
 }
@@ -48,7 +48,7 @@
 }
 
 .title {
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 600;
 }
 
@@ -60,13 +60,13 @@
 
 :global(:root) .options { gap: 0; }
 :global(:root) .option {
-    padding: 10px 8px;
+    padding: 8px 8px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 12px;
     background: transparent;
 }
 :global(:root) .option:active { background: var(--surface); }
-:global(:root) .icon { width: 36px; height: 36px; border-radius: 10px; }
+:global(:root) .icon { width: 36px; height: 36px; border-radius: 12px; }
 :global(:root) .icon svg { width: 19px; height: 19px; }
-:global(:root) .title { font-size: 15px; }
-:global(:root) .hint { font-size: 12.5px; line-height: 1.35; }
+:global(:root) .title { font-size: 16px; }
+:global(:root) .hint { font-size: 12px; line-height: 1.35; }

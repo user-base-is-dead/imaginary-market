@@ -1,6 +1,5 @@
 package com.imaginarymarket.app.ui.rooms
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
@@ -45,7 +44,6 @@ import com.imaginarymarket.app.ui.chats.SearchBox
 import com.imaginarymarket.app.ui.chats.SearchResults
 import com.imaginarymarket.app.ui.chats.SectionTitle
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
@@ -81,7 +79,7 @@ fun RoomsScreen(
     val invites = rooms.filter { it.status == "request" }
     val joined = rooms.filter { it.status == "active" }
     Column(modifier = Modifier.fillMaxSize().scrollable(rememberScrollableState { 0f }, Orientation.Vertical)) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
         SearchBox(model.search, "Search your ${title.lowercase()}") { model.search = it }
         com.imaginarymarket.app.ui.chats.SyncFailure(model)
         when {
@@ -145,12 +143,12 @@ fun RoomsScreen(
 private fun InviteRow(room: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 3.dp)
-            .glassPanel(RoundedCornerShape(14.dp))
-            .padding(10.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .glassPanel(RoundedCornerShape(16.dp))
+            .padding(8.dp),
     ) {
         Avatar(room.name, 44.dp, photo = room.photo)
         Column(modifier = Modifier.weight(1f)) {
@@ -160,20 +158,20 @@ private fun InviteRow(room: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
         Text(
             text = "Decline",
             color = InkMuted,
-            fontSize = 13.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .glossGhost(RoundedCornerShape(9.dp))
+                .glossGhost(RoundedCornerShape(8.dp))
                 .pressClickable(onClick = onDecline)
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
         )
         Text(
             text = "Accept",
             color = Color.White,
-            fontSize = 13.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
-                .glossPrimary(RoundedCornerShape(9.dp), elevation = 2.dp)
+                .glossPrimary(RoundedCornerShape(8.dp), elevation = 2.dp)
                 .pressClickable(onClick = onAccept)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         )
@@ -188,16 +186,16 @@ fun JoinPrompt(state: JoinState, onJoin: () -> Unit, onClose: () -> Unit) {
         text = {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (room != null) {
                     Avatar(room.title, 88.dp, photo = room.photo)
                     Text(room.title, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     Text("${roomLabel(room.kind)}, ${memberText(room.memberCount)}", color = InkMuted, fontSize = 14.sp)
-                    if (room.about.isNotEmpty()) Text(room.about, color = Ink, fontSize = 14.5.sp, textAlign = TextAlign.Center)
+                    if (room.about.isNotEmpty()) Text(room.about, color = Ink, fontSize = 14.sp, textAlign = TextAlign.Center)
                 }
-                if (state.error.isNotEmpty()) Text(state.error, color = Danger, fontSize = 13.5.sp, textAlign = TextAlign.Center)
+                if (state.error.isNotEmpty()) Text(state.error, color = Danger, fontSize = 14.sp, textAlign = TextAlign.Center)
             }
         },
         confirmButton = {

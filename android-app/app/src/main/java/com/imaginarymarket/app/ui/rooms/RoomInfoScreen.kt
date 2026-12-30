@@ -76,9 +76,10 @@ import com.imaginarymarket.app.ui.chat.PeerStatus
 import com.imaginarymarket.app.ui.chat.copyText
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
-import com.imaginarymarket.app.ui.main.aboveButtons
 import com.imaginarymarket.app.ui.main.PageFootOverButton
+import com.imaginarymarket.app.ui.main.aboveButtons
 import com.imaginarymarket.app.ui.theme.BubbleBorder
+import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Cover
 import com.imaginarymarket.app.ui.theme.Danger
@@ -86,6 +87,7 @@ import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SmoothSwitch
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.riseIn
 import com.imaginarymarket.app.ui.theme.roleColor
@@ -204,7 +206,7 @@ fun RoomInfoScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Panel)
+            .ambient()
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -295,9 +297,9 @@ fun RoomInfoScreen(
                         }
                     }
                     if (shown != InfoView.Roles && !roleReadOnly) {
-                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                             if (error.isNotEmpty()) {
-                                Text(error, color = Danger, fontSize = 13.5.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
+                                Text(error, color = Danger, fontSize = 14.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
                             }
                             PrimaryButton("Save", busy) {
                                 scope.launch {
@@ -333,7 +335,7 @@ fun RoomInfoScreen(
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                             .riseIn(0)
-                            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = PageFootOverButton),
+                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = PageFootOverButton),
                     ) {
                         RoomForm(chat.kind, draft, rooms) { draft = it }
                     }
@@ -347,9 +349,9 @@ fun RoomInfoScreen(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     if (error.isNotEmpty()) {
-                        Text(error, color = Danger, fontSize = 13.5.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
+                        Text(error, color = Danger, fontSize = 14.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
                     }
                     PrimaryButton(if (shown == InfoView.Edit) "Save" else "Add", busy) {
                         scope.launch {
@@ -410,9 +412,9 @@ fun RoomInfoScreen(
                     .offset(y = -AvatarSize / 2)
                     .riseIn(0)
                     .clip(CircleShape)
-                    .background(Panel)
+                    .background(Canvas)
                     .border(1.dp, BubbleBorder, CircleShape)
-                    .padding(6.dp),
+                    .padding(8.dp),
             ) {
                 Avatar(chat.name, AvatarSize, photo = chat.photo)
             }
@@ -424,14 +426,14 @@ fun RoomInfoScreen(
                     .riseIn(1)
                     .padding(horizontal = 20.dp),
             ) {
-                Text(chat.name, color = Ink, fontSize = 27.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(chat.name, color = Ink, fontSize = 28.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 PeerStatus(chat, typingName != null, typingName, onlineCount)
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .offset(y = -AvatarSize / 2 + 26.dp)
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 16.dp),
             ) {
                 if (chat.about.isNotEmpty() || link.isNotEmpty()) {
                     InfoCard(order = 2) {
@@ -571,7 +573,7 @@ private fun CardTitle(text: String) {
     Text(
         text = text,
         color = InkMuted,
-        fontSize = 12.5.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp),
     )
@@ -615,7 +617,7 @@ private fun MemberRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .pressClickable(enabled = canRemove || canPromote || canTransfer || canRoles, onClick = onOpen)
                 .padding(8.dp),
         ) {
@@ -629,14 +631,14 @@ private fun MemberRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (member.status == "request") Text("Invited", color = InkMuted, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (member.status == "request") Text("Invited", color = InkMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (roleName.isNotEmpty()) Text(roleName, color = Chroma, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+            if (roleName.isNotEmpty()) Text(roleName, color = Chroma, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
         if (menuOpen) DropdownMenu(
             expanded = true,
             onDismissRequest = onClose,
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(16.dp),
             containerColor = Panel,
         ) {
             if (canRoles) {

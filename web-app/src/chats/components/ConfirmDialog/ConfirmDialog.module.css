@@ -13,17 +13,19 @@
 .dialog {
     width: 100%;
     max-width: 380px;
-    padding: 28px 24px 20px;
+    padding: 24px 24px 20px;
     border-radius: var(--radius-sheet);
-    background: var(--panel);
+    background: var(--glass-window);
+    -webkit-backdrop-filter: var(--blur-pop);
+    backdrop-filter: var(--blur-pop);
     --surface: var(--surface-base);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--glass-shine), var(--float-3);
     animation: popIn 0.45s var(--ease-spring);
 }
 
 .title {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
     font-family: var(--font-display);
     font-size: 24px;
     font-weight: 700;
@@ -34,27 +36,27 @@
 
 .text {
     margin: 0 0 24px;
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.5;
     color: var(--text-muted);
 }
 
 .buttons {
     display: flex;
-    gap: 10px;
+    gap: 8px;
 }
 
 .cancel,
 .confirm {
     flex: 1;
-    height: 50px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
     border: none;
     border-radius: var(--radius-control);
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s, filter 0.2s, transform 0.25s var(--ease-spring);

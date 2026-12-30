@@ -4,19 +4,19 @@
 }
 .creq li {
   display: grid;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 16px;
+  padding: 16px 20px;
   border-top: 1px solid var(--line);
 }
 .creq__none {
-  padding: 0 20px 18px;
+  padding: 0 20px 16px;
   color: var(--ink-3);
 }
 .creq__who {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 8px;
 }
 .creq__who b {
   font-size: 16px;
@@ -33,12 +33,12 @@
 }
 .creq dl {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 .creq dl > div {
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
-  gap: 4px 18px;
+  gap: 4px 16px;
 }
 .creq dt {
   color: var(--ink-3);
@@ -76,7 +76,7 @@
   align-items: center;
   gap: 16px;
   width: 100%;
-  padding: 14px 20px;
+  padding: 16px 20px;
   text-align: left;
   transition: background var(--dur-1);
 }
@@ -129,7 +129,7 @@
 .esc__main {
   display: grid;
   gap: 16px;
-  padding: 22px;
+  padding: 24px;
 }
 .esc__main > header {
   display: flex;
@@ -141,13 +141,13 @@
   flex: none;
 }
 .esc h2 {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 .esc h3 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
 }
 .esc header p {
@@ -155,7 +155,7 @@
   color: var(--ink-3);
 }
 .esc__say {
-  padding: 13px 16px;
+  padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -181,7 +181,7 @@
 .esc__money,
 .esc__decide {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   padding: 20px;
 }
 .esc__money dl {
@@ -212,9 +212,9 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
   transition: border-color var(--dur-1);
 }
@@ -271,13 +271,13 @@
   font-variant-numeric: tabular-nums;
 }
 .fee-demo caption {
-  padding-bottom: 6px;
+  padding-bottom: 8px;
   text-align: left;
   font-weight: 600;
 }
 .fee-demo th,
 .fee-demo td {
-  padding: 9px 0 9px 12px;
+  padding: 8px 0 8px 12px;
   border-top: 1px solid var(--line);
   text-align: right;
 }
@@ -297,7 +297,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  gap: 8px 16px;
   margin-right: auto;
 }
 .sup-now__state {
@@ -314,18 +314,18 @@
 }
 .sup-hours form {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   padding: 4px 20px 20px;
 }
 .sup-mode {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   border: 0;
   padding: 0;
   margin: 0;
 }
 .sup-mode legend {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-weight: 600;
 }
 .sup-mode label,
@@ -359,8 +359,8 @@
   accent-color: var(--ember-600);
 }
 .sup-preview {
-  padding: 13px 16px;
-  border-radius: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
   background: var(--surface-3);
   line-height: 1.5;
 }
@@ -377,8 +377,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  padding: 9px 20px;
+  gap: 8px 8px;
+  padding: 8px 20px;
   border-top: 1px solid var(--line);
   color: var(--ink-3);
   font-size: 13px;
@@ -396,8 +396,8 @@
 .agent input {
   flex: 1 1 150px;
   min-width: 0;
-  height: 34px;
-  padding: 0 11px;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line-2);
   border-radius: 8px;
 }
@@ -414,7 +414,7 @@
   .esc-list button {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;
-    padding: 14px 16px;
+    padding: 16px 16px;
   }
   .esc-list__talk,
   .esc-list button > svg {
@@ -460,7 +460,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface-2);
@@ -486,7 +486,7 @@
 }
 .othread article p {
   max-width: min(100%, 60ch);
-  padding: 9px 13px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--surface);
@@ -504,14 +504,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
 }
 .othread textarea {
   flex: 1;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   font: inherit;
   resize: vertical;
@@ -536,13 +536,13 @@
   font-weight: 650;
 }
 .ochat header p {
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--ink-3);
 }
 .esc-list__new {
   min-width: 21px;
-  padding: 1px 6px;
-  border-radius: 10px;
+  padding: 1px 8px;
+  border-radius: 12px;
   background: var(--red-500);
   color: #fff;
   font-size: 12px;

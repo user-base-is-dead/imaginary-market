@@ -1,7 +1,7 @@
 .guest {
   display: grid;
   gap: 16px;
-  padding: 20px 22px;
+  padding: 20px 24px;
 }
 .guest h2 {
   font-size: var(--fs-16);
@@ -19,7 +19,7 @@
 }
 .guest__saved {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   font-size: var(--fs-14);
 }
 .guest__saved dt {
@@ -34,7 +34,7 @@
 }
 @media (max-width: 760px) {
   .guest {
-    padding: 16px 14px;
+    padding: 16px 16px;
   }
   .guest__pair {
     grid-template-columns: minmax(0, 1fr);
@@ -50,8 +50,8 @@
 }
 .guest .phone input {
   width: 100%;
-  min-height: 42px;
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--surface);

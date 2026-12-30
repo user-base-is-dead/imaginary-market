@@ -46,16 +46,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -73,9 +73,9 @@ import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.Inter
-import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.MutedBadge
 import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.Surface
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
 import com.imaginarymarket.app.ui.theme.glossPrimary
@@ -139,7 +139,7 @@ fun ChatsScreen(
                         modifier = Modifier.fillMaxWidth().height(TitleHeight),
                     )
                 } else {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
                     SearchBar("Search your chats", model::openSearch)
                 }
                 Folders(model, ordersOnly) { ordersOnly = it }
@@ -347,7 +347,7 @@ private fun ChatSelectionBar(
                     modifier = Modifier.pressClickable {
                         actions.forEach { it.onClick() }
                         onClear()
-                    }.padding(horizontal = 5.dp, vertical = 8.dp),
+                    }.padding(horizontal = 4.dp, vertical = 8.dp),
                 )
             }
         }
@@ -358,7 +358,7 @@ private fun ChatSelectionBar(
             if (menuOpen) DropdownMenu(
                 expanded = true,
                 onDismissRequest = { menuOpen = false },
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 containerColor = Panel,
             ) {
                 if (chats.size < allChats.size) {
@@ -417,7 +417,7 @@ fun EmptyState(@androidx.annotation.DrawableRes icon: Int, title: String, hint: 
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.riseIn(1).padding(top = 18.dp),
+            modifier = Modifier.riseIn(1).padding(top = 16.dp),
         )
         if (hint != null) {
             Text(
@@ -426,7 +426,7 @@ fun EmptyState(@androidx.annotation.DrawableRes icon: Int, title: String, hint: 
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                modifier = Modifier.riseIn(2).padding(top = 6.dp),
+                modifier = Modifier.riseIn(2).padding(top = 8.dp),
             )
         }
     }
@@ -441,10 +441,10 @@ fun Centered(content: @Composable () -> Unit) {
 
 @Composable
 fun SearchBox(value: String, placeholder: String, focus: FocusRequester? = null, onChange: (String) -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
@@ -481,7 +481,7 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
             .padding(start = 8.dp, end = 8.dp, top = 2.dp)
             .clip(RoundedCornerShape(16.dp))
             .pressClickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -494,7 +494,7 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
             Icon(painterResource(R.drawable.ic_requests), null, tint = Chroma, modifier = Modifier.size(21.dp))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text("Message Requests", color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+            Text("Message Requests", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 text = when (count) {
                     0 -> "New & Restricted chats"
@@ -502,7 +502,7 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
                     else -> "$count new requests"
                 },
                 color = InkMuted,
-                fontSize = 13.5.sp,
+                fontSize = 14.sp,
             )
         }
         if (count > 0) CountBadge(count)
@@ -513,8 +513,8 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) {
 @Composable
 private fun Folders(model: ChatsViewModel, ordersOnly: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
     ) {
         FolderPill("General", model.unreadChats, chosen = !ordersOnly) { onChange(false) }
         FolderPill("Orders", model.unreadOrders, chosen = ordersOnly) { onChange(true) }
@@ -531,7 +531,7 @@ private fun FolderPill(label: String, count: Int, chosen: Boolean, onClick: () -
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .height(30.dp)
             .then(styling)
@@ -547,7 +547,7 @@ private fun FolderPill(label: String, count: Int, chosen: Boolean, onClick: () -
                     .defaultMinSize(minWidth = 18.dp)
                     .clip(CircleShape)
                     .background(if (chosen) Color.White else MutedBadge)
-                    .padding(horizontal = 5.dp),
+                    .padding(horizontal = 4.dp),
             ) {
                 Text(formatCount(count), color = if (chosen) Chroma else InkMuted, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
             }

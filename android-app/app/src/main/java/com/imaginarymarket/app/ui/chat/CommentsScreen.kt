@@ -62,11 +62,13 @@ import com.imaginarymarket.app.ui.theme.BubbleOther
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.DoodleInk
+import com.imaginarymarket.app.ui.theme.GlassBar
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.Stage
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.pressClickable
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -165,7 +167,7 @@ fun CommentsScreen(
         true
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Stage)) {
+    Box(modifier = Modifier.fillMaxSize().ambient(Stage)) {
         Doodle(DoodleInk, tileSize = 520.dp, solid = true)
         Column(
             modifier = Modifier
@@ -179,7 +181,7 @@ fun CommentsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .background(Panel)
+                    .background(GlassBar)
                     .padding(horizontal = 4.dp),
             ) {
                 Box(
@@ -203,7 +205,7 @@ fun CommentsScreen(
                         val name = if (comment.userDeleted) "Deleted Account" else comment.userName
                         Box {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(16.dp))
                                     .background(BubbleOther)
@@ -216,7 +218,7 @@ fun CommentsScreen(
                                         Text(
                                             text = name,
                                             color = Chroma,
-                                            fontSize = 13.5.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -234,7 +236,7 @@ fun CommentsScreen(
                             if (menuFor?.id == comment.id) DropdownMenu(
                                 expanded = true,
                                 onDismissRequest = { menuFor = null },
-                                shape = RoundedCornerShape(18.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 containerColor = Panel,
                             ) {
                                 MenuItem("Copy") {
@@ -265,9 +267,9 @@ fun CommentsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(BubbleOther)
-                                .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+                                .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                         ) {
                             Text(chat.name, color = Chroma, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text(post.text, color = Ink, fontSize = 15.sp, lineHeight = 21.sp)

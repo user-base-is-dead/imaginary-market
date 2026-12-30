@@ -71,7 +71,7 @@ fun GroupRail(
     val intro = rememberIntro()
     LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(top = 10.dp, bottom = bottomSpace.calculateBottomPadding()),
         modifier = Modifier
             .width(66.dp)
@@ -127,11 +127,11 @@ fun GroupRail(
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(end = 10.dp)
+                            .padding(end = 12.dp)
                             .size(14.dp)
                             .clip(CircleShape)
                             .background(Surface)
-                            .padding(3.dp)
+                            .padding(4.dp)
                             .clip(CircleShape)
                             .background(Chroma),
                     )
@@ -140,7 +140,7 @@ fun GroupRail(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = 6.dp)
+                            .padding(end = 8.dp)
                             .clip(CircleShape)
                             .background(Surface)
                             .padding(2.dp)
@@ -148,7 +148,7 @@ fun GroupRail(
                             .background(if (group.muted) InkMuted else Danger)
                             .heightIn(min = 18.dp)
                             .widthIn(min = 18.dp)
-                            .padding(horizontal = 5.dp),
+                            .padding(horizontal = 4.dp),
                     ) {
                         Text(formatCount(group.unreadCount), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
@@ -156,7 +156,7 @@ fun GroupRail(
                 if (menuFor == group.id) DropdownMenu(
                     expanded = true,
                     onDismissRequest = { menuFor = null },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     containerColor = Panel,
                 ) {
                     actionsFor(group).forEach { action ->

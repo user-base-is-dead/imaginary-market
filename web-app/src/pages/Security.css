@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: 22px;
+  padding: 24px;
 }
 .devices__list,
 .device__before {
@@ -14,7 +14,7 @@
 .device {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) auto;
-  gap: 14px;
+  gap: 16px;
   padding: 16px 0;
   border-top: 1px solid var(--line);
 }
@@ -34,7 +34,7 @@
 }
 .device__body {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .device h3 {
@@ -42,7 +42,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  font-size: var(--fs-15);
+  font-size: var(--fs-16);
   font-weight: 650;
 }
 .device h3 em {
@@ -74,7 +74,7 @@
 .place__facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 6px;
+  gap: 0 8px;
   margin: 0;
 }
 .place b {
@@ -83,7 +83,7 @@
 }
 :is(.place p, .place__facts):not(.place__vpn) > :not(:last-child)::after {
   content: '·';
-  margin-left: 6px;
+  margin-left: 8px;
   color: var(--ink-3);
   font-weight: 400;
 }
@@ -94,9 +94,9 @@
 .place .place__vpn {
   flex-wrap: nowrap;
   align-items: flex-start;
-  gap: 7px;
-  margin-top: 6px;
-  padding: 8px 11px;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--surface-2);
@@ -109,14 +109,14 @@
 }
 .device__before {
   gap: 12px;
-  margin-top: 6px;
-  padding-left: 14px;
+  margin-top: 8px;
+  padding-left: 16px;
   border-left: 2px solid var(--line-2);
 }
 .devices__all {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 .devices__about {
   margin: 0;
@@ -129,7 +129,7 @@
 }
 .devices__password {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .devices__show {
   display: inline-flex;
@@ -142,7 +142,7 @@
 }
 @media (max-width: 560px) {
   .devices {
-    padding: 18px 16px;
+    padding: 16px 16px;
   }
   .device {
     grid-template-columns: 36px minmax(0, 1fr);
@@ -173,7 +173,7 @@
 .devices--earlier summary {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   cursor: pointer;
   list-style: none;
   font-weight: 600;

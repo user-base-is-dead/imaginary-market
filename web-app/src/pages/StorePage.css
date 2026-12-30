@@ -1,6 +1,6 @@
 .spage {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   padding-block: 20px 56px;
 }
 .spage__head {
@@ -12,7 +12,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 16px;
-  padding: 22px 24px;
+  padding: 24px 24px;
 }
 .spage__avatar {
   display: grid;
@@ -24,7 +24,7 @@
   background: var(--gloss-btn-ink);
   box-shadow: var(--shadow-1);
   color: var(--on-ink);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -48,7 +48,7 @@
   font-size: var(--fs-14);
 }
 .spage__who .badges {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 @media (max-width: 540px) {
   .spage__manage { flex: 1 1 auto; }
@@ -61,7 +61,7 @@
   background: var(--line);
 }
 .spage__stats div {
-  padding: 14px 24px;
+  padding: 16px 24px;
   background: var(--surface);
 }
 .spage__stats dt {
@@ -71,7 +71,7 @@
 .spage__stats dd {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 28px;
   margin-top: 2px;
   font-size: var(--fs-18);
@@ -98,8 +98,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  margin-bottom: 14px;
+  gap: 8px 16px;
+  margin-bottom: 16px;
 }
 .spage__bar h2 {
   flex: 1 1 auto;
@@ -107,7 +107,7 @@
   font-weight: 700;
 }
 .spage__bar h2 span {
-  margin-left: 6px;
+  margin-left: 8px;
   font-size: var(--fs-14);
   font-weight: 600;
   color: var(--ink-3);
@@ -115,7 +115,7 @@
 .spage__search {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--line-2);
@@ -144,7 +144,7 @@
   margin: 20px auto 0;
 }
 .spage__empty {
-  padding: 28px;
+  padding: 24px;
   text-align: center;
   color: var(--ink-3);
 }
@@ -180,8 +180,8 @@
   font-weight: 600;
 }
 
-.store-facts,.store-facts>* , .seller-reviews summary{display:flex;align-items:center;gap:6px}
-.store-facts,.seller-reviews summary{flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink-2);margin-top:7px}
+.store-facts,.store-facts>* , .seller-reviews summary{display:flex;align-items:center;gap:8px}
+.store-facts,.seller-reviews summary{flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--ink-2);margin-top:8px}
 .store-facts a:hover{text-decoration:underline}
 .store-facts svg{color:var(--ink-3)}
 .seller-reviews{padding:16px 20px}

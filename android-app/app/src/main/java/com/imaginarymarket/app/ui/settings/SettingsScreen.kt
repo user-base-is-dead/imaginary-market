@@ -68,7 +68,6 @@ import com.imaginarymarket.app.ui.chats.remotePhoto
 import com.imaginarymarket.app.ui.main.Shop
 import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
@@ -144,7 +143,7 @@ private fun SettingsMain(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 12.dp, end = 12.dp, top = 10.dp)
+                .padding(start = 12.dp, end = 12.dp, top = 8.dp)
                 .padding(bottomSpace),
         ) {
             Hero(user) { Shop.open("/profile/details") }
@@ -202,7 +201,7 @@ private fun SettingsMain(
 
 @Composable
 private fun Hero(user: User, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     val cover = if (Shop.cover.isEmpty()) null else remotePhoto(Shop.cover)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -226,7 +225,7 @@ private fun Hero(user: User, onOpen: () -> Unit) {
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
         )
         Text("@${user.username}", color = InkMuted, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp))
     }
@@ -235,14 +234,14 @@ private fun Hero(user: User, onOpen: () -> Unit) {
 @Composable
 private fun Titled(title: String, content: @Composable () -> Unit) {
     Column {
-        Text(title, color = InkMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 6.dp))
+        Text(title, color = InkMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 8.dp))
         Group(content)
     }
 }
 
 @Composable
 internal fun Group(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(modifier = Modifier.fillMaxWidth().glassPanel(shape)) { content() }
 }
 
@@ -265,10 +264,10 @@ private fun PrivacySettings(onBack: () -> Unit) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Last seen and online", color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+                    Text("Last seen and online", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                     Text("People in chats see when you are online and when you were last here.", color = InkMuted, fontSize = 13.sp, lineHeight = 18.sp)
                 }
                 SmoothSwitch(
@@ -309,10 +308,10 @@ private fun NotificationSettings(onBack: () -> Unit) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("New messages", color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+                    Text("New messages", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                     if (!Push.configured) Text("Alerts are not set up in this version of the app.", color = InkMuted, fontSize = 13.sp)
                 }
                 SmoothSwitch(on && Push.configured, enabled = Push.configured, onChange = change)
@@ -336,7 +335,7 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                         .height(50.dp)
                         .padding(horizontal = 16.dp),
                 ) {
-                    Text(item.label, color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    Text(item.label, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                     val chosen = Appearance.theme == item
                     Box(
                         contentAlignment = Alignment.Center,
@@ -356,7 +355,7 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                 val lightBg = if (item == StyleChoice.Slate) Color(0xFFF1F3F7) else Color(0xFFF6F4F0)
                 val darkBg = if (item == StyleChoice.Slate) Color(0xFF0C0D11) else Color(0xFF1E1D1B)
                 val accentBg = if (item == StyleChoice.Slate) Color(0xFFF04E16) else Color(0xFFBF5021)
-                val swatchShape = RoundedCornerShape(7.dp)
+                val swatchShape = RoundedCornerShape(8.dp)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -376,8 +375,8 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                         Box(Modifier.weight(0.55f).fillMaxSize().background(accentBg))
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(item.label, color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
-                        Text(item.hint, color = InkMuted, fontSize = 12.5.sp)
+                        Text(item.label, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                        Text(item.hint, color = InkMuted, fontSize = 12.sp)
                     }
                     val chosen = Appearance.style == item
                     Box(

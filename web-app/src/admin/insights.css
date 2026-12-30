@@ -41,7 +41,7 @@
 .adm-select {
   min-width: 0;
   max-width: 100%;
-  height: 38px;
+  height: 40px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--gloss-btn-ghost);
@@ -78,7 +78,7 @@
 .adm-category-row {
   display: grid;
   grid-template-columns: minmax(190px, 2.1fr) repeat(3, minmax(60px, 1fr)) minmax(90px, 1.25fr) 95px;
-  padding: 16px 18px 16px 50px;
+  padding: 16px 16px 16px 48px;
   gap: 12px;
   align-items: center;
   font-size: 14px;
@@ -140,7 +140,7 @@
 .adm-category .adm-metrics {
   background: var(--surface-2);
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-inline: 50px;
+  padding-inline: 48px;
 }
 @media (max-width: 1080px) {
   .adm-category-head {
@@ -149,7 +149,7 @@
   .adm-category .adm-category-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 16px;
-    gap: 14px 6px;
+    gap: 16px 8px;
   }
   .adm-category-row h2 {
     grid-column: 1/-1;
@@ -173,10 +173,10 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 16px;
-  padding: 0 20px 10px;
+  padding: 0 20px 8px;
 }
 .adm-metrics div {
-  padding: 14px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--line);
 }
 .adm-metrics dt,
@@ -186,15 +186,15 @@
   font-size: 13px;
 }
 .adm-metrics dd {
-  margin: 5px 0 0;
-  font-size: 17px;
+  margin: 4px 0 0;
+  font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 .adm-chart {
-  padding: 0 20px 18px;
+  padding: 0 20px 16px;
   color: var(--ink-2);
   font-size: 13px;
 }
@@ -207,7 +207,7 @@
   display: flex;
   position: relative;
   height: 122px;
-  margin: 10px 0;
+  margin: 8px 0;
   background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 30px);
 }
 .adm-bars svg {
@@ -255,31 +255,33 @@
   font-variant-numeric: tabular-nums;
 }
 .adm-review {
-  padding: 22px;
+  padding: 24px;
   overflow-wrap: anywhere;
 }
 .adm-review p {
-  margin: 5px 0 14px;
+  margin: 4px 0 16px;
 }
 .adm-review > .adm-btn {
   margin-top: 12px;
 }
 .adm-review h3 {
-  font-size: 15px;
+  font-size: 16px;
   margin-bottom: 4px;
 }
 .adm-detail {
   width: min(580px, calc(100% - 24px));
   max-height: 88dvh;
   padding: 0 0 20px;
-  background: var(--glass-pop);
+  background: var(--glass-window);
+  -webkit-backdrop-filter: var(--blur-pop);
+  backdrop-filter: var(--blur-pop);
   color: var(--ink-1);
   border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
   text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
-  box-shadow: var(--glass-rim), var(--shadow-3);
+  box-shadow: var(--glass-shine), var(--shadow-3);
   overscroll-behavior: contain;
 }
 .adm-detail::backdrop {
@@ -294,8 +296,8 @@
   padding: 16px 20px;
   border-bottom: 1px solid var(--line);
   background: var(--glass-bar);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
-  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: var(--blur-bar);
+  backdrop-filter: var(--blur-bar);
   flex-wrap: nowrap;
 }
 .adm-detail .adm-card__head h2 {
@@ -303,7 +305,7 @@
 }
 .adm-detail .adm-card__head button {
   flex: none;
-  padding: 6px;
+  padding: 8px;
 }
 .adm-detail .adm-metrics {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -314,19 +316,19 @@
 }
 .adm-detail p,
 .adm-detail h3 {
-  margin: 0 20px 14px;
+  margin: 0 20px 16px;
   font-size: 14px;
   line-height: 1.6;
 }
 .adm-detail details {
-  margin: 0 20px 14px;
+  margin: 0 20px 16px;
 }
 .adm-detail details p {
   margin-inline: 0;
 }
 .adm-detail summary {
   width: fit-content;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   color: var(--ember-700);
   font-size: 14px;
   font-weight: 600;
@@ -351,7 +353,7 @@ html:has(.adm-detail[open]) {
   }
   .adm-page {
     padding-inline: 16px;
-    gap: 14px;
+    gap: 16px;
   }
 }
 
@@ -371,7 +373,7 @@ html:has(.adm-detail[open]) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 14px;
+    gap: 8px 16px;
     padding: 16px;
     border-bottom: 1px solid var(--line);
   }
@@ -389,7 +391,7 @@ html:has(.adm-detail[open]) {
   .adm-table tbody tr td:first-child {
     padding-left: 0;
     flex-basis: 100%;
-    font-size: 15px;
+    font-size: 16px;
   }
   .adm-table tbody tr td:last-child {
     margin-left: auto;
@@ -441,10 +443,10 @@ html:has(.adm-detail[open]) {
   }
 }
 .adm-activity .adm-links {
-  gap: 10px 16px;
+  gap: 8px 16px;
 }
 .adm-activity .adm-metrics div {
-  padding-block: 18px;
+  padding-block: 16px;
 }
 .adm-activity .adm-metrics dd {
   font-size: 20px;
@@ -458,6 +460,6 @@ html:has(.adm-detail[open]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .adm-links {
-    gap: 10px 14px;
+    gap: 8px 16px;
   }
 }

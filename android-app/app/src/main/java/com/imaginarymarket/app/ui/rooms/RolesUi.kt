@@ -78,12 +78,12 @@ fun RoleListContent(roles: List<Role>, canCreate: Boolean, onOpen: (Role) -> Uni
         if (canCreate) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 6.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, BorderStrong, RoundedCornerShape(14.dp))
+                    .padding(bottom = 8.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.dp, BorderStrong, RoundedCornerShape(16.dp))
                     .pressClickable(onClick = onNew)
                     .padding(12.dp),
             ) {
@@ -100,7 +100,7 @@ fun RoleListContent(roles: List<Role>, canCreate: Boolean, onOpen: (Role) -> Uni
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .pressClickable { onOpen(role) }
                     .padding(12.dp),
             ) {
@@ -132,11 +132,11 @@ fun RoleEditorContent(
     onMove: ((String) -> Unit)?,
     onDelete: (() -> Unit)?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (readOnly) {
-            Text("This role is at or above your highest role, so you can only view it.", color = InkMuted, fontSize = 13.5.sp)
+            Text("This role is at or above your highest role, so you can only view it.", color = InkMuted, fontSize = 14.sp)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.alpha(if (readOnly) 0.7f else 1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.alpha(if (readOnly) 0.7f else 1f)) {
             OutlinedTextField(
                 value = draft.name,
                 onValueChange = { onChange(draft.copy(name = it.take(ROLE_NAME_LIMIT))) },
@@ -155,11 +155,11 @@ fun RoleEditorContent(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Text("Colour", color = InkMuted, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-            Text("Members with this role show their name in this colour. Pick one or choose your own with the last circle.", color = InkMuted, fontSize = 12.5.sp)
+            Text("Colour", color = InkMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Members with this role show their name in this colour. Pick one or choose your own with the last circle.", color = InkMuted, fontSize = 12.sp)
             var picking by remember { mutableStateOf(false) }
             val custom = draft.color?.startsWith("#") == true
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Swatch(null, draft.color == null, readOnly) { onChange(draft.copy(color = null)) }
                 ROLE_COLORS.forEach { color ->
                     Swatch(color, draft.color == color, readOnly) { onChange(draft.copy(color = color)) }
@@ -179,7 +179,7 @@ fun RoleEditorContent(
             ToggleRow("Show members separately", "Online members with this role get their own section in the member list", draft.separate, readOnly) {
                 onChange(draft.copy(separate = it))
             }
-            Text("Permissions", color = InkMuted, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+            Text("Permissions", color = InkMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             PERMISSIONS.forEach { permission ->
                 ToggleRow(permission.label, permission.hint, draft.permissions.contains(permission.key), readOnly) { on ->
                     val next = if (on) draft.permissions + permission.key else draft.permissions - permission.key
@@ -188,7 +188,7 @@ fun RoleEditorContent(
             }
         }
         if (onMove != null && !readOnly) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MoveButton("Move up", canMoveUp, Modifier.weight(1f)) { onMove("up") }
                 MoveButton("Move down", canMoveDown, Modifier.weight(1f)) { onMove("down") }
             }
@@ -215,7 +215,7 @@ private fun Swatch(color: String?, selected: Boolean, readOnly: Boolean, onClick
         modifier = Modifier
             .size(36.dp)
             .border(2.dp, if (selected) Ink else Color.Transparent, CircleShape)
-            .padding(3.dp)
+            .padding(4.dp)
             .clip(CircleShape)
             .background(roleColor(color) ?: Panel)
             .border(if (color == null) 1.dp else 0.dp, BorderStrong, CircleShape)
@@ -230,7 +230,7 @@ private fun ToggleRow(label: String, hint: String, checked: Boolean, readOnly: B
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(label, color = Ink, fontSize = 15.sp)
-            Text(hint, color = InkMuted, fontSize = 12.5.sp)
+            Text(hint, color = InkMuted, fontSize = 12.sp)
         }
         SmoothSwitch(checked = checked, enabled = !readOnly, onChange = onChange)
     }
@@ -252,18 +252,18 @@ private fun MoveButton(label: String, enabled: Boolean, modifier: Modifier, onCl
 @Composable
 fun MemberRolesContent(name: String, roles: List<Role>, selected: List<String>, isEditable: (Role) -> Boolean, onToggle: (String, Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Roles for $name", color = InkMuted, fontSize = 13.5.sp, modifier = Modifier.padding(bottom = 4.dp))
+        Text("Roles for $name", color = InkMuted, fontSize = 14.sp, modifier = Modifier.padding(bottom = 4.dp))
         if (roles.isEmpty()) Text("No roles yet", color = InkMuted, fontSize = 14.sp)
         roles.forEach { role ->
             val editable = isEditable(role)
             val checked = selected.contains(role.id)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .alpha(if (editable) 1f else 0.55f)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .pressClickable(enabled = editable) { onToggle(role.id, !checked) }
                     .padding(horizontal = 4.dp, vertical = 2.dp),
             ) {
@@ -291,7 +291,7 @@ private fun CustomSwatch(color: String?, readOnly: Boolean, onClick: () -> Unit)
         modifier = Modifier
             .size(36.dp)
             .border(2.dp, if (fill != null) Ink else Color.Transparent, CircleShape)
-            .padding(3.dp)
+            .padding(4.dp)
             .clip(CircleShape)
             .then(if (fill != null) Modifier.background(fill) else Modifier.background(rainbow))
             .pressClickable(enabled = !readOnly, onClick = onClick),
@@ -319,7 +319,7 @@ private fun ColorPickerDialog(start: String, onDismiss: () -> Unit, onPick: (Str
         shape = RoundedCornerShape(24.dp),
         title = { Text("Custom colour", color = Ink, fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(
                         modifier = Modifier
@@ -355,12 +355,12 @@ private fun ColorPickerDialog(start: String, onDismiss: () -> Unit, onPick: (Str
 @Composable
 private fun PickerSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, track: Brush, onChange: (Float) -> Unit) {
     Column {
-        Text(label, color = InkMuted, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = InkMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(40.dp)) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
+                    .padding(horizontal = 12.dp)
                     .height(12.dp)
                     .clip(CircleShape)
                     .background(track),

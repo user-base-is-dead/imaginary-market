@@ -1,7 +1,7 @@
 .list {
     display: flex;
     flex-direction: column;
-    margin-top: 14px;
+    margin-top: 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--panel);
@@ -12,12 +12,12 @@
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 16px;
+    padding: 16px 16px;
     border: 0;
     background: none;
     color: var(--text);
     font: inherit;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -55,7 +55,7 @@
 }
 
 .name {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;

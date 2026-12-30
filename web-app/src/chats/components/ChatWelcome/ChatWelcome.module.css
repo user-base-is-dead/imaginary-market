@@ -32,7 +32,7 @@
 }
 
 .hint {
-    margin: 14px 0 0;
+    margin: 16px 0 0;
     font-size: 16px;
     font-weight: 400;
     color: var(--text-muted);
@@ -40,7 +40,7 @@
 
 .info {
     max-width: 620px;
-    padding-top: 18px;
+    padding-top: 16px;
     border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
     animation: rise 0.9s var(--ease-out) 0.35s backwards;
 }
@@ -48,7 +48,7 @@
 .label {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -64,8 +64,8 @@
 .facts {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 28px;
-    margin-top: 10px;
+    gap: 24px;
+    margin-top: 8px;
 }
 
 .facts p {

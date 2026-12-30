@@ -2,18 +2,18 @@
     display: grid;
     gap: 12px;
     margin: 12px 0;
-    padding: 14px;
+    padding: 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--canvas);
 }
 
 .period { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.period legend { margin-bottom: 5px; padding: 0; font-size: 14px; }
+.period legend { margin-bottom: 4px; padding: 0; font-size: 14px; }
 
-.form label { display: grid; gap: 5px; min-width: 0; font-size: 14px; }
+.form label { display: grid; gap: 4px; min-width: 0; font-size: 14px; }
 .form input { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--panel); color: var(--text); font: inherit; }
-.dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
 .download {
     display: inline-flex;
@@ -21,11 +21,11 @@
     justify-content: center;
     gap: 8px;
     min-width: 140px;
-    min-height: 38px;
+    min-height: 40px;
     justify-self: end;
-    padding: 8px 14px;
+    padding: 8px 16px;
     border: none;
-    border-radius: 9px;
+    border-radius: 8px;
     background: var(--accent);
     box-shadow: 0 2px 6px rgba(40, 32, 20, 0.14);
     color: var(--on-accent);

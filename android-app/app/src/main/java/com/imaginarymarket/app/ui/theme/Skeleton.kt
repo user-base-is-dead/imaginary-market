@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,10 +62,10 @@ fun SkeletonRows(modifier: Modifier = Modifier, count: Int = 8) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Box(Modifier.size(52.dp).clip(CircleShape).lit(light))
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.weight(1f)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                     Line(light, 0.38f + (index * 17 % 30) / 100f)
                     Line(light, 0.60f + (index * 13 % 32) / 100f, 11.dp)
                 }
@@ -80,7 +79,7 @@ fun SkeletonRows(modifier: Modifier = Modifier, count: Int = 8) {
 fun SkeletonTalk(modifier: Modifier = Modifier) {
     val light = rememberLight()
     Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxWidth().padding(16.dp).semantics { contentDescription = "Loading" },
     ) {
         repeat(7) { index ->
@@ -106,11 +105,11 @@ fun SkeletonShop(modifier: Modifier = Modifier) {
     ) {
         Line(light, 0.46f, 24.dp)
         Box(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(12.dp)).lit(light))
-        Box(Modifier.fillMaxWidth().height(168.dp).clip(RoundedCornerShape(14.dp)).lit(light))
+        Box(Modifier.fillMaxWidth().height(168.dp).clip(RoundedCornerShape(16.dp)).lit(light))
         repeat(3) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 repeat(2) {
-                    Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.weight(1f)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                         Box(Modifier.fillMaxWidth().height(124.dp).clip(RoundedCornerShape(12.dp)).lit(light))
                         Line(light, 0.82f)
                         Line(light, 0.44f, 11.dp)
@@ -125,11 +124,11 @@ fun SkeletonShop(modifier: Modifier = Modifier) {
 @Composable
 fun SkeletonWallet(modifier: Modifier = Modifier) {
     val light = rememberLight()
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Column(modifier.fillMaxWidth()) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.fillMaxWidth().padding(16.dp).glassPanel(shape).padding(horizontal = 16.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp).glassPanel(shape).padding(horizontal = 16.dp, vertical = 16.dp),
         ) {
             Line(light, 0.30f)
             Line(light, 0.52f, 34.dp)

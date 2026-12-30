@@ -57,11 +57,12 @@ import com.imaginarymarket.app.MarketApp
 import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Chroma
+import com.imaginarymarket.app.ui.theme.GlassBar
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
-import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SkeletonShop
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.pressClickable
 import kotlinx.coroutines.delay
@@ -124,11 +125,11 @@ fun ShopLayer(shown: Boolean) {
         loadingShown = Shop.pending
     }
 
-    val paper = if (Shop.supportOver) Color.Transparent else Canvas
-    val bar = if (Shop.supportOver) Color.Transparent else Panel
+    val paper = if (Shop.supportOver) Modifier else Modifier.ambient()
+    val bar = if (Shop.supportOver) Color.Transparent else GlassBar
     val sides = WindowInsets.navigationBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal)
     val foot = WindowInsets.navigationBars.union(WindowInsets.imeAnimationTarget)
-    Column(Modifier.fillMaxSize().background(paper)) {
+    Column(Modifier.fillMaxSize().then(paper)) {
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(bar))
         Box(Modifier.weight(1f).windowInsetsPadding(sides)) {
             key(Shop.generation) {
@@ -143,7 +144,7 @@ fun ShopLayer(shown: Boolean) {
                 enter = fadeIn(tween(160)),
                 exit = fadeOut(tween(220)),
             ) {
-                Box(Modifier.fillMaxSize().background(Canvas).clipToBounds()) { SkeletonShop() }
+                Box(Modifier.fillMaxSize().ambient().clipToBounds()) { SkeletonShop() }
             }
             androidx.compose.animation.AnimatedVisibility(
                 visible = Shop.failed,
@@ -168,18 +169,18 @@ internal fun CannotOpen(busy: Boolean, paper: Color, title: Color, text: Color, 
         Text(
             text = "Check your internet connection and try again.",
             color = text,
-            fontSize = 14.5.sp,
+            fontSize = 14.sp,
             lineHeight = 21.sp,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp, bottom = 20.dp),
+            modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
         )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .height(46.dp)
-                .glossPrimary(RoundedCornerShape(10.dp))
+                .glossPrimary(RoundedCornerShape(12.dp))
                 .pressClickable(enabled = !busy, onClick = onRetry)
-                .padding(horizontal = 26.dp),
+                .padding(horizontal = 24.dp),
         ) {
             if (busy) LoadingSpinner(onAccent = true, strokeWidth = 2.5.dp, modifier = Modifier.size(20.dp))
             else Text("Try again", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)

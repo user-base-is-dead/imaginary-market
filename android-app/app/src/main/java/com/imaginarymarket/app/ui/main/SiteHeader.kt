@@ -65,11 +65,12 @@ import com.imaginarymarket.app.ui.theme.Appearance
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.CountRed
 import com.imaginarymarket.app.ui.theme.Ember
+import com.imaginarymarket.app.ui.theme.GlassBar
 import com.imaginarymarket.app.ui.theme.HeaderLine
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkSoft
-import com.imaginarymarket.app.ui.theme.Online
 import com.imaginarymarket.app.ui.theme.OnFab
+import com.imaginarymarket.app.ui.theme.Online
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.SwitchBox
@@ -118,8 +119,7 @@ internal fun PageSizes(content: @Composable () -> Unit) {
 
 @Composable
 fun SiteHeader(section: Section, unread: Int, inboxCount: Int, shade: Float, modifier: Modifier = Modifier) = PageSizes {
-    val barBg = Panel.copy(alpha = if (Appearance.dark) 0.92f else 0.94f)
-    Column(modifier.fillMaxWidth().shaded(shade).background(barBg).pointerInput(Unit) {}.statusBarsPadding()) {
+    Column(modifier.fillMaxWidth().shaded(shade).background(GlassBar.copy(alpha = 0.95f)).pointerInput(Unit) {}.statusBarsPadding()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().height(58.dp).padding(start = 16.dp, end = 8.dp),

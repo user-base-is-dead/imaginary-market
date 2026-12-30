@@ -1,8 +1,8 @@
 .pdp {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  padding-block: 14px 8px;
+  gap: 16px;
+  padding-block: 16px 8px;
 }
 .pdp__crumbs [aria-current] {
   max-width: 420px;
@@ -33,7 +33,7 @@
 
 /* ------------------------------ Gallery ------------------------------ */
 .gallery {
-  padding: 10px;
+  padding: 8px;
 }
 .gallery__stage {
   position: relative;
@@ -90,7 +90,7 @@
 .pdp__cta {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
   margin-top: 20px;
 }
 .btn--cart {
@@ -106,7 +106,7 @@
 
 /* ------------------------------ Info ------------------------------ */
 .pinfo {
-  padding: 20px 22px 8px;
+  padding: 20px 24px 8px;
 }
 .pinfo__brand {
   display: inline-flex;
@@ -120,7 +120,7 @@
   color: var(--ember-ink);
 }
 .pinfo__title {
-  margin-top: 6px;
+  margin-top: 8px;
   font-family: var(--font-display);
   font-size: clamp(22px, 2vw, 28px);
   font-weight: 700;
@@ -132,13 +132,13 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 8px;
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
 .pinfo__rating > :is(a, span) + span:not(.rating) {
-  padding-left: 10px;
+  padding-left: 12px;
   border-left: 1px solid var(--line-2);
   line-height: 1.1;
 }
@@ -159,7 +159,7 @@
 }
 .pinfo__now {
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 740;
   letter-spacing: -0.035em;
   line-height: 1.05;
@@ -171,12 +171,12 @@
 
 .pinfo__block {
   margin-top: 20px;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 .pinfo__label {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
@@ -194,7 +194,7 @@
   display: grid;
   justify-items: start;
   gap: 1px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   background: var(--gloss-btn-ghost);
@@ -240,7 +240,7 @@
 .pid {
   display: flex;
   align-items: stretch;
-  height: 46px;
+  height: 48px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   background: var(--surface);
@@ -266,13 +266,13 @@
   border: 0;
   outline: none;
   background: transparent;
-  padding: 0 14px;
+  padding: 0 16px;
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-14);
 }
 .pid__server {
   flex: none;
-  gap: 6px;
+  gap: 8px;
   max-width: 150px;
   padding: 0 12px;
   border-left: 1px solid var(--line-2);
@@ -294,7 +294,7 @@
 .pid__hint {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
   font-size: var(--fs-12);
   color: var(--ink-3);
@@ -308,13 +308,13 @@
 .facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 20px -22px 0;
+  margin: 20px -24px 0;
   border-top: 1px solid var(--line);
 }
 .fact {
   display: flex;
   gap: 12px;
-  padding: 14px 22px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--line);
 }
 .fact:nth-child(odd) {
@@ -332,8 +332,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   background: var(--gloss-btn-ghost);
@@ -356,7 +356,7 @@
 
 /* ------------------------------ Panels ------------------------------ */
 .ppanel {
-  padding: 18px 22px;
+  padding: 16px 24px;
 }
 .ppanel__title {
   font-family: var(--font-display);
@@ -380,8 +380,8 @@
 .sellerbox__name {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: var(--fs-15);
+  gap: 4px;
+  font-size: var(--fs-16);
   font-weight: 650;
 }
 .sellerbox .badges {
@@ -415,7 +415,7 @@
   color: var(--green-600);
 }
 .pdesc__sub {
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: var(--fs-13);
   font-weight: 650;
   letter-spacing: 0.06em;
@@ -423,9 +423,9 @@
   color: var(--ink-3);
 }
 .pdesc__text {
-  margin-top: 6px;
+  margin-top: 8px;
   max-width: 820px;
-  font-size: var(--fs-15);
+  font-size: var(--fs-16);
   line-height: 1.65;
   color: var(--ink-2);
 }
@@ -437,8 +437,8 @@
 .redeem li {
   position: relative;
   display: flex;
-  gap: 14px;
-  padding-bottom: 14px;
+  gap: 16px;
+  padding-bottom: 16px;
 }
 .redeem li:not(:last-child)::before {
   content: '';
@@ -476,7 +476,7 @@
   display: grid;
   grid-template-columns: 38% 1fr;
   gap: 16px;
-  padding: 10px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
   font-size: var(--fs-14);
 }
@@ -504,7 +504,7 @@
 .reviews__avg {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .reviews__avg b {
   font-family: var(--font-display);
@@ -517,7 +517,7 @@
   color: var(--green-600);
 }
 .reviews__summary p {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
@@ -530,7 +530,7 @@
   display: grid;
   grid-template-columns: 28px 1fr 44px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: var(--fs-12);
   color: var(--ink-2);
 }
@@ -578,7 +578,7 @@
 .review__top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .review__top h3 {
   font-size: var(--fs-14);
@@ -594,8 +594,8 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 10px;
+  gap: 8px 16px;
+  margin-top: 8px;
   font-size: var(--fs-12);
   color: var(--ink-3);
 }
@@ -616,7 +616,7 @@
   display: none;
 }
 .pdp__own {
-  margin-top: 10px;
+  margin-top: 8px;
   text-align: center;
   font-size: var(--fs-13);
   font-weight: 600;
@@ -631,7 +631,7 @@
   display: grid;
   gap: 12px;
   margin-top: 20px;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 .rform h3 {
@@ -720,10 +720,10 @@
     grid-template-columns: auto 1fr 1fr;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
     background: var(--glass-bar);
-    -webkit-backdrop-filter: saturate(1.4) blur(10px);
-    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: var(--blur-bar);
+    backdrop-filter: var(--blur-bar);
     border-top: 1px solid var(--line-2);
     box-shadow: 0 -10px 30px -18px rgba(16, 18, 24, 0.28);
   }

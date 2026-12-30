@@ -63,10 +63,12 @@ import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.DockAccent
 import com.imaginarymarket.app.ui.theme.DockPill
+import com.imaginarymarket.app.ui.theme.GlassCard
+import com.imaginarymarket.app.ui.theme.GlassEdge
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.glossGhost
 import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.introOrder
@@ -81,13 +83,13 @@ private data class Removal(val title: String, val text: String, val action: susp
 fun GroupInvite(group: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 32.dp),
     ) {
         Avatar(group.name, 88.dp, photo = group.photo)
         Text(group.name, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-        Text("${group.memberCount} ${if (group.memberCount == 1) "member" else "members"}", color = InkMuted, fontSize = 13.5.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 14.dp)) {
+        Text("${group.memberCount} ${if (group.memberCount == 1) "member" else "members"}", color = InkMuted, fontSize = 14.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 16.dp)) {
             Pill("Decline", filled = false, onClick = onDecline)
             Pill("Accept", filled = true, onClick = onAccept)
         }
@@ -96,7 +98,7 @@ fun GroupInvite(group: Chat, onAccept: () -> Unit, onDecline: () -> Unit) {
 
 @Composable
 private fun Pill(label: String, filled: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(12.dp)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -105,7 +107,7 @@ private fun Pill(label: String, filled: Boolean, onClick: () -> Unit) {
             .pressClickable(onClick = onClick)
             .padding(horizontal = 20.dp),
     ) {
-        Text(label, color = if (filled) Color.White else Ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (filled) Color.White else Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -138,15 +140,15 @@ fun ChannelColumn(
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(topStart = 24.dp))
-            .background(Panel)
-            .border(1.dp, BubbleBorder, RoundedCornerShape(topStart = 24.dp)),
+            .background(GlassCard)
+            .border(1.dp, GlassEdge, RoundedCornerShape(topStart = 24.dp)),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp)
-                .glossPrimary(RoundedCornerShape(14.dp), elevation = 3.dp)
-                .padding(start = 10.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                .glossPrimary(RoundedCornerShape(16.dp), elevation = 3.dp)
+                .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(
@@ -164,19 +166,19 @@ fun ChannelColumn(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(group.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)))
                             Text(
                                 text = "${group.memberCount} ${if (group.memberCount == 1) "member" else "members"}",
                                 color = Color.White.copy(alpha = 0.9f),
-                                fontSize = 12.5.sp,
+                                fontSize = 12.sp,
                             )
                         }
                     }
                 }
-                if (canManage) Box(Modifier.padding(start = 6.dp)) {
+                if (canManage) Box(Modifier.padding(start = 8.dp)) {
                     PlusButton("Add to group", Color.White) { menu = "group" }
-                    if (menu == "group") DropdownMenu(expanded = true, onDismissRequest = { menu = null }, shape = RoundedCornerShape(18.dp), containerColor = Panel) {
+                    if (menu == "group") DropdownMenu(expanded = true, onDismissRequest = { menu = null }, shape = RoundedCornerShape(16.dp), containerColor = Panel) {
                         MenuItem("New channel") {
                             menu = null
                             newChannel(null)
@@ -195,7 +197,7 @@ fun ChannelColumn(
         }
         val intro = rememberIntro(group.id)
         val order = remember(list) { (listOf("loose-title") + list.channels.filter { it.categoryId == null }.map { it.id } + list.categories.flatMap { c -> listOf("category-${c.id}") + list.channels.filter { it.categoryId == c.id }.map { it.id } }).withIndex().associate { it.value to it.index } }
-        LazyColumn(contentPadding = bottomSpace, modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
+        LazyColumn(contentPadding = bottomSpace, modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
             val row: @Composable (RoomChannel) -> Unit = { channel ->
                 val open = channel.id == openId
                 val unread = channel.unreadCount > 0
@@ -218,7 +220,7 @@ fun ChannelColumn(
                             .padding(vertical = 1.dp)
                             .fillMaxWidth()
                             .heightIn(min = 40.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(tint)
                             .pressCombined(
                                 onClick = { onOpen(channel) },
@@ -226,7 +228,7 @@ fun ChannelColumn(
                                     if (channel.permissions.contains("manageChannel") || channel.permissions.contains("managePermissions")) menu = channel.id
                                 },
                             )
-                            .padding(horizontal = 10.dp),
+                            .padding(horizontal = 12.dp),
                     ) {
                         Icon(
                             painter = painterResource(if (channel.isPrivate) R.drawable.ic_lock else R.drawable.ic_hash),
@@ -237,7 +239,7 @@ fun ChannelColumn(
                         Text(
                             text = channel.name,
                             color = if (open) DockAccent else if (unread) Ink else InkMuted,
-                            fontSize = 14.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = if (unread || open) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -245,12 +247,12 @@ fun ChannelColumn(
                         )
                         if (unread && !open) Box(
                             contentAlignment = Alignment.Center,
-                            modifier = Modifier.clip(CircleShape).background(Danger).heightIn(min = 20.dp).widthIn(min = 20.dp).padding(horizontal = 6.dp),
+                            modifier = Modifier.clip(CircleShape).background(Danger).heightIn(min = 20.dp).widthIn(min = 20.dp).padding(horizontal = 8.dp),
                         ) {
-                            Text(formatCount(channel.unreadCount), color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text(formatCount(channel.unreadCount), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    if (menu == channel.id) DropdownMenu(expanded = true, onDismissRequest = { menu = null }, shape = RoundedCornerShape(18.dp), containerColor = Panel) {
+                    if (menu == channel.id) DropdownMenu(expanded = true, onDismissRequest = { menu = null }, shape = RoundedCornerShape(16.dp), containerColor = Panel) {
                         if (channel.permissions.contains("managePermissions")) MenuItem("Permissions") {
                             menu = null
                             onPermissions(PermissionTarget("channel", channel.id, "# ${channel.name}"))
@@ -284,10 +286,10 @@ fun ChannelColumn(
             }
             if (list.channels.any { it.categoryId == null }) item(key = "loose-title") {
                 Text(
-                    modifier = Modifier.riseIn(0.introOrder(intro)).padding(start = 6.dp, top = 6.dp, bottom = 4.dp),
+                    modifier = Modifier.riseIn(0.introOrder(intro)).padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
                     text = "Channels",
                     color = InkMuted,
-                    fontSize = 12.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -412,7 +414,7 @@ private fun CategoryRow(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .combinedClickable(onClick = onToggle, onLongClick = { if (canManage) onMenu(true) })
                     .padding(horizontal = 2.dp),
             ) {
@@ -426,7 +428,7 @@ private fun CategoryRow(
                 Text(
                     text = category.name,
                     color = InkMuted,
-                    fontSize = 12.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -434,7 +436,7 @@ private fun CategoryRow(
             }
             if (canManage) PlusButton("New channel in ${category.name}", onClick = onNewChannel)
         }
-        if (menuOpen) DropdownMenu(expanded = true, onDismissRequest = { onMenu(false) }, shape = RoundedCornerShape(18.dp), containerColor = Panel) {
+        if (menuOpen) DropdownMenu(expanded = true, onDismissRequest = { onMenu(false) }, shape = RoundedCornerShape(16.dp), containerColor = Panel) {
             val choose: (() -> Unit) -> () -> Unit = { action ->
                 {
                     onMenu(false)

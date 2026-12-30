@@ -1,11 +1,11 @@
 .search {
-    padding: 13px 16px;
+    padding: 12px 16px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-control);
     background: var(--panel);
     color: var(--text);
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
     outline: none;
 }
 
@@ -18,7 +18,8 @@
     flex-direction: column;
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
-    background: var(--panel);
+    background: var(--glass-card);
+    box-shadow: var(--glass-shine), var(--float-1);
 }
 
 .list:empty {
@@ -29,7 +30,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 14px;
+    padding: 12px 16px;
     color: var(--text);
 }
 
@@ -52,7 +53,7 @@
 }
 
 .name {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -65,7 +66,7 @@
 
 .button {
     flex-shrink: 0;
-    padding: 8px 14px;
+    padding: 8px 16px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-control);
     background: none;
@@ -83,22 +84,22 @@
 
 :global(:root) .search {
     height: 40px;
-    padding: 0 14px;
+    padding: 0 16px;
     border-color: transparent;
     border-radius: 12px;
     background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
 }
 :global(:root) .search:focus { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
-:global(:root) .list { border-radius: 18px; }
-:global(:root) .row { gap: 12px; padding: 10px 12px; }
-:global(:root) .name { font-size: 15px; }
-:global(:root) .hint { font-size: 12.5px; }
+:global(:root) .list { border-radius: 16px; }
+:global(:root) .row { gap: 12px; padding: 8px 12px; }
+:global(:root) .name { font-size: 16px; }
+:global(:root) .hint { font-size: 12px; }
 :global(:root) .button {
     min-width: 64px;
     height: 32px;
     padding: 0 12px;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent);
     font-size: 13px;
 }

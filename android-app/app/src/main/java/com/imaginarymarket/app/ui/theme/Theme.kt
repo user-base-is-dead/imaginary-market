@@ -24,11 +24,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -218,6 +229,49 @@ val OnInkGloss: Color get() = tone(Color.White, Color(0xFF1F1D1A), Color.White, 
 val CountRed: Color get() = tone(Color(0xFFB8402F), Color(0xFFB8402F), Color(0xFFC62828), Color(0xFFC62828))
 val Ember: Color get() = tone(Color(0xFFBF5021), Color(0xFFBF5021), Color(0xFFF04E16), Color(0xFFF04E16))
 
+/** The still light on the page: the same three soft lights as html::before in web-app/src/styles/ambient.css. */
+val LightA: Color get() = tone(Color(0x24E2703A), Color(0x24D9622B), Color(0x18F0622C), Color(0x1FF05820))
+val LightB: Color get() = tone(Color(0x28EEB660), Color(0x16D69A4A), Color(0x1D5C80F6), Color(0x254668E8))
+val LightC: Color get() = tone(Color(0x217E98BE), Color(0x186C80A4), Color(0x168E68E2), Color(0x1A7C52D6))
+val Glass1: Color get() = tone(Color(0xB3FFFFFF), Color(0x13FFFAF2), Color(0xB3FFFFFF), Color(0x13D6E0FF))
+val Glass2: Color get() = tone(Color(0x85FFFFFF), Color(0x0AFFFAF2), Color(0x85FFFFFF), Color(0x0AD6E0FF))
+val GlassEdge: Color get() = tone(Color(0x1F4A3A24), Color(0x1AFFFAF2), Color(0x1A101218), Color(0x1CD6E0FF))
+val GlassBar: Color get() = tone(Color(0xCCFBF8F3), Color(0xCC22201D), Color(0xCCF6F8FD), Color(0xCC0E1016))
+val GlassCard: Brush get() = Brush.verticalGradient(listOf(Glass1, Glass2))
+
+/** Paints [base] with the ambient light on it. [top] is how far below the top of the screen this drawing starts. */
+fun DrawScope.drawAmbient(base: Color, top: Float = 0f) {
+    drawRect(base)
+    val height = size.height + top
+    fun light(color: Color, x: Float, y: Float, radius: Float) {
+        val center = Offset(size.width * x, height * y - top)
+        drawRect(Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), center = center, radius = radius))
+    }
+    val reach = maxOf(size.width, height * 0.5f)
+    light(LightA, 0.04f, -0.06f, reach)
+    light(LightB, 1.04f, 0.16f, reach)
+    light(LightC, 0.58f, 1.1f, reach)
+}
+
+fun Modifier.ambient(base: Color? = null): Modifier = drawBehind { drawAmbient(base ?: Canvas) }
+
+/**
+ * A soft shadow under a see-through surface. Modifier.shadow also darkens what is inside the shape, which shows through
+ * glass, so this one is only painted around it.
+ */
+fun Modifier.floating(shape: Shape, elevation: Dp): Modifier = drawWithCache {
+    val path = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.BLACK
+        setShadowLayer(elevation.toPx() * 2f, 0f, elevation.toPx() * 0.7f, SoftShadow.toArgb())
+    }
+    onDrawBehind {
+        clipPath(path, ClipOp.Difference) {
+            drawIntoCanvas { it.nativeCanvas.drawPath(path.asAndroidPath(), paint) }
+        }
+    }
+}
+
 fun Modifier.glossPrimary(shape: Shape, elevation: Dp = 4.dp): Modifier = this
     .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
     .clip(shape)
@@ -236,11 +290,15 @@ fun Modifier.glossGhost(shape: Shape, elevation: Dp = 1.dp): Modifier = this
     .background(Brush.verticalGradient(listOf(Panel, PanelBottom)))
     .border(1.dp, BubbleBorder, shape)
 
-fun Modifier.glassPanel(shape: Shape, elevation: Dp = 2.dp, highlight: Color? = null): Modifier = this
-    .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
+/**
+ * A glass surface. On the page itself it is see-through, so the ambient light comes through. With [over] it lies on
+ * moving content, which Android can't blur cheaply, so there it stays nearly solid and text under it can't show.
+ */
+fun Modifier.glassPanel(shape: Shape, elevation: Dp = 6.dp, highlight: Color? = null, over: Boolean = false): Modifier = this
+    .floating(shape, elevation)
     .clip(shape)
-    .background(Brush.verticalGradient(listOf(Panel, PanelBottom)))
-    .border(1.dp, highlight ?: BubbleBorder, shape)
+    .background(if (over) Brush.verticalGradient(listOf(Panel.copy(alpha = 0.97f), PanelBottom.copy(alpha = 0.94f))) else GlassCard)
+    .border(1.dp, highlight ?: GlassEdge, shape)
 
 @Composable
 fun MarketTheme(content: @Composable () -> Unit) {

@@ -6,8 +6,8 @@
     position: fixed;
     z-index: 4;
     background: color-mix(in srgb, var(--canvas) 84%, transparent);
-    -webkit-backdrop-filter: saturate(1.4) blur(10px);
-    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: var(--blur-bar);
+    backdrop-filter: var(--blur-bar);
     pointer-events: none;
 }
 .androidWallet body::after {
@@ -19,8 +19,8 @@
     inset: auto 0 0;
     height: var(--app-nav, 0px);
     background: rgba(255, 255, 255, 0.86);
-    -webkit-backdrop-filter: saturate(1.4) blur(10px);
-    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: var(--blur-bar);
+    backdrop-filter: var(--blur-bar);
 }
 
 .androidWallet[data-theme="dark"] body::before {

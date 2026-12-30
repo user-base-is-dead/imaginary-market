@@ -3,8 +3,8 @@
   gap: 12px;
 }
 .menu .menu__title {
-  margin: 4px 0 6px;
-  padding-inline: 14px;
+  margin: 4px 0 8px;
+  padding-inline: 16px;
   font-size: var(--fs-12);
   font-weight: 650;
   letter-spacing: 0.06em;
@@ -21,9 +21,9 @@
   gap: 16px;
   width: 100%;
   min-height: 48px;
-  padding: 10px 16px;
+  padding: 8px 16px;
   text-align: left;
-  font-size: var(--fs-15);
+  font-size: var(--fs-16);
   font-weight: 540;
   color: var(--ink-1);
   transition: background 140ms;

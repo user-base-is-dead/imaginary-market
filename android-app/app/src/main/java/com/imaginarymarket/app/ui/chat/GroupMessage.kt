@@ -45,7 +45,6 @@ import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.chats.formatDateTime
 import com.imaginarymarket.app.ui.main.SupportRoom
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Chroma
 import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.Ink
@@ -85,10 +84,10 @@ fun joins(a: Message?, b: Message?): Boolean {
 fun DayLine(label: String, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 6.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 8.dp),
     ) {
         Box(modifier = Modifier.weight(1f).height(1.dp).background(BubbleBorder))
         FloatingDay(label)
@@ -104,8 +103,8 @@ fun FloatingDay(label: String) {
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier
-            .glassPanel(CircleShape, elevation = 3.dp)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .glassPanel(CircleShape, elevation = 4.dp, over = true)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }
 
@@ -234,7 +233,7 @@ fun GroupMessage(
                             Spacer(modifier = Modifier.height(2.dp))
                         }
                         message.forwardedFrom?.let { ForwardedLabel(it.name) }
-                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 text = body,
                                 color = Ink.copy(alpha = faded),

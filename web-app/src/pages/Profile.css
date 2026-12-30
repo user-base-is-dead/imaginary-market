@@ -21,12 +21,12 @@
   align-content: start;
   gap: 4px;
   min-width: 0;
-  padding: 18px;
+  padding: 16px;
   overflow-wrap: anywhere;
 }
 .profile__deals:hover {
   border-color: var(--line-strong);
-  box-shadow: var(--glass-rim), var(--shadow-2);
+  box-shadow: var(--glass-shine), var(--shadow-2);
 }
 .profile__deals h2 {
   font-size: var(--fs-16);
@@ -42,7 +42,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 8px;
   font-weight: 620;
   color: var(--ember-ink);
 }
@@ -51,8 +51,8 @@
 }
 .profile__private {
   display: flex;
-  gap: 6px;
-  margin-top: -6px;
+  gap: 8px;
+  margin-top: -8px;
   font-size: var(--fs-12);
   color: var(--ink-3);
 }
@@ -64,7 +64,7 @@
 .profile__form {
   display: grid;
   gap: 16px;
-  padding: 22px;
+  padding: 24px;
 }
 .profile__form h2 {
   font-size: 16px;
@@ -104,7 +104,7 @@
 }
 .profile__locked {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 .profile__locked input {
@@ -119,12 +119,12 @@
 .profile #email-note {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--ink-3);
 }
 .profile__actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .profile__side {
@@ -154,7 +154,7 @@
   align-items: center;
   gap: 16px;
   min-height: 52px;
-  padding: 14px 16px;
+  padding: 16px 16px;
   cursor: pointer;
 }
 .profile__groupLabel {

@@ -193,8 +193,8 @@ fun EmojiPanel(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 2.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 2.dp, bottom = 4.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -202,7 +202,7 @@ fun EmojiPanel(
                 modifier = Modifier
                     .weight(1f)
                     .height(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(Surface)
                     .padding(horizontal = 12.dp),
             ) {
@@ -221,7 +221,7 @@ fun EmojiPanel(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable(onClick = onBackspace),
             ) {
                 Icon(painterResource(R.drawable.ic_backspace), "Delete", tint = InkMuted)
@@ -249,7 +249,7 @@ fun EmojiPanel(
                         text = "No emoji found",
                         color = InkMuted,
                         fontSize = 14.sp,
-                        modifier = Modifier.padding(vertical = 28.dp, horizontal = 8.dp),
+                        modifier = Modifier.padding(vertical = 24.dp, horizontal = 8.dp),
                     )
                 }
                 else -> items(results, key = { "found-${it.emoji}" }) { EmojiCell(it.emoji, pick) }
@@ -265,7 +265,7 @@ private fun LazyGridScope.groupTitle(name: String) {
             color = InkMuted,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
         )
     }
 }
@@ -293,6 +293,6 @@ private fun EmojiCell(emoji: String, onPick: (String) -> Unit) {
             .clip(RoundedCornerShape(12.dp))
             .clickable { onPick(emoji) },
     ) {
-        Text(emoji, fontSize = 26.sp)
+        Text(emoji, fontSize = 24.sp)
     }
 }

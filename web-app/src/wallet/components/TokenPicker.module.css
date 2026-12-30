@@ -5,7 +5,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
     padding-bottom: 24px;
 }
 
@@ -15,7 +15,7 @@
     gap: 8px;
     padding: 0 12px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--canvas);
     color: var(--text-muted);
 }
@@ -59,7 +59,7 @@
     align-items: center;
     gap: 12px;
     min-height: 62px;
-    padding: 8px 14px;
+    padding: 8px 16px;
     border: none;
     background: none;
     color: var(--text);
@@ -92,7 +92,7 @@
 
 .end {
     align-items: flex-end;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -100,16 +100,16 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
 }
 
 .tag {
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
     background: var(--surface);
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     white-space: nowrap;
 }
@@ -125,7 +125,7 @@
 
 .empty {
     margin: 0;
-    padding: 18px;
+    padding: 16px;
     font-size: 14px;
     color: var(--text-muted);
     text-align: center;
@@ -147,8 +147,8 @@
 
 .logo,
 .all {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
 }
@@ -161,8 +161,8 @@
 .side {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 14.5px;
+    gap: 8px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -183,4 +183,4 @@
 
 :global(:root) .search { border-color: transparent; border-radius: 12px; background: color-mix(in srgb, var(--surface-strong, var(--surface)) 60%, transparent); }
 :global(:root) .search:focus-within { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
-:global(:root) .search input { height: 38px; font-size: 15px; }
+:global(:root) .search input { height: 40px; font-size: 16px; }

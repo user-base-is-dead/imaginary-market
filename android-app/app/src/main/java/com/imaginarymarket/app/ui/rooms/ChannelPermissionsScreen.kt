@@ -151,10 +151,10 @@ fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () 
                     translationY = (1f - fade.value) * 14.dp.toPx()
                 }
                 .verticalScroll(rememberScrollState())
-                .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = PageFoot),
+                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = PageFoot),
         ) {
             if (current == null) {
-                if (error.isNotEmpty()) Text(error, color = Danger, fontSize = 13.5.sp)
+                if (error.isNotEmpty()) Text(error, color = Danger, fontSize = 14.sp)
                 else Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(24.dp)) {
                     LoadingSpinner()
                 }
@@ -173,7 +173,7 @@ fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () 
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 6.dp)
+                                .padding(bottom = 8.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .border(1.dp, BubbleBorder, RoundedCornerShape(12.dp))
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -200,7 +200,7 @@ fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () 
                                             }
                                         }
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     border = BorderStroke(1.dp, BorderStrong),
                                 ) {
                                     Text("Sync now", color = Chroma, fontWeight = FontWeight.SemiBold)
@@ -217,10 +217,10 @@ fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () 
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 6.dp)
+                            .padding(top = 8.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .border(1.dp, BorderStrong, RoundedCornerShape(12.dp))
                             .pressClickable { view = PermissionView.Add }
@@ -229,7 +229,7 @@ fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () 
                         Icon(painterResource(R.drawable.ic_plus), null, tint = Chroma, modifier = Modifier.size(20.dp))
                         Text("Add role or member", color = Chroma, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     }
-                    if (error.isNotEmpty()) Text(error, color = Danger, fontSize = 13.5.sp)
+                    if (error.isNotEmpty()) Text(error, color = Danger, fontSize = 14.sp)
                 }
                 PermissionView.Add -> {
                     val addable = roles.filter { "role:${it.id}" !in taken }.map { ChannelOverride("role", it.id, emptyList(), emptyList()) } +
@@ -252,15 +252,15 @@ fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () 
                             else -> "inherit"
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                                 Text(permission.label, color = Ink, fontSize = 15.sp)
-                                Text(permission.hint, color = InkMuted, fontSize = 12.5.sp)
+                                Text(permission.hint, color = InkMuted, fontSize = 12.sp)
                             }
                             Row(
                                 modifier = Modifier
                                     .alpha(if (locked) 0.45f else 1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .border(1.dp, BorderStrong, RoundedCornerShape(10.dp)),
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .border(1.dp, BorderStrong, RoundedCornerShape(12.dp)),
                             ) {
                                 listOf("deny" to "✕", "inherit" to "/", "allow" to "✓").forEach { (option, mark) ->
                                     val selected = value == option
@@ -290,8 +290,8 @@ fun ChannelPermissionsScreen(group: Chat, target: PermissionTarget, onClose: () 
                             }
                         }
                     }
-                    if (error.isNotEmpty()) Text(error, color = Danger, fontSize = 13.5.sp)
-                    Box(Modifier.padding(top = 10.dp)) { PrimaryButton("Save", busy) { save(entry) } }
+                    if (error.isNotEmpty()) Text(error, color = Danger, fontSize = 14.sp)
+                    Box(Modifier.padding(top = 8.dp)) { PrimaryButton("Save", busy) { save(entry) } }
                     if (entry.targetType != "everyone" && "${entry.targetType}:${entry.targetId}" in taken) {
                         OutlinedButton(
                             onClick = { save(entry.copy(allow = emptyList(), deny = emptyList())) },
@@ -318,7 +318,7 @@ private fun EntryRow(entry: ChannelOverride, label: Pair<String, String?>, membe
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .pressClickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         if (entry.targetType == "member") {
             val member = members.firstOrNull { it.id == entry.targetId }
@@ -326,7 +326,7 @@ private fun EntryRow(entry: ChannelOverride, label: Pair<String, String?>, membe
         } else {
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 7.dp)
+                    .padding(horizontal = 8.dp)
                     .size(14.dp)
                     .clip(CircleShape)
                     .background(if (entry.targetType == "everyone") Chroma else roleColor(label.second) ?: SurfaceStrong),
@@ -348,7 +348,7 @@ private fun EntryRow(entry: ChannelOverride, label: Pair<String, String?>, membe
                 else -> "Member"
             },
             color = InkMuted,
-            fontSize = 12.5.sp,
+            fontSize = 12.sp,
         )
     }
 }

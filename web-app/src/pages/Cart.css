@@ -17,7 +17,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 16px;
-  padding: 18px 22px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--line);
 }
 .cart__head h1 {
@@ -33,7 +33,7 @@
 .cart__head p {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
@@ -41,8 +41,8 @@
 .line {
   display: grid;
   grid-template-columns: 128px minmax(0, 1fr) auto;
-  gap: 18px;
-  padding: 18px 22px;
+  gap: 16px;
+  padding: 16px 24px;
   border-bottom: 1px solid var(--line);
 }
 .line:last-child {
@@ -65,11 +65,11 @@
   display: grid;
   overflow-wrap: anywhere;
   align-content: start;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 .line__title {
-  font-size: var(--fs-15);
+  font-size: var(--fs-16);
   font-weight: 620;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -113,13 +113,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
-  margin-top: 10px;
+  gap: 16px;
+  margin-top: 8px;
 }
 .qty {
   display: inline-flex;
   align-items: center;
-  height: 34px;
+  height: 36px;
   border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   background: var(--gloss-btn-ghost);
@@ -191,7 +191,7 @@
 }
 .summary {
   overflow: hidden;
-  padding: 22px;
+  padding: 24px;
 }
 .summary h2 {
   padding-bottom: 12px;
@@ -200,7 +200,7 @@
 .summary dl {
   display: grid;
   gap: 12px;
-  margin: 14px 0 0;
+  margin: 16px 0 0;
 }
 .summary dl div {
   display: flex;
@@ -241,13 +241,13 @@
   letter-spacing: -0.03em;
 }
 .summary .form-error {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 .summary .btn {
   margin-top: 16px;
   height: auto;
   min-height: var(--h);
-  padding-block: 10px;
+  padding-block: 8px;
   white-space: normal;
 }
 .summary__note {
@@ -276,14 +276,14 @@
   text-align: center;
 }
 .cart-empty h1 {
-  margin-top: 10px;
+  margin-top: 8px;
   font-family: var(--font-display);
   font-size: var(--fs-24);
   font-weight: 700;
   letter-spacing: -0.035em;
 }
 .cart-empty p {
-  margin-top: 6px;
+  margin-top: 8px;
   max-width: 400px;
   color: var(--ink-3);
 }
@@ -291,8 +291,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 8px;
+  margin-top: 24px;
 }
 
 @media (max-width: 1000px) {
@@ -307,7 +307,7 @@
   .line {
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 12px;
-    padding: 14px;
+    padding: 16px;
   }
   .line__price {
     grid-column: 2;
@@ -319,7 +319,7 @@
     gap: 8px;
   }
   .line__actions {
-    gap: 6px 12px;
+    gap: 8px 12px;
     font-size: var(--fs-13);
     white-space: nowrap;
   }
@@ -333,14 +333,14 @@
     padding-inline: 16px;
   }
   .cart__head {
-    padding: 14px;
+    padding: 16px;
   }
 }
 
 .cart__mode {
   display: grid;
-  gap: 14px;
-  padding: 20px 22px;
+  gap: 16px;
+  padding: 20px 24px;
 }
 .cart__mode .bmode {
   margin: 0;
@@ -351,7 +351,7 @@
 }
 @media (max-width: 640px) {
   .cart__mode {
-    padding: 16px 14px;
+    padding: 16px 16px;
   }
 }
 .cart__bar {
@@ -361,6 +361,9 @@
   .cart {
     padding-bottom: 76px;
   }
+  .line__actions {
+    gap: 8px;
+  }
   .cart__bar {
     position: fixed;
     inset: auto 0 0;
@@ -369,11 +372,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line-2);
     background: var(--glass-bar);
-    -webkit-backdrop-filter: saturate(1.4) blur(10px);
-    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: var(--blur-bar);
+    backdrop-filter: var(--blur-bar);
   }
   .cart__bar small {
     display: block;
@@ -388,9 +391,16 @@
   }
 }
 .summary .summary__signin {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .summary__note a {
   font-weight: 600;
   color: var(--ember-ink);
+}
+
+/* The panels in the cart share one left edge. */
+@media (min-width: 761px) {
+  .cart .mywallet {
+    padding: 20px 24px;
+  }
 }

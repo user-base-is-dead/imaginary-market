@@ -1,7 +1,7 @@
 .admin-security {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
 .admin-security > * {
@@ -9,7 +9,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r-xl);
   background: var(--gloss-panel);
-  box-shadow: var(--glass-rim), var(--shadow-1);
+  box-shadow: var(--glass-shine), var(--shadow-1);
   display: grid;
   gap: 16px;
 }
@@ -34,7 +34,7 @@
 }
 .admin-security label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-weight: 600;
   color: var(--ink-2);
 }

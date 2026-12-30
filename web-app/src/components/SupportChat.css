@@ -17,7 +17,7 @@
   align-items: center;
   gap: 8px;
   bottom: var(--bottom);
-  padding: 14px 0;
+  padding: 16px 0;
   width: var(--tab);
   border-radius: 10px 0 0 10px;
   border: 1px solid var(--ember-700);
@@ -25,7 +25,7 @@
   background: var(--gloss-btn-primary);
   color: #fff;
   box-shadow: -4px 8px 22px -6px rgba(163, 67, 27, 0.45);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 620;
   letter-spacing: -0.01em;
   transition:
@@ -54,7 +54,7 @@
   position: absolute;
   top: -8px;
   left: -8px;
-  padding: 1px 6px;
+  padding: 1px 8px;
   min-width: 21px;
   background: var(--gloss-btn-ink);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -73,6 +73,8 @@
   border-radius: var(--r-xl);
   border: 1px solid var(--line-2);
   background: var(--glass-pop);
+  -webkit-backdrop-filter: var(--blur-pop);
+  backdrop-filter: var(--blur-pop);
   box-shadow: var(--shadow-3);
   overflow: hidden;
   outline: none;
@@ -83,8 +85,8 @@
 .schat__head {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 14px 15px 14px 18px;
+  gap: 12px;
+  padding: 16px 16px 16px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background: linear-gradient(180deg, #2a2722 0%, #1a1815 100%);
   box-shadow: none;
@@ -97,11 +99,11 @@
   flex: 1 1 auto;
   display: grid;
   justify-items: start;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 .schat__head strong {
-  font-size: 15.5px;
+  font-size: 16px;
   letter-spacing: -0.02em;
 }
 .schat__head > button {
@@ -124,7 +126,7 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
-  padding: 9px 18px;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--line);
   background: var(--surface-2);
 }
@@ -139,8 +141,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: 16px;
+  padding: 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -164,7 +166,7 @@
 }
 .schat__fields label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-weight: 550;
   font-size: 13px;
 }
@@ -176,15 +178,15 @@
   font-weight: 400;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
-  min-height: 42px;
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 8px 12px;
   resize: none;
   background: var(--surface);
 }
 .schat__actions {
   display: flex;
-  gap: 10px;
-  padding: 14px 18px;
+  gap: 8px;
+  padding: 16px 16px;
   border-top: 1px solid var(--line);
 }
 .schat__actions .btn {
@@ -198,15 +200,15 @@
   text-align: center;
   font-size: 14px;
   overflow-wrap: anywhere;
-  padding: 14px;
+  padding: 16px;
 }
 .schat__reason {
-  margin-top: 6px;
-  padding: 12px 14px;
+  margin-top: 8px;
+  padding: 12px 16px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--surface-2);
-  font-size: 13.5px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .schat__reason p {
@@ -219,7 +221,7 @@
   font-size: 12px;
 }
 .schat__closed {
-  padding: 18px;
+  padding: 16px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--ink-2);
@@ -228,7 +230,7 @@
   text-align: center;
 }
 .schat__expiry {
-  padding: 7px 10px;
+  padding: 8px 12px;
   color: var(--ink-3);
   text-align: center;
   font-size: 12px;
@@ -237,7 +239,7 @@
 .schat__error {
   color: var(--red-500);
   font-size: 13px;
-  padding: 10px 16px;
+  padding: 8px 16px;
 }
 .schat__error button {
   text-decoration: underline;
@@ -331,12 +333,12 @@
   font-size: 12px;
 }
 .schat__head--thread {
-  padding-left: 10px;
+  padding-left: 12px;
 }
 .schat__head--thread strong {
   max-width: 100%;
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -349,14 +351,14 @@
 }
 .schat__tabs button {
   position: relative;
-  padding: 8px 12px 10px;
+  padding: 8px 12px 8px;
   color: var(--ink-3);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 .schat__tabs button span {
   margin-left: 4px;
-  padding: 1px 6px;
+  padding: 1px 8px;
   border-radius: 999px;
   background: var(--surface-3);
   font-size: 11px;
@@ -378,10 +380,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   flex: none;
   margin: 12px 12px 0;
-  min-height: 42px;
+  min-height: 44px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--gloss-btn-ghost);
@@ -399,7 +401,7 @@
   flex: 1;
   min-height: 0;
   margin: 0;
-  padding: 6px 8px 10px;
+  padding: 8px 8px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
@@ -408,7 +410,7 @@
   display: grid;
   gap: 4px;
   width: 100%;
-  padding: 11px 10px;
+  padding: 12px 12px;
   border-radius: var(--r-md);
   text-align: left;
   transition: background 120ms;
@@ -419,7 +421,7 @@
 .schat__row-top {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 .schat__row-top b {
   overflow: hidden;
@@ -454,7 +456,7 @@
 .schat__row-sub i {
   flex: none;
   min-width: 18px;
-  padding: 0 5px;
+  padding: 0 4px;
   border-radius: 999px;
   background: var(--gloss-btn-primary);
   color: #fff;
@@ -466,7 +468,7 @@
 }
 .schat__chip {
   flex: none;
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
   font-size: 11px;
@@ -490,7 +492,7 @@
   place-content: center;
   justify-items: center;
   gap: 8px;
-  padding: 24px 28px;
+  padding: 24px 24px;
   text-align: center;
 }
 .schat__empty-icon {
@@ -507,20 +509,20 @@
 }
 .schat__empty h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 650;
 }
 .schat__empty p {
   margin: 0 0 8px;
   color: var(--ink-3);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .schat__new-big {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 22px;
+  padding: 0 24px;
   min-height: 44px;
   border-radius: var(--r-md);
   border: 1px solid var(--ember-700);
@@ -551,25 +553,25 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 7px;
+  gap: 2px 8px;
 }
 .schat__state span::before {
   content: '·';
-  margin-right: 7px;
+  margin-right: 8px;
 }
 .support-trigger .live-dot {
   background: #7bed9f;
 }
 .schat__away {
   display: flex;
-  gap: 11px;
-  margin: 14px 16px 0;
-  padding: 12px 14px;
+  gap: 12px;
+  margin: 16px 16px 0;
+  padding: 12px 16px;
   border: 1px solid color-mix(in srgb, var(--amber-500) 24%, transparent);
   border-radius: var(--r-md);
   background: var(--amber-50);
   color: var(--amber-500);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .schat__away > svg {
@@ -598,7 +600,7 @@
   border-radius: 12px 4px 12px 12px;
 }
 .schat .st-compose textarea {
-  padding-inline: 14px;
+  padding-inline: 16px;
   border-radius: 21px;
 }
 .schat .st-compose button[type='submit'] {

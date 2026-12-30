@@ -43,12 +43,12 @@ import com.imaginarymarket.app.data.RoomMember
 import com.imaginarymarket.app.data.RoomRepository
 import com.imaginarymarket.app.ui.chats.Avatar
 import com.imaginarymarket.app.ui.main.PageFoot
-import com.imaginarymarket.app.ui.main.aboveButtons
 import com.imaginarymarket.app.ui.main.Shop
+import com.imaginarymarket.app.ui.main.aboveButtons
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SurfaceStrong
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.pressClickable
 import com.imaginarymarket.app.ui.theme.riseIn
 
@@ -75,7 +75,7 @@ fun OrderInfoScreen(chat: Chat, userId: String, rooms: RoomRepository, onBack: (
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Panel)
+            .ambient()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {})
             .statusBarsPadding(),
     ) {
@@ -96,7 +96,7 @@ fun OrderInfoScreen(chat: Chat, userId: String, rooms: RoomRepository, onBack: (
                 .aboveButtons()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = PageFoot),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = PageFoot),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -111,7 +111,7 @@ fun OrderInfoScreen(chat: Chat, userId: String, rooms: RoomRepository, onBack: (
                     lineHeight = 29.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                 )
                 Text(order?.let { "Order ${it.code}" }.orEmpty(), color = InkMuted, fontSize = 15.sp)
             }
@@ -126,7 +126,7 @@ fun OrderInfoScreen(chat: Chat, userId: String, rooms: RoomRepository, onBack: (
                     color = InkMuted,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 4.dp),
+                    modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 4.dp),
                 )
                 members.forEach { member ->
                     val self = member.id == userId
@@ -157,13 +157,13 @@ private fun MemberLine(name: String, hint: String, role: String, avatar: @Compos
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .then(if (onClick != null) Modifier.pressClickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         avatar()
         Column(modifier = Modifier.weight(1f)) {
-            Text(name, color = Ink, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (hint.isNotEmpty()) Text(hint, color = InkMuted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (role.isNotEmpty()) {
@@ -172,7 +172,7 @@ private fun MemberLine(name: String, hint: String, role: String, avatar: @Compos
                 color = InkMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clip(CircleShape).background(SurfaceStrong).padding(horizontal = 9.dp, vertical = 3.dp),
+                modifier = Modifier.clip(CircleShape).background(SurfaceStrong).padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
     }

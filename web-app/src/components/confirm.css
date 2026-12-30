@@ -3,9 +3,11 @@
   padding: 0;
   border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
-  background: var(--glass-pop);
+  background: var(--glass-window);
+  -webkit-backdrop-filter: var(--blur-pop);
+  backdrop-filter: var(--blur-pop);
   color: var(--ink-1);
-  box-shadow: var(--glass-rim), var(--shadow-3);
+  box-shadow: var(--glass-shine), var(--shadow-3);
 }
 .ask::backdrop {
   background: rgba(12, 14, 20, 0.48);
@@ -13,7 +15,7 @@
 .ask__box {
   display: grid;
   gap: 8px;
-  padding: 22px 22px 18px;
+  padding: 24px 24px 16px;
 }
 .ask h2 {
   margin: 0;
@@ -31,12 +33,12 @@
 .ask__actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   margin-top: 12px;
 }
 .ask__actions button {
   min-height: 40px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: var(--r-md);
   font-size: 14px;
   font-weight: 600;
@@ -95,8 +97,8 @@
 }
 .ask--delete ul {
   display: grid;
-  gap: 7px;
-  padding: 14px 16px 14px 32px;
+  gap: 8px;
+  padding: 16px 16px 16px 32px;
   border-radius: var(--r-md);
   border: 1px solid var(--line);
   background: var(--surface-2);
@@ -115,7 +117,7 @@
 }
 .ask .form-error svg {
   flex: none;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 .ask--delete .ask__actions {
   margin-top: 2px;
@@ -158,14 +160,14 @@
 }
 .ask__reason {
   display: grid;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 13.5px;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
   font-weight: 600;
 }
 .ask__reason textarea {
   width: 100%;
-  padding: 9px 11px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--surface);

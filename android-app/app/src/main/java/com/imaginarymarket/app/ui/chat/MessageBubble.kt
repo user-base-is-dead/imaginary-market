@@ -129,7 +129,7 @@ fun MessageBubble(
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
         if (showSender) {
-            Box(modifier = Modifier.padding(end = 10.dp).size(32.dp)) {
+            Box(modifier = Modifier.padding(end = 12.dp).size(32.dp)) {
                 if (groupEnd) Avatar(senderLabel, 32.dp, photo = channelPhoto)
             }
         }
@@ -148,7 +148,7 @@ fun MessageBubble(
                         if (ring > 0f) drawOutline(outline, Chroma.copy(alpha = 0.28f * ring))
                     }
                     .combinedClickable(onClick = { menuOpen = true }, onLongClick = { menuOpen = true })
-                    .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
             ) {
                 if (showSender && firstOfSender) {
                     Text(
@@ -187,7 +187,7 @@ fun MessageBubble(
                     Text(
                         text = remember(message.createdAt) { formatTime(message.createdAt) },
                         color = if (mine) BubbleMineMuted else BubbleMuted,
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                     )
                     if (message.mine && message.state != SendState.Sent) StatusMark(message.state)
                 }
@@ -199,7 +199,7 @@ fun MessageBubble(
                     title = if (message.state == SendState.Failed) "Message not sent" else null,
                     header = if (post && stats?.allowReactions == true) {
                         {
-                            Row(modifier = Modifier.padding(horizontal = 6.dp)) {
+                            Row(modifier = Modifier.padding(horizontal = 8.dp)) {
                                 REACTIONS.forEach { emoji ->
                                     Box(
                                         contentAlignment = Alignment.Center,

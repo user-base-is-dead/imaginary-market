@@ -48,12 +48,12 @@ import com.imaginarymarket.app.R
 import com.imaginarymarket.app.ui.chats.formatDateTime
 import com.imaginarymarket.app.ui.main.PageFoot
 import com.imaginarymarket.app.ui.theme.BubbleBorder
-import com.imaginarymarket.app.ui.theme.Canvas
-import com.imaginarymarket.app.ui.theme.Card
 import com.imaginarymarket.app.ui.theme.Chroma
+import com.imaginarymarket.app.ui.theme.GlassCard
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.LoadingSpinner
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.pressClickable
 
 @Composable
@@ -77,7 +77,7 @@ fun ChatSearchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Canvas)
+            .ambient()
             .pressClickable {}
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -102,14 +102,14 @@ fun ChatSearchScreen(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Card)
+                    .background(GlassCard)
                     .border(1.dp, BubbleBorder, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 16.dp),
             ) {
                 Icon(painterResource(R.drawable.ic_search), null, tint = InkMuted, modifier = Modifier.size(20.dp))
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -156,13 +156,13 @@ fun ChatSearchScreen(
                             room.search("")
                             onPick(message)
                         }
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
                 ) {
                     com.imaginarymarket.app.ui.chats.Avatar(nameOf(message), 40.dp, photo = photoOf(message))
                     Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(nameOf(message), color = Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                        Text(remember(message.createdAt) { formatDateTime(message.createdAt) }, color = InkMuted, fontSize = 12.5.sp)
+                        Text(remember(message.createdAt) { formatDateTime(message.createdAt) }, color = InkMuted, fontSize = 12.sp)
                     }
                     Text(
                         text = highlighted(message.text.replace('\n', ' '), needle),

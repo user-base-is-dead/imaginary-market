@@ -2,12 +2,14 @@
   width: min(440px, 94vw);
   max-height: 80dvh;
   margin: auto;
-  padding: 18px;
-  background: var(--glass-pop);
+  padding: 16px;
+  background: var(--glass-window);
+  -webkit-backdrop-filter: var(--blur-pop);
+  backdrop-filter: var(--blur-pop);
   color: var(--ink-1);
   border: 1px solid var(--line-2);
   border-radius: var(--r-xl);
-  box-shadow: var(--glass-rim), var(--shadow-3);
+  box-shadow: var(--glass-shine), var(--shadow-3);
   overflow-wrap: anywhere;
 }
 .notices::backdrop {
@@ -20,7 +22,7 @@
   margin-bottom: 12px;
 }
 .notices article {
-  padding: 14px 12px;
+  padding: 16px 12px;
   border-top: 1px solid var(--line);
   font-size: 14px;
 }
@@ -87,15 +89,15 @@
   background: var(--surface-3);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  padding: 3px;
-  margin-bottom: 14px;
+  padding: 4px;
+  margin-bottom: 16px;
 }
 .notice-tabs button {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 36px;
   border-radius: var(--r-sm);
   border: 1px solid transparent;
@@ -115,7 +117,7 @@
   background: var(--gloss-btn-primary);
   color: white;
   font-size: 11px;
-  padding: 1px 5px;
+  padding: 1px 4px;
 }
 .notices article p {
   margin: 4px 0 8px;
@@ -125,14 +127,14 @@
   margin: 0;
 }
 .notices header button {
-  padding: 7px;
+  padding: 8px;
   border-radius: var(--r-sm);
 }
 .notices header button:hover {
   background: var(--surface-3);
 }
 .notices .notice-empty {
-  padding: 24px 6px;
+  padding: 24px 8px;
   color: var(--ink-3);
   text-align: center;
 }

@@ -2,14 +2,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: -4px 0 14px;
-  padding: 9px 14px;
+  margin: -4px 0 16px;
+  padding: 8px 16px;
   border: 1px solid color-mix(in srgb, var(--amber-500) 28%, var(--line));
   border-radius: var(--r-md);
   background: linear-gradient(180deg, #ffffff 0%, var(--amber-50) 100%);
   box-shadow: var(--gloss-lip-soft);
   color: var(--amber-500);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .le-grid {
   display: grid;
@@ -20,9 +20,9 @@
 }
 .le-hint {
   margin: 0;
-  padding: 0 20px 10px;
+  padding: 0 20px 8px;
   color: var(--ink-3);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .le-sections {
@@ -34,7 +34,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px 10px 12px;
+  padding: 8px 16px 8px 12px;
   border-top: 1px solid var(--line);
   background: var(--surface);
   cursor: grab;
@@ -71,9 +71,9 @@
   height: 28px;
   padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .le-sec__tools {
   display: flex;
@@ -87,7 +87,7 @@
   width: 28px;
   height: 28px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--ink-2);
 }
 .le-sec__tools > button:disabled,
@@ -105,8 +105,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-left: 6px;
+  gap: 8px;
+  margin-left: 8px;
   cursor: pointer;
 }
 .le-switch input {
@@ -153,20 +153,20 @@
   font-style: normal;
 }
 .le-row {
-  padding: 14px 20px 18px;
+  padding: 16px 20px 16px;
   border-top: 1px solid var(--line);
 }
 .le-row label,
 .le-field {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   font-size: 13px;
   font-weight: 600;
 }
 .le-row input {
   width: 90px;
-  height: 34px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line-2);
   border-radius: 8px;
   font: inherit;
@@ -178,7 +178,7 @@
 }
 .le-range {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   font-weight: 600;
 }
@@ -192,7 +192,7 @@
 .le-range--inline {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex: 1;
   min-width: 200px;
 }
@@ -206,16 +206,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .le-preview {
   position: relative;
   display: grid;
   justify-items: center;
   margin: 0 20px 20px;
-  padding: 26px 14px 14px;
+  padding: 24px 16px 16px;
   border: 1px dashed var(--line-2);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface-3);
   overflow: hidden;
 }
@@ -245,7 +245,7 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 20px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border-top: 1px solid var(--line);
 }
 .le-slide.is-hidden .le-slide__crop {
@@ -253,7 +253,7 @@
 }
 .le-slide__crop {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   align-content: start;
 }
 .le-frame {
@@ -304,7 +304,7 @@
 }
 .le-slide__fields {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   align-content: start;
 }
 .le-slide__bar {
@@ -317,11 +317,11 @@
 }
 .le-field input,
 .le-field textarea {
-  padding: 7px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--line-2);
   border-radius: 8px;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 400;
 }
 .le-field textarea {
@@ -336,23 +336,23 @@
 .le-two {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 .le-tone {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   font-weight: 600;
 }
 .le-tone button {
-  padding: 5px 11px;
+  padding: 4px 12px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
   background: var(--gloss-btn-ghost);
   box-shadow: var(--gloss-lip-soft);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 550;
 }
 .le-tone button.is-on {

@@ -12,13 +12,15 @@
 .conn__pill {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  padding: 6px 14px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
   background: var(--glass-pop);
-  box-shadow: var(--glass-rim), var(--shadow-3);
+  -webkit-backdrop-filter: var(--blur-pop);
+  backdrop-filter: var(--blur-pop);
+  box-shadow: var(--glass-shine), var(--shadow-3);
   color: var(--ink-1);
   font-size: var(--fs-13);
   font-weight: 560;

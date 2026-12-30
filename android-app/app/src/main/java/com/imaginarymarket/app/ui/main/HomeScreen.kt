@@ -51,16 +51,15 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.lifecycle.repeatOnLifecycle
-import com.imaginarymarket.app.MarketApp
-import com.imaginarymarket.app.update.AccountInbox
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.imaginarymarket.app.MarketApp
 import com.imaginarymarket.app.ui.SessionState
 import com.imaginarymarket.app.ui.SessionViewModel
 import com.imaginarymarket.app.ui.chats.ChatsViewModel
@@ -71,6 +70,8 @@ import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
 import com.imaginarymarket.app.ui.theme.SkeletonRows
 import com.imaginarymarket.app.ui.theme.SkeletonWallet
+import com.imaginarymarket.app.ui.theme.ambient
+import com.imaginarymarket.app.update.AccountInbox
 import com.imaginarymarket.app.update.AppUpdate
 import com.imaginarymarket.app.update.NotificationsPage
 import kotlinx.coroutines.delay
@@ -296,7 +297,7 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
             Layer(transition, Section.Wallet, prime = created && !primed, keepPlaced = created) {
                 val shown = transition.currentState == Section.Wallet || transition.targetState == Section.Wallet
                 val loader by animateFloatAsState(if (ready) 0f else 1f, tween(220), label = "walletLoader")
-                Box(Modifier.fillMaxSize().background(Canvas)) {
+                Box(Modifier.fillMaxSize().ambient()) {
                     if (created) {
                         CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides walletBack) {
                             WalletOverview(
@@ -311,7 +312,7 @@ fun HomeScreen(session: SessionViewModel = viewModel()) {
                         }
                     }
                     if (loader > 0f) {
-                        Box(Modifier.fillMaxSize().graphicsLayer { alpha = loader }.background(Canvas).padding(top = headerHeight)) {
+                        Box(Modifier.fillMaxSize().graphicsLayer { alpha = loader }.ambient().padding(top = headerHeight)) {
                             if (shown) SkeletonWallet()
                         }
                     }
@@ -349,9 +350,9 @@ private fun ChatsHome(user: com.imaginarymarket.app.data.User, chats: ChatsViewM
 @Composable
 private fun Waiting(state: SessionState, onRetry: () -> Unit) {
     if (state is SessionState.Offline) {
-        Box(Modifier.fillMaxSize().background(Canvas).systemBarsPadding()) { CannotOpen(false, Canvas, Ink, InkMuted, Chroma, onRetry) }
+        Box(Modifier.fillMaxSize().ambient().systemBarsPadding()) { CannotOpen(false, Canvas, Ink, InkMuted, Chroma, onRetry) }
         return
     }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + HeaderBarHeight
-    Box(Modifier.fillMaxSize().background(Canvas).padding(top = top + 10.dp)) { SkeletonRows() }
+    Box(Modifier.fillMaxSize().ambient().padding(top = top + 8.dp)) { SkeletonRows() }
 }

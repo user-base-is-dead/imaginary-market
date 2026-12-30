@@ -31,7 +31,7 @@
     display: inline-block;
     width: 8px;
     height: 8px;
-    margin-right: 6px;
+    margin-right: 8px;
     border-radius: 50%;
     background: var(--chroma);
     vertical-align: 1px;
@@ -79,9 +79,9 @@
 .dots {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     height: 10px;
-    margin-right: 6px;
+    margin-right: 8px;
 }
 
 .dots i {

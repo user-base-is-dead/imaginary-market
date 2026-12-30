@@ -68,10 +68,10 @@ import com.imaginarymarket.app.ui.theme.softSpring
 
 @Composable
 fun SearchBar(placeholder: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(12.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
@@ -107,8 +107,8 @@ fun ChatSearchPage(
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -125,9 +125,9 @@ fun ChatSearchPage(
                 modifier = Modifier
                     .weight(1f)
                     .height(38.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(Panel)
-                    .border(1.2.dp, Chroma.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                    .border(1.2.dp, Chroma.copy(alpha = 0.8f), RoundedCornerShape(12.dp))
                     .padding(start = 12.dp, end = 4.dp),
             ) {
                 Icon(painterResource(R.drawable.ic_search), null, tint = Chroma, modifier = Modifier.size(17.dp))
@@ -199,7 +199,7 @@ private fun Recents(model: ChatsViewModel, onOpen: (Chat) -> Unit) {
         item {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.riseIn(0).fillMaxWidth().padding(start = 20.dp, end = 10.dp, top = 6.dp, bottom = 2.dp),
+                modifier = Modifier.riseIn(0).fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 2.dp),
             ) {
                 Text("Recent searches", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text(
@@ -210,7 +210,7 @@ private fun Recents(model: ChatsViewModel, onOpen: (Chat) -> Unit) {
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .pressClickable { askClear = true }
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
         }
@@ -223,7 +223,7 @@ private fun Recents(model: ChatsViewModel, onOpen: (Chat) -> Unit) {
                     .riseIn(index + 1)
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .pressClickable { onOpen(chat) }
                     .padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             ) {
@@ -231,7 +231,7 @@ private fun Recents(model: ChatsViewModel, onOpen: (Chat) -> Unit) {
                 Text(
                     text = chat.name,
                     color = Ink,
-                    fontSize = 16.5.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

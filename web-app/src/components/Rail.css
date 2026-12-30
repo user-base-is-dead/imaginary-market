@@ -1,11 +1,11 @@
 .rail {
-  padding-top: 10px;
+  padding-top: 8px;
 }
 .rail__head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 14px;
+  gap: 16px;
+  padding-bottom: 16px;
 }
 .rail__titles {
   min-width: 0;
@@ -19,7 +19,7 @@
   line-height: 1.15;
 }
 .rail__sub {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: var(--fs-13);
   color: var(--ink-3);
 }
@@ -39,8 +39,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 30px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line-2);
   background: var(--gloss-btn-ghost);
@@ -63,6 +63,9 @@
   grid-auto-flow: column;
   grid-auto-columns: max(176px, calc((100% - 60px) / 6));
   gap: 12px;
+  margin: -8px calc(-1 * var(--rail-room, 12px)) -24px;
+  padding: 8px var(--rail-room, 12px) 32px;
+  scroll-padding-inline: var(--rail-room, 12px);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -78,7 +81,7 @@
   display: grid;
   place-items: center;
   width: 38px;
-  height: 54px;
+  height: 56px;
   background: var(--glass-pop);
   color: var(--ink-1);
   box-shadow: var(--gloss-lip-soft), var(--shadow-2);
@@ -169,10 +172,10 @@
 }
 @media (max-width: 760px) {
   .rail {
-    padding-top: 6px;
+    padding-top: 8px;
   }
   .rail__head {
-    gap: 10px;
+    gap: 8px;
     padding-bottom: 12px;
   }
   .rail__sub {
@@ -185,7 +188,8 @@
     margin-inline: calc(-1 * var(--gutter));
   }
   .rail__track {
-    grid-auto-columns: max(153px, 43%);
+    --rail-room: 0px;
+    grid-auto-columns: max(152px, 43%);
     gap: 8px;
   }
   .rail:not(.rail--dark) .rail__track {

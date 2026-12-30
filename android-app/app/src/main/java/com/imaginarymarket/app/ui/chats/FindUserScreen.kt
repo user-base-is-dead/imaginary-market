@@ -116,8 +116,8 @@ fun FindUserScreen(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(start = 8.dp, top = 10.dp, end = 16.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -134,9 +134,9 @@ fun FindUserScreen(
             modifier = Modifier
                 .weight(1f)
                 .height(38.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(Panel)
-                .border(1.2.dp, Chroma.copy(alpha = 0.8f), RoundedCornerShape(10.dp))
+                .border(1.2.dp, Chroma.copy(alpha = 0.8f), RoundedCornerShape(12.dp))
                 .padding(horizontal = 12.dp),
           ) {
             Icon(painterResource(R.drawable.ic_search), null, tint = Chroma, modifier = Modifier.size(17.dp))
@@ -190,7 +190,7 @@ fun SectionTitle(text: String) {
         color = Ink,
         fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 20.dp, top = 10.dp, bottom = 6.dp),
+        modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 8.dp),
     )
 }
 

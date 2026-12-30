@@ -4,7 +4,7 @@
     align-items: flex-end;
     gap: 8px;
     max-width: min(540px, 76%);
-    padding: 9px 12px 9px 14px;
+    padding: 8px 12px 8px 16px;
     border-radius: var(--radius-bubble);
     background: var(--bubble-other);
     box-shadow: var(--bubble-shadow);
@@ -18,7 +18,7 @@
 }
 
 .groupStart {
-    margin-top: 10px;
+    margin-top: 8px;
 }
 
 .groupEnd {
@@ -84,7 +84,7 @@
 }
 
 .time {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 500;
     line-height: 1;
     font-variant-numeric: tabular-nums;
@@ -183,7 +183,7 @@
 
 .post {
     min-width: min(280px, 100%);
-    row-gap: 6px;
+    row-gap: 8px;
 }
 
 .post .text {
@@ -194,7 +194,7 @@
     display: flex;
     justify-content: space-between;
     gap: 2px;
-    padding: 2px 2px 6px;
+    padding: 2px 2px 8px;
     margin-bottom: 4px;
     border-bottom: 1px solid var(--border);
 }
@@ -205,7 +205,7 @@
     border: none;
     border-radius: 50%;
     background: transparent;
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1;
     cursor: pointer;
 }

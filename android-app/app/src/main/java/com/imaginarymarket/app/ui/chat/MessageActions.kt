@@ -96,7 +96,7 @@ fun Message.asReply(name: String): ReplyRef = ReplyRef(id, senderId, name, text,
 fun withEdited(text: String, edited: Boolean, color: Color): AnnotatedString = buildAnnotatedString {
     append(text)
     if (edited) {
-        withStyle(SpanStyle(color = color, fontSize = 12.5.sp)) { append("  (edited)") }
+        withStyle(SpanStyle(color = color, fontSize = 12.sp)) { append("  (edited)") }
     }
 }
 
@@ -120,7 +120,7 @@ fun ActionMenu(
                 text = title,
                 color = InkMuted,
                 fontSize = 13.sp,
-                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 4.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
             )
         }
         actions.forEach { action ->
@@ -133,7 +133,7 @@ fun ActionMenu(
                         onDismiss()
                         action.onClick()
                     }
-                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 Icon(
                     painter = painterResource(action.icon),
@@ -196,7 +196,7 @@ fun SwipeReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () ->
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = 14.dp)
+                    .padding(end = 16.dp)
                     .size(34.dp)
                     .graphicsLayer {
                         alpha = shown
@@ -224,7 +224,7 @@ fun ReplyQuote(reply: ReplyRef, nameColor: Color, onOpen: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .padding(bottom = 3.dp)
+                .padding(bottom = 4.dp)
                 .width(26.dp)
                 .height(13.dp)
                 .drawBehind {
@@ -239,7 +239,7 @@ fun ReplyQuote(reply: ReplyRef, nameColor: Color, onOpen: () -> Unit) {
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .padding(start = 4.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -250,7 +250,7 @@ fun ReplyQuote(reply: ReplyRef, nameColor: Color, onOpen: () -> Unit) {
                 Text(
                     text = "Original message was deleted",
                     color = InkMuted,
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontStyle = FontStyle.Italic,
                     maxLines = 1,
                 )
@@ -258,14 +258,14 @@ fun ReplyQuote(reply: ReplyRef, nameColor: Color, onOpen: () -> Unit) {
                 Text(
                     text = reply.senderName.ifEmpty { "Deleted Account" },
                     color = nameColor,
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                 )
                 Text(
                     text = reply.text.replace('\n', ' '),
                     color = InkMuted,
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -278,7 +278,7 @@ fun ReplyQuote(reply: ReplyRef, nameColor: Color, onOpen: () -> Unit) {
 fun ForwardedLabel(name: String, color: Color = InkMuted) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.padding(bottom = 2.dp),
     ) {
         Icon(painterResource(R.drawable.ic_forward), null, tint = color, modifier = Modifier.size(14.dp))
@@ -298,10 +298,10 @@ fun InputStrip(mode: InputMode, name: String, onClose: () -> Unit) {
     val editing = mode is InputMode.Edit
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
+            .padding(start = 12.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
     ) {
         Icon(
             painter = painterResource(if (editing) R.drawable.ic_edit else R.drawable.ic_reply),
@@ -347,19 +347,19 @@ fun InputStrip(mode: InputMode, name: String, onClose: () -> Unit) {
 
 @Composable
 fun PinnedBar(message: Message, canUnpin: Boolean, onOpen: () -> Unit, onUnpin: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp)
+            .padding(horizontal = 12.dp)
             .shadow(6.dp, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
             .clip(shape)
             .background(Panel.copy(alpha = 0.96f))
             .border(1.dp, BubbleBorder, shape)
             .pressClickable(onClick = onOpen)
-            .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
     ) {
         Icon(painterResource(R.drawable.ic_pin), null, tint = Chroma, modifier = Modifier.size(20.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -367,7 +367,7 @@ fun PinnedBar(message: Message, canUnpin: Boolean, onOpen: () -> Unit, onUnpin: 
             Text(
                 text = message.text.replace('\n', ' '),
                 color = Ink,
-                fontSize = 14.5.sp,
+                fontSize = 14.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

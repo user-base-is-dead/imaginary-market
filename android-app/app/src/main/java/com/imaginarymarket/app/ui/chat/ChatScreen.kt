@@ -131,13 +131,15 @@ import com.imaginarymarket.app.ui.theme.Danger
 import com.imaginarymarket.app.ui.theme.DoodleInk
 import com.imaginarymarket.app.ui.theme.Ink
 import com.imaginarymarket.app.ui.theme.InkMuted
-import com.imaginarymarket.app.ui.theme.SkeletonTalk
 import com.imaginarymarket.app.ui.theme.MutedIcon
 import com.imaginarymarket.app.ui.theme.Panel
+import com.imaginarymarket.app.ui.theme.SkeletonTalk
 import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.Stage
 import com.imaginarymarket.app.ui.theme.Surface
+import com.imaginarymarket.app.ui.theme.ambient
 import com.imaginarymarket.app.ui.theme.bouncySpring
+import com.imaginarymarket.app.ui.theme.drawAmbient
 import com.imaginarymarket.app.ui.theme.glossPrimary
 import com.imaginarymarket.app.ui.theme.motionEnabled
 import com.imaginarymarket.app.ui.theme.pageDp
@@ -508,13 +510,13 @@ fun ChatScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Stage),
+            .ambient(Stage),
     ) {
         Box(Modifier.fillMaxSize()
             .onGloballyPositioned { navOrigin = it.positionInRoot() }
             .drawWithContent {
                 navBackdrop.record {
-                    drawRect(Stage)
+                    drawAmbient(Stage)
                     this@drawWithContent.drawContent()
                 }
                 drawLayer(navBackdrop)
@@ -692,7 +694,7 @@ fun ChatScreen(
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
-                                .padding(top = topSpace + 14.dp)
+                                .padding(top = topSpace + 16.dp)
                                 .graphicsLayer { alpha = dayAlpha },
                         ) {
                             FloatingDay(topDay)
@@ -981,7 +983,7 @@ fun ChatScreen(
                         deleting != null || many != null -> "Delete message?"
                         else -> "Delete chat?"
                     },
-                    fontSize = 25.sp, fontWeight = FontWeight.SemiBold,
+                    fontSize = 24.sp, fontWeight = FontWeight.SemiBold,
                 )
             },
             text = {
@@ -1050,17 +1052,17 @@ fun Doodle(color: Color, tileSize: Dp = DoodleTile, solid: Boolean = false) {
 
 @Composable
 private fun UnreadLine() {
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
         Text(
             text = "Unread messages",
             color = Chroma,
-            fontSize = 12.5.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
                 .clip(CircleShape)
                 .background(Panel)
                 .border(1.dp, BubbleBorder, CircleShape)
-                .padding(horizontal = 14.dp, vertical = 5.dp),
+                .padding(horizontal = 16.dp, vertical = 4.dp),
         )
     }
 }
@@ -1116,7 +1118,7 @@ private fun JumpButton(
                     .offset(y = (-12).dp)
                     .clip(CircleShape)
                     .background(Chroma)
-                    .padding(horizontal = 7.dp, vertical = 2.dp),
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
     }
@@ -1153,7 +1155,7 @@ private fun Header(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1171,12 +1173,12 @@ private fun Header(
                 .height(HeaderPillHeight)
                 .floatingPill(barShape)
                 .pressClickable(onClick = onOpenInfo)
-                .padding(start = 6.dp, end = 14.dp),
+                .padding(start = 8.dp, end = 16.dp),
         ) {
             Avatar(chat.name, 34.dp, disabled = chat.peerDisabled, deleted = chat.peerDeleted, photo = chat.photo, order = chat.isOrder)
             Column(
                 modifier = Modifier
-                    .padding(start = 10.dp)
+                    .padding(start = 12.dp)
                     .weight(1f),
             ) {
                 Text(
@@ -1196,7 +1198,7 @@ private fun Header(
             modifier = Modifier
                 .height(HeaderPillHeight)
                 .floatingPill(barShape)
-                .padding(horizontal = 3.dp),
+                .padding(horizontal = 4.dp),
         ) {
         if (!chat.isRoom) IconBox(R.drawable.ic_call, "Call", Ink, onCall)
         if (onMembers != null) IconBox(R.drawable.ic_groups, "Members", Ink, onMembers)
@@ -1206,7 +1208,7 @@ private fun Header(
             if (menuOpen) DropdownMenu(
                 expanded = true,
                 onDismissRequest = { menuOpen = false },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 containerColor = Panel,
             ) {
                 val label = if (chat.isOrder) "Order" else roomLabel(chat.kind)
@@ -1252,7 +1254,7 @@ private fun SelectionBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -1288,7 +1290,7 @@ private fun SelectionBar(
             modifier = Modifier
                 .height(HeaderPillHeight)
                 .floatingPill(barShape)
-                .padding(horizontal = 3.dp),
+                .padding(horizontal = 4.dp),
         ) {
             actions.forEach { action ->
                 BarIcon(action.icon, action.label, if (action.danger) Danger else Ink, action.onClick)
@@ -1369,7 +1371,7 @@ fun PeerStatus(chat: Chat, typing: Boolean, typingName: String? = null, onlineCo
     ) { shown ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (active && (shown == "typing" || shown.endsWith(" is typing"))) TypingDots()
             if (active && shown == "online") {
@@ -1396,7 +1398,7 @@ fun PeerStatus(chat: Chat, typing: Boolean, typingName: String? = null, onlineCo
 @Composable
 private fun TypingDots() {
     val motion = rememberInfiniteTransition(label = "typing")
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         repeat(3) { index ->
             val lift by motion.animateFloat(
                 initialValue = 0f,
@@ -1421,17 +1423,17 @@ private fun TypingDots() {
 @Composable
 private fun RequestBar(name: String, onAccept: () -> Unit, onDelete: () -> Unit) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Panel)
-            .border(1.dp, BubbleBorder, RoundedCornerShape(14.dp))
-            .padding(14.dp),
+            .border(1.dp, BubbleBorder, RoundedCornerShape(16.dp))
+            .padding(16.dp),
     ) {
         Text("$name wants to send you a message", color = Ink, fontSize = 14.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onDelete,
                 shape = RoundedCornerShape(12.dp),
@@ -1442,7 +1444,7 @@ private fun RequestBar(name: String, onAccept: () -> Unit, onDelete: () -> Unit)
             }
             Button(
                 onClick = onAccept,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Chroma),
                 modifier = Modifier.weight(1f),
             ) {
@@ -1463,7 +1465,7 @@ private fun WideButton(label: String, onClick: () -> Unit) {
             .glossPrimary(RoundedCornerShape(12.dp))
             .pressClickable(onClick = onClick),
     ) {
-        Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp)
+        Text(label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
     }
 }
 

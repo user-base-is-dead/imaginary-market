@@ -90,12 +90,12 @@ private fun RequestTabs(showRestricted: Boolean, onChange: (Boolean) -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
             .height(36.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(SurfaceStrong.copy(alpha = 0.7f))
-            .border(1.dp, BubbleBorder, RoundedCornerShape(10.dp))
-            .padding(3.dp),
+            .border(1.dp, BubbleBorder, RoundedCornerShape(12.dp))
+            .padding(4.dp),
     ) {
         val tabWidth = maxWidth / 2
         val indicatorX by animateDpAsState(
@@ -108,10 +108,10 @@ private fun RequestTabs(showRestricted: Boolean, onChange: (Boolean) -> Unit) {
                 .offset(x = indicatorX)
                 .width(tabWidth)
                 .fillMaxHeight()
-                .shadow(1.dp, RoundedCornerShape(7.dp), ambientColor = SoftShadow, spotColor = SoftShadow)
-                .clip(RoundedCornerShape(7.dp))
+                .shadow(1.dp, RoundedCornerShape(8.dp), ambientColor = SoftShadow, spotColor = SoftShadow)
+                .clip(RoundedCornerShape(8.dp))
                 .background(if (Appearance.dark) SurfaceStrong else Card)
-                .border(1.dp, BubbleBorder, RoundedCornerShape(7.dp)),
+                .border(1.dp, BubbleBorder, RoundedCornerShape(8.dp)),
         )
         Row(modifier = Modifier.fillMaxSize()) {
             listOf(false to "Message Requests", true to "Restricted").forEach { (restricted, label) ->
@@ -123,7 +123,7 @@ private fun RequestTabs(showRestricted: Boolean, onChange: (Boolean) -> Unit) {
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clip(RoundedCornerShape(7.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -132,7 +132,7 @@ private fun RequestTabs(showRestricted: Boolean, onChange: (Boolean) -> Unit) {
                     Text(
                         text = label,
                         color = color,
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }

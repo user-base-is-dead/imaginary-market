@@ -45,7 +45,7 @@ fun FormPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(start = 8.dp, top = 10.dp, end = 16.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -53,7 +53,7 @@ fun FormPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit)
             ) {
                 Icon(painterResource(R.drawable.ic_back), "Back", tint = Ink, modifier = Modifier.size(22.dp))
             }
-            Text(title, color = Ink, fontSize = 20.5.sp, letterSpacing = (-0.02).em, fontWeight = FontWeight.Bold)
+            Text(title, color = Ink, fontSize = 20.sp, letterSpacing = (-0.02).em, fontWeight = FontWeight.Bold)
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
