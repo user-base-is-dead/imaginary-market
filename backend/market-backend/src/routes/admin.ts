@@ -33,7 +33,7 @@ import { adminFeedbackPage } from '../lib/feedback.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
 import { orderView, refundUndelivered } from '../lib/orders.js'
 import { adminUnreadTotal, lastOrderMessage } from '../lib/order-chats.js'
-import { addReviewMessage } from '../lib/store-review.js'
+import { adminWrites, appealWaits, chatWaits, markAnswered, storeEvent } from '../lib/store-review.js'
 import { mod } from './mod.js'
 import { refundInput } from './seller.js'
 
@@ -85,6 +85,8 @@ export const admin = new Hono<AppEnv>()
   .route('/mod', mod)
   .route('/listing-review', reviewAdmin)
   .route('/photos', adminPhotos)
+  /** What still has to be set up, for the Setup page. */
+  .get('/setup', async (c) => c.json({ steps: await setupSteps() }))
   /** Marketplace and escrow percentages, split equally between buyer and seller. */
   .get('/fees', async (c) => c.json(await getFees()))
   .put('/fees', async (c) => c.json(await saveFees(await body(c, feesSchema))))
@@ -144,6 +146,8 @@ export const admin = new Hono<AppEnv>()
       (select count(*)::int from ${I} where ${I.escrow} = 'disputed') as escrow_disputes,
       (select count(*)::int from ${S} where ${S.status} = 'pending') as store_applications,
       (select count(*)::int from ${S} where ${S.status} = 'pending' and ${S.applicationMessages} -> -1 ->> 'by' is distinct from 'admin') as store_waiting,
+      (select count(*)::int from ${S} where ${chatWaits}) as store_chats,
+      (select count(*)::int from ${S} where ${appealWaits}) as store_appeals,
       (select count(*)::int from ${schema.supportThreads} where ${schema.supportThreads.adminUnread} > 0) as support_unread,
       (select coalesce(max(${schema.supportMessages.id}), 0)::int from ${schema.supportMessages}) as support_last,
       (select count(*)::int from ${P} where not ${P.retired}) as listings,
@@ -285,6 +289,7 @@ export const admin = new Hono<AppEnv>()
         status: S.status,
         application: S.application,
         applicationMessages: S.applicationMessages,
+        waiting: chatWaits,
         reviewNote: S.reviewNote,
         createdAt: S.createdAt,
         owner: U.name,
@@ -302,7 +307,8 @@ export const admin = new Hono<AppEnv>()
     return c.json({ stores: rows.map(({ ownerId, ...r }) => ({ ...r, ownerEmail: mail.email(ownerId), createdAt: r.createdAt.toISOString() })) })
   })
 
-  .post('/stores/:id/question', (c) => addReviewMessage(c, 'admin'))
+  .post('/stores/:id/question', adminWrites)
+  .post('/stores/:id/answered', markAnswered)
 
   /** Approves a store application (the store opens) or turns it down with a reason the applicant sees. */
   .post('/stores/:id/review', async (c) => {
@@ -313,7 +319,7 @@ export const admin = new Hono<AppEnv>()
     if (input.decision === 'reject' && !input.note) fail(400, 'Say why, so the applicant knows what to change')
     const [s] = await adminAction(requireAdmin(c).id,async tx=>tx
       .update(S)
-      .set({ status: input.decision === 'approve' ? 'approved' : 'rejected', reviewNote: input.note, reviewedAt: new Date() })
+      .set({ status: input.decision === 'approve' ? 'approved' : 'rejected', reviewNote: input.note, reviewedAt: new Date(), applicationMessages: storeEvent(input.decision === 'approve' ? 'approved' : 'rejected', input.note) })
       .where(and(eq(S.id, uuidParam(c.req.param('id'))),eq(S.status,'pending'),
         input.version === undefined ? undefined : sql`jsonb_array_length(${S.applicationMessages}) = ${input.version}`))
       .returning({ id: S.id, ownerId: S.ownerId, name: S.name }))

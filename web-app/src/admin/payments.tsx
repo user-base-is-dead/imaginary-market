@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { adminApi } from '../api'
 import type { AdminPayment, AdminPayout, PaymentBook, StrayPayment } from '../api/types'
 import { ask, askReason } from '../components/confirm'
@@ -35,6 +35,7 @@ const cost = (n: number, rate: number) => `${bnb(n)} (${inr(n * rate)})`
 
 export function Payments() {
   useTitle('Admin · Payments')
+  const [params] = useSearchParams()
   const { data, error, reload } = useLoad(adminApi.payments, true, true)
   const [tab, setTab] = useState<'send' | 'in' | 'sent'>('send')
   const moving = Boolean(data?.payouts.some((p) => p.state === 'sending') || data?.taken.some((x) => x.state === 'pending'))
@@ -48,6 +49,8 @@ export function Payments() {
   }, [moving, reload])
 
   const head = <PageHead title="Payments" sub="Buyers pay in. You press Send, and the site pays the seller or refunds the buyer by itself." />
+  // The wallet is set up on the Setup page now; old links still point here.
+  if (params.get('open')) return <Navigate replace to={'/admin/settings?open=' + encodeURIComponent(params.get('open')!)} />
   if (!data)
     return (
       <main className="adm-page" id="main">
@@ -178,16 +181,25 @@ function Books({ m }: { m: PaymentBook['money'] }) {
 
 type Money = Awaited<ReturnType<typeof adminApi.payWallet>>
 
-function WalletCard({ book, reload }: { book: PaymentBook; reload: () => unknown }) {
+/** The wallet. Payments shows what is in it; `setup` is the Setup page, where its address, key and switch are set. */
+export function WalletCard({ book, reload, setup = false }: { book: PaymentBook; reload: () => unknown; setup?: boolean }) {
   const { handle } = useAdmin()
   const { address, on } = book.settings
   const site = book.site
   const apart = Boolean(site && address && site !== address)
   const [money, setMoney] = useState<Money | null>(null)
   const [problem, setProblem] = useState('')
-  // Overview → Take action opens the right form straight away.
+  // A setup step opens the right form straight away.
   const [params] = useSearchParams()
-  const [form, setForm] = useState<'make' | 'where' | 'take' | 'key' | ''>(() => (['make', 'where', 'key'] as const).find((k) => k === params.get('open')) ?? '')
+  const asked = (['make', 'where', 'key'] as const).find((k) => k === params.get('open')) ?? ''
+  const [form, setForm] = useState<'make' | 'where' | 'take' | 'key' | ''>(asked)
+  const { key } = useLocation()
+  const card = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!asked) return
+    setForm(asked)
+    card.current?.scrollIntoView({ block: 'start' })
+  }, [asked, key])
   const look = useCallback(
     () =>
       adminApi.payWallet().then(
@@ -217,7 +229,7 @@ function WalletCard({ book, reload }: { book: PaymentBook; reload: () => unknown
   }
   const fuel = site ? money?.site : money?.wallet
   return (
-    <section className="adm-card paywallet" aria-label="Wallet">
+    <section ref={card} className="adm-card paywallet adm-anchor" aria-label="Wallet">
       <div className="paywallet__top">
         <div>
           <h2>
@@ -232,12 +244,22 @@ function WalletCard({ book, reload }: { book: PaymentBook; reload: () => unknown
           )}
         </div>
         <div className="paywallet__tools">
-          {site && tool('take', 'Take money out')}
-          {site && tool('key', 'Backup key')}
-          {tool('where', address ? 'Where buyers pay' : 'Add your wallet')}
+          {setup ? (
+            <>
+              {site && tool('key', 'Backup key')}
+              {tool('where', address ? 'Change address or switch off' : 'Add your wallet')}
+            </>
+          ) : (
+            <>
+              {site && tool('take', 'Take money out')}
+              <Link className="adm-btn adm-btn--ghost" to="/admin/settings">
+                Wallet setup
+              </Link>
+            </>
+          )}
         </div>
       </div>
-      {!site && form !== 'make' && (
+      {setup && !site && form !== 'make' && (
         <div className="paywallet__offer">
           <div>
             <b>Let the site send by itself</b>
@@ -593,7 +615,7 @@ function Payout({ p, site, reload }: { p: AdminPayout; site: string | null; relo
               </button>
             )}
           </div>
-          {!site && <small>Set up the site’s wallet above, and this becomes one press.</small>}
+          {!site && <small>Set up the site’s wallet under Setup, and this becomes one press.</small>}
         </div>
       )}
       {p.state === 'sending' && p.to && <Sending p={p} own={Boolean(site && p.from === site)} busy={busy} step={step} putBack={putBack} />}

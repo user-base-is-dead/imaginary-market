@@ -75,7 +75,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun routeFrom(intent: Intent?) {
-        intent?.getStringExtra(EXTRA_OPEN_PATH)?.let { Shop.open(it); return }
+        // Any app can start this one: only a path keeps it on our own site.
+        intent?.getStringExtra(EXTRA_OPEN_PATH)?.takeIf { it.startsWith("/") && !it.startsWith("//") }?.let { Shop.open(it); return }
         intent?.getStringExtra(EXTRA_CHAT_ID)?.let(Route::openChat)
     }
 

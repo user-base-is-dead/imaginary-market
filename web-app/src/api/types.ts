@@ -208,11 +208,19 @@ export interface SupportStatus {
 export type StoreStatus = 'pending' | 'approved' | 'rejected' | 'suspended'
 /** Badges an admin gives a store, next to the verified tick. */
 export type StoreBadge = 'official' | 'premium' | 'best'
-export type ApplicationMessage = { by: 'admin' | 'seller'; text: string; at: string }
+/** One line of a store's chat with the admins. `event`: something that happened to the store, not a message. */
+export interface StoreEntry {
+  by: 'admin' | 'seller' | 'event'
+  text: string
+  at: string
+  /** `appeal` and `kept` are messages too: the seller's appeal, and the answer that the suspension stays */
+  kind?: 'appeal' | 'kept' | 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered'
+}
 
 export interface MyStore {
   allowContact: boolean
-  applicationMessages: ApplicationMessage[]
+  /** the store's whole chat with the admins */
+  applicationMessages: StoreEntry[]
   id: string
   name: string
   slug: string
@@ -511,7 +519,9 @@ export interface ProductInput {
 }
 
 export interface AdminStore {
-  applicationMessages: ApplicationMessage[]
+  applicationMessages: StoreEntry[]
+  /** the seller wrote last in the store's chat */
+  waiting: boolean
   about: string
   id: string
   name: string

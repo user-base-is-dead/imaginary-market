@@ -20,6 +20,10 @@ export const BADGES: Record<string, { counter: string; mode: 'new' | 'now'; plus
   '/admin/orders': { counter: 'orders', mode: 'new' },
   // applications where the seller wrote last: new ones, and replies to your questions
   '/admin/applications': { counter: 'store_waiting', mode: 'now' },
+  // sellers who wrote last in their store's chat
+  '/admin/store-chats': { counter: 'store_chats', mode: 'now' },
+  // new listings and changed ones that wait for your approval
+  '/admin/listing-review': { counter: 'pending_listings', mode: 'now' },
   // conversations with unread messages
   '/admin/support': { counter: 'support_unread', mode: 'now' },
   '/admin/users': { counter: 'users', mode: 'new' },
@@ -145,9 +149,9 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       events.addEventListener('update', (e) => {
         const { kind, storeId, storeName, text } = JSON.parse((e as MessageEvent<string>).data)
         toast({
-          title: kind === 'reply' ? `${storeName} replied` : `New store application: ${storeName}`,
+          title: { application: `New store application: ${storeName}`, reply: `${storeName} replied`, message: `${storeName} wrote to you`, appeal: `${storeName} appealed its suspension` }[kind as 'application' | 'reply' | 'message' | 'appeal'],
           body: text,
-          action: { label: 'Open', run: () => void navigate('/admin/applications?store=' + storeId) },
+          action: { label: 'Open', run: () => void navigate((kind === 'application' || kind === 'reply' ? '/admin/applications?store=' : '/admin/store-chats?store=') + storeId) },
         })
         setTick((t) => t + 1)
         void poll()

@@ -176,16 +176,17 @@ class MessageNotifier(private val context: Context) {
             )
         }
 
-        fun postStoreAlert(context: Context, title: String, body: String) {
+        /** Each store has one notification of its own, which opens what it is about. */
+        fun postStoreAlert(context: Context, storeId: String, title: String, body: String, path: String) {
             createChannels(context)
             val manager = NotificationManagerCompat.from(context)
             if (!manager.areNotificationsEnabled() || !MessageAlerts.enabled(context)) return
             val open = Intent(context, MainActivity::class.java)
-                .putExtra(EXTRA_OPEN_PATH, "/sell")
+                .putExtra(EXTRA_OPEN_PATH, path)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             val tap = PendingIntent.getActivity(
                 context,
-                STORE_ID,
+                "store:$storeId".hashCode(),
                 open,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
@@ -199,7 +200,7 @@ class MessageNotifier(private val context: Context) {
                 .setContentIntent(tap)
                 .build()
             try {
-                manager.notify("store", STORE_ID, notification)
+                manager.notify("store:$storeId", STORE_ID, notification)
             } catch (_: SecurityException) {
             }
         }

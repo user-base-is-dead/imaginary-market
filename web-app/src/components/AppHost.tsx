@@ -6,6 +6,7 @@ import { closeTop, markAside, noteAside, tellApp, visitSupport } from '../lib/ho
 import { goodbye } from '../lib/leaving'
 import { sectionOf } from '../lib/sections'
 import { step } from '../lib/steps'
+import { needsReply, storeChatPath } from '../lib/storeNews'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import { useBack } from './Back'
@@ -64,7 +65,10 @@ export default function AppHost() {
 
   const store = me?.stores?.find((s) => s.status === 'approved') ?? me?.stores?.[0]
   const [cover, storeId, storeStatus] = [user?.cover ?? '', store ? String(store.id) : '', store?.status ?? '']
-  useEffect(() => tellApp({ event: 'profile', cover, store: storeId, storeStatus }), [cover, storeId, storeStatus])
+  const waiting = needsReply(me?.stores)
+  const chatOf = waiting ?? store
+  const [storeChat, storeChatNew] = [chatOf ? storeChatPath(chatOf) : '', Boolean(waiting)]
+  useEffect(() => tellApp({ event: 'profile', cover, store: storeId, storeStatus, storeChat, storeChatNew }), [cover, storeId, storeStatus, storeChat, storeChatNew])
 
   const names = partNames(t).join('\n')
   useEffect(() => tellApp({ event: 'labels', labels: names.split('\n') }), [names])

@@ -404,7 +404,7 @@ function EscrowItem({ item, onBack, onDone }: { item: EscrowRow; onBack: () => v
 
 /* ---------------------------------- Fees --------------------------------- */
 
-export function FeeSettings() {
+export function FeeSettings({ onSaved }: { onSaved?: () => unknown }) {
   // Not live: a refresh would overwrite what you are typing.
   const { data, error, reload } = useLoad(adminApi.fees, false, true)
   const { handle } = useAdmin()
@@ -428,6 +428,7 @@ export function FeeSettings() {
     try {
       fill(await adminApi.saveFees({ marketPct: m, escrowPct: x, releaseHours: Number(form.releaseHours) }))
       toast({ title: 'Fees saved', body: 'New orders use them from now on', tone: 'success' })
+      void onSaved?.()
     } catch (err) {
       toast({ title: handle(err), tone: 'error' })
     } finally {

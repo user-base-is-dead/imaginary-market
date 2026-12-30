@@ -102,6 +102,12 @@ object Shop {
         private set
     var storeStatus by mutableStateOf("")
         private set
+
+    /** Where my store's chat with the admins is, and whether it has something I haven't read or answered. */
+    var storeChat by mutableStateOf("")
+        private set
+    var storeChatNew by mutableStateOf(false)
+        private set
     var supportOver by mutableStateOf(false)
         private set
 
@@ -278,11 +284,19 @@ object Shop {
                 cover = message.optString("cover")
                 storeId = message.optString("store")
                 storeStatus = message.optString("storeStatus")
+                storeChat = message.optString("storeChat")
+                storeChatNew = message.optBoolean("storeChatNew")
             }
             "storeAlert" -> {
                 val title = message.optString("title").ifEmpty { "Store update" }
                 val body = message.optString("body")
-                com.imaginarymarket.app.alerts.MessageNotifier.postStoreAlert(context, title, body)
+                com.imaginarymarket.app.alerts.MessageNotifier.postStoreAlert(
+                    context,
+                    message.optString("storeId"),
+                    title,
+                    body,
+                    message.optString("path").ifEmpty { "/sell" },
+                )
                 checkAccount()
             }
             "page" -> {

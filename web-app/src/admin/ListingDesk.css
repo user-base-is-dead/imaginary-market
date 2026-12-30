@@ -1,78 +1,145 @@
-.area-switch,
-.review-desk {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
+/* Listing approvals and Action history */
+.review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.area-switch {
-  margin: 0 0 22px;
-}
-.area-switch > div,
-.review-filter,
-.decision > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.area-switch a {
-  padding: 7px 12px;
-  border-radius: 8px;
-  color: #515760;
-  font-size: 13px;
-  font-weight: 600;
-}
-.area-switch > div:first-child a {
-  flex: 1;
-  text-align: center;
-  background: #f2f3f5;
-}
-.area-switch > div a.selected {
-  background: #22201e;
-  color: white;
-}
-.area-switch a:hover,
-.area-switch a[aria-current] {
-  background: #ffede1;
-  color: #a43a06;
-}
-.review-desk > article,
-.review-desk > details {
-  border: 1px solid #e5e3df;
-  border-radius: 12px;
-  background: white;
-  padding: 16px;
-  overflow-wrap: anywhere;
+.review-list > li + li {
+  border-top: 1px solid var(--line);
 }
 .review-desk summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
   cursor: pointer;
-  line-height: 1.8;
+  list-style: none;
 }
-.review-desk strong {
-  color: #a43a06;
-  margin-left: 8px;
+.review-desk summary::-webkit-details-marker {
+  display: none;
+}
+.review-desk summary:hover {
+  background: var(--surface-2);
+}
+.review-desk summary > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.review-desk details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.review-pic {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--surface-3);
+}
+.review-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.review-what {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.review-what b,
+.review-event b {
+  font-size: 14px;
+  font-weight: 620;
+}
+.review-what small,
+.review-event small {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 .review-body {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: start;
-  margin-top: 16px;
+  gap: 24px;
+  padding: 6px 20px 20px;
 }
-.review-desk p {
+.review-desk .review-body p,
+.review-event p {
+  margin: 4px 0 8px;
+  color: var(--ink-2);
+  font-size: 14px;
   white-space: pre-wrap;
-  margin: 8px 0;
-  color: #58534e;
+  overflow-wrap: anywhere;
 }
-.review-filter input,
-.decision textarea {
-  flex: 1;
-  min-width: 0;
+.review-options {
   width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  margin: 8px 0 12px;
+  font-size: 13.5px;
+  border-collapse: collapse;
+}
+.review-options :is(th, td) {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 500;
+}
+.review-options td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.review-event {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 20px;
+}
+.review-event > div {
+  min-width: 0;
+}
+.review-event small {
+  flex: none;
+  text-align: right;
+}
+.review-event p {
+  margin: 2px 0 0;
+}
+.review-pages {
+  display: flex;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+.decision > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .decision textarea {
+  width: 100%;
   min-height: 84px;
-  margin: 12px 0;
+  margin: 14px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+}
+@media (max-width: 650px) {
+  .review-desk summary {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .review-what {
+    flex-basis: calc(100% - 64px);
+  }
+  .review-event {
+    display: grid;
+    gap: 6px;
+  }
+  .review-event small {
+    text-align: left;
+  }
 }

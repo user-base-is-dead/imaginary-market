@@ -323,3 +323,62 @@
     padding-block: 5px;
   }
 }
+
+/* ---------- Store chats: the same desk, with the store's state and its appeal ---------- */
+.helpdesk__head .adm-seg {
+  max-width: 100%;
+  scrollbar-width: none;
+}
+.helpdesk__row .helpdesk__ref {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.helpdesk__row .helpdesk__marks {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+}
+.helpdesk__thread h2 .marks {
+  margin-left: 2px;
+}
+.helpdesk__ask {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.helpdesk__ask.is-open {
+  background: var(--ember-50);
+}
+.helpdesk__ask > div {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.helpdesk__ask span {
+  color: var(--ink-2);
+}
+.helpdesk__thread > .helpdesk__closed {
+  margin: 0;
+  max-width: none;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 800px) {
+  /* the name and chat ID get the first line, the state and buttons the next */
+  .helpdesk__thread > header {
+    flex-wrap: wrap;
+  }
+  .helpdesk__thread > header:has(.adm-chip) > div {
+    flex-basis: calc(100% - 40px);
+  }
+  .helpdesk__ask {
+    padding: 10px;
+  }
+}

@@ -8,7 +8,7 @@ import type { Section } from '../lib/sections'
 import { useLocale } from '../state/locale'
 import Preferences from './Preferences'
 import { useStore } from '../state/store'
-import { needsReply } from '../lib/storeNews'
+import { needsReply, storeChatPath } from '../lib/storeNews'
 import CategoryIcon, { type RailId } from './art/CategoryIcon'
 import { Logo, Mark } from './Brand'
 import StoreBadges from './StoreBadges'
@@ -736,10 +736,10 @@ function SellLink({ className }: { className: string }) {
   const waiting = needsReply(me?.stores)
   const label = me?.store ? t('My store', 'मेरा स्टोर', '我的店铺') : t('Sell', 'बेचें', '出售')
   return (
-    <Link to={waiting ? '/sell?store=' + waiting.id : '/sell'} className={className} title={label}>
+    <Link to={waiting ? storeChatPath(waiting) : '/sell'} className={className} title={label}>
       <Icon name="store" />
       <span className="sell__name">{label}</span>
-      {waiting && <span className="hdr__badge hdr__badge--dot" role="img" aria-label={t('Reply needed', 'जवाब ज़रूरी है', '需要回复')}>!</span>}
+      {waiting && <span className="hdr__badge hdr__badge--dot" role="img" aria-label={t('New message about your store', 'आपके स्टोर के बारे में नया संदेश', '有关店铺的新消息')}>!</span>}
     </Link>
   )
 }

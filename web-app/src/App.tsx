@@ -28,6 +28,7 @@ const SellHome = lazy(() => import('./pages/Sell').then((m) => ({ default: m.Sel
 const SellOrders = lazy(() => import('./pages/Sell').then((m) => ({ default: m.SellOrders })))
 const SellProducts = lazy(() => import('./pages/Sell').then((m) => ({ default: m.SellProducts })))
 const SellProfile = lazy(() => import('./pages/Sell').then((m) => ({ default: m.SellProfile })))
+const SellChat = lazy(() => import('./pages/Sell').then((m) => ({ default: m.SellChat })))
 import StorePage from './pages/StorePage'
 import SearchPage from './pages/SearchResults'
 import UserPage from './pages/UserPage'
@@ -331,6 +332,14 @@ function Shop() {
               element={
                 <RequireUser>
                   <SellOrders />
+                </RequireUser>
+              }
+            />
+            <Route
+              path="/sell/chat"
+              element={
+                <RequireUser>
+                  <SellChat />
                 </RequireUser>
               }
             />

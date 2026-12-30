@@ -12,7 +12,7 @@ import {
   loadUsers,
 } from './Insights'
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { adminApi, categories, categoryOf, modApi, type RateSettings } from '../api'
 import type { AdminOrder, AdminOverview, AdminStore, AdminUser, OrderStatus, Product, SetupTask } from '../api/types'
 import Icon, { type IconName } from '../components/Icon'
@@ -28,9 +28,12 @@ import { AccountDialog } from './accounts'
 import { initials, PageHead } from './Layout'
 import { AdminUserActions, BadgeDialog, suspendStore, useAct } from '../components/AdminTools'
 import { countryName } from '../components/PlaceFields'
-import StoreBadges from '../components/StoreBadges'
+import StoreBadges, { BadgeList } from '../components/StoreBadges'
 import { ask, askReason } from '../components/confirm'
 import { FeeSettings } from './market'
+import { WalletCard } from './payments'
+import { SupportAvailability } from './support-hours'
+import { chatId, suspension } from '../lib/storeChat'
 
 /* ------------------------------- Helpers -------------------------------- */
 
@@ -246,7 +249,7 @@ export function Overview() {
         !error && <Loading />
       ) : (
         <>
-          <TakeAction tasks={data.setup} />
+          <SetupLine tasks={data.setup} />
           <div className="adm-kpis">
             <a className="adm-kpi" href="#traffic">
               <span className="adm-kpi__label">Visitors<Icon name="globe" size={17} /></span>
@@ -292,6 +295,8 @@ export function Overview() {
                 <Todo n={counts?.payments_due ?? 0} to="/admin/payments" icon="wallet" text="payments to send or check" done="No payments to send" />
                 <Todo n={counts?.pending_listings ?? 0} to="/admin/listing-review" icon="tag" text="listings to review" done="No listings waiting for review" />
                 <Todo n={counts?.store_waiting ?? 0} to="/admin/applications" icon="store" text="store applications waiting for you" done="Every store application is answered" />
+                <Todo n={counts?.store_appeals ?? 0} to="/admin/store-chats" icon="shield" text="store appeals to decide" done="No store appeals" />
+                <Todo n={counts?.store_chats ?? 0} to="/admin/store-chats" icon="chat" text="store chats waiting for a reply" done="Every store chat is answered" />
                 <Todo n={counts?.category_requests ?? 0} to="/admin/categories" icon="layers" text="category requests to review" done="Every category request is answered" />
                 <Todo
                   n={data.orders.pending}
@@ -368,20 +373,36 @@ export function Overview() {
 
 /** What each setup step says, and where it is done. Without a place, it is a line in the server's own settings file. */
 const SETUP: Record<SetupTask['id'], { icon: IconName; title: string; why: string; to?: string }> = {
-  'pay-wallet': { icon: 'wallet', title: 'Add your wallet address', why: 'Buyers can’t pay for any order, escrow or direct, until you set where their USDT goes.', to: '/admin/payments?open=where' },
-  'pay-off': { icon: 'wallet', title: 'Turn USDT payments on', why: 'Your wallet is saved, but payments are switched off, so nobody can pay.', to: '/admin/payments?open=where' },
-  'rates-paused': { icon: 'percent', title: 'Turn live rates back on', why: 'While rates are paused there is no USDT price, so new orders can’t be paid.', to: '/admin/settings' },
+  'pay-wallet': { icon: 'wallet', title: 'Add your wallet address', why: 'Buyers can’t pay for any order, escrow or direct, until you set where their USDT goes.', to: '/admin/settings?open=where' },
+  'pay-off': { icon: 'wallet', title: 'Turn USDT payments on', why: 'Your wallet is saved, but payments are switched off, so nobody can pay.', to: '/admin/settings?open=where' },
+  'rates-paused': { icon: 'percent', title: 'Turn live rates back on', why: 'While rates are paused there is no USDT price, so new orders can’t be paid.', to: '/admin/settings#rates' },
   categories: { icon: 'layers', title: 'Add your first category', why: 'Sellers can’t publish a product without one.', to: '/admin/categories' },
   mail: { icon: 'mail', title: 'Connect email', why: 'New accounts can’t get their code. Fill in SMTP_HOST, SMTP_USER and SMTP_PASS in backend/.env, then restart the API.' },
-  'key-backup': { icon: 'lock', title: 'Save the backup key of the site’s wallet', why: 'If the server is lost, this key is the only way to the money in it.', to: '/admin/payments?open=key' },
-  'bnb-none': { icon: 'boltLine', title: 'Send a little BNB to the site’s wallet', why: 'It has none, so it can’t pay sellers or refund buyers.', to: '/admin/payments' },
-  'bnb-low': { icon: 'boltLine', title: 'Top up BNB in the site’s wallet', why: 'It is enough for fewer than about 20 more transfers.', to: '/admin/payments' },
+  'key-backup': { icon: 'lock', title: 'Save the backup key of the site’s wallet', why: 'If the server is lost, this key is the only way to the money in it.', to: '/admin/settings?open=key' },
+  'bnb-none': { icon: 'boltLine', title: 'Send a little BNB to the site’s wallet', why: 'It has none, so it can’t pay sellers or refund buyers.', to: '/admin/settings#wallet' },
+  'bnb-low': { icon: 'boltLine', title: 'Top up BNB in the site’s wallet', why: 'It is enough for fewer than about 20 more transfers.', to: '/admin/settings#wallet' },
   'wallet-secret': { icon: 'lock', title: 'Set WALLET_SECRET', why: 'Needed before the site can have its own wallet: 32 or more random characters in backend/.env, then restart the API.' },
-  'site-wallet': { icon: 'send', title: 'Let the site send money by itself', why: 'Then paying a seller or refunding a buyer is one press. Without it you send each payment from your phone.', to: '/admin/payments?open=make' },
-  'wallets-apart': { icon: 'wallet', title: 'Let buyers pay into the site’s wallet', why: 'They pay into another wallet now, so you have to move USDT over before the site can send.', to: '/admin/payments?open=where' },
-  fees: { icon: 'percent', title: 'Check your fees', why: 'The standard fees are used until you save your own.', to: '/admin/settings' },
-  'support-hours': { icon: 'headset', title: 'Set your support hours', why: 'Customers then see when someone answers.', to: '/admin/support' },
+  'site-wallet': { icon: 'send', title: 'Let the site send money by itself', why: 'Then paying a seller or refunding a buyer is one press. Without it you send each payment from your phone.', to: '/admin/settings?open=make' },
+  'wallets-apart': { icon: 'wallet', title: 'Let buyers pay into the site’s wallet', why: 'They pay into another wallet now, so you have to move USDT over before the site can send.', to: '/admin/settings?open=where' },
+  fees: { icon: 'percent', title: 'Check your fees', why: 'The standard fees are used until you save your own.', to: '/admin/settings#fees' },
+  'support-hours': { icon: 'headset', title: 'Set your support hours', why: 'Customers then see when someone answers.', to: '/admin/settings#support' },
   'backup-password': { icon: 'shieldCheck', title: 'Set a password for backups', why: 'Database backups can’t be made without it. Set BACKUP_PASSWORD in backend/.env, 16 characters or more.' },
+}
+
+/** On the Overview: how much of the setup is left, and the way to the one page where it is done. */
+function SetupLine({ tasks }: { tasks: SetupTask[] }) {
+  if (!tasks.length) return null
+  const must = tasks.filter((x) => x.must)
+  return (
+    <Link to="/admin/settings" className="adm-card adm-setupline">
+      <Icon name="settings" size={19} />
+      <span>
+        <b>{must.length ? `${must.length} setup ${must.length === 1 ? 'step' : 'steps'} needed before the shop works fully` : 'The shop is ready. A few optional setup steps are left'}</b>
+        <small>{(must.length ? must : tasks).slice(0, 3).map((x) => SETUP[x.id].title).join(' · ')}</small>
+      </span>
+      <Icon name="chevronRight" size={16} />
+    </Link>
+  )
 }
 
 /** Everything the admin still has to set up. Gone once it is all done. */
@@ -391,7 +412,7 @@ function TakeAction({ tasks }: { tasks: SetupTask[] }) {
   return (
     <section className="adm-card adm-act" aria-labelledby="take-action">
       <header className="adm-card__head">
-        <h2 id="take-action">Take action</h2>
+        <h2 id="take-action">Still to do</h2>
         <span>{must ? `${must} needed before the shop works fully` : 'Nothing urgent, but worth doing'}</span>
       </header>
       <ul className="adm-todo">
@@ -458,7 +479,7 @@ function Todo({
           <Icon name={icon} size={17} />
         </span>
         <span>
-          <b>{num(n)}</b> {n === 1 ? text.replace(/^(store|order|account|listing|support chat|escrow problem|payment|store application|category request)s /, '$1 ') : text}
+          <b>{num(n)}</b> {n === 1 ? text.replace(/^(store appeal|store chat|order|account|listing|support chat|escrow problem|payment|store application|category request)s /, '$1 ') : text}
         </span>
         <Icon name="chevronRight" size={16} />
       </Link>
@@ -522,10 +543,14 @@ function StoreStory({ store: s, approved }: { store: AdminStore; approved: numbe
           </a>
         </small>
       </div>
+      <Link className="adm-back adm-apps__chat" to={'/admin/store-chats?store=' + s.id}>
+        <Icon name="chat" size={15} /> Store chat {chatId(s.id)}
+      </Link>
       {s.application && <p className="adm-apps__text">{s.application}</p>}
       {s.about && <p className="adm-apps__about">About: {s.about}</p>}
-      {s.applicationMessages.map((m, i) => (
-        <div key={i} className={'adm-apps__text' + (waitsForAdmin(s) && i === s.applicationMessages.length - 1 ? ' is-new' : '')}>
+      {/* An open store's history is in its chat; here it is only needed to decide on an application. */}
+      {isApplication(s) && s.applicationMessages.filter((m) => m.by !== 'event').map((m, i, all) => (
+        <div key={i} className={'adm-apps__text' + (waitsForAdmin(s) && i === all.length - 1 ? ' is-new' : '')}>
           <strong>{m.by === 'admin' ? 'Admin' : '@' + s.ownerUsername}</strong> · {dayTime(m.at)}
           <p>{m.text}</p>
         </div>
@@ -755,7 +780,7 @@ export function Applications() {
 export function Stores() {
   useTitle('Admin · Stores')
   const { data, error, reload } = useLoad(adminApi.stores)
-  const [f, setF] = useFilter(['all', 'verified', 'badges', 'suspended'] as const, 'all')
+  const [f, setF] = useFilter(['all', 'verified', 'official', 'premium', 'best', 'none', 'suspended', 'appeals'] as const, 'all')
   const [q, setQ] = useSearchBox()
   const { report } = useInsights()
   const act = useAct()
@@ -766,12 +791,18 @@ export function Stores() {
   const picked = data?.stores.find((s) => s.id === storeId)
   if (picked && isApplication(picked)) return <Navigate replace to={'/admin/applications?store=' + picked.id} />
   const stores = (data?.stores ?? []).filter((s) => !isApplication(s))
-  const shown = stores.filter(
-    (s) =>
-      (!storeId || s.id === storeId) &&
-      (f === 'all' || (f === 'suspended' && s.status === 'suspended') || (f === 'badges' && s.badges.length > 0) || (f === 'verified' && s.verified)) &&
-      findsStore(q, s),
-  )
+  const inFilter: Record<typeof f, (s: AdminStore) => boolean> = {
+    all: () => true,
+    verified: (s) => s.verified,
+    official: (s) => s.badges.includes('official'),
+    premium: (s) => s.badges.includes('premium'),
+    best: (s) => s.badges.includes('best'),
+    none: (s) => !s.verified && !s.badges.length,
+    suspended: (s) => s.status === 'suspended',
+    appeals: (s) => suspension(s) === 'appealed',
+  }
+  const option = (k: typeof f, label: string): [typeof f, string, number] => [k, label, stores.filter(inFilter[k]).length]
+  const shown = stores.filter((s) => (!storeId || s.id === storeId) && inFilter[f](s) && findsStore(q, s))
 
   return (
     <main className="adm-page" id="main">
@@ -799,10 +830,14 @@ export function Stores() {
               value={f}
               onChange={setF}
               options={[
-                ['all', 'All', stores.length],
-                ['verified', 'Verified', stores.filter((s) => s.verified).length],
-                ['badges', 'Other badges', stores.filter((s) => s.badges.length > 0).length],
-                ['suspended', 'Suspended', stores.filter((s) => s.status === 'suspended').length],
+                option('all', 'All'),
+                option('verified', 'Verified'),
+                option('official', 'Official seller'),
+                option('premium', 'Premium seller'),
+                option('best', 'Best seller'),
+                option('none', 'No badge'),
+                option('suspended', 'Suspended'),
+                option('appeals', 'Appeals'),
               ]}
             />
             <Search value={q} onChange={setQ} placeholder="Search stores, owners or places" />
@@ -840,9 +875,12 @@ export function Stores() {
                           <td>{s.country ? <span title={placeOf(s)}>{countryName(s.country, 'en')}</span> : <span className="adm-no-store">Not given</span>}</td>
                           <td className="num">{num(s.listings)}</td>
                           <td>{dayTime(s.createdAt)}</td>
-                          <td>{s.status === 'suspended' ? <Chip tone="bad">Suspended</Chip> : <Chip tone="good">Open</Chip>}</td>
+                          <td>{suspension(s) === 'appealed' ? <Chip tone="wait">Appealed</Chip> : s.status === 'suspended' ? <Chip tone="bad">Suspended</Chip> : <Chip tone="good">Open</Chip>}</td>
                           <td className="actions">
-                            <StoreDetails store={s} report={report} />
+                          <Link className={'adm-btn adm-btn--sm ' + (suspension(s) === 'appealed' ? 'adm-btn--primary' : 'adm-btn--ghost')} to={'/admin/store-chats?store=' + s.id}>
+                            {suspension(s) === 'appealed' ? 'Review appeal' : 'Chat'}
+                            {s.waiting && suspension(s) !== 'appealed' && <i className="adm-newdot" role="img" aria-label="New message" />}
+                          </Link>
                           <button
                             type="button"
                             className={'adm-btn adm-btn--sm ' + (s.verified ? 'adm-btn--primary' : 'adm-btn--ghost')}
@@ -874,7 +912,11 @@ export function Stores() {
                           <tr className="adm-expand-row">
                             <td colSpan={7}>
                               <div className="adm-expand-box">
+                                <BadgeList store={s} />
                                 <StoreStory store={s} approved={approvedStores(stores, s.ownerUsername)} />
+                                <div>
+                                  <StoreDetails store={s} report={report} />
+                                </div>
                               </div>
                             </td>
                           </tr>
@@ -1365,10 +1407,22 @@ export function Users() {
   )
 }
 
-/* ------------------------------- Settings ------------------------------- */
+/* --------------------------------- Setup -------------------------------- */
 
+/** Everything an admin sets once for the whole shop, on one page: wallet, fees, currencies and support hours. */
 export function Settings() {
-  useTitle('Admin · Settings')
+  useTitle('Admin · Setup')
+  const setup = useLoad(adminApi.setup, true, true)
+  const book = useLoad(adminApi.payments, true, true)
+  const { hash, key } = useLocation()
+  // The list of steps links to the cards below it.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [hash, key])
+  const changed = () => {
+    void book.reload()
+    void setup.reload()
+  }
   // Not live: a refresh would overwrite what you are typing.
   const { data, error, reload } = useLoad(adminApi.rates, false)
   const { handle } = useAdmin()
@@ -1385,6 +1439,7 @@ export function Settings() {
     try {
       setForm(await adminApi.saveRates(form))
       toast({ title: 'Currency settings saved', tone: 'success' })
+      void setup.reload()
     } catch (e) {
       toast({ title: handle(e), tone: 'error' })
     } finally {
@@ -1394,13 +1449,19 @@ export function Settings() {
 
   return (
     <main className="adm-page" id="main">
-      <PageHead title="Settings" sub="Fees, escrow and currencies for the whole marketplace. Support hours are in Support chat." />
-      <FeeSettings />
+      <PageHead title="Setup" sub="Everything you set for the whole shop: the wallet buyers pay into, fees, currencies and support hours." />
+      {setup.error ? <Failed error={setup.error} retry={setup.reload} /> : setup.data && <TakeAction tasks={setup.data.steps} />}
+      <div id="wallet" className="adm-anchor">
+        {book.data ? <WalletCard book={book.data} reload={changed} setup /> : book.error ? <Failed error={book.error} retry={book.reload} /> : <Loading />}
+      </div>
+      <div id="fees" className="adm-anchor">
+        <FeeSettings onSaved={setup.reload} />
+      </div>
       {error && <Failed error={error} retry={reload} />}
       {!form ? (
         !error && <Loading />
       ) : (
-        <section className="adm-card adm-setting">
+        <section id="rates" className="adm-card adm-setting adm-anchor">
           <div className="adm-setting__text">
             <h2>Live currency rates</h2>
             <p>
@@ -1440,6 +1501,15 @@ export function Settings() {
           </div>
         </section>
       )}
+      <section id="support" className="adm-card adm-setting adm-anchor">
+        <div className="adm-setting__text">
+          <h2>Support hours</h2>
+          <p>When customers see you as online, by hand or on a daily schedule. You can also switch this in Support chat.</p>
+        </div>
+        <div className="adm-setting__controls">
+          <SupportAvailability onSaved={setup.reload} />
+        </div>
+      </section>
     </main>
   )
 }

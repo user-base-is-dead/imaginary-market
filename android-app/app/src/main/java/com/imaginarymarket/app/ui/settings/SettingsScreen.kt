@@ -162,9 +162,18 @@ private fun SettingsMain(
                     val status = when (Shop.storeStatus) {
                         "pending" -> "Pending"
                         "rejected" -> "Declined"
+                        "suspended" -> "Suspended"
                         else -> ""
                     }
                     SettingsRow(R.drawable.ic_row_store, "My store", value = status) { Shop.open("/sell?store=" + Shop.storeId) }
+                    if (Shop.storeChat.isNotEmpty()) {
+                        RowLine()
+                        SettingsRow(
+                            icon = R.drawable.ic_row_store_chat,
+                            label = "Store chat",
+                            trailing = if (Shop.storeChatNew) ({ Text("New", color = Chroma, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }) else null,
+                        ) { Shop.open(Shop.storeChat) }
+                    }
                 }
                 RowLine()
                 SettingsRow(R.drawable.ic_row_wishlist, "Wishlist") { Shop.open("/wishlist") }

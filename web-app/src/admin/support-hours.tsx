@@ -11,7 +11,7 @@ type Reply = { settings: SupportSettings; status: SupportStatus }
 const PATH = '/admin/support/settings'
 
 /** Online or offline: switched by hand, or following a daily schedule. The hours can be shown in both cases. */
-export function SupportAvailability() {
+export function SupportAvailability({ onSaved }: { onSaved?: () => unknown }) {
   const { handle } = useAdmin()
   const { toast } = useStore()
   const [data, setData] = useState<Reply | null>(null)
@@ -35,6 +35,7 @@ export function SupportAvailability() {
     try {
       setData(await call<Reply>('PUT', PATH, next))
       dialog.current?.close()
+      void onSaved?.()
       return true
     } catch (e) {
       const message = handle(e)

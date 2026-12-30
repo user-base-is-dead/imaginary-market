@@ -11,6 +11,7 @@ import { body, fail, type AppEnv } from '../lib/http.js'
 import { setStorePhoto, setUserPhoto } from '../lib/photos.js'
 import { endSessions } from '../lib/sign-ins.js'
 import { notifyStoreUser } from '../lib/store-events.js'
+import { storeEvent } from '../lib/store-review.js'
 
 const { stores: S, users: U, products: P, orderItems: I, orders: O } = schema
 
@@ -102,7 +103,11 @@ export const mod = new Hono<AppEnv>()
     const [s] = await adminAction(requireAdmin(c).id, async (tx) =>
       tx
         .update(S)
-        .set(suspended ? { status: 'suspended', suspendedAt: new Date(), reviewNote: reason } : { status: 'approved', suspendedAt: null, reviewNote: '' })
+        .set(
+          suspended
+            ? { status: 'suspended', suspendedAt: new Date(), reviewNote: reason, applicationMessages: storeEvent('suspended', reason) }
+            : { status: 'approved', suspendedAt: null, reviewNote: '', applicationMessages: storeEvent('reopened') },
+        )
         .where(
           and(
             eq(S.id, id),
@@ -162,13 +167,13 @@ export const mod = new Hono<AppEnv>()
         await tx.update(U).set({ suspendedAt: at, suspendReason: reason }).where(eq(U.id, id))
         await tx
           .update(S)
-          .set({ status: 'suspended', suspendedAt: at, reviewNote: reason })
+          .set({ status: 'suspended', suspendedAt: at, reviewNote: reason, applicationMessages: storeEvent('suspended', reason) })
           .where(and(eq(S.ownerId, id), eq(S.status, 'approved')))
       } else {
         // Stores suspended on their own, at another time, stay suspended.
         await tx
           .update(S)
-          .set({ status: 'approved', suspendedAt: null, reviewNote: '' })
+          .set({ status: 'approved', suspendedAt: null, reviewNote: '', applicationMessages: storeEvent('reopened') })
           .where(and(eq(S.ownerId, id), eq(S.status, 'suspended'), eq(S.suspendedAt, now.since!)))
         await tx.update(U).set({ suspendedAt: null, suspendReason: '' }).where(eq(U.id, id))
       }

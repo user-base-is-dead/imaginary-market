@@ -1,4 +1,5 @@
 import { ListingDesk } from './ListingDesk'
+import { StoreChats } from './store-chats'
 import { Initial } from './seed'
 import { Mail } from './Workspace'
 import { Escrow } from './market'
@@ -156,6 +157,7 @@ export default function AdminApp() {
             <Route path="escrow" element={<Escrow />} />
             <Route path="payments" element={<Payments />} />
             <Route path="order-chats" element={<OrderChats />} />
+            <Route path="store-chats" element={<StoreChats />} />
             <Route path="photos" element={<Photos />} />
             <Route path="settings" element={<Settings />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />

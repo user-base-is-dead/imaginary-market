@@ -6,7 +6,7 @@ import { ask, askEither } from '../components/confirm'
 import { useReconnects } from '../lib/connection'
 import { tellApp } from '../lib/host'
 import { goodbye, leave, ME_CHANGED, SESSION_CHANGED, stay, STORE_CHANGED } from '../lib/leaving'
-import { takeStoreNews } from '../lib/storeNews'
+import { storeChatPath, takeStoreNews } from '../lib/storeNews'
 import { useLocale } from './locale'
 
 export interface Toast {
@@ -227,8 +227,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!stores?.length) return
     for (const { kind, store, text } of takeStoreNews(stores)) {
       const name = store.name
+      const path = kind === 'message' ? storeChatPath(store) : '/sell?store=' + store.id
       const title = {
         question: t(`Question about ${name}`, `${name} के बारे में सवाल`, `关于 ${name} 的提问`),
+        message: t(`Message about ${name}`, `${name} के बारे में संदेश`, `关于 ${name} 的消息`),
         approved: t(`${name} is open`, `${name} खुल गया है`, `${name} 已开放`),
         rejected: t(`${name} was turned down`, `${name} का आवेदन अस्वीकृत हुआ`, `${name} 未通过审核`),
         suspended: t(`${name} was suspended`, `${name} रोक दिया गया है`, `${name} 已被停用`),
@@ -236,13 +238,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast({
         title,
         body: text || undefined,
-        tone: kind === 'approved' ? 'success' : kind === 'question' ? 'default' : 'error',
+        tone: kind === 'approved' ? 'success' : kind === 'question' || kind === 'message' ? 'default' : 'error',
         action: {
           label: kind === 'question' ? t('Reply', 'जवाब दें', '去回复') : t('Open', 'खोलें', '打开'),
-          run: () => void navigate('/sell?store=' + store.id),
+          run: () => void navigate(path),
         },
       })
-      tellApp({ event: 'storeAlert', title, body: text || t('Open your store to see it.', 'देखने के लिए अपना स्टोर खोलें।', '打开你的店铺查看。'), storeId: store.id })
+      tellApp({ event: 'storeAlert', title, body: text || t('Open your store to see it.', 'देखने के लिए अपना स्टोर खोलें।', '打开你的店铺查看。'), storeId: store.id, path })
     }
   }, [stores, t, toast, navigate])
 

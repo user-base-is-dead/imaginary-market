@@ -1,4 +1,3 @@
-import { AdminAreas } from './ListingDesk'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router'
 import Icon, { type IconName } from '../components/Icon'
@@ -7,26 +6,105 @@ import { useAdmin } from './AdminApp'
 import { LiveProvider, useLive } from './live'
 import { Wordmark } from './Login'
 
-const NAV: { to: string; label: string; hint: string; icon: IconName; group: 'Daily' | 'Shop' | 'People' | 'System' | 'Messages'; end?: boolean }[] = [
-  { to: '/admin', label: 'Overview', hint: 'What needs you today', icon: 'home', group: 'Daily', end: true },
-  { to: '/admin/orders', label: 'Orders', hint: 'Every order and payment', icon: 'bag', group: 'Daily' },
-  { to: '/admin/escrow', label: 'Escrow', hint: 'Held money and problems', icon: 'shieldCheck', group: 'Daily' },
-  { to: '/admin/payments', label: 'Payments', hint: 'USDT in, and what you send to sellers', icon: 'wallet', group: 'Daily' },
-  { to: '/admin/products', label: 'Products', hint: 'Browse the shop with sales numbers', icon: 'grid', group: 'Shop' },
-  { to: '/admin/listings', label: 'Listings', hint: 'Take offers down or put them back', icon: 'tag', group: 'Shop' },
-  { to: '/admin/categories', label: 'Categories', hint: 'Add categories, answer requests', icon: 'layers', group: 'Shop' },
-  { to: '/admin/layout', label: 'Home layout', hint: 'Arrange the front page', icon: 'sliders', group: 'Shop' },
-  { to: '/admin/applications', label: 'Store applications', hint: 'Approve sellers, read their replies', icon: 'inbox', group: 'People' },
-  { to: '/admin/stores', label: 'Stores', hint: 'Badges and suspensions', icon: 'store', group: 'People' },
-  { to: '/admin/users', label: 'Users', hint: 'Accounts, admins, mutes', icon: 'users', group: 'People' },
-  { to: '/admin/reviews', label: 'Reviews', hint: 'What buyers wrote', icon: 'star', group: 'People' },
-  { to: '/admin/support', label: 'Support chat', hint: 'Answer customers, set your hours', icon: 'headset', group: 'Messages' },
-  { to: '/admin/order-chats', label: 'Order chats', hint: 'Buyer and seller about their order', icon: 'chat', group: 'Messages' },
-  { to: '/admin/chat', label: 'Chats', hint: 'Look after groups and channels, open your own chats', icon: 'chats', group: 'Messages' },
-  { to: '/admin/mail', label: 'Mail', hint: 'Email in and out', icon: 'mail', group: 'Messages' },
-  { to: '/admin/photos', label: 'Photos', hint: 'Whose each picture is, and what is wasted', icon: 'image', group: 'System' },
-  { to: '/admin/settings', label: 'Settings', hint: 'Fees, escrow, currencies', icon: 'settings', group: 'System' },
+interface Section {
+  to: string
+  label: string
+  hint: string
+  icon: IconName
+  end?: boolean
+}
+
+/*
+ * The panel has four areas. The tabs in the header switch between them, and the sidebar
+ * (a strip on phones) lists the sections of the open one. Every section is in one area only.
+ */
+const AREAS: { id: string; label: string; icon: IconName; groups: { label: string; items: Section[] }[] }[] = [
+  {
+    id: 'shop',
+    label: 'Shop',
+    icon: 'store',
+    groups: [
+      {
+        label: 'Sales',
+        items: [
+          { to: '/admin', label: 'Overview', hint: 'What needs you today', icon: 'home', end: true },
+          { to: '/admin/orders', label: 'Orders', hint: 'Every order and payment', icon: 'bag' },
+          { to: '/admin/escrow', label: 'Escrow', hint: 'Held money and problems', icon: 'shieldCheck' },
+          { to: '/admin/payments', label: 'Payments', hint: 'USDT in, and what you send to sellers', icon: 'wallet' },
+        ],
+      },
+      {
+        label: 'Catalog',
+        items: [
+          { to: '/admin/listing-review', label: 'Listing approvals', hint: 'Check new listings before they go live', icon: 'check' },
+          { to: '/admin/products', label: 'Products', hint: 'Browse the shop with sales numbers', icon: 'grid' },
+          { to: '/admin/listings', label: 'Listings', hint: 'Take offers down or put them back', icon: 'tag' },
+          { to: '/admin/categories', label: 'Categories', hint: 'Add categories, answer requests', icon: 'layers' },
+          { to: '/admin/layout', label: 'Home layout', hint: 'Arrange the front page', icon: 'sliders' },
+        ],
+      },
+      {
+        label: 'Sellers',
+        items: [
+          { to: '/admin/applications', label: 'Store applications', hint: 'Approve sellers, read their replies', icon: 'inbox' },
+          { to: '/admin/stores', label: 'Stores', hint: 'Badges and suspensions', icon: 'store' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'chats',
+    label: 'Chats',
+    icon: 'chats',
+    groups: [
+      {
+        label: 'Inbox',
+        items: [
+          { to: '/admin/support', label: 'Support chat', hint: 'Answer customers', icon: 'headset' },
+          { to: '/admin/store-chats', label: 'Store chats', hint: 'Sellers about their store: applications, questions, appeals', icon: 'store' },
+          { to: '/admin/order-chats', label: 'Order chats', hint: 'Buyer and seller about their order', icon: 'chat' },
+          { to: '/admin/mail', label: 'Mail', hint: 'Email in and out', icon: 'mail' },
+        ],
+      },
+      {
+        label: 'Community',
+        items: [{ to: '/admin/chat', label: 'Groups & channels', hint: 'Look after groups and channels, open your own chats', icon: 'chats' }],
+      },
+    ],
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    icon: 'users',
+    groups: [
+      {
+        label: 'People',
+        items: [
+          { to: '/admin/users', label: 'Accounts', hint: 'Users, admins, mutes', icon: 'users' },
+          { to: '/admin/reviews', label: 'Reviews', hint: 'What buyers wrote', icon: 'star' },
+          { to: '/admin/activity', label: 'Action history', hint: 'Every account, badge, store and listing change', icon: 'clock' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'setup',
+    label: 'Setup',
+    icon: 'settings',
+    groups: [
+      {
+        label: 'Setup',
+        items: [
+          { to: '/admin/settings', label: 'Shop setup', hint: 'Wallet address, fees, escrow, currencies, support hours', icon: 'settings' },
+          { to: '/admin/photos', label: 'Photos', hint: 'Whose each picture is, and what is wasted', icon: 'image' },
+        ],
+      },
+    ],
+  },
 ]
+const sectionsOf = (area: (typeof AREAS)[number]) => area.groups.flatMap((g) => g.items)
+const NAV = AREAS.flatMap(sectionsOf)
+const areaAt = (path: string) => AREAS.find((a) => sectionsOf(a).some((n) => n.to === path.replace(/\/$/, ''))) ?? AREAS[0]
 
 const initials = (name: string) =>
   name
@@ -140,89 +218,47 @@ function Badge({ path }: { path: string }) {
   )
 }
 
-function DeskNavigation() {
-  const { pathname } = useLocation()
-  const [expanded, expand] = useState(false)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
+/** The four areas. Each shows how much waits inside it. */
+function AreaTabs() {
+  const here = areaAt(useLocation().pathname)
   const { badge } = useLive()
-  const manage = NAV.filter((n) => n.group === 'Shop' || n.group === 'People' || n.group === 'System')
-  const active = manage.find((n) => n.to === pathname)
-  const count = manage.reduce((sum, n) => sum + badge(n.to), 0)
-  useEffect(() => {
-    expand(false)
-  }, [pathname])
-  useEffect(() => {
-    if (!expanded) return
-    const away = (e: Event) => {
-      if (!menu.current?.contains(e.target as Node)) expand(false)
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        expand(false)
-        trigger.current?.focus()
-      }
-    }
-    document.addEventListener('pointerdown', away)
-    document.addEventListener('focusin', away)
-    document.addEventListener('keydown', key)
-    return () => {
-      document.removeEventListener('pointerdown', away)
-      document.removeEventListener('focusin', away)
-      document.removeEventListener('keydown', key)
-    }
-  }, [expanded])
-  const row = (n: (typeof NAV)[number]) => (
-    <NavLink key={n.to} to={n.to} className="desk-row" onClick={() => expand(false)}>
-      <Icon name={n.icon} size={20} />
-      <span>
-        <b>{n.label}</b>
-        <small>{n.hint}</small>
-      </span>
-      <Badge path={n.to} />
-    </NavLink>
-  )
-  const tab = (n: (typeof NAV)[number]) => (
-    <NavLink key={n.to} to={n.to} end={n.end} title={n.label} aria-label={n.label} onClick={() => expand(false)}>
-      <Icon name={n.icon} size={17} />
-      <span>{n.label}</span>
-      {/ chats?$/.test(n.label) && <strong className="desk-short">{n.label.split(' ')[0]}</strong>}
-      <Badge path={n.to} />
-    </NavLink>
-  )
   return (
-    <div className="desk-nav">
-      <nav className="desk-start" aria-label="Admin sections">
-        {NAV.filter((n) => n.group === 'Daily').map(tab)}
-        <div ref={menu} className="desk-manage-wrap">
-          <button
-            ref={trigger}
-            type="button"
-            className={active ? 'active' : ''}
-            aria-label="Manage"
-            title="Manage"
-            aria-expanded={expanded}
-            aria-controls="manage-links"
-            onClick={() => expand(!expanded)}
-          >
-            <Icon name="grid" size={16} /> <span>{active?.label ?? 'Manage'}</span>
-            {count > 0 && <b className="desk-count">{count > 99 ? '99+' : count}</b>}
-            <Icon name="chevronDown" size={14} />
-          </button>
-          <div id="manage-links" hidden={!expanded} className="desk-menu">
-            {(['Shop', 'People', 'System'] as const).map((group) => (
-              <section key={group}>
-                <h2>{group}</h2>
-                {manage.filter((n) => n.group === group).map(row)}
-              </section>
-            ))}
-          </div>
-        </div>
-      </nav>
-      <nav className="desk-inbox" aria-label="Messages">
-        {NAV.filter((n) => n.group === 'Messages').map(tab)}
-      </nav>
-    </div>
+    <nav className="desk-areas" aria-label="Admin areas">
+      {AREAS.map((area) => {
+        const n = sectionsOf(area).reduce((sum, s) => sum + badge(s.to), 0)
+        return (
+          <Link key={area.id} to={sectionsOf(area)[0].to} className={area === here ? 'active' : ''} aria-current={area === here ? 'true' : undefined}>
+            <Icon name={area.icon} size={17} />
+            <span>{area.label}</span>
+            {n > 0 && (
+              <b className="desk-count" aria-label={`${n} new`}>
+                {n > 99 ? '99+' : n}
+              </b>
+            )}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+/** On phones: the sections of the open area, in one row that scrolls sideways. */
+function SectionStrip() {
+  const { pathname } = useLocation()
+  const strip = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const on = strip.current?.querySelector<HTMLElement>('.active')
+    if (on) strip.current!.scrollLeft = on.offsetLeft - 40
+  }, [pathname])
+  return (
+    <nav ref={strip} className="desk-strip" aria-label="Sections">
+      {sectionsOf(areaAt(pathname)).map((n) => (
+        <NavLink key={n.to} to={n.to} end={n.end}>
+          {n.label}
+          <Badge path={n.to} />
+        </NavLink>
+      ))}
+    </nav>
   )
 }
 
@@ -327,12 +363,12 @@ function Shell() {
             </div>
           </details>
         </div>
-        <DeskNavigation />
+        <AreaTabs />
+        <SectionStrip />
       </header>
       <div className="desk-shell">
         <DeskSidebar />
         <div className="adm-main">
-          <AdminAreas />
           <Outlet />
         </div>
       </div>
@@ -341,36 +377,23 @@ function Shell() {
 }
 
 function DeskSidebar() {
-  const { badge, counts } = useLive()
-  const manage = NAV.filter((n) => n.group === 'Shop' || n.group === 'People' || n.group === 'System')
-  const count = (group: string) => manage.reduce((sum, n) => sum + (n.group === group ? badge(n.to) : 0), 0)
+  const area = areaAt(useLocation().pathname)
   return (
-    <aside className="desk-side" aria-label="Manage">
-      {(['Shop', 'People', 'System'] as const).map((group) => (
-        <section key={group} className="desk-side__group">
-          <h2>
-            {group}
-            {count(group) > 0 && <b className="desk-count">{count(group) > 99 ? '99+' : count(group)}</b>}
-          </h2>
-          <nav aria-label={group}>
-            {manage
-              .filter((n) => n.group === group)
-              .map((n) => (
-                <NavLink key={n.to} to={n.to} className="desk-side__link" title={n.hint}>
-                  <Icon name={n.icon} size={17} />
-                  <span>{n.label}</span>
-                  <Badge path={n.to} />
-                </NavLink>
-              ))}
+    <aside className="desk-side" aria-label={area.label}>
+      {area.groups.map((group) => (
+        <section key={group.label} className="desk-side__group">
+          <h2>{group.label}</h2>
+          <nav aria-label={group.label}>
+            {group.items.map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.end} className="desk-side__link" title={n.hint}>
+                <Icon name={n.icon} size={17} />
+                <span>{n.label}</span>
+                <Badge path={n.to} />
+              </NavLink>
+            ))}
           </nav>
         </section>
       ))}
-      {counts?.mail_unconfigured ? (
-        <NavLink to="/admin/mail" className="desk-side__alert">
-          <Icon name="alert" size={15} />
-          <span>Mail: Action required</span>
-        </NavLink>
-      ) : null}
     </aside>
   )
 }

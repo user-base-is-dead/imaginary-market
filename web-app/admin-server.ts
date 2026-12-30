@@ -77,6 +77,7 @@ export function adminServer(api: string): Plugin {
           ['settings', 'exchange-rates'],
           ['stores', 'stores'],
           ['applications', 'stores'],
+          ['store-chats', 'stores'],
           ['orders', 'orders'],
           ['users', 'users'],
           ['reviews', 'reviews'],

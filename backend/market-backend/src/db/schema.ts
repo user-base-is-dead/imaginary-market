@@ -14,6 +14,14 @@ export type ItemStatus = 'pending' | 'to_deliver' | 'delivered' | 'cancelled'
 export type PlayerIdSpec = { label: string; servers?: string[] }
 /** A store starts as an application; it opens once an admin approves it. */
 export type StoreStatus = 'pending' | 'approved' | 'rejected' | 'suspended' | 'closed'
+/** One line of a store's chat with the admins. `event`: something that happened to the store, not a message. */
+export interface StoreEntry {
+  by: 'admin' | 'seller' | 'event'
+  text: string
+  at: string
+  /** `appeal` and `kept` are messages too: the seller's appeal, and the answer that the suspension stays */
+  kind?: 'appeal' | 'kept' | 'approved' | 'rejected' | 'suspended' | 'reopened' | 'answered'
+}
 /** Badges an admin can give a store, next to the verified tick, most important first. */
 export const BADGES = ['official', 'premium', 'best'] as const
 export type StoreBadge = (typeof BADGES)[number]
@@ -70,8 +78,9 @@ export const stores = pgTable('stores', {
   status: text('status').$type<StoreStatus>().notNull().default('approved'),
   /** what the applicant wrote to the admin: what they'll sell, where they sell today */
   application: text('application').notNull().default(''),
+  /** the store's whole chat with the admins, from its application on: see lib/store-review.ts */
   applicationMessages: jsonb('application_messages')
-    .$type<{ by: 'admin' | 'seller'; text: string; at: string }[]>()
+    .$type<StoreEntry[]>()
     .notNull()
     .default([]),
   /** the admin's reason, shown to the seller when it is rejected or suspended */

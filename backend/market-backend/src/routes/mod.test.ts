@@ -170,6 +170,76 @@ test('store places and badges, and panel-only moderation', async (t) => {
     assert.equal((await call('anna', 'GET', '/stores/samgames')).status, 200)
   })
 
+  await t.test('a store keeps one chat with the admins, from its application to an appeal', async () => {
+    const row = async () => (await call('chief', 'GET', '/admin/stores')).data.stores.find((x: any) => x.id === store)
+    const kinds = async () => (await row()).applicationMessages.map((m: any) => m.kind ?? m.by)
+    const live = async () => {
+      const { store_chats, store_appeals } = (await call('chief', 'GET', '/admin/live')).data
+      return [store_chats, store_appeals]
+    }
+    const seller = (message: string, as = 'sam') => call(as, 'POST', `/seller/store/${store}/answer`, { message })
+    const admin = (message: string, keep = false) => call('chief', 'POST', `/admin/stores/${store}/question`, { message, keep })
+    const suspend = (suspended: boolean) => call('chief', 'POST', `/admin/mod/stores/${store}/suspend`, { suspended, reason: suspended ? 'Late again' : '' })
+    // the decisions made so far are in the history, and none of them waits for an answer
+    assert.deepEqual(await kinds(), ['approved', 'suspended', 'reopened'])
+    assert.deepEqual(await live(), [0, 0])
+
+    // an open store can write any time; nobody else can
+    assert.equal((await seller('Not mine', 'mei')).status, 404)
+    assert.equal((await call('mei', 'POST', `/admin/stores/${store}/question`, { message: 'Hi' })).status, 401)
+    assert.equal((await seller('Can I sell gift cards?')).status, 200)
+    assert.deepEqual([(await row()).waiting, await live()], [true, [1, 0]])
+    assert.equal((await admin('Yes.')).status, 200)
+    assert.deepEqual([(await row()).waiting, await live()], [false, [0, 0]])
+    assert.equal((await seller('Thanks')).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/stores/${store}/answered`)).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/stores/${store}/answered`)).status, 409)
+    assert.equal((await row()).waiting, false)
+    for (let i = 0; i < 5; i++) assert.equal((await seller('Hello ' + i)).status, 200)
+    assert.equal((await seller('Hello again')).status, 409)
+
+    // suspended: the first message is the appeal, the next ones belong to it
+    assert.equal((await admin('Nothing to keep', true)).status, 409)
+    assert.equal((await suspend(true)).status, 200)
+    assert.deepEqual(await live(), [0, 0])
+    assert.equal((await seller('Please look again')).status, 200)
+    assert.equal((await seller('Here is the receipt')).status, 200)
+    assert.deepEqual((await kinds()).slice(-3), ['suspended', 'appeal', 'seller'])
+    assert.deepEqual(await live(), [1, 1])
+    assert.equal((await call('chief', 'POST', `/admin/stores/${store}/answered`)).status, 409)
+    // a question leaves the appeal open, a decision closes it, and the seller can appeal once more
+    assert.equal((await admin('Which receipt?')).status, 200)
+    assert.deepEqual(await live(), [0, 1])
+    assert.equal((await admin('The keys were fake.', true)).status, 200)
+    assert.deepEqual(await live(), [0, 0])
+    assert.equal((await admin('Again', true)).status, 409)
+    assert.equal((await seller('New proof')).status, 200)
+    assert.deepEqual([(await kinds()).at(-1), await live()], ['appeal', [1, 1]])
+    assert.equal((await suspend(false)).status, 200)
+    assert.deepEqual([(await kinds()).at(-1), await live()], ['reopened', [0, 0]])
+    // the seller sees the same history
+    assert.deepEqual((await call('sam', 'GET', '/auth/me')).data.store.applicationMessages, (await row()).applicationMessages)
+  })
+
+  await t.test('while an application is open, both sides answer what they have seen', async () => {
+    const made = await call('mei', 'POST', '/seller/store', { ...apply, handle: 'meishop', name: 'Mei Shop' })
+    const mine = made.data.store.id
+    const answer = (message: string, version: number) => call('mei', 'POST', `/seller/store/${mine}/answer`, { message, version })
+    const ask = (message: string, version: number) => call('chief', 'POST', `/admin/stores/${mine}/question`, { message, version })
+    assert.equal((await answer('Hello?', 0)).status, 409) // nobody asked yet
+    assert.equal((await ask('What do you sell?', 1)).status, 409)
+    assert.equal((await ask('What do you sell?', 0)).status, 200)
+    assert.equal((await answer('Keys', 0)).status, 409)
+    assert.equal((await answer('Keys', 1)).status, 200)
+    assert.equal((await call('chief', 'POST', `/admin/stores/${mine}/review`, { decision: 'reject', note: 'Too little', version: 2 })).status, 200)
+    assert.equal((await answer('Why?', 3)).status, 409)
+    assert.equal((await ask('Hm', 3)).status, 409)
+    assert.equal((await call('mei', 'POST', '/seller/store', { ...apply, handle: 'meishop', name: 'Mei Shop', retryId: mine })).status, 201)
+    const log = (await call('mei', 'GET', '/auth/me')).data.store.applicationMessages
+    assert.deepEqual(log.map((m: any) => m.kind ?? m.by), ['admin', 'seller', 'rejected', 'seller'])
+    await db.delete(s.stores).where(eq(s.stores.id, mine))
+  })
+
   await t.test('the chat server learns who someone is, and that a person is muted', async () => {
     const anna = await seen('anna')
     assert.deepEqual([anna.status, anna.data.userId, anna.data.muted], [200, String(uid.anna), false])

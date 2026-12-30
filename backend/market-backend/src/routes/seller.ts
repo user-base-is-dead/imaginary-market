@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { db, schema } from '../db/client.js'
 import { emailsOf } from '../lib/accounts.js'
 import { limit, requireUser, requireVerified } from '../lib/auth.js'
-import { addReviewMessage } from '../lib/store-review.js'
+import { sellerEntry, sellerWrites } from '../lib/store-review.js'
 import { categoryExists } from '../lib/categories.js'
 import { productsByIds, refreshPriceCache } from '../lib/catalog.js'
 import { body, fail, slugify, type AppEnv } from '../lib/http.js'
@@ -250,7 +250,7 @@ export const seller = new Hono<AppEnv>()
           .update(S)
           .set({
             ...values,
-            applicationMessages: sql`${S.applicationMessages} || ${JSON.stringify([{ by: 'seller', text: 'Changed the application and sent it again.', at: new Date().toISOString() }])}::jsonb`,
+            applicationMessages: sellerEntry('Changed the application and sent it again.'),
           })
           .where(and(eq(S.id, input.retryId), eq(S.ownerId, user.id), eq(S.status, 'rejected')))
           .returning()
@@ -268,7 +268,7 @@ export const seller = new Hono<AppEnv>()
     return c.json({ store }, 201)
   })
 
-  .post('/store/:id/answer', (c) => addReviewMessage(c, 'seller'))
+  .post('/store/:id/answer', sellerWrites)
 
   .patch('/store', async (c) => {
     const store = await myStore(c)
@@ -294,7 +294,7 @@ export const seller = new Hono<AppEnv>()
           .where(and(eq(S.id, id.data), eq(S.ownerId, user.id)))
       : []
     if (!store || store.status === 'closed') fail(404, 'Store not found')
-    if (store.status === 'suspended') fail(409, 'A suspended store can’t be deleted. Write to Support.')
+    if (store.status === 'suspended') fail(409, 'A suspended store can’t be deleted. You can appeal the suspension first.')
     const { confirm } = await body(c, z.object({ confirm: z.string().trim().max(60) }))
     if (confirm.replace(/^@/, '').toLowerCase() !== store.slug) fail(422, 'Type the store username exactly to delete it')
     const photos = await db.select({ image: P.image }).from(P).where(eq(P.storeId, store.id))

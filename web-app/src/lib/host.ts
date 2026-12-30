@@ -17,10 +17,10 @@ type Message =
   | { event: 'back' }
   /** Who is signed in, as one text that changes with anything the app shows about them. */
   | { event: 'account'; account: string | null }
-  /** What the app's Settings show beyond the account: the background, and my store ('' when there is none). */
-  | { event: 'profile'; cover: string; store: string; storeStatus: string }
-  /** Real-time notification when an admin asks a question or decides on a store application. */
-  | { event: 'storeAlert'; title: string; body: string; storeId?: string }
+  /** What the app's Settings show beyond the account: the background, my store ('' when there is none), its chat with the admins and whether that has something new. */
+  | { event: 'profile'; cover: string; store: string; storeStatus: string; storeChat: string; storeChatNew: boolean }
+  /** An admin wrote about a store or decided something about it: the phone's notification opens `path`. */
+  | { event: 'storeAlert'; title: string; body: string; storeId: string; path: string }
   /** The Support button of the app's own screens looks like the page's. */
   | { event: 'support'; online: boolean; unread: number }
   /** The three parts' names in the chosen language. */

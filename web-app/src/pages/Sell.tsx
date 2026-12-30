@@ -3,6 +3,8 @@ import type { PublicStore } from '../api/types'
 import { PriceEntry, StockBoxes, ReviewChat } from '../components/ListingTools'
 import Loading from '../components/Loading'
 import OrderChat from '../components/OrderChat'
+import { StoreChatId, StoreLog, StoreWrite } from '../components/StoreChat'
+import { readStoreChat, suspension, unreadStoreChat } from '../lib/storeChat'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sellerFor } from '../api'
@@ -101,62 +103,145 @@ function SwitchStore() {
   )
 }
 
-function ApplicationReview({ store }: { store: MyStore }) {
+/** The store's chat with the admins. It keeps everything from the application on; `write` is what can be said now. */
+function StoreChat({ store, write }: { store: MyStore; write: ReactNode }) {
+  const { refreshMe } = useStore()
+  const { t } = useLocale()
+  const seen = store.applicationMessages.length
+  useEffect(() => {
+    // Read once it is on screen: that takes the mark off the header and the menu.
+    const look = () => {
+      if (!document.hidden && readStoreChat(store)) void refreshMe()
+    }
+    look()
+    document.addEventListener('visibilitychange', look)
+    return () => document.removeEventListener('visibilitychange', look)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store.id, seen])
+  return (
+    <section className="panel stc" aria-label={t('Store chat', 'स्टोर चैट', '店铺会话')}>
+      <header>
+        <h2>{t('Store chat', 'स्टोर चैट', '店铺会话')}</h2>
+        <StoreChatId storeId={store.id} />
+      </header>
+      <StoreLog application={store.application} entries={store.applicationMessages} side="seller" />
+      {write}
+    </section>
+  )
+}
+
+/** Sends one message, then shows it. A page that is behind gets the newer messages instead. */
+function useStoreWrite(store: MyStore) {
   const { refreshMe } = useStore()
   const { sellerApi } = useSeller()
-  const { t, date } = useLocale()
-  const [answer, write] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, fail] = useState('')
-  const messages = store.applicationMessages
-  const send = async (e: FormEvent) => {
-    e.preventDefault()
-    if (busy || !answer.trim()) return
-    setBusy(true)
-    fail('')
+  return async (text: string) => {
     try {
-      await sellerApi.answer(store.id, answer, messages.length)
-      write('')
-      await refreshMe()
-    } catch (e) {
-      fail((e as Error).message)
+      await sellerApi.answer(store.id, text, store.applicationMessages.length)
     } finally {
-      setBusy(false)
+      await refreshMe()
     }
   }
+}
+
+function ApplicationReview({ store }: { store: MyStore }) {
+  const { t } = useLocale()
+  const send = useStoreWrite(store)
+  const asked = store.applicationMessages.at(-1)?.by === 'admin'
   return (
-    <div className="store-review">
-      <div className="store-review__heading">
-        <b>{t('Messages about your store', 'आपके स्टोर के बारे में संदेश', '关于你店铺的消息')}</b>
-        <button type="button" className="btn btn--sm btn--ghost" disabled={busy} onClick={() => void refreshMe()}>
-          {t('Check status', 'स्थिति देखें', '刷新状态')}
-        </button>
-      </div>
-      {messages.map((m, i) => (
-        <div key={i}>
-          <small>
-            {m.by === 'admin' ? t('Admin', 'एडमिन', '管理员') : t('You', 'आप', '你')} · {date(m.at, time)}
-          </small>
-          <p>{m.text}</p>
+    <StoreChat
+      store={store}
+      write={
+        asked ? (
+          <StoreWrite send={send} label={t('Your reply', 'आपका जवाब', '回复')} placeholder={t('Write your reply…', 'अपना जवाब लिखें…', '输入回复…')} />
+        ) : (
+          <p className="stc__note">{t('We are checking this. If we need to know more, we ask you here.', 'हम जाँच कर रहे हैं। कुछ और जानना होगा तो यहीं पूछेंगे।', '我们正在审核。如需了解更多，会在这里问你。')}</p>
+        )
+      }
+    />
+  )
+}
+
+/** A suspended store: why, and a button to appeal. The appeal and its answer stay in the store's chat. */
+function Suspended({ store }: { store: MyStore }) {
+  const { t } = useLocale()
+  const { link } = useSeller()
+  const { toast } = useStore()
+  const send = useStoreWrite(store)
+  const [writing, setWriting] = useState(false)
+  const state = suspension(store)
+  const appealed = state === 'appealed'
+  return (
+    <main id="main" className="container page sapply">
+      <header className="page__head">
+        <div>
+          <h1>{t('Your store is suspended', 'आपका स्टोर रोक दिया गया है', '你的店铺已被停用')}</h1>
+          <p>{t('Buyers can’t see it or its products right now.', 'खरीदार अभी इसे या इसके प्रोडक्ट नहीं देख सकते।', '买家目前看不到店铺及其商品。')}</p>
         </div>
-      ))}
-      {messages.at(-1)?.by === 'admin' && (
-        <form onSubmit={send} className="store-review">
-          <label className="field">
-            <span>{t('Your reply', 'आपका जवाब', '回复')}</span>
-            <textarea value={answer} onChange={(e) => write(e.target.value)} maxLength={1000} required rows={3} />
-          </label>
-          {error && (
-            <p role="alert" className="form-error">
-              {error}
-            </p>
+      </header>
+      <SwitchStore />
+      <section className="panel sform sapply__rejected" role="alert">
+        <b>{t('Why', 'वजह', '原因')}</b>
+        <p>{store.reviewNote}</p>
+        <small>
+          {appealed
+            ? t('Your appeal was sent. We look at it and answer in the chat below.', 'आपकी अपील भेज दी गई है। हम देखकर नीचे चैट में जवाब देंगे।', '申诉已提交，我们查看后会在下方会话中答复。')
+            : state === 'kept'
+              ? t('We looked at your appeal and the store stays suspended. Our answer is in the chat below.', 'हमने आपकी अपील देखी, पर स्टोर अभी रुका रहेगा। जवाब नीचे चैट में है।', '我们已查看你的申诉，店铺维持停用。答复见下方会话。')
+              : t('Do you think this is a mistake? Appeal, and we look at it again.', 'क्या यह गलती से हुआ है? अपील करें, हम दोबारा देखेंगे।', '认为有误？提交申诉，我们会重新查看。')}
+        </small>
+        <div className="sapply__do">
+          {!appealed && !writing && (
+            <button type="button" className="btn btn--primary" onClick={() => setWriting(true)}>
+              {state === 'kept' ? t('Appeal again', 'फिर से अपील करें', '再次申诉') : t('Appeal', 'अपील करें', '提交申诉')}
+            </button>
           )}
-          <button className="btn btn--primary" disabled={busy || !answer.trim()}>
-            {t('Send reply', 'जवाब भेजें', '发送回复')}
-          </button>
-        </form>
-      )}
-    </div>
+          <Link to={link('/sell/orders')} className="btn btn--ghost">
+            {t('Open my orders', 'मेरे ऑर्डर खोलें', '查看订单')}
+          </Link>
+        </div>
+        <small>{t('Orders that are already paid still need to be delivered.', 'जिन ऑर्डर का भुगतान हो चुका है, उन्हें डिलीवर करना बाकी है।', '已付款的订单仍需发货。')}</small>
+      </section>
+      <StoreChat
+        store={store}
+        write={
+          appealed ? (
+            <StoreWrite key="more" send={send} label={t('Message', 'संदेश', '消息')} placeholder={t('Add something to your appeal…', 'अपनी अपील में कुछ और जोड़ें…', '为申诉补充说明…')} />
+          ) : writing ? (
+            <StoreWrite
+              key="appeal"
+              autoFocus
+              action={t('Send appeal', 'अपील भेजें', '提交申诉')}
+              label={t('Your appeal', 'आपकी अपील', '你的申诉')}
+              placeholder={t('Why should your store open again?', 'आपका स्टोर फिर से क्यों खुलना चाहिए?', '为什么应该重新开放你的店铺？')}
+              send={async (text) => {
+                await send(text)
+                setWriting(false)
+                toast({ title: t('Appeal sent', 'अपील भेज दी गई', '申诉已提交'), tone: 'success' })
+              }}
+            />
+          ) : (
+            <p className="stc__note">{t('Press Appeal to write to us.', 'हमें लिखने के लिए अपील करें दबाएँ।', '点击“提交申诉”即可联系我们。')}</p>
+          )
+        }
+      />
+    </main>
+  )
+}
+
+/** An open store's chat with the admins, on its own page in the Seller Center. */
+export const SellChat = scoped(SellChatPanel)
+function SellChatPanel() {
+  const { store, link } = useSeller()
+  if (!store || store.status !== 'approved') return <Navigate to={link('/sell')} replace />
+  return <OpenStoreChat store={store} />
+}
+function OpenStoreChat({ store }: { store: MyStore }) {
+  const { t } = useLocale()
+  const send = useStoreWrite(store)
+  return (
+    <SellShell title={t('Store chat', 'स्टोर चैट', '店铺会话')} sub={t('Your store and imaginary. Buyers don’t see this.', 'आपका स्टोर और imaginary। खरीदार इसे नहीं देखते।', '你的店铺与 imaginary 的会话，买家看不到。')}>
+      <StoreChat store={store} write={<StoreWrite send={send} label={t('Message', 'संदेश', '消息')} placeholder={t('Write a message…', 'संदेश लिखें…', '输入消息…')} />} />
+    </SellShell>
   )
 }
 
@@ -222,6 +307,10 @@ export function SellShell({ title, sub, action, children }: { title: string; sub
           </NavLink>
           <NavLink to={link('/sell/profile')} replace>
             <Icon name="store" size={18} /> {t('Store', 'स्टोर', '店铺')}
+          </NavLink>
+          <NavLink to={link('/sell/chat')} replace>
+            <Icon name="chat" size={18} /> {t('Chat', 'चैट', '会话')}
+            {store && unreadStoreChat(store) && <i className="scenter__new" role="img" aria-label={t('New message', 'नया संदेश', '新消息')} />}
           </NavLink>
         </nav>
       </aside>
@@ -651,26 +740,7 @@ function SellHomePanel() {
   }, [store, retryCounts, reconnects])
   const [wallet] = useMyWallet()
 
-  if (store?.status === 'suspended')
-    return (
-      <main id="main" className="container page sapply">
-        <header className="page__head">
-          <div>
-            <h1>{t('Your store is suspended', 'आपका स्टोर रोक दिया गया है', '你的店铺已被停用')}</h1>
-            <p>{t('Buyers can’t see it or its products right now.', 'खरीदार अभी इसे या इसके प्रोडक्ट नहीं देख सकते।', '买家目前看不到店铺及其商品。')}</p>
-          </div>
-        </header>
-        <SwitchStore />
-        <section className="panel sform sapply__rejected" role="alert">
-          <b>{t('Why', 'वजह', '原因')}</b>
-          <p>{store.reviewNote}</p>
-          <small>{t('Orders that are already paid still need to be delivered. Questions? Use Support at the bottom right.', 'जिन ऑर्डर का भुगतान हो चुका है, उन्हें डिलीवर करना बाकी है। कोई सवाल? नीचे दाईं ओर सपोर्ट से पूछें।', '已付款的订单仍需发货。有问题？请点右下角的客服。')}</small>
-          <Link to={link('/sell/orders')} className="btn btn--primary">
-            {t('Open my orders', 'मेरे ऑर्डर खोलें', '查看订单')}
-          </Link>
-        </section>
-      </main>
-    )
+  if (store?.status === 'suspended') return <Suspended store={store} />
 
   if (!store || store.status !== 'approved') {
     const pending = store?.status === 'pending'
@@ -700,7 +770,6 @@ function SellHomePanel() {
             <span className="status status--wait">{t('Checking', 'जाँच जारी है', '审核中')}</span>
             <h2 className="ssub">{store.name}</h2>
             <p className="muted">/store/{store.slug}</p>
-            <p className="sapply__quote">{store.application}</p>
             <ApplicationReview store={store} />
             <small className="muted">{t('Questions? Use Support at the bottom right.', 'कोई सवाल? नीचे दाईं ओर सपोर्ट से पूछें।', '有问题？请点右下角的客服。')}</small>
           </section>
