@@ -88,7 +88,7 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
         AndroidView(
             modifier = Modifier.fillMaxSize().padding(bottom = with(density) { lift.toDp() }),
             factory = {
-                WebView(it).apply {
+                MarketWebView(it).apply {
                     val view = this
                     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     setBackgroundColor(canvas)
@@ -97,7 +97,6 @@ internal fun WalletOverview(active: Boolean, topInset: Float, visible: Boolean, 
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
                     settings.blockNetworkLoads = true
-                    settings.lockPageScale()
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest) = true
                         override fun shouldInterceptRequest(v: WebView, request: WebResourceRequest): WebResourceResponse {

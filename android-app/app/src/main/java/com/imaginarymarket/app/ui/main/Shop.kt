@@ -359,7 +359,7 @@ object Shop {
 
     @SuppressLint("SetJavaScriptEnabled", "RequiresFeature")
     fun create(context: Context, agent: String, onPick: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Unit): WebView =
-        WebView(context).apply {
+        MarketWebView(context).apply {
             layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
             setBackgroundColor(Color.TRANSPARENT)
@@ -371,7 +371,6 @@ object Shop {
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
-            settings.lockPageScale()
             settings.userAgentString = agent
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, _ -> WindowInsetsCompat.CONSUMED }
             webViewClient = Client
