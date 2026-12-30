@@ -62,7 +62,6 @@ export function shapeProduct(p: ProductRow, store: StoreRow, vs: VariantRow[]) {
     description: p.description,
     redeem: p.redeem,
     specs: p.specs,
-    playerId: p.playerId,
     status: p.status,
     reviewState: p.reviewState,
     isNew: Date.now() - p.createdAt.getTime() < NEW_DAYS * 86_400_000,
@@ -422,7 +421,7 @@ export async function listProducts(q: ProductQuery) {
   const baseWhere = and(...base)
   const [brands, regions, [extra], similar] = await Promise.all([
     db.select({ name: P.brand, count: sql<number>`count(*)::int` }).from(P).where(baseWhere).groupBy(P.brand).orderBy(desc(sql`count(*)`), asc(P.brand)),
-    db.select({ name: P.region, count: sql<number>`count(*)::int` }).from(P).where(baseWhere).groupBy(P.region).orderBy(desc(sql`count(*)`)),
+    db.select({ name: P.region, count: sql<number>`count(*)::int` }).from(P).where(and(baseWhere, sql`${P.region} <> ''`)).groupBy(P.region).orderBy(desc(sql`count(*)`)),
     db
       .select({
         instant: sql<number>`count(*) filter (where ${P.delivery} = 'instant')::int`,
@@ -466,8 +465,8 @@ export async function homeShelves(userId?: string) {
     idsWhere(and(visible(), sql`${P.soldCount} > 0`), popular, 16),
     idsWhere(and(visible(), gte(P.bestOff, 10)), [desc(P.bestOff), ...popular], 16),
     idsWhere(visible(), [desc(P.createdAt)], 24),
-    // Anything sent to a Player ID is a top-up, whatever category it sits in.
-    idsWhere(and(visible(), sql`${P.playerId} is not null`), popular, 12),
+    // Everything in the categories that carry the top-up icon.
+    idsWhere(and(visible(), sql`${P.category} in (select id from categories where icon = 'top-ups')`), popular, 12),
     ...shelves.map((c) => idsWhere(and(visible(), eq(P.category, c)), popular, 14)),
   ])
   const budgets = await Promise.all(

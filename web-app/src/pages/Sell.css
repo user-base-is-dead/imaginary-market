@@ -237,10 +237,6 @@ a.sstat:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.sorder__pid {
-  font-size: var(--fs-13);
-  font-weight: 600;
-}
 .sdeliver {
   display: grid;
   gap: 8px;

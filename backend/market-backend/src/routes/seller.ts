@@ -1,5 +1,5 @@
 import { conversation } from './listing-review.js'
-import { deposit } from '../lib/delivery-units.js'
+import { countUnits, deposit, hasUnits } from '../lib/delivery-units.js'
 import { randomBytes } from 'node:crypto'
 import { and, desc, eq, inArray, notInArray, or, sql } from 'drizzle-orm'
 import { Hono, type Context } from 'hono'
@@ -59,7 +59,7 @@ const productInput = z
     title: z.string().trim().min(3, 'Title needs at least 3 characters').max(140),
     brand: z.string().trim().min(1, 'Enter the brand').max(60),
     category: z.string().trim().min(1, 'Pick a category').max(60),
-    region: z.string().trim().min(1).max(40).default('India'),
+    region: z.string().trim().max(40).default(''),
     platform: z.string().trim().max(60).nullable().default(null),
     delivery: z.enum(['instant', 'manual']),
     eta: z.string().trim().min(1, 'Say how fast you deliver').max(40),
@@ -71,10 +71,6 @@ const productInput = z
       .array(z.tuple([line(60), line(200)]))
       .max(20)
       .default([]),
-    playerId: z
-      .object({ label: line(40), servers: z.array(line(40)).max(30).optional() })
-      .nullable()
-      .default(null),
     image: z.string().regex(photoUrl, 'Upload the image again').nullable().default(null),
     variants: z
       .array(
@@ -155,15 +151,16 @@ const fields = (p: ProductInput) => ({
   highlights: p.highlights,
   redeem: p.redeem,
   specs: p.specs,
-  playerId: p.playerId,
   image: p.image,
 })
 
 /** Saves the option list: updates the ones sent back, adds new ones, removes or archives the rest. */
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
-async function saveVariants(tx: Tx, productId: string, input: ProductInput) {
+async function saveVariants(tx: Tx, productId: string, input: ProductInput, was: ProductInput['delivery'] = input.delivery) {
   const list = input.variants
   const instant = input.delivery === 'instant'
+  /** From now on only saved units count: the number the seller typed before has nothing behind it. */
+  const recount = instant && was !== 'instant'
   const current = await tx
     .select({ id: V.id, label: V.label })
     .from(V)
@@ -176,8 +173,8 @@ async function saveVariants(tx: Tx, productId: string, input: ProductInput) {
   const changed = current.length !== list.length || current.some((v, i) => v.id !== list[i].id || v.label !== list[i].label)
   const dropped = current.map((v) => v.id).filter((id) => !keptIds.includes(id))
   if (dropped.length) {
-    if (instant && current.some((v) => dropped.includes(v.id)))
-      fail(409, 'Keep existing instant options to protect saved units. Pause the listing instead.')
+    if ((instant && !recount) || (await hasUnits(tx, dropped)))
+      fail(409, 'Keep options that have saved units, to protect them. Pause the listing instead.')
     const used = new Set((await tx.select({ id: OI.variantId }).from(OI).where(inArray(OI.variantId, dropped))).map((r) => r.id))
     const unused = dropped.filter((id) => !used.has(id))
     if (used.size)
@@ -210,6 +207,7 @@ async function saveVariants(tx: Tx, productId: string, input: ProductInput) {
           .returning({ id: V.id })
       )[0].id
     await deposit(tx, id, v.entries)
+    if (recount) await countUnits(tx, id)
   }
   await refreshPriceCache(productId, tx)
   return changed
@@ -367,8 +365,7 @@ export const seller = new Hono<AppEnv>()
         .where(and(eq(P.id, p.id), eq(P.retired, false)))
         .for('update')
       if (!old || old.status === 'hidden') fail(409, 'Listing unavailable')
-      if (old.delivery !== input.delivery) fail(409, 'Create a separate listing for a different delivery method')
-      const optionsChanged = await saveVariants(tx, p.id, input)
+      const optionsChanged = await saveVariants(tx, p.id, input, old.delivery)
       const reset =
         optionsChanged ||
         old.category !== input.category ||
@@ -396,11 +393,13 @@ export const seller = new Hono<AppEnv>()
       fail(422, 'Pick a category before publishing. This listing’s category no longer exists.')
     if (status === 'active' && !p.description.trim()) fail(422, 'Describe the product before submitting it')
     const submit = status === 'active' && p.reviewState !== 'approved'
+    /** The seller takes a submission back before an admin has decided. */
+    const withdraw = status === 'draft' && p.reviewState === 'pending'
     const [updated] = await db
       .update(P)
       .set({
         status: submit ? 'draft' : status,
-        reviewState: submit ? 'pending' : p.reviewState,
+        reviewState: submit ? 'pending' : withdraw ? 'new' : p.reviewState,
         reviewVersion: p.reviewVersion + 1,
         updatedAt: new Date(),
       })
@@ -488,7 +487,6 @@ export const seller = new Hono<AppEnv>()
         variantLabel: r.item.variantLabel,
         qty: r.item.qty,
         price: r.item.price,
-        playerId: r.item.playerId,
         status: r.item.status,
         deliveryNote: r.item.deliveryNote,
         deliveredAt: r.item.deliveredAt?.toISOString() ?? null,

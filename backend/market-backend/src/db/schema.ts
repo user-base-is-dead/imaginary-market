@@ -11,7 +11,6 @@ export type Delivery = 'instant' | 'manual'
 export type ProductStatus = 'draft' | 'active' | 'hidden'
 export type OrderStatus = 'pending_payment' | 'paid' | 'cancelled'
 export type ItemStatus = 'pending' | 'to_deliver' | 'delivered' | 'cancelled'
-export type PlayerIdSpec = { label: string; servers?: string[] }
 /** A store starts as an application; it opens once an admin approves it. */
 export type StoreStatus = 'pending' | 'approved' | 'rejected' | 'suspended' | 'closed'
 /** One line of a store's chat with the admins. `event`: something that happened to the store, not a message. */
@@ -158,7 +157,8 @@ export const products = pgTable(
     category: text('category').notNull(),
     title: text('title').notNull(),
     brand: text('brand').notNull(),
-    region: text('region').notNull().default('India'),
+    /** where it works; empty when the seller doesn't say */
+    region: text('region').notNull().default(''),
     platform: text('platform'),
     delivery: text('delivery').$type<Delivery>().notNull(),
     eta: text('eta').notNull(),
@@ -167,7 +167,6 @@ export const products = pgTable(
     highlights: jsonb('highlights').$type<string[]>().notNull().default([]),
     redeem: jsonb('redeem').$type<string[]>().notNull().default([]),
     specs: jsonb('specs').$type<[string, string][]>().notNull().default([]),
-    playerId: jsonb('player_id').$type<PlayerIdSpec | null>(),
     image: text('image'),
     status: text('status').$type<ProductStatus>().notNull().default('draft'),
     reviewState: text('review_state').$type<'new' | 'pending' | 'approved' | 'changes'>().notNull().default('new'),
@@ -206,6 +205,7 @@ export const variants = pgTable(
   (t) => [index('variants_product_idx').on(t.productId)],
 )
 
+/** Buyers once typed an account ID. Its empty columns (player_id, here, in products and order_items) stay, so older backups still fit. */
 export const cartItems = pgTable(
   'cart_items',
   {
@@ -215,10 +215,9 @@ export const cartItems = pgTable(
     variantId: uuid('variant_id')
       .notNull()
       .references(() => variants.id, { onDelete: 'cascade' }),
-    playerId: text('player_id').notNull().default(''),
     qty: integer('qty').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.variantId, t.playerId] })],
+  (t) => [primaryKey({ columns: [t.userId, t.variantId] })],
 )
 
 export const wishlist = pgTable(
@@ -284,7 +283,6 @@ export const orderItems = pgTable(
     price: integer('price').notNull(),
     mrp: integer('mrp').notNull(),
     qty: integer('qty').notNull(),
-    playerId: text('player_id'),
     status: text('status').$type<ItemStatus>().notNull().default('pending'),
     /** what the seller handed over: a code, a link or instructions */
     deliveryNote: text('delivery_note'),

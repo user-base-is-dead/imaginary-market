@@ -200,6 +200,7 @@
     },
     { "idx": 28, "version": "7", "when": 1798500000000, "tag": "0028_listing_review", "breakpoints": true },
     { "idx": 29, "version": "7", "when": 1798600000000, "tag": "0029_store_releases", "breakpoints": true },
-    { "idx": 30, "version": "7", "when": 1798700000000, "tag": "0030_store_questions", "breakpoints": true }
+    { "idx": 30, "version": "7", "when": 1798700000000, "tag": "0030_store_questions", "breakpoints": true },
+    { "idx": 31, "version": "7", "when": 1798720000000, "tag": "0031_region_is_optional", "breakpoints": true }
   ]
 }

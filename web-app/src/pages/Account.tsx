@@ -156,12 +156,6 @@ function OrderCard({ order, link, onChange, onRated }: { order: Order; link?: bo
                 </Link>
                 <p className="oitem__meta">
                   {it.variantLabel} · {t('Qty', 'मात्रा', '数量')} {it.qty} · {t('Sold by', 'विक्रेता', '卖家')} {it.store}
-                  {it.playerId ? (
-                    <>
-                      {' '}
-                      · <span className="mono">{it.playerId}</span>
-                    </>
-                  ) : null}
                 </p>
                 {order.status === 'paid' ? <span className={`status ${itemCls}`}>{itemLabel}</span> : null}
                 {it.deliveryNote ? (

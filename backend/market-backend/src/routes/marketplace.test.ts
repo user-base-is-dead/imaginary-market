@@ -72,7 +72,7 @@ test('marketplace rules', async (t) => {
   const product = made.data.product
   await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
   assert.equal((await call('boss', 'POST', `/admin/listing-review/${product.id}`, { approve: true, version: 1, message: '' })).status, 200)
-  const line = { variantId: product.variants[0].id, qty: 1, playerId: '' }
+  const line = { variantId: product.variants[0].id, qty: 1 }
   const buy = async (mode: string, checkNote = '') => {
     const o = await call('anna', 'POST', '/orders', { lines: [line], mode, checkNote })
     await call('anna', 'POST', `/orders/${o.data.order.code}/pay-test`)
@@ -196,12 +196,59 @@ test('marketplace rules', async (t) => {
     assert.equal(again.reviewState, 'new')
     const other = await call('sam', 'POST', '/seller/products/' + again.id + '/status', { status: 'active' })
     assert.equal(other.data.product.reviewState, 'pending')
+    // A submission can be taken back. It is a draft again, and an admin can't publish it any more.
+    const back = (await call('sam', 'POST', '/seller/products/' + again.id + '/status', { status: 'draft' })).data.product
+    assert.deepEqual([back.status, back.reviewState], ['draft', 'new'])
+    const [taken] = await db.select().from(s.products).where(eq(s.products.id, again.id))
+    assert.equal((await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: true, version: taken.reviewVersion, message: '' })).status, 409)
+    assert.equal((await call('sam', 'POST', '/seller/products/' + again.id + '/status', { status: 'active' })).data.product.reviewState, 'pending')
     assert.equal(
-      (await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: 1, message: 'Clarify the region' })).status,
+      (await call('boss', 'POST', '/admin/listing-review/' + again.id, { approve: false, version: taken.reviewVersion + 1, message: 'Clarify the region' })).status,
       200,
     )
     assert.equal((await call('sam', 'GET', '/seller/products/' + again.id)).data.product.reviewState, 'changes')
     assert.equal((await call('sam', 'DELETE', '/seller/products/' + again.id)).status, 200)
+  })
+
+  await t.test('the delivery method can change, and stock never promises a unit that is not there', async () => {
+    const { region: _, ...plain } = listing as any
+    const p = (await call('sam', 'POST', '/seller/products', { ...plain, title: 'Switch', variants: [{ ...listing.variants[0], stock: 10 }] })).data.product
+    assert.equal(p.region, '') // nothing is filled in for the seller
+    const id = p.variants[0].id
+    const path = '/seller/products/' + p.id
+    await db.update(s.products).set({ status: 'active', reviewState: 'approved', description: 'x' }).where(eq(s.products.id, p.id))
+    const now = async () => (await call('sam', 'GET', path)).data.product
+    const save = (delivery: string, entries: string[] = [], more = {}) =>
+      call('sam', 'PUT', path, { ...plain, title: 'Switch', description: 'x', delivery, variants: [{ ...listing.variants[0], id, stock: 10, stockWas: 10, entries, ...more }] })
+    const order = async (qty: number) => (await call('anna', 'POST', '/orders', { lines: [{ variantId: id, qty }], mode: 'escrow', checkNote: '' })).data.order
+    const pay = async (o: any) => (await call('anna', 'POST', '/orders/' + o.code + '/pay-test')).data.order.items[0]
+
+    // One of the ten is in an unpaid order when the seller changes to saved units: three saved, one of them spoken for.
+    const waiting = await order(1)
+    const instant = await save('instant', ['s-one', 's-two', 's-three'])
+    assert.equal(instant.status, 200, JSON.stringify(instant.data))
+    assert.deepEqual([instant.data.product.delivery, instant.data.product.status, instant.data.product.variants[0].stock], ['instant', 'active', 2])
+    const first = await pay(waiting)
+    assert.equal(first.deliveryNote, 's-one')
+    assert.equal((await now()).variants[0].stock, 2)
+    // An unpaid order gives back what it held, and no more.
+    const dropped = await order(2)
+    assert.equal((await now()).variants[0].stock, 0)
+    assert.equal((await call('anna', 'POST', '/orders/' + dropped.code + '/cancel')).status, 200)
+    assert.equal((await now()).variants[0].stock, 2)
+
+    // Back to sending it by hand: the saved units stay, but go to nobody by themselves.
+    const manual = await save('manual', [], { stock: 5, stockWas: 2 })
+    assert.deepEqual([manual.data.product.delivery, manual.data.product.variants[0].stock], ['manual', 5])
+    const byHand = await pay(await order(1))
+    assert.deepEqual([byHand.status, byHand.deliveryNote], ['to_deliver', null])
+    await deliver(byHand.id)
+    for (const item of [first, byHand]) assert.equal((await call('anna', 'POST', `/orders/items/${item.id}/confirm`)).status, 200)
+    // An option with saved units can't be removed, whichever way it is sent now.
+    assert.equal((await call('sam', 'PUT', path, { ...plain, title: 'Switch', description: 'x', delivery: 'manual', variants: [{ ...listing.variants[0], label: 'Other' }] })).status, 409)
+    // And once more: the two still saved count, not the four left of the typed number.
+    assert.equal((await save('instant')).data.product.variants[0].stock, 2)
+    assert.equal((await call('sam', 'DELETE', path)).status, 200)
   })
 
   await t.test('a listing needs a category that exists', async () => {

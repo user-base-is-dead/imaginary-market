@@ -72,11 +72,7 @@ function TopupGrid({ list }: { list: Product[] }) {
         <div>
           <h2 className="block__title">{t('Top up your game', 'अपने गेम में टॉप-अप करें', '游戏充值')}</h2>
           <p className="block__sub">
-            {t(
-              'Enter your Player ID on the product page and the seller sends the credits to it.',
-              'प्रोडक्ट पेज पर अपनी प्लेयर आईडी डालें। विक्रेता उसी आईडी पर क्रेडिट भेजेगा।',
-              '在商品页输入玩家 ID，卖家会为该账号充值。',
-            )}
+            {t('Credits and packs for the games you play.', 'आपके गेम के लिए क्रेडिट और पैक।', '你常玩游戏的点券和礼包。')}
           </p>
         </div>
         <Link to={`/c/${list[0].category}`} className="block__all">

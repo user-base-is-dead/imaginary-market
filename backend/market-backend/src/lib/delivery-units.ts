@@ -30,11 +30,33 @@ export async function deposit(tx: Tx, variant: string, entries: string[]) {
   if (saved.length !== values.length) fail(409, 'Each instant delivery must be unique. Check for repeated or previously uploaded entries.')
 }
 
-// Runs inside the payment transaction. Reserving stock during checkout does not disclose a unit.
+const free = (variant: string) => sql`(select count(*) from delivery_units where variant_id=${variant} and item_id is null)`
+const reserved = (variant: string) => sql`(select coalesce(sum(qty),0) from order_items where variant_id=${variant} and status='pending')`
+
+/** Whether an option still holds units nobody has bought. */
+export async function hasUnits(tx: Tx, variants: string[]) {
+  return rowsOf(await tx.execute(sql`select 1 from delivery_units where item_id is null and variant_id in (${sql.join(variants.map((v) => sql`${v}`), sql`,`)}) limit 1`)).length > 0
+}
+
+/** Stock of an option that is sent right away: the units really saved, less those in unpaid orders. Its row has to be locked. */
+export async function countUnits(tx: Tx, variant: string) {
+  await tx.execute(sql`update variants set stock=greatest(0, ${free(variant)} - ${reserved(variant)})::int where id=${variant}`)
+}
+
+/** Puts units of an order that came to nothing back on sale. Its item is no longer "pending" by now. */
+export async function restock(tx: Tx, item: { variantId: string; qty: number }) {
+  await tx.execute(sql`select 1 from variants where id=${item.variantId} for update`)
+  const [product] = rowsOf<{ delivery: string }>(await tx.execute(sql`select p.delivery from products p join variants v on v.product_id=p.id where v.id=${item.variantId}`))
+  if (product?.delivery === 'instant') await countUnits(tx, item.variantId)
+  else await tx.execute(sql`update variants set stock=stock+${item.qty}::int where id=${item.variantId}`)
+}
+
+// Runs inside the payment transaction. Units saved before a seller chose to send it themselves stay where they are. Reserving stock during checkout does not disclose a unit.
 export async function fulfill(tx: Tx, item: { id: string; variantId: string; qty: number }) {
   const units = rowsOf<{ id: string }>(
     await tx.execute(sql`select id from delivery_units
-    where variant_id=${item.variantId} and item_id is null order by id limit ${item.qty} for update`),
+    where variant_id=${item.variantId} and item_id is null
+      and exists (select 1 from variants v join products p on p.id=v.product_id where v.id=${item.variantId} and p.delivery='instant') order by id limit ${item.qty} for update`),
   )
   if (units.length !== item.qty) return // legacy/manual stock stays in the seller delivery queue
   await tx.execute(

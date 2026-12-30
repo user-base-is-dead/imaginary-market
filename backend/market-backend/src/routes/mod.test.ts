@@ -95,7 +95,7 @@ test('store places and badges, and panel-only moderation', async (t) => {
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys', blurb: '', icon: 'box', tint: '#aa7755', position: 0 })
   const [product] = await db.insert(s.products).values({ storeId: store, slug: 'key', title: 'Game key', brand: 'Acme', category: 'keys', region: 'India', delivery: 'manual', eta: '1 hour', variantLabel: 'Value', status: 'active' }).returning()
   const [variant] = await db.insert(s.variants).values({ productId: product.id, label: 'One', price: 100, mrp: 100, stock: 9, position: 0 }).returning()
-  const buy = () => call('anna', 'POST', '/orders', { lines: [{ variantId: variant.id, qty: 1, playerId: '' }], mode: 'escrow', checkNote: '' })
+  const buy = () => call('anna', 'POST', '/orders', { lines: [{ variantId: variant.id, qty: 1 }], mode: 'escrow', checkNote: '' })
   const { order } = (await buy()).data
   await call('anna', 'POST', `/orders/${order.code}/pay-test`)
 

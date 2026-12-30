@@ -71,7 +71,6 @@ export interface Product {
   description: string
   redeem: string[]
   specs: [string, string][]
-  playerId: { label: string; servers?: string[] } | null
   reviewState?: 'new' | 'pending' | 'changes' | 'approved'
   status: ProductStatus
   isNew: boolean
@@ -414,7 +413,6 @@ export interface Me {
 export interface CartLine {
   variantId: string
   qty: number
-  playerId: string
 }
 
 export interface LookupItem {
@@ -437,7 +435,6 @@ export interface OrderItem {
   price: number
   mrp: number
   qty: number
-  playerId: string | null
   status: ItemStatus
   store: string
   deliveryNote: string | null
@@ -476,7 +473,6 @@ export interface SellerOrderItem {
   variantLabel: string
   qty: number
   price: number
-  playerId: string | null
   status: ItemStatus
   deliveryNote: string | null
   deliveredAt: string | null
@@ -512,7 +508,6 @@ export interface ProductInput {
   highlights: string[]
   redeem: string[]
   specs: [string, string][]
-  playerId: { label: string; servers?: string[] } | null
   image: string | null
   /** `stockWas` is the stock the seller was looking at: only their own change counts, not units reserved meanwhile */
   variants: { id?: string; label: string; price: number; mrp: number; stock: number; stockWas?: number; entries?: string[] }[]

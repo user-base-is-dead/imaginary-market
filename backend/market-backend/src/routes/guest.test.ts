@@ -56,7 +56,7 @@ test('buying without an account', async (t) => {
     }
   }
   const me = { email: 'Guest@Example.test', phone: '+919876543210', address: WALLET }
-  const buy = { lines: [{ variantId: variant.id, qty: 1, playerId: '' }], mode: 'escrow' }
+  const buy = { lines: [{ variantId: variant.id, qty: 1 }], mode: 'escrow' }
   const guest = browser()
 
   await t.test('contact and refund wallet come first', async () => {

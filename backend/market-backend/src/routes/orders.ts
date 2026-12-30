@@ -105,7 +105,6 @@ export const orders = new Hono<AppEnv>()
           const r = byId.get(l.variantId)
           if (!r || r.v.archived || r.p.status !== 'active' || r.storeStatus !== 'approved') throw new CheckoutError('Something in your cart is no longer available. Remove it and try again.')
           if (r.ownerId === user.id) throw new CheckoutError(`You can’t buy your own listing (${r.p.title}).`)
-          if (r.p.playerId && !l.playerId) throw new CheckoutError(`${r.p.title} needs your ${r.p.playerId.label}.`)
           return { ...l, r, ...feesFor(r.v.price * l.qty, mode, fees) }
         })
         const total = items.reduce((n, it) => n + it.r.v.price * it.qty + it.fee + it.escrowFee, 0)
@@ -136,7 +135,6 @@ export const orders = new Hono<AppEnv>()
             qty: it.qty,
             fee: it.fee,
             escrowFee: it.escrowFee,
-            playerId: it.playerId || null,
           })
         }
         await tx.delete(C).where(eq(C.userId, user.id))

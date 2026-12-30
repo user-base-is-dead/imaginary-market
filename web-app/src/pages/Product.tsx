@@ -1,12 +1,11 @@
 import Loading from '../components/Loading'
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError, getProduct, postReview } from '../api'
 import type { Product, ProductDetail, Review } from '../api/types'
 import { choiceKeys } from '../lib/choiceKeys'
 import { RetryButton } from '../components/Connection'
 import { useReconnects } from '../lib/connection'
-import { validPlayerId } from '../lib/playerId'
 import { useLocale } from '../state/locale'
 import { offPct, ratingClass } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
@@ -16,7 +15,6 @@ import ProductImage, { stageTint } from '../components/ProductImage'
 import { AdminProductActions } from '../components/AdminTools'
 import { BadgeList } from '../components/StoreBadges'
 import Rail from '../components/Rail'
-import Select from '../components/Select'
 import { useStore } from '../state/store'
 import BuyModeChoice, { useBuyMode } from '../components/BuyMode'
 import { BesideBack } from '../components/Back'
@@ -30,10 +28,13 @@ function facts(p: Product, stock: number, t: ReturnType<typeof useLocale>['t']):
     p.delivery === 'instant'
       ? { icon: 'bolt', title: deliveryText(p, t), body: t('The seller’s delivery shows up on your order page', 'डिलीवरी आपके ऑर्डर पेज पर दिखेगी', '您可在订单页面查看卖家交付的商品') }
       : { icon: 'clock', title: deliveryText(p, t), body: t('The seller hands it over through your order page', 'विक्रेता आपके ऑर्डर पेज पर डिलीवरी करेगा', '卖家将在订单页面交付商品') },
-    p.region === 'Global'
-      ? { icon: 'globe', title: t('Works worldwide', 'दुनिया भर में उपलब्ध', '全球通用'), body: t('The seller lists no region lock', 'विक्रेता के अनुसार क्षेत्र की कोई पाबंदी नहीं है', '卖家注明无地区限制') }
-      : { icon: 'globe', title: `${t('Region', 'क्षेत्र', '地区')} · ${p.region}`, body: t('Check that it matches your account', 'अपने खाते के क्षेत्र से मिलान करें', '请确认与您的账户地区一致') },
   ]
+  if (p.region)
+    out.push(
+      p.region === 'Global'
+        ? { icon: 'globe', title: t('Works worldwide', 'दुनिया भर में उपलब्ध', '全球通用'), body: t('The seller lists no region lock', 'विक्रेता के अनुसार क्षेत्र की कोई पाबंदी नहीं है', '卖家注明无地区限制') }
+        : { icon: 'globe', title: `${t('Region', 'क्षेत्र', '地区')} · ${p.region}`, body: t('Check that it matches your account', 'अपने खाते के क्षेत्र से मिलान करें', '请确认与您的账户地区一致') },
+    )
   if (p.platform) out.push({ icon: 'monitor', title: p.platform, body: t('Platform', 'प्लैटफ़ॉर्म', '平台') })
   if (stock <= 0) out.push({ icon: 'info', title: t('Sold out', 'स्टॉक ख़त्म', '已售罄'), body: t('This option is out of stock right now', 'यह विकल्प अभी उपलब्ध नहीं है', '此选项暂时缺货') })
   else if (stock <= LOW_STOCK) out.push({ icon: 'fire', title: t(`Only ${stock} left`, `सिर्फ़ ${stock} बचे हैं`, `仅剩 ${stock} 件`), body: t('As listed by the seller', 'विक्रेता के अनुसार', '库存由卖家提供') })
@@ -164,10 +165,6 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   // By its id: the seller may add, move or remove options while this page is open.
   const [chosen, setChosen] = useState(() => (p.variants[vParam] ?? p.variants[0]).id)
   const vi = Math.max(0, p.variants.findIndex((x) => x.id === chosen))
-  const [pid, setPid] = useState('')
-  const [server, setServer] = useState(p.playerId?.servers?.[0] ?? '')
-  const [pidBad, setPidBad] = useState(false)
-  const pidRef = useRef<HTMLInputElement>(null)
 
   const [mode, setMode] = useBuyMode()
   const v = p.variants[vi]
@@ -179,9 +176,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   const discount = (pct: number) => t(`${pct}% off`, `${pct}% छूट`, `省 ${pct}%`)
   const addLabel = t('Add to cart', 'कार्ट में डालें', '加入购物车')
   const buyNow = t('Buy now', 'अभी खरीदें', '立即购买')
-  const serverLabel = t('Server', 'सर्वर', '服务器')
   const wished = wishlist.includes(p.id)
-  const isEmail = Boolean(p.playerId?.label.toLowerCase().includes('email'))
   const soldOut = v.stock <= 0
   const own = me?.stores?.some((s) => s.id === p.store.id) ?? me?.store?.id === p.store.id
   useTitle(p.title)
@@ -196,14 +191,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
 
   const add = (go: boolean) => {
     if (soldOut || own) return
-    if (p.playerId && !validPlayerId(pid, isEmail)) {
-      setPidBad(true)
-      pidRef.current?.focus()
-      pidRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      return
-    }
-    const playerId = p.playerId ? (server ? `${pid.trim()} · ${server}` : pid.trim()) : ''
-    addToCart({ variantId: v.id, playerId })
+    addToCart({ variantId: v.id })
     if (go) navigate('/cart')
     else toast({ title: t('Added to cart', 'कार्ट में जोड़ा गया', '已加入购物车'), body: `${p.title} · ${v.label}`, tone: 'success', action: { label: t('View cart', 'कार्ट देखें', '查看购物车'), run: () => void navigate('/cart') } })
   }
@@ -325,53 +313,6 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
                     )
                   })}
                 </div>
-              </div>
-            ) : null}
-
-            {p.playerId ? (
-              <div className="pinfo__block">
-                <label className="pinfo__label" htmlFor="pid">
-                  {p.playerId.label}
-                </label>
-                <div className={`pid${pidBad ? ' is-bad' : ''}`}>
-                  <input
-                    id="pid"
-                    ref={pidRef}
-                    value={pid}
-                    onChange={(e) => {
-                      setPid(e.target.value)
-                      setPidBad(false)
-                    }}
-                    inputMode={isEmail ? 'email' : 'numeric'}
-                    placeholder={isEmail ? 'you@example.com' : t('e.g. 5123456789', 'जैसे 5123456789', '例如 5123456789')}
-                    aria-invalid={pidBad}
-                    aria-describedby="pid-hint"
-                    autoComplete="off"
-                  />
-                  {p.playerId.servers?.length ? (
-                    <Select
-                      className="pid__server"
-                      label={serverLabel}
-                      heading={serverLabel}
-                      prefix={<Icon name="globe" size={15} />}
-                      value={server}
-                      options={p.playerId.servers.map((s) => ({ value: s, label: s }))}
-                      onChange={setServer}
-                      align="end"
-                      minWidth={190}
-                      sheet
-                    />
-                  ) : null}
-                </div>
-                <p id="pid-hint" className={`pid__hint${pidBad ? ' is-bad' : ''}`}>
-                  {pidBad ? (
-                    <>
-                      <Icon name="info" size={14} /> {t(`Enter a valid ${p.playerId.label} to continue.`, `आगे बढ़ने के लिए सही ${p.playerId.label} दर्ज करें।`, `请输入有效的${p.playerId.label}以继续。`)}
-                    </>
-                  ) : (
-                    t('The seller sends it to this ID. Check it carefully. You can’t change it later.', 'विक्रेता इसी आईडी पर भेजेगा। ध्यान से जाँच लें। बाद में इसे बदल नहीं सकते।', '卖家将向此 ID 发货。请仔细核对，提交后无法修改。')
-                  )}
-                </p>
               </div>
             ) : null}
 

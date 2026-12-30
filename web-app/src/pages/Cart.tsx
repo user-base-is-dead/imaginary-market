@@ -168,15 +168,14 @@ export default function Cart() {
           </header>
           <ul>
             {lines.map((l) => {
-              const key = `${l.variantId}|${l.playerId}`
               const p = l.it?.product
               const v = l.it?.variant
               if (!p) {
                 return (
-                  <li key={key} className="line line--gone">
+                  <li key={l.variantId} className="line line--gone">
                     <div className="line__main">
                       <p className="line__title">{t('This item was removed by its seller.', 'विक्रेता ने यह आइटम हटा दिया है।', '卖家已下架此商品。')}</p>
-                      <button type="button" className="line__link" onClick={() => removeLine(l.variantId, l.playerId)}>
+                      <button type="button" className="line__link" onClick={() => removeLine(l.variantId)}>
                         {t('Remove', 'हटाएँ', '移除')}
                       </button>
                     </div>
@@ -193,7 +192,7 @@ export default function Cart() {
                     ? t(`Only ${v.stock} left — lower the quantity`, `सिर्फ़ ${v.stock} बचे हैं। मात्रा कम करें।`, `仅剩 ${v.stock} 件，请减少数量`)
                     : ''
               return (
-                <li key={key} className={`line${problem ? ' line--gone' : ''}`}>
+                <li key={l.variantId} className={`line${problem ? ' line--gone' : ''}`}>
                   <Link to={`/p/${p.slug}`} aria-label={p.title} tabIndex={-1} className="line__thumb" style={stageTint(p.category)}>
                     <ProductImage image={p.image} category={p.category} seed={p.brand} />
                   </Link>
@@ -203,12 +202,6 @@ export default function Cart() {
                     </Link>
                     <p className="line__variant">
                       {v?.label ?? t('Option removed', 'विकल्प हटा दिया गया', '此选项已移除')}
-                      {l.playerId ? (
-                        <>
-                          {' '}
-                          · <span className="mono">{l.playerId}</span>
-                        </>
-                      ) : null}
                     </p>
                     <p className="line__seller">
                       {t('Seller', 'विक्रेता', '卖家')} · {p.store.name}
@@ -226,7 +219,7 @@ export default function Cart() {
                     )}
                     <div className="line__actions">
                       <div className="qty" role="group" aria-label={t('Quantity', 'मात्रा', '数量')}>
-                        <button type="button" onClick={() => setQty(l.variantId, l.playerId, l.qty - 1)} disabled={l.qty <= 1} aria-label={t('Decrease quantity', 'मात्रा घटाएँ', '减少数量')}>
+                        <button type="button" onClick={() => setQty(l.variantId, l.qty - 1)} disabled={l.qty <= 1} aria-label={t('Decrease quantity', 'मात्रा घटाएँ', '减少数量')}>
                           <Icon name="minus" size={14} strokeWidth={2.2} />
                         </button>
                         <span className="tnum" aria-live="polite">
@@ -234,7 +227,7 @@ export default function Cart() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setQty(l.variantId, l.playerId, l.qty + 1)}
+                          onClick={() => setQty(l.variantId, l.qty + 1)}
                           disabled={l.qty >= 10 || !v || l.qty >= v.stock}
                           aria-label={t('Increase quantity', 'मात्रा बढ़ाएँ', '增加数量')}
                         >
@@ -247,7 +240,7 @@ export default function Cart() {
                           className="line__link"
                           onClick={async () => {
                             if (!wished && !(await toggleWish(p.id))) return
-                            removeLine(l.variantId, l.playerId)
+                            removeLine(l.variantId)
                             toast({ title: t('Moved to wishlist', 'विशलिस्ट में जोड़ा गया', '已移至心愿单'), body: p.title })
                           }}
                         >
@@ -259,11 +252,11 @@ export default function Cart() {
                         className="line__link"
                         aria-label={t('Remove', 'हटाएँ', '移除')}
                         onClick={() => {
-                          removeLine(l.variantId, l.playerId)
+                          removeLine(l.variantId)
                           toast({
                             title: t('Removed from cart', 'कार्ट से हटाया गया', '已从购物车移除'),
                             body: p.title,
-                            action: { label: t('Undo', 'वापस लाएँ', '撤销'), run: () => addToCart({ variantId: l.variantId, qty: l.qty, playerId: l.playerId }) },
+                            action: { label: t('Undo', 'वापस लाएँ', '撤销'), run: () => addToCart({ variantId: l.variantId, qty: l.qty }) },
                           })
                         }}
                       >

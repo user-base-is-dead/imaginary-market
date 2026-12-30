@@ -103,7 +103,7 @@ test('worst cases of paying', async (t) => {
     return { id: product.id as string, variants: product.variants.map((v: any) => v.id) as string[] }
   }
   const stock = async (variant: string) => (await db.select({ n: s.variants.stock }).from(s.variants).where(eq(s.variants.id, variant)))[0].n
-  const line = (variantId: string, qty = 1) => ({ variantId, qty, playerId: '' })
+  const line = (variantId: string, qty = 1) => ({ variantId, qty })
   const buy = (as: string, lines: object[], more: object = {}) => call(as, 'POST', '/orders', { lines, mode: 'direct', ...more })
   const payment = async (as: string, code: string) => (await call(as, 'POST', `/orders/${code}/usdt`)).data.payment
   const order = async (as: string, code: string) => (await call(as, 'GET', `/orders/${code}`)).data.order

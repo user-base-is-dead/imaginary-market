@@ -47,7 +47,7 @@ test('feedback', async (t) => {
   const product = (await call('sam', 'POST', '/seller/products', listing)).data.product
   await call('sam', 'POST', `/seller/products/${product.id}/status`, { status: 'active' })
   assert.equal((await call('boss','POST',`/admin/listing-review/${product.id}`,{approve:true,version:1,message:''})).status,200)
-  const line = { variantId: product.variants[0].id, qty: 1, playerId: '' }
+  const line = { variantId: product.variants[0].id, qty: 1 }
   const buy = async (mode: string) => {
     const o = await call('anna', 'POST', '/orders', { lines: [line], mode })
     await call('anna', 'POST', `/orders/${o.data.order.code}/pay-test`)

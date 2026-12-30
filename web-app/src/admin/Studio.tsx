@@ -51,7 +51,6 @@ const sample: Product = {
   description: '',
   redeem: [],
   specs: [],
-  playerId: null,
   status: 'active',
   isNew: false,
   createdAt: '',

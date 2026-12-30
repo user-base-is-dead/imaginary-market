@@ -50,6 +50,51 @@ export function useSeller() {
   return { stores, store, requested, link, sellerApi: sellerFor(store?.id) }
 }
 
+/** Where a product stands for its seller. One that waits for an admin is no longer a draft, though it isn't on sale yet. */
+type Shelf = 'active' | 'review' | 'draft' | 'hidden'
+const shelfOf = (p: Product): Shelf => (p.status === 'draft' && p.reviewState === 'pending' ? 'review' : p.status)
+
+/** Asks first, then deletes a product or takes its submission back. Both say whether it was done. */
+function useDraftActions() {
+  const { t } = useLocale()
+  const { toast } = useStore()
+  const { sellerApi } = useSeller()
+  const run = async (work: () => Promise<unknown>, done: string) => {
+    try {
+      await work()
+      toast({ title: done, tone: 'success' })
+      return true
+    } catch (e) {
+      toast({ title: (e as Error).message, tone: 'error' })
+      return false
+    }
+  }
+  return {
+    remove: async (p: Product) =>
+      (await ask({
+        title: t(`Delete “${p.title}”?`, `“${p.title}” को मिटाएँ?`, `删除“${p.title}”？`),
+        body:
+          p.reviewState === 'approved'
+            ? t('This can’t be undone. A replacement needs a new review. Pause the listing to keep its approval.', 'इसे वापस नहीं लाया जा सकेगा। नए प्रोडक्ट की फिर से जाँच होगी। मंज़ूरी बनाए रखने के लिए इसे बस रोक दें।', '此操作无法撤销。新商品需要重新审核；如想保留审核结果，请改为暂停。')
+            : t('This can’t be undone. Deliveries saved in it are deleted too.', 'इसे वापस नहीं लाया जा सकेगा। इसमें सेव की गई डिलीवरी भी मिट जाएँगी।', '此操作无法撤销，其中保存的交付内容也会被删除。'),
+        confirm: t('Delete', 'मिटाएँ', '删除'),
+        cancel: t('Cancel', 'रद्द करें', '取消'),
+        danger: true,
+      })) &&
+      run(
+        () => sellerApi.remove(p.id),
+        shelfOf(p) === 'draft' && p.reviewState !== 'approved' ? t('Draft deleted', 'ड्राफ़्ट मिटाया गया', '草稿已删除') : t('Product deleted', 'प्रोडक्ट मिटाया गया', '商品已删除'),
+      ),
+    withdraw: async (p: Product) =>
+      (await ask({
+        title: t('Cancel the review?', 'जाँच रद्द करें?', '取消审核？'),
+        body: t('It goes back to your drafts. You can submit it again any time.', 'यह वापस आपके ड्राफ़्ट में चला जाएगा। आप इसे कभी भी दोबारा भेज सकते हैं।', '商品会回到草稿，你可以随时重新提交。'),
+        confirm: t('Cancel review', 'जाँच रद्द करें', '取消审核'),
+        cancel: t('Keep it in review', 'जाँच में रहने दें', '继续审核'),
+      })) && run(() => sellerApi.setStatus(p.id, 'draft'), t('Moved back to drafts', 'वापस ड्राफ़्ट में गया', '已移回草稿')),
+  }
+}
+
 /** Changing store or using Back must clear the previous store's forms and order list. */
 export function scoped(Panel: () => ReactNode) {
   return function SellerPage() {
@@ -721,7 +766,7 @@ function SellHomePanel() {
   const [countError, setCountError] = useState(false)
   const [retryCounts, setRetryCounts] = useState(0)
   const reconnects = useReconnects()
-  const [counts, setCounts] = useState<{ live: number; drafts: number; toDeliver: number; products: number; delivered: number } | null>(null)
+  const [counts, setCounts] = useState<{ live: number; review: number; drafts: number; toDeliver: number; products: number; delivered: number } | null>(null)
 
   useEffect(() => {
     if (store?.status !== 'approved') return
@@ -730,7 +775,8 @@ function SellHomePanel() {
     Promise.all([sellerApi.products(), sellerApi.orders()]).then(([p, o]) => {
       if (current) setCounts({
         live: p.products.filter((x) => x.status === 'active').length,
-        drafts: p.products.filter((x) => x.status === 'draft').length,
+        review: p.products.filter((x) => shelfOf(x) === 'review').length,
+        drafts: p.products.filter((x) => shelfOf(x) === 'draft').length,
         toDeliver: o.items.filter((i) => i.status === 'to_deliver').length,
         products: p.products.length,
         delivered: o.items.filter((i) => i.status === 'delivered').length,
@@ -821,6 +867,13 @@ function SellHomePanel() {
               button: t('Add product', 'प्रोडक्ट जोड़ें', '添加商品'),
               to: '/sell/products/new',
             }
+          : !counts.live && counts.review
+            ? {
+                title: t('We are checking your product', 'हम आपका प्रोडक्ट जाँच रहे हैं', '正在审核你的商品'),
+                line: t('It goes on sale as soon as we approve it.', 'मंज़ूरी मिलते ही यह बिक्री पर आ जाएगा।', '通过后会立即上架。'),
+                button: t('See it', 'देखें', '查看'),
+                to: '/sell/products?tab=review',
+              }
           : !counts.live
             ? {
                 title: t('Your product is not on sale yet', 'आपका प्रोडक्ट अभी बिक्री पर नहीं है', '你的商品还没有上架'),
@@ -867,6 +920,12 @@ function SellHomePanel() {
             <b className="tnum">{counts.delivered}</b>
             <span>{t('Delivered', 'डिलीवर हुए', '已送达')}</span>
           </Link>
+          {counts.review > 0 && (
+            <Link to={link('/sell/products?tab=review')} className="panel sstat">
+              <b className="tnum">{counts.review}</b>
+              <span>{t('In review', 'जाँच में', '审核中')}</span>
+            </Link>
+          )}
           {counts.drafts > 0 && (
             <Link to={link('/sell/products?tab=draft')} className="panel sstat">
               <b className="tnum">{counts.drafts}</b>
@@ -898,12 +957,18 @@ function SellProductsPanel() {
   const labels = useListingStatus()
   const { toast } = useStore()
   const [params, setParams] = useSearchParams()
-  const asked = (['all', 'active', 'draft', 'hidden'] as const).find((k) => k === params.get('tab')) ?? 'all'
+  const asked = (['all', 'active', 'review', 'draft', 'hidden'] as const).find((k) => k === params.get('tab')) ?? 'all'
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const [list, setList] = useState<Product[] | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
+  const { remove, withdraw } = useDraftActions()
+  const act = async (p: Product, work: (p: Product) => Promise<boolean>) => {
+    setBusy(p.id)
+    if (await work(p)) await load()
+    setBusy('')
+  }
 
   const load = () =>
     sellerApi
@@ -917,6 +982,9 @@ function SellProductsPanel() {
   useEffect(() => {
     load()
   }, [reconnects])
+
+  // An admin's answer moves a product to another tab by itself.
+  usePoll(() => !busy && sellerApi.products().then((r) => setList(r.products), () => undefined), list !== null)
 
   const toggle = async (p: Product) => {
     const live = p.status === 'active'
@@ -943,14 +1011,14 @@ function SellProductsPanel() {
     )
 
   const all = list ?? []
-  const count = (s: Product['status']) => all.filter((p) => p.status === s).length
+  const count = (s: Shelf) => all.filter((p) => shelfOf(p) === s).length
   // an emptied tab is hidden, so fall back to All
   const tab = asked !== 'all' && count(asked) ? asked : 'all'
   const filters = all.length > 8
   const needle = filters ? q.trim().toLowerCase() : ''
   const shown = all.filter(
     (p) =>
-      (tab === 'all' || p.status === tab) &&
+      (tab === 'all' || shelfOf(p) === tab) &&
       (!filters || !cat || p.category === cat) &&
       (!needle || `${p.title} ${p.brand}`.toLowerCase().includes(needle)),
   )
@@ -999,6 +1067,7 @@ function SellProductsPanel() {
                   [
                     ['all', t('All', 'सभी', '全部'), all.length],
                     ['active', t('On sale', 'बिक्री पर', '在售'), count('active')],
+                    ['review', t('In review', 'जाँच में', '审核中'), count('review')],
                     ['draft', t('Drafts', 'ड्राफ़्ट', '草稿'), count('draft')],
                     ['hidden', t('Taken down', 'हटाए गए', '已下架'), count('hidden')],
                   ] as const
@@ -1077,9 +1146,21 @@ function SellProductsPanel() {
                             )}
                           </td>
                           <td className="stack__end">
+                            <div className="sactions">
+                            {shelfOf(p) === 'draft' && (
+                              <button type="button" className="btn btn--danger btn--sm" disabled={busy === p.id} onClick={() => act(p, remove)} aria-label={t(`Delete ${p.title}`, `${p.title} मिटाएँ`, `删除 ${p.title}`)}>
+                                {t('Delete', 'मिटाएँ', '删除')}
+                              </button>
+                            )}
+                            {shelfOf(p) === 'review' && (
+                              <button type="button" className="btn btn--ghost btn--sm" disabled={busy === p.id} onClick={() => act(p, withdraw)}>
+                                {t('Cancel review', 'जाँच रद्द करें', '取消审核')}
+                              </button>
+                            )}
                             <Link to={link(`/sell/products/${p.id}`)} className="btn btn--ghost btn--sm" aria-label={t(`Edit ${p.title}`, `${p.title} बदलें`, `编辑 ${p.title}`)}>
                               {t('Edit', 'बदलें', '编辑')}
                             </Link>
+                            </div>
                           </td>
                         </tr>
                       )
@@ -1112,9 +1193,6 @@ interface Draft {
   highlights: string
   redeem: string
   specs: string
-  needsPlayerId: boolean
-  playerIdLabel: string
-  servers: string
   image: string | null
   /** `was`: the stock when this form was filled in */
   variants: { id?: string; label: string; price: string; mrp: string; stock: string; was?: number; entries?: string[] }[]
@@ -1124,7 +1202,7 @@ const blank: Draft = {
   title: '',
   brand: '',
   category: '',
-  region: 'India',
+  region: '',
   platform: '',
   delivery: 'manual',
   eta: 'within 1 hour',
@@ -1133,9 +1211,6 @@ const blank: Draft = {
   highlights: '',
   redeem: '',
   specs: '',
-  needsPlayerId: false,
-  playerIdLabel: 'Player ID',
-  servers: '',
   image: null,
   variants: [{ label: '', price: '', mrp: '', stock: '1' }],
 }
@@ -1160,9 +1235,6 @@ function toDraft(p: Product): Draft {
     highlights: p.highlights.join('\n'),
     redeem: p.redeem.join('\n'),
     specs: p.specs.map(([k, v]) => `${k}: ${v}`).join('\n'),
-    needsPlayerId: Boolean(p.playerId),
-    playerIdLabel: p.playerId?.label ?? 'Player ID',
-    servers: p.playerId?.servers?.join(', ') ?? '',
     image: p.image,
     // an MRP is only kept when it really is a discount
     variants: p.variants.length
@@ -1178,10 +1250,6 @@ const toSpecs = (text: string) =>
   })
 
 function toInput(d: Draft): ProductInput {
-  const servers = d.servers
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
   return {
     title: d.title,
     brand: d.brand,
@@ -1195,7 +1263,6 @@ function toInput(d: Draft): ProductInput {
     highlights: lines(d.highlights),
     redeem: lines(d.redeem),
     specs: toSpecs(d.specs),
-    playerId: d.needsPlayerId ? { label: d.playerIdLabel, ...(servers.length ? { servers } : {}) } : null,
     image: d.image,
     variants: d.variants.map((v) => ({
       ...(v.id ? { id: v.id } : {}),
@@ -1238,9 +1305,6 @@ function findProblems(d: Draft, t: ReturnType<typeof useLocale>['t']): Problem[]
     need(d.delivery==='manual' && (!v.stock || Number(v.stock) > 1_000_000), `v${i}.stock`, t('Enter how many you have, 0 or more.', 'लिखें कि आपके पास कितने हैं, 0 या ज़्यादा।', '请填写库存数量，0 或以上。'))
   })
   need(d.delivery==='manual' && !d.eta.trim(), 'eta', t('Say how fast you will send it.', 'लिखें कि आप कितनी जल्दी भेजेंगे।', '请填写发货时间。'))
-  need(d.needsPlayerId && !d.playerIdLabel.trim(), 'playerIdLabel', t('Write what the ID is called.', 'लिखें कि आईडी को क्या कहते हैं।', '请填写 ID 名称。'))
-  need(d.needsPlayerId && tooMany(d.servers.split(',').map((s) => s.trim()).filter(Boolean), 30, 40), 'servers', t('Up to 30 servers, 40 letters each.', 'ज़्यादा से ज़्यादा 30 सर्वर, हर एक 40 अक्षर तक।', '最多 30 个服务器，每个不超过 40 个字符。'))
-  need(!d.region.trim(), 'region', t('Write where it works, for example India.', 'लिखें कि यह कहाँ चलता है, जैसे भारत।', '请填写适用地区，例如印度。'))
   need(tooMany(lines(d.highlights), 10, 200), 'highlights', t('Up to 10 lines, 200 letters each.', 'ज़्यादा से ज़्यादा 10 लाइन, हर एक 200 अक्षर तक।', '最多 10 行，每行不超过 200 个字符。'))
   need(tooMany(lines(d.redeem), 12, 300), 'redeem', t('Up to 12 lines, 300 letters each.', 'ज़्यादा से ज़्यादा 12 लाइन, हर एक 300 अक्षर तक।', '最多 12 行，每行不超过 300 个字符。'))
   const specs = toSpecs(d.specs)
@@ -1255,7 +1319,6 @@ function serverProblem(message: string): Problem | null {
   const [, name, rest, text] = hit
   const [, a, b] = rest.split('.')
   if (name === 'variants') return [a ? `v${a}.${b ?? 'price'}` : 'v0.mrp', text]
-  if (name === 'playerId') return [a === 'servers' ? 'servers' : 'playerIdLabel', text]
   return ['category', 'title', 'brand', 'eta', ...MORE_FIELDS].includes(name) ? [name, text] : null
 }
 
@@ -1287,6 +1350,9 @@ function ProductEditorPanel() {
   const [refused, setRefused] = useState<Problem | null>(null)
   const [focusKey, setFocusKey] = useState('')
   const status = product?.status ?? 'draft'
+  /** how the saved product is sent: only then does its stock count saved units */
+  const [sent, setSent] = useState<Delivery>()
+  const ready = (v: Draft['variants'][number]) => (sent === 'instant' ? (v.was ?? 0) : 0) + (v.entries?.filter((x) => x.trim()).length ?? 0)
 
   const reconnects = useReconnects()
   const loadedId = useRef('')
@@ -1302,6 +1368,7 @@ function ProductEditorPanel() {
         setDraft(d)
         setSaved(JSON.stringify(d))
         setProduct(r.product)
+        setSent(r.product.delivery)
         setTable(needsTable(d))
       })
       .catch((e: Error) => setError(e.message))
@@ -1328,6 +1395,10 @@ function ProductEditorPanel() {
   const setVariant = (i: number, k: keyof Draft['variants'][number], v: string) => {
     setRefused(null)
     setDraft((d) => (d ? { ...d, variants: d.variants.map((x, j) => (j === i ? { ...x, [k]: v } : x)) } : d))
+  }
+  const setDelivery = (delivery: Delivery) => {
+    setRefused(null)
+    setDraft((d) => (d ? { ...d, delivery, eta: delivery === 'manual' && d.eta === 'Instant' ? blank.eta : d.eta } : d))
   }
   const addOption = () => draft && set('variants', [...draft.variants, { label: '', price: '', mrp: '', stock: '1' }])
 
@@ -1369,19 +1440,20 @@ function ProductEditorPanel() {
       const saved = id || made.current
       let item = saved ? (await sellerApi.update(saved, input)).product : (await sellerApi.create(input)).product
       made.current = item.id
+      setSent(item.delivery)
       // Saved. Should the next step fail, a second try must not count the same change of stock again.
       setDraft((d) => d && { ...d, variants: d.variants.map((v, i) => (item.variants[i] ? { ...v, entries:undefined, id: item.variants[i].id, stock: String(item.variants[i].stock), was: item.variants[i].stock } : v)) })
       if (mode === 'publish' && item.status === 'draft') item = (await sellerApi.setStatus(item.id, 'active')).product
       if (mode === 'unpublish' && item.status === 'active') item = (await sellerApi.setStatus(item.id, 'draft')).product
       setSaved(JSON.stringify(draft))
       const title = {
-        draft: t('Draft saved', 'ड्राफ़्ट सेव हुआ', '草稿已保存'),
+        draft: shelfOf(item) === 'review' ? t('Changes saved', 'बदलाव सेव हुए', '更改已保存') : t('Draft saved', 'ड्राफ़्ट सेव हुआ', '草稿已保存'),
         publish: item.reviewState==='pending'?'Submitted for review':t('Product is on sale', 'प्रोडक्ट बिक्री पर है', '商品已上架'),
         save: item.reviewState==='new'?'Saved as a draft. Submit the changed product for review.':t('Changes saved', 'बदलाव सेव हुए', '更改已保存'),
         unpublish: t('Taken off sale and saved as a draft', 'बिक्री से हटाकर ड्राफ़्ट में सेव किया', '已下架并存为草稿'),
       }[mode]
       toast({ title, body: item.title, tone: 'success' })
-      navigate(link('/sell/products' + (item.status === 'draft' ? '?tab=draft' : '')), { replace: true })
+      navigate(link('/sell/products' + (item.status === 'draft' ? '?tab=' + shelfOf(item) : '')), { replace: true })
     } catch (x) {
       const message = (x as Error).message
       const at = serverProblem(message)
@@ -1426,25 +1498,12 @@ function ProductEditorPanel() {
     }
   }
 
+  const drafts = useDraftActions()
   const remove = async () => {
     if (!product) return
-    const ok = await ask({
-      title: t(`Delete “${product.title}”?`, `“${product.title}” को मिटाएँ?`, `删除“${product.title}”？`),
-      body: t('A replacement needs a new review. Pause the listing to keep its approval.', 'इसे वापस नहीं लाया जा सकेगा।', '此操作无法撤销。'),
-      confirm: t('Delete', 'मिटाएँ', '删除'),
-      cancel: t('Cancel', 'रद्द करें', '取消'),
-      danger: true,
-    })
-    if (!ok) return
     setBusy('delete')
-    try {
-      await sellerApi.remove(product.id)
-      toast({ title: t('Product deleted', 'प्रोडक्ट मिटाया गया', '商品已删除'), tone: 'success' })
-      navigate(link('/sell/products'), { replace: true })
-    } catch (e) {
-      toast({ title: (e as Error).message, tone: 'error' })
-      setBusy('')
-    }
+    if (await drafts.remove(product)) navigate(link('/sell/products'), { replace: true })
+    else setBusy('')
   }
 
   /** marks an input so that its message is read out and it can be scrolled to */
@@ -1468,7 +1527,7 @@ function ProductEditorPanel() {
     <NeedStore>
       <SellShell
         title={id ? t('Edit product', 'प्रोडक्ट बदलें', '编辑商品') : t('Add product', 'प्रोडक्ट जोड़ें', '添加商品')}
-        sub={id && product ? <span className={`status ${labels[status][1]}`}>{labels[status][0]}</span> : undefined}
+        sub={id && product ? shelfOf(product) === 'review' ? <span className="status status--wait">{t('In review', 'जाँच में', '审核中')}</span> : <span className={`status ${labels[status][1]}`}>{labels[status][0]}</span> : undefined}
       >
         {error ? (
           <p className="form-error" role="alert">
@@ -1580,7 +1639,7 @@ function ProductEditorPanel() {
                     <div className="sgrid">
                       <label className="field">
                         <span>{t('How many do you have?', 'आपके पास कितने हैं?', '你有多少件？')}</span>
-                        <input {...mark('v0.stock')} inputMode="numeric" readOnly={draft.delivery==='instant'} value={draft.delivery==='instant'?(draft.variants[0].was??0)+(draft.variants[0].entries?.filter(x=>x.trim()).length??0):draft.variants[0].stock} onChange={(e) => setVariant(0, 'stock', e.target.value.replace(/\D/g, ''))} required />
+                        <input {...mark('v0.stock')} inputMode="numeric" readOnly={draft.delivery==='instant'} value={draft.delivery==='instant'?ready(draft.variants[0]):draft.variants[0].stock} onChange={(e) => setVariant(0, 'stock', e.target.value.replace(/\D/g, ''))} required />
                         {note('v0.stock')}
                       </label>
                     </div>
@@ -1605,12 +1664,12 @@ function ProductEditorPanel() {
                         <div key={v.id ?? `new-${i}`} className="svariants__row">
                           <input {...mark(`v${i}.label`)} aria-label={t('Option', 'विकल्प', '选项')} value={v.label} onChange={(e) => setVariant(i, 'label', e.target.value)} maxLength={60} placeholder={draft.variants.length === 1 ? 'Standard' : t('₹500 card, 660 UC…', '₹500 का कार्ड, 660 UC…', '₹500 礼品卡、660 UC…')} />
                           <input {...mark(`v${i}.mrp`)} aria-label={t('MRP in rupees', 'MRP रुपये में', '原价（印度卢比）')} inputMode="numeric" value={v.mrp} onChange={(e) => setVariant(i, 'mrp', e.target.value.replace(/\D/g, ''))} placeholder="MRP" />
-                          <input {...mark(`v${i}.stock`)} aria-label={t('Stock', 'स्टॉक', '库存')} inputMode="numeric" readOnly={draft.delivery==='instant'} value={draft.delivery==='instant'?(v.was??0)+(v.entries?.filter(x=>x.trim()).length??0):v.stock} onChange={(e) => setVariant(i, 'stock', e.target.value.replace(/\D/g, ''))} placeholder={t('Stock', 'स्टॉक', '库存')} required />
+                          <input {...mark(`v${i}.stock`)} aria-label={t('Stock', 'स्टॉक', '库存')} inputMode="numeric" readOnly={draft.delivery==='instant'} value={draft.delivery==='instant'?ready(v):v.stock} onChange={(e) => setVariant(i, 'stock', e.target.value.replace(/\D/g, ''))} placeholder={t('Stock', 'स्टॉक', '库存')} required />
                           <button
                             type="button"
                             className="svariants__x"
                             aria-label={t('Remove option', 'विकल्प हटाएँ', '删除选项')}
-                            disabled={draft.variants.length === 1 || Boolean(v.id && draft.delivery==='instant')}
+                            disabled={draft.variants.length === 1 || Boolean(v.id && sent === 'instant')}
                             onClick={() => set('variants', draft.variants.filter((_, j) => j !== i))}
                           >
                             <Icon name="x" size={16} />
@@ -1640,14 +1699,20 @@ function ProductEditorPanel() {
                       ['manual', t('I send it myself', 'मैं खुद भेजूँगा', '我手动发货'), t('You send it within the time you say', 'आप बताए गए समय के अंदर भेजेंगे', '在你说的时间内发货')],
                     ] as const
                   ).map(([k, name, hint]) => (
-                    <button key={k} type="button" role="radio" aria-checked={draft.delivery === k} className={'odelivery__opt' + (draft.delivery === k ? ' is-on' : '')} disabled={Boolean((product || made.current) && draft.delivery!==k)} onClick={() => set('delivery', k)}>
+                    <button key={k} type="button" role="radio" aria-checked={draft.delivery === k} className={'odelivery__opt' + (draft.delivery === k ? ' is-on' : '')} onClick={() => setDelivery(k)}>
                       <Icon name={k === 'instant' ? 'boltLine' : 'clock'} size={20} />
                       <b>{name}</b>
                       <small>{hint}</small>
                     </button>
                   ))}
                 </div>
-                {product && <small className="muted">Delivery method is fixed after the first save. Create a new listing to change it.</small>}
+                {sent && sent !== draft.delivery && (
+                  <small className="muted">
+                    {draft.delivery === 'instant'
+                      ? t('Stock now counts only the deliveries you save below, and any you saved earlier.', 'अब स्टॉक में सिर्फ़ वही गिने जाएँगे जो आप नीचे सेव करेंगे, और जो पहले सेव किए थे।', '库存现在只计算你在下方保存的内容，以及之前保存的内容。')
+                      : t('Deliveries you already saved are kept, but no longer sent by themselves.', 'पहले सेव की गई डिलीवरी सुरक्षित रहेंगी, पर अपने आप नहीं भेजी जाएँगी।', '已保存的内容会保留，但不再自动发送。')}
+                  </small>
+                )}
                 {draft.delivery==='instant'?draft.variants.map((v,i)=><StockBoxes key={v.id??i} name={v.label||'Standard'} entries={v.entries??['']} change={entries=>set('variants',draft.variants.map((r,j)=>i===j?{...r,entries}:r))}/>):(
                 <label className="field sform__narrow">
                   <span>{t('How fast will you send it?', 'आप कितनी जल्दी भेजेंगे?', '多久能发货？')}</span>
@@ -1662,34 +1727,12 @@ function ProductEditorPanel() {
                   </datalist>
                   {note('eta')}
                 </label>)}
-                <label className="scheck">
-                  <input type="checkbox" checked={draft.needsPlayerId} onChange={(e) => set('needsPlayerId', e.target.checked)} />
-                  {t('Buyers must enter an account ID (for top-ups)', 'खरीदार को अकाउंट आईडी भरनी होगी (टॉप-अप के लिए)', '买家必须填写账号 ID（用于充值）')}
-                </label>
-                {draft.needsPlayerId ? (
-                  <div className="sgrid">
-                    <label className="field">
-                      <span>{t('What is the ID called?', 'आईडी को क्या कहते हैं?', '这个 ID 叫什么？')}</span>
-                      <input {...mark('playerIdLabel')} value={draft.playerIdLabel} onChange={(e) => set('playerIdLabel', e.target.value)} required maxLength={40} />
-                      {note('playerIdLabel')}
-                    </label>
-                    <label className="field">
-                      <span>{t('Servers (optional, separate with commas)', 'सर्वर (वैकल्पिक, कॉमा लगाकर)', '服务器（选填，用英文逗号分隔）')}</span>
-                      <input {...mark('servers')} value={draft.servers} onChange={(e) => set('servers', e.target.value)} placeholder={t('Asia, Europe, America', 'एशिया, यूरोप, अमेरिका', '亚洲, 欧洲, 美洲')} />
-                      {note('servers')}
-                    </label>
-                  </div>
-                ) : null}
               </section>
 
               <Fold
                 icon="sliders"
                 title={t('More details (optional)', 'और जानकारी (वैकल्पिक)', '更多详情（选填）')}
-                note={t(
-                  `Works in ${draft.region || '–'}. Add redemption steps and other details.`,
-                  `इस्तेमाल का क्षेत्र: ${draft.region || '–'}। विवरण, रिडीम करने का तरीका और बाकी जानकारी जोड़ें।`,
-                  `适用地区：${draft.region || '–'}。可添加描述、兑换步骤等。`,
-                )}
+                note={t('Where it works, redemption steps and other details.', 'कहाँ चलता है, रिडीम करने का तरीका और बाकी जानकारी।', '适用地区、兑换步骤等详情。')}
                 open={more}
                 onToggle={setMore}
               >
@@ -1697,7 +1740,7 @@ function ProductEditorPanel() {
                   <div className="sgrid">
                     <label className="field">
                       <span>{t('Where does it work?', 'यह कहाँ चलता है?', '适用地区')}</span>
-                      <input {...mark('region')} value={draft.region} onChange={(e) => set('region', e.target.value)} required maxLength={40} placeholder={t('India, Global, US…', 'भारत, दुनिया भर में, अमेरिका…', '印度、全球、美国…')} />
+                      <input {...mark('region')} value={draft.region} onChange={(e) => set('region', e.target.value)} maxLength={40} placeholder={t('India, Global, US…', 'भारत, दुनिया भर में, अमेरिका…', '印度、全球、美国…')} />
                       {note('region')}
                     </label>
                     <label className="field">
@@ -1779,7 +1822,7 @@ function ProductEditorPanel() {
                 {t('Cancel', 'रद्द करें', '取消')}
               </button>
               <span className="oeditor__state">
-                {id && <span className={`status ${labels[status][1]}`}>{labels[status][0]}</span>}
+                {product && (shelfOf(product) === 'review' ? <span className="status status--wait">{t('In review', 'जाँच में', '审核中')}</span> : <span className={`status ${labels[status][1]}`}>{labels[status][0]}</span>)}
                 {dirty ? t('Unsaved changes', 'बदलाव सेव नहीं हुए', '有未保存的更改') : id ? t('All changes saved', 'सब सेव है', '已全部保存') : ''}
               </span>
               {status === 'active' ? (
@@ -1798,7 +1841,7 @@ function ProductEditorPanel() {
               ) : (
                 <>
                   <button type="submit" className="btn btn--ghost" disabled={disabled}>
-                    {busy === 'draft' ? saving : t('Save draft', 'ड्राफ़्ट सेव करें', '保存草稿')}
+                    {busy === 'draft' ? saving : product && shelfOf(product) === 'review' ? t('Save changes', 'बदलाव सेव करें', '保存更改') : t('Save draft', 'ड्राफ़्ट सेव करें', '保存草稿')}
                   </button>
                   <button type="button" className="btn btn--primary" disabled={disabled} onClick={() => save('publish')}>
                     {busy === 'publish' ? saving : product?.reviewState==='pending'?'Update submission':product?.reviewState!=='approved'?'Submit for review':t('Put on sale', 'बिक्री पर लगाएँ', '上架')}
@@ -2039,11 +2082,6 @@ function SellOrdersPanel() {
                         </p>
                         {it.status === 'cancelled' ? <span className={`status ${status.items.cancelled[1]}`}>{status.items.cancelled[0]}</span> : null}
                         <SellerMoney item={it} />
-                        {it.playerId ? (
-                          <p className="sorder__pid">
-                            {t('Send to', 'यहाँ भेजें', '发送至')} <span className="mono">{it.playerId}</span>
-                          </p>
-                        ) : null}
                         {/* also in a dispute, while nothing has been sent yet */}
                         {it.status === 'to_deliver' && tab !== 'cancelled' ? (
                           <>

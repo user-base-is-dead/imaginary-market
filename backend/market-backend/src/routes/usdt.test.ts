@@ -115,7 +115,7 @@ test('USDT payments', async (t) => {
     // one person may have five unpaid orders: the oldest that nobody is paying makes room
     const unpaid = (await call('anna', 'GET', '/orders')).data.orders.filter((o: any) => o.status === 'pending_payment')
     if (unpaid.length >= 5) for (const o of unpaid.reverse()) if ((await call('anna', 'POST', `/orders/${o.code}/cancel`)).status === 200) break
-    const o = (await call('anna', 'POST', '/orders', { lines: [{ variantId: product.variants[0].id, qty: 1, playerId: '' }], mode, checkNote: '' })).data.order
+    const o = (await call('anna', 'POST', '/orders', { lines: [{ variantId: product.variants[0].id, qty: 1 }], mode, checkNote: '' })).data.order
     const pay = (await call('anna', 'POST', `/orders/${o.code}/usdt`)).data.payment
     return { ...o, pay, item: o.items[0].id }
   }
@@ -142,7 +142,7 @@ test('USDT payments', async (t) => {
     const save = (on: boolean, address: string) => call('boss', 'PUT', '/admin/payments/settings', { on, address, password: 'test-only-pass' })
     assert.equal((await save(true, '')).status, 422)
     const { env } = await import('../env.js')
-    const lines = [{ variantId: product.variants[0].id, qty: 1, playerId: '' }]
+    const lines = [{ variantId: product.variants[0].id, qty: 1 }]
     env.paymentMode = 'off'
     assert.equal((await call('anna', 'POST', '/orders', { lines, mode: 'escrow', checkNote: '' })).status, 503)
     env.paymentMode = 'test'

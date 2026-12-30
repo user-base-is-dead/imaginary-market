@@ -26,9 +26,9 @@ interface Store {
   signOut: () => Promise<void>
   cart: CartLine[]
   cartCount: number
-  addToCart: (line: { variantId: string; qty?: number; playerId?: string }) => void
-  setQty: (variantId: string, playerId: string, qty: number) => void
-  removeLine: (variantId: string, playerId: string) => void
+  addToCart: (line: { variantId: string; qty?: number }) => void
+  setQty: (variantId: string, qty: number) => void
+  removeLine: (variantId: string) => void
   clearCart: () => void
   wishlist: string[]
   /** Saves or unsaves a product. Offers sign-in to someone signed out and returns null. */
@@ -53,9 +53,12 @@ function loadGuestCart(): CartLine[] {
   try {
     const raw = JSON.parse(localStorage.getItem(GUEST_CART) ?? '[]')
     return Array.isArray(raw)
-      ? raw
-          .filter((l) => typeof l?.variantId === 'string' && UUID.test(l.variantId) && Number.isInteger(l?.qty) && l.qty >= 1)
-          .map((l) => ({ variantId: l.variantId, qty: Math.min(MAX_QTY, l.qty), playerId: String(l.playerId ?? '').trim().slice(0, 120) }))
+      ? mergeLines(
+          [],
+          raw
+            .filter((l) => typeof l?.variantId === 'string' && UUID.test(l.variantId) && Number.isInteger(l?.qty) && l.qty >= 1)
+            .map((l) => ({ variantId: l.variantId, qty: Math.min(MAX_QTY, l.qty) })),
+        )
       : []
   } catch {
     return []
@@ -78,12 +81,10 @@ function clearGuestCart() {
   }
 }
 
-const same = (l: CartLine, variantId: string, playerId: string) => l.variantId === variantId && l.playerId === playerId
-
 function mergeLines(a: CartLine[], b: CartLine[]) {
   const out = a.map((l) => ({ ...l }))
   for (const l of b) {
-    const hit = out.find((x) => same(x, l.variantId, l.playerId))
+    const hit = out.find((x) => x.variantId === l.variantId)
     if (hit) hit.qty = Math.min(MAX_QTY, hit.qty + l.qty)
     else out.push({ ...l })
   }
@@ -308,16 +309,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     goodbye()
   }, [t, toast, asGuest])
 
-  const addToCart = useCallback<Store['addToCart']>(({ variantId, qty = 1, playerId = '' }) => {
-    if (!synced.current && !guest.current) early.current.push({ variantId, qty, playerId })
-    setCart((c) => mergeLines(c, [{ variantId, qty, playerId }]))
+  const addToCart = useCallback<Store['addToCart']>(({ variantId, qty = 1 }) => {
+    if (!synced.current && !guest.current) early.current.push({ variantId, qty })
+    setCart((c) => mergeLines(c, [{ variantId, qty }]))
   }, [])
 
-  const setQty = useCallback((variantId: string, playerId: string, qty: number) => {
-    setCart((c) => c.map((l) => (same(l, variantId, playerId) ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l)))
+  const setQty = useCallback((variantId: string, qty: number) => {
+    setCart((c) => c.map((l) => (l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l)))
   }, [])
 
-  const removeLine = useCallback((variantId: string, playerId: string) => setCart((c) => c.filter((l) => !same(l, variantId, playerId))), [])
+  const removeLine = useCallback((variantId: string) => setCart((c) => c.filter((l) => l.variantId !== variantId)), [])
   const clearCart = useCallback(() => {
     clearGuestCart()
     setCart([])

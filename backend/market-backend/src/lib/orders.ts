@@ -1,4 +1,4 @@
-import { deliveries, fulfill } from './delivery-units.js'
+import { deliveries, fulfill, restock } from './delivery-units.js'
 import { randomBytes } from 'node:crypto'
 import type { EscrowState } from '../db/schema.js'
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, or, sql } from 'drizzle-orm'
@@ -75,7 +75,6 @@ export async function orderView(orderIds: string[], buyerView = false) {
         price: item.price,
         mrp: item.mrp,
         qty: item.qty,
-        playerId: item.playerId,
         status: item.status,
         store: storeName,
         seller: sellerGone ? null : seller,
@@ -102,7 +101,7 @@ export async function cancelUnpaid(orderId: string, on: Tx | typeof db = db, exp
       .returning({ id: O.id })
     if (!o) return false
     const items = await tx.update(OI).set({ status: 'cancelled' }).where(eq(OI.orderId, orderId)).returning({ variantId: OI.variantId, qty: OI.qty })
-    for (const it of inStockOrder(items)) await tx.update(V).set({ stock: sql`${V.stock} + ${it.qty}` }).where(eq(V.id, it.variantId))
+    for (const it of inStockOrder(items)) await restock(tx, it)
     return true
   })
 }
@@ -204,7 +203,7 @@ export async function settle(itemId: string, from: EscrowState[], to: 'released'
       // Never handed over: the unit goes back on sale.
       if (item.status === 'to_deliver') {
         await tx.update(OI).set({ status: 'cancelled' }).where(eq(OI.id, item.id))
-        await tx.update(V).set({ stock: sql`${V.stock} + ${item.qty}` }).where(eq(V.id, item.variantId))
+        await restock(tx, item)
       }
     }
     return true

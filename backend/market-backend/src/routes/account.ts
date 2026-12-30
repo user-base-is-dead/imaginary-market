@@ -22,7 +22,6 @@ const { cartItems: C, wishlist: W, variants: V, products: P } = schema
 export const cartLine = z.object({
   variantId: z.uuid(),
   qty: z.number().int().min(1).max(10),
-  playerId: z.string().trim().max(120).default(''),
 })
 
 const PW = schema.payoutWallets
@@ -101,7 +100,7 @@ export const account = new Hono<AppEnv>()
   /* --------------------------------- Cart --------------------------------- */
   .get('/cart', async (c) => {
     const user = requireUser(c)
-    const lines = await db.select({ variantId: C.variantId, qty: C.qty, playerId: C.playerId }).from(C).where(eq(C.userId, user.id))
+    const lines = await db.select({ variantId: C.variantId, qty: C.qty }).from(C).where(eq(C.userId, user.id))
     return c.json({ lines })
   })
 
@@ -111,9 +110,8 @@ export const account = new Hono<AppEnv>()
     const { lines } = await body(c, z.object({ lines: z.array(cartLine).max(50) }))
     const merged = new Map<string, z.infer<typeof cartLine>>()
     for (const l of lines) {
-      const key = `${l.variantId}|${l.playerId}`
-      const prev = merged.get(key)
-      merged.set(key, { ...l, qty: Math.min(10, (prev?.qty ?? 0) + l.qty) })
+      const prev = merged.get(l.variantId)
+      merged.set(l.variantId, { ...l, qty: Math.min(10, (prev?.qty ?? 0) + l.qty) })
     }
     const wanted = [...merged.values()]
     const known = wanted.length ? new Set((await db.select({ id: V.id }).from(V).where(inArray(V.id, wanted.map((l) => l.variantId)))).map((r) => r.id)) : new Set()
