@@ -706,7 +706,7 @@ export function CategoryNav() {
                       onClick={undo(chips.includes(c), () => unpick(c.id))}
                     >
                       <span className="catmenu__icon">
-                        <CategoryIcon id={c.id as RailId} size={26} />
+                        <CategoryIcon id={c.id as RailId} size={36} />
                       </span>
                       <span style={{ minWidth: 0 }}>
                         <b>{category(c.id).name}</b>
@@ -810,7 +810,7 @@ export default function Header({ section = 'shop', signingIn = false }: { sectio
             {!app && (
               <>
                 <Link to="/wishlist" className="hdr__action hdr__action--saved" title={t('Wishlist', 'पसंदीदा', '心愿单')} aria-label={`${t('Wishlist', 'पसंदीदा', '心愿单')}, ${wishlist.length}`}>
-                  <Icon name="heart" />
+                  <Icon name="heartFill" />
                   {wishlist.length ? <span className="hdr__badge">{wishlist.length}</span> : null}
                 </Link>
               </>

@@ -9,7 +9,7 @@ import { useLocale } from '../state/locale'
 import { useTitle } from '../lib/useTitle'
 import { RetryButton } from '../components/Connection'
 import { useReconnects } from '../lib/connection'
-import Dashed from '../components/art/Dashed'
+import EmptyArt from '../components/art/EmptyArt'
 import Hero from '../components/Hero'
 import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
@@ -140,7 +140,7 @@ function EmptyStore() {
           ]
   return (
     <section className="home-empty panel has-art">
-      <Dashed name="shop" />
+      <EmptyArt name="shop" />
       <h2>{title}</h2>
       <p>{body}</p>
       <Link to={to} className="btn btn--primary btn--lg">

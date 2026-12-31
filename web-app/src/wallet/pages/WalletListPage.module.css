@@ -220,7 +220,7 @@
     place-items: center;
     color: var(--text);
 }
-:global(:root) .emptyIcon svg:not(:global(.dashed)) { width: 32px; height: 32px; }
+:global(:root) .emptyIcon svg:not(:global(.tile)) { width: 32px; height: 32px; }
 :global(:root) .emptyState .empty { margin: 16px 0 0; font-size: 18px; font-weight: 700; color: var(--text); }
 :global(:root) .emptyHint { display: block; margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
 

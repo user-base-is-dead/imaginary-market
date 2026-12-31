@@ -46,7 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -409,7 +411,7 @@ private fun SettingsRow(
             .pressScale(source)
             .padding(horizontal = 16.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(30.dp).background(tile, RoundedCornerShape(9.dp))) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(30.dp).background(Brush.verticalGradient(listOf(lerp(tile, Color.White, 0.2f), tile)), RoundedCornerShape(9.dp))) {
             Icon(painterResource(icon), null, tint = Color.Unspecified, modifier = Modifier.size(19.dp))
         }
         Text(

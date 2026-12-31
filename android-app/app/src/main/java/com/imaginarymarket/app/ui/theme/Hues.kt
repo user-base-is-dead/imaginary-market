@@ -5,14 +5,14 @@ import com.imaginarymarket.app.R
 
 /** The colours of the site's icons, for the tiles in Settings. */
 object Hue {
-    val Blue = Color(0xFF2F80ED)
+    val Blue = Color(0xFF2B8BF2)
     val Indigo = Color(0xFF5B6CF0)
     val Purple = Color(0xFF8B5CF6)
-    val Pink = Color(0xFFE64980)
-    val Red = Color(0xFFE5484D)
-    val Orange = Color(0xFFF2801C)
+    val Pink = Color(0xFFEA4583)
+    val Red = Color(0xFFEF4B4B)
+    val Orange = Color(0xFFF5811F)
     val Amber = Color(0xFFF0A020)
-    val Green = Color(0xFF22A559)
+    val Green = Color(0xFF22B05A)
     val Teal = Color(0xFF12A594)
     val Sky = Color(0xFF1BA0E2)
 }

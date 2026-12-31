@@ -36,7 +36,7 @@ import { useOrderStatus } from './Account'
 import StatusTabs, { useStatusTab } from '../components/StatusTabs'
 import { RateDeal } from '../components/Feedback'
 import { sellerBucket, type SellerBucket } from '../lib/buckets'
-import Dashed from '../components/art/Dashed'
+import EmptyArt from '../components/art/EmptyArt'
 import './Sell.css'
 import { ask } from '../components/confirm'
 import { guardLeave } from '../components/Back'
@@ -2057,7 +2057,7 @@ function SellOrdersPanel() {
             <StatusTabs label={t('Orders', 'ऑर्डर', '订单')} active={tab} onChange={setTab} tabs={(Object.keys(tabs) as SellerBucket[]).map((key) => ({ key, name: tabs[key][0], count: counts[key] }))} />
             {!items.length ? (
               <section className="panel page-empty">
-                <Dashed name="receipt" />
+                <EmptyArt name="receipt" />
                 <h2>{t('No orders yet', 'अभी कोई ऑर्डर नहीं है', '暂无订单')}</h2>
                 <p>{t('When a buyer pays for one of your products, the order shows up here.', 'भुगतान होते ही खरीदार का ऑर्डर यहाँ डिलीवरी के लिए दिखेगा।', '买家完成付款后，你就能在这里看到待发货的订单。')}</p>
               </section>

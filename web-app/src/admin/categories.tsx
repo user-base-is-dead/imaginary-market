@@ -319,7 +319,7 @@ export function Categories() {
                   <div className="cat-row" key={c.id}>
                     <div className="cat-name">
                       <span className="cat-stage" style={{ ['--tint' as string]: c.tint }}>
-                        <CategoryIcon icon={c.icon} size={30} />
+                        <CategoryIcon icon={c.icon} size={40} />
                       </span>
                       <span>
                         <b>{c.name}</b>

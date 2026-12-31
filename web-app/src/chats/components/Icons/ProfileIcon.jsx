@@ -1,10 +1,7 @@
+import Icon from '../../../components/Icon'
+
 function ProfileIcon() {
-    return (
-        <svg className="ci" style={{ '--ic': '#2f80ed' }} width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <circle className="b" cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.7" />
-            <path className="b" d="M5 19.5C5.6 16.4 8.5 14.5 12 14.5C15.5 14.5 18.4 16.4 19 19.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-    )
+    return <Icon name="user" size={20} />
 }
 
 export default ProfileIcon

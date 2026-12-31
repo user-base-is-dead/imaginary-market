@@ -1,12 +1,7 @@
+import Icon from '../../../components/Icon'
+
 function EmojiIcon() {
-    return (
-        <svg className="ci" style={{ '--ic': '#f0a020' }} width="26" height="26" viewBox="0 0 24 24" fill="none">
-            <circle className="b" cx="12" cy="12" r="9.25" stroke="currentColor" strokeWidth="1.7" />
-            <circle className="e" cx="9" cy="10" r="1.2" fill="currentColor" />
-            <circle className="e" cx="15" cy="10" r="1.2" fill="currentColor" />
-            <path className="d" d="M8.6 14.4C9.4 15.6 10.6 16.3 12 16.3C13.4 16.3 14.6 15.6 15.4 14.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-    )
+    return <Icon name="emoji" size={26} />
 }
 
 export default EmojiIcon
