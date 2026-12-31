@@ -46,7 +46,7 @@ const privateScreens = new Set(['create', 'import', 'send', 'transfer', 'swap', 
 
 const Pane = window.WalletHost ? 'main' : 'div'
 
-function WalletContents({ resume }) {
+function WalletContents({ resume, shown: onScreen }) {
     const [data, setData] = useState(null)
     const [walletOrder, setWalletOrder] = useState(readWalletOrder)
     const [orderError, setOrderError] = useState('')
@@ -352,11 +352,11 @@ function WalletContents({ resume }) {
                     onBack={back}
                 />
             </div>
-            <Pane key={window.WalletHost ? [view.screen, view.coin, view.walletId].join('/') : undefined} className={styles.pane}>{nativeVisible || !privateScreens.has(view.screen) ? pane() : null}</Pane>
+            <Pane key={window.WalletHost ? [view.screen, view.coin, view.walletId].join('/') : undefined} className={styles.pane}>{(nativeVisible && onScreen) || !privateScreens.has(view.screen) ? pane() : null}</Pane>
         </div>
     )
 }
 
-export default function WalletPage({ resume = false }) {
-    return <WalletContents resume={resume} />
+export default function WalletPage({ resume = false, shown = true }) {
+    return <WalletContents resume={resume} shown={shown} />
 }

@@ -20,7 +20,7 @@ function saveView() {
 }
 
 function reopenTrail() {
-    if (window.history.state?.walletView || !lastTrail || lastTrail.length < 2) return false
+    if (window.history.state?.walletView || !lastTrail?.length) return false
     lastTrail.forEach((walletView, index, trail) => {
         const state = { walletView, walletTrail: trail.slice(0, index + 1) }
         if (index === 0) replaceState(state)
@@ -46,9 +46,12 @@ function setRoot(next) {
 export function useWalletView(resume) {
     const [view, setView] = useState(readView)
 
+    // Runs each time the wallet comes back on screen, not only the first time.
     useLayoutEffect(() => {
-        if (resume && reopenTrail()) setView(readView())
-    }, [resume])
+        if (resume) reopenTrail()
+        const now = readView()
+        setView((before) => JSON.stringify(before) === JSON.stringify(now) ? before : now)
+    }, [])
 
     useEffect(() => {
         const handlePopState = () => {

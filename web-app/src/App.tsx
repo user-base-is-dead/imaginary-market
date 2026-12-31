@@ -398,12 +398,12 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
   useUnreadFeed(admin || inApp ? undefined : me?.user?.id, signedOutElsewhere, refreshAccount)
   useEffect(() => onSignedOut(() => void refreshMe()), [refreshMe])
 
-  // The shop stays as it was left, page and all, while Chats or Wallet is open; Chats goes on behind the other two.
+  // The shop stays as it was left, page and all, while Chats or Wallet is open; Chats goes on behind the other two, and Wallet waits there.
   const [shop, setShop] = useState(asked === section ? location : { ...location, pathname: '/', search: '', hash: '' })
-  const [parts, setParts] = useState({ shop: false, chats: false })
+  const [parts, setParts] = useState({ shop: false, chats: false, wallet: false })
   if (!admin && !oldChat) {
     if (asked === 'shop' && shop !== location) setShop(location)
-    if (section !== 'wallet' && !parts[section]) setParts({ ...parts, [section]: true })
+    if (!parts[section]) setParts({ ...parts, [section]: true })
   }
 
   // The admin panel is a separate app: its own sign-in, layout and session.
@@ -459,7 +459,11 @@ export default function App({ AdminApp }: { AdminApp: React.ComponentType }) {
         </Activity>
       )}
       {parts.chats && <Stage guest load={loadChats} label={t('Chats', 'चैट', '聊天')} shown={section === 'chats'} />}
-      {section === 'wallet' && <Stage load={loadWallet} label={t('Wallet', 'वॉलेट', '钱包')} />}
+      {parts.wallet && (
+        <Activity mode={section === 'wallet' ? 'visible' : 'hidden'}>
+          <Stage load={loadWallet} label={t('Wallet', 'वॉलेट', '钱包')} shown={section === 'wallet'} />
+        </Activity>
+      )}
       <SupportChat />
       <Toasts />
     </>

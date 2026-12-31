@@ -2,6 +2,7 @@
     display: inline-flex;
     align-items: flex-end;
     font-variant-numeric: tabular-nums;
+    font-kerning: none;
     white-space: nowrap;
 }
 
@@ -15,17 +16,10 @@
 .strip {
     display: flex;
     flex-direction: column;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .strip span,
 .sign {
     height: 1.2em;
     line-height: 1.2em;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .strip {
-        transition: none !important;
-    }
 }

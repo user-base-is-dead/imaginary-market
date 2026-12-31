@@ -12,13 +12,13 @@ import { coinName, labelOf } from '../crypto/coins'
 import { exactHoldings, holdingsOf } from '../crypto/holdings'
 
 const FIRST_SHOWN = 8
-const PHONE_DECIMALS = 8
+/** The list rounds down to this; the token's own page has every decimal. */
+const LIST_DECIMALS = 8
 
 function listAmount(text) {
-    if (!document.documentElement.classList.contains('androidWallet') && !matchMedia('(max-width: 768px)').matches) return text
     const [whole, part = ''] = text.split('.')
-    if (part.length <= PHONE_DECIMALS) return text
-    const shown = part.slice(0, PHONE_DECIMALS).replace(/0+$/, '')
+    if (part.length <= LIST_DECIMALS) return text
+    const shown = part.slice(0, LIST_DECIMALS).replace(/0+$/, '')
     return shown ? `${whole}.${shown}` : whole === '0' ? '<0.00000001' : whole
 }
 

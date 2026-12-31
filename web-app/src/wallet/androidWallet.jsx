@@ -49,19 +49,6 @@ try {
 } catch {
     history.replaceState(null, '')
 }
-let wasShown = window.WalletHost.visible?.() !== false
-window.addEventListener('wallet-visibility', () => {
-    const shown = window.WalletHost.visible?.() !== false
-    if (shown && !wasShown && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const page = document.querySelector('main > :first-child')
-        const parts = page ? [...page.children].slice(0, 8) : []
-        parts.forEach((part, index) => part.animate(
-            [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 360, delay: index * 45, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
-        ))
-    }
-    wasShown = shown
-})
 let over = false
 new MutationObserver(() => {
     const next = Boolean(document.querySelector('dialog[open], [data-over]:not([data-closing])'))
