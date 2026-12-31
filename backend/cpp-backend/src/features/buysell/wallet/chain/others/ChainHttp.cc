@@ -81,6 +81,7 @@ drogon::Task<HttpReply> send(std::string base, std::string path, drogon::HttpMet
     catch (const std::exception &error)
     {
         LOG_WARN << "Chain host failed " << host << ": " << error.what();
+        forgetClient(host);
         throw ChainUnavailable();
     }
     if (!returnHttpErrors && (reply.status == 429 || reply.status >= 502))

@@ -83,11 +83,21 @@ drogon::Task<std::vector<ChainResult>> sendTo(std::string host, std::string body
 }
 }
 
+namespace
+{
+using ClientKey = std::pair<trantor::EventLoop *, std::string>;
+auto &clients = *new std::map<ClientKey, std::shared_ptr<drogon::HttpClient>>();
+std::mutex clientsLock;
+}
+
+void forgetClient(const std::string &host)
+{
+    std::lock_guard lock(clientsLock);
+    clients.erase(ClientKey{trantor::EventLoop::getEventLoopOfCurrentThread(), host});
+}
+
 std::shared_ptr<drogon::HttpClient> hostClient(const std::string &host)
 {
-    using ClientKey = std::pair<trantor::EventLoop *, std::string>;
-    static auto &clients = *new std::map<ClientKey, std::shared_ptr<drogon::HttpClient>>();
-    static std::mutex clientsLock;
     auto *const loop = trantor::EventLoop::getEventLoopOfCurrentThread();
     std::lock_guard lock(clientsLock);
     auto &client = clients[ClientKey{loop, host}];
@@ -113,6 +123,7 @@ drogon::Task<std::vector<ChainResult>> ChainClient::callAll(Network network, std
         catch (const std::exception &error)
         {
             LOG_WARN << "Chain host failed " << host << ": " << error.what();
+            forgetClient(host.substr(0, host.find('/', 8)));
         }
     }
     throw ChainUnavailable();

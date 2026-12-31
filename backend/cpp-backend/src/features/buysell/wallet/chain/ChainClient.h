@@ -36,6 +36,8 @@ class ChainUnavailable : public std::runtime_error
 };
 
 std::shared_ptr<drogon::HttpClient> hostClient(const std::string &host);
+/** After a timeout the old connection still waits for that answer, and everything asked later would wait behind it. The next question gets a new one. */
+void forgetClient(const std::string &host);
 
 class ChainClient
 {
