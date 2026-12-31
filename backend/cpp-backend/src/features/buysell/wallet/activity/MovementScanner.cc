@@ -27,7 +27,10 @@ constexpr double kExtraEverySeconds = 120.0;
 constexpr int64_t kOverlap = 20;
 constexpr int64_t kMaxRange = 5000;
 constexpr int64_t kMaxCatchUp = 5000000;
-constexpr int kMaxRefusals = 5;
+constexpr int64_t kMinRange = 200;
+/** Free nodes still have this many of the newest blocks. */
+constexpr int64_t kNearBlocks = 1000;
+constexpr int kMaxRefusals = 8;
 constexpr size_t kAddressesPerCall = 100;
 constexpr size_t kContractsPerCall = 10;
 
@@ -35,19 +38,39 @@ const std::string kTransferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163
 
 std::mutex mutex;
 std::set<int> running;
-std::map<int, int> refusals;
 
-/** Free nodes give no old blocks. Asking for the same ones for ever would find nothing new either, so then the scan goes on from here. */
-bool refusedTooOften(int chainId)
+/** How many blocks a network's nodes manage in one question. Free ones are slow or refuse, so it shrinks and grows with their answers. */
+struct Pace
+{
+    int64_t range = kMaxRange;
+    int refusals = 0;
+};
+std::map<int, Pace> paces;
+
+int64_t rangeOf(int chainId)
 {
     std::lock_guard lock(mutex);
-    return ++refusals[chainId] >= kMaxRefusals;
+    return paces[chainId].range;
+}
+
+/** Says whether even small questions were refused again and again: then these blocks are too old for free nodes. */
+bool refused(int chainId)
+{
+    std::lock_guard lock(mutex);
+    auto &pace = paces[chainId];
+    pace.range = std::max(kMinRange, pace.range / 2);
+    if (++pace.refusals < kMaxRefusals)
+        return false;
+    pace.refusals = 0;
+    return true;
 }
 
 void answered(int chainId)
 {
     std::lock_guard lock(mutex);
-    refusals.erase(chainId);
+    auto &pace = paces[chainId];
+    pace.range = std::min(kMaxRange, pace.range * 2);
+    pace.refusals = 0;
 }
 
 std::string hexOf(int64_t value)
@@ -141,7 +164,7 @@ drogon::Task<> scan(Network network)
         co_return;
     }
     const auto from = std::max<int64_t>(*saved - kOverlap, 0);
-    const auto to = std::min(latest, from + kMaxRange);
+    const auto to = std::min(latest, from + rangeOf(chainId));
     if (to <= *saved)
         co_return;
 
@@ -164,25 +187,28 @@ drogon::Task<> scan(Network network)
     std::string refusal;
     try
     {
-        results = co_await chain.callAll(network, std::move(calls));
+        // One after another: a free node works through a bundle one by one, and all of it together would take too long.
+        for (auto &call : calls)
+        {
+            results.push_back(co_await chain.call(network, std::move(call)));
+            const auto &result = results.back();
+            if (result.error.empty() && result.value.isArray())
+                continue;
+            refusal = result.error.empty() ? "no list" : result.error;
+            break;
+        }
     }
     catch (const ChainUnavailable &error)
     {
         refusal = error.what();
     }
-    for (const auto &result : results)
-    {
-        if (!result.error.empty() || !result.value.isArray())
-            refusal = result.error.empty() ? "no list" : result.error;
-    }
     if (!refusal.empty())
     {
         LOG_WARN << "Movement scan of " << network.name << " skipped: " << refusal;
-        if (latest - from > kMaxRange && refusedTooOften(chainId))
+        if (refused(chainId) && latest - from > kNearBlocks)
         {
-            LOG_WARN << "Movement scan of " << network.name << " leaves out blocks " << from << " to " << latest - kMaxRange;
-            answered(chainId);
-            co_await movements.setScannedBlock(chainId, latest - kMaxRange + kOverlap);
+            LOG_WARN << "Movement scan of " << network.name << " leaves out blocks " << from << " to " << latest - kNearBlocks;
+            co_await movements.setScannedBlock(chainId, latest - kNearBlocks + kOverlap);
         }
         co_return;
     }
