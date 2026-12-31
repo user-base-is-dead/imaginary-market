@@ -101,7 +101,8 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const last = useRef<Counts | null>(null)
   const timers = useRef<number[]>([])
 
-  const poll = useCallback(async () => {
+  /** `news`: the server said that something changed, which the counters alone may not show. */
+  const poll = useCallback(async (news = false) => {
     try {
       const next = await adminApi.live()
       setOnline(true)
@@ -117,9 +118,10 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         setSeen(baseline)
         return
       }
+      if (news) setTick((t) => t + 1)
       if (JSON.stringify(prev) === JSON.stringify(next)) return
       // A new support message updates its badge. It should not reload the catalog or charts.
-      if (Object.keys(next).some((key) => key !== 'support_last' && prev[key] !== next[key])) setTick((t) => t + 1)
+      else if (Object.keys(next).some((key) => key !== 'support_last' && prev[key] !== next[key])) setTick((t) => t + 1)
       const up = Object.entries(BADGES)
         .filter(([, b]) => (next[b.counter] ?? 0) > (prev[b.counter] ?? 0) || (b.plus && (next[b.plus] ?? 0) > (prev[b.plus] ?? 0)))
         .map(([path]) => path)
@@ -153,8 +155,13 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           body: text,
           action: { label: 'Open', run: () => void navigate((kind === 'application' || kind === 'reply' ? '/admin/applications?store=' : '/admin/store-chats?store=') + storeId) },
         })
-        setTick((t) => t + 1)
-        void poll()
+        void poll(true)
+      })
+      let known = ''
+      events.addEventListener('changed', (e) => {
+        const { at } = JSON.parse((e as MessageEvent<string>).data) as { at: string }
+        if (known && known !== at && !document.hidden) void poll(true)
+        known = at
       })
     }
     document.addEventListener('visibilitychange', wake)
@@ -201,7 +208,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       fresh,
       online,
       markSeen,
-      refresh: poll,
+      refresh: () => poll(),
       badge: (path) => {
         const b = BADGES[path]
         if (!b || !counts) return 0

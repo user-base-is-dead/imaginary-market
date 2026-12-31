@@ -20,6 +20,19 @@ function monthStart(months) {
     return first.getTime()
 }
 
+const READING_AGAIN = 2000
+const READING_MOST = 60000
+
+/** Transactions made in other apps are read when History opens. The statement waits for them, so that nothing is left out. */
+async function allRead(walletId) {
+    const until = Date.now() + READING_MOST
+    for (;;) {
+        const { reading, gaps = [] } = await getActivity(walletId)
+        if (!reading || Date.now() > until) return gaps
+        await new Promise(done => setTimeout(done, READING_AGAIN))
+    }
+}
+
 async function allActivity(walletId, range) {
     const items = []
     let cursor = {}
@@ -36,7 +49,7 @@ async function allActivity(walletId, range) {
     }
 }
 
-export default function HistoryExport({ id, open, wallet, networks, formatTransaction, formatAmount }) {
+export default function HistoryExport({ id, open, wallet, networks, gapsText, formatTransaction, formatAmount }) {
     const [period, setPeriod] = useState('months')
     const [months, setMonths] = useState('3')
     const [start, setStart] = useState('')
@@ -58,6 +71,7 @@ export default function HistoryExport({ id, open, wallet, networks, formatTransa
         setError('')
         try {
             const range = { from, to }
+            const gaps = gapsText(await allRead(wallet.id))
             const [items, summary, { downloadHistoryPdf }] = await Promise.all([
                 allActivity(wallet.id, range),
                 getSummary(wallet.id, range),
@@ -95,7 +109,7 @@ export default function HistoryExport({ id, open, wallet, networks, formatTransa
                 networks.find(network => network.chainId === row.chainId)?.name ?? String(row.chainId),
                 ...amounts.map(amount => amount ? formatAmount(row, amount, asset) : '—'),
             ])
-            await downloadHistoryPdf(wallet.name, label, rows, transactions, feesIncomplete)
+            await downloadHistoryPdf(wallet.name, label, rows, transactions, feesIncomplete, gaps)
         } catch (err) {
             setError(err.message || 'Could not download the transaction history.')
         } finally {

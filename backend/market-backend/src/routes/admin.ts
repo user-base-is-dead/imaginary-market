@@ -25,6 +25,7 @@ import { Hono, type Context } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 import { userChanged } from '../lib/chat-server.js'
+import { stamp, watchChanges } from '../lib/changes.js'
 import { notifyStoreUser, watchAdminEvents } from '../lib/store-events.js'
 import { db, schema } from '../db/client.js'
 import { rowsOf } from '../db/raw.js'
@@ -132,7 +133,11 @@ export const admin = new Hono<AppEnv>()
           const unwatch = watchAdminEvents((data) => {
             void stream.writeSSE({ event: 'update', data }).catch(() => undefined)
           })
+          const tell = (data: string) => void stream.writeSSE({ event: 'changed', data }).catch(() => undefined)
+          tell(stamp())
+          const unhear = watchChanges(tell)
           stream.onAbort(() => {
+            unhear()
             unwatch()
             resolve()
           })

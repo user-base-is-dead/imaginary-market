@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router'
 import { call } from '../api'
 import { useReconnects } from '../lib/connection'
@@ -146,6 +146,12 @@ function Widget({ email }: { email: string }) {
       void refresh()
     }
   }, [open, refresh])
+
+  // The page under it holds still. On a phone a finger that moves over the panel would pull it along.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('support-open', open)
+    return () => document.documentElement.classList.remove('support-open')
+  }, [open])
 
   // Opened from the Android app's Chats or Wallet, closing it goes back there.
   useEffect(() => {

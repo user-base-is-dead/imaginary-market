@@ -13,7 +13,7 @@ import WalletForm from '../components/WalletForm'
 import ProfileCard from '../components/ProfileCard'
 import ProfileShell from '../components/ProfileShell'
 import { FeedbackList, Impression } from '../components/Feedback'
-import { useReconnects } from '../lib/connection'
+import { useFresh, useReconnects } from '../lib/connection'
 import { num } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
 import { useLocale } from '../state/locale'
@@ -24,7 +24,7 @@ import './Profile.css'
 function useSummary() {
   const [summary, setSummary] = useState<TradeSummary | null>(null)
   const [error, setError] = useState('')
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   useEffect(() => {
     profileApi
       .summary()

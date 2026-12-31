@@ -11,6 +11,7 @@
 #include "core/http/ApiError.h"
 #include "core/id/Snowflake.h"
 #include "features/buysell/wallet/activity/OtherSync.h"
+#include "features/buysell/wallet/activity/OutsideLedger.h"
 #include "features/buysell/wallet/chain/Encoding.h"
 #include "features/buysell/wallet/chain/ListedTokens.h"
 #include "features/buysell/wallet/chain/Network.h"
@@ -494,6 +495,7 @@ drogon::Task<Json::Value> TransferService::activity(Wallet wallet, HistoryFilter
 {
     auto open = co_await transfers_.open(wallet.id, kOpenLimit);
     co_await update(wallet, &open);
+    co_await ledger::load(wallet.id);
     syncOthers(wallet);
     std::vector<Transfer> transfers;
     if (filter.direction != "in")
@@ -522,6 +524,10 @@ drogon::Task<Json::Value> TransferService::activity(Wallet wallet, HistoryFilter
 
     Json::Value reply;
     reply["more"] = items.size() > kListLimit;
+    reply["reading"] = ledger::reading(wallet.id);
+    reply["gaps"] = Json::Value(Json::arrayValue);
+    for (const auto chainId : historyGaps(wallet.id))
+        reply["gaps"].append(chainId);
     reply["changes"] = Json::Value(Json::arrayValue);
     for (const auto &change : changes)
     {
@@ -553,11 +559,24 @@ drogon::Task<Json::Value> TransferService::activity(Wallet wallet, HistoryFilter
 drogon::Task<Json::Value> TransferService::summary(Wallet wallet, HistoryFilter filter, std::string timezone)
 {
     const auto summary = co_await summaries_.summary(wallet.id, filter, timezone);
+    std::map<std::pair<int, std::string>, std::pair<unsigned __int128, unsigned __int128>> outside;
+    int64_t firstAt = summary.firstAt;
+    const auto counted = co_await movements_.counted(wallet.id, filter);
+    for (const auto &m : counted)
+    {
+        firstAt = firstAt ? std::min(firstAt, m.createdAt) : m.createdAt;
+        if ((filter.from && m.createdAt < filter.from) || (filter.to && m.createdAt > filter.to))
+            continue;
+        auto &[received, sent] = outside[{m.chainId, m.asset}];
+        (m.direction == "in" ? received : sent) += unitsOf(m.amount);
+    }
     Json::Value reply;
-    reply["firstAt"] = static_cast<Json::Int64>(summary.firstAt);
+    reply["firstAt"] = static_cast<Json::Int64>(firstAt);
     reply["rows"] = Json::Value(Json::arrayValue);
     for (const auto &row : summary.rows)
         reply["rows"].append(summaryJson(row));
+    for (const auto &[coin, sums] : outside)
+        reply["rows"].append(summaryJson(SummaryRow{"", coin.first, coin.second, "", unitsToText(sums.first), unitsToText(sums.second), "0"}));
     co_return reply;
 }
 

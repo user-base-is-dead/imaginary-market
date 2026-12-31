@@ -17,6 +17,7 @@ let version = 0
 const listeners = new Set<() => void>()
 
 export function setCategories(next: Category[]) {
+  if (loaded && JSON.stringify(next) === JSON.stringify(categories)) return
   categories.splice(0, categories.length, ...next)
   categoryById.clear()
   for (const c of next) categoryById.set(c.id, c)

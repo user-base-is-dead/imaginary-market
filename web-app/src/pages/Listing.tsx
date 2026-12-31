@@ -10,7 +10,7 @@ import { useStore } from '../state/store'
 import { useTitle } from '../lib/useTitle'
 import CategoryIcon from '../components/art/CategoryIcon'
 import { RetryButton } from '../components/Connection'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import { pageScroller } from '../lib/pageScroll'
 import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
@@ -251,7 +251,7 @@ export default function Listing({ mode }: { mode: Mode }) {
   const key = `${place}|${params.toString()}`
   const [data, setData] = useState<ProductPage | null>(() => seen.get(key) ?? null)
   const [loading, setLoading] = useState(true)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const shownPlace = useRef(place)
 
   // Another page's products never stand in for this one's; a new filter on the same page keeps them, dimmed.

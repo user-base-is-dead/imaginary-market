@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -51,13 +52,11 @@ class MovementRepository
     drogon::Task<std::vector<std::string>> addresses();
     drogon::Task<std::optional<int64_t>> scannedBlock(int chainId);
     drogon::Task<> setScannedBlock(int chainId, int64_t block);
-    drogon::Task<> add(std::string address, int chainId, Movement movement);
-    drogon::Task<std::optional<std::string>> historyCursor(int64_t walletId, int chainId, std::string stream);
-    drogon::Task<> setHistoryCursor(int64_t walletId, int chainId, std::string stream, std::string cursor);
-    drogon::Task<bool> has(int64_t walletId, int chainId, std::string hash, std::string direction, std::string asset, std::string amount);
+    drogon::Task<std::vector<int64_t>> add(std::string address, int chainId, Movement movement);
+    drogon::Task<std::set<std::string>> sentHere(int64_t walletId);
     drogon::Task<std::vector<OutsideSwap>> outsideSwaps(int64_t walletId, HistoryFilter filter, int limit);
-    drogon::Task<> addTo(int64_t walletId, Movement movement);
     drogon::Task<std::vector<Movement>> listOwn(int64_t walletId, HistoryFilter filter, int limit);
+    drogon::Task<std::vector<Movement>> counted(int64_t walletId, HistoryFilter filter);
     drogon::Task<std::vector<Change>> lastDay(int64_t walletId);
 };
 }

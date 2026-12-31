@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { SITE_CHANGED } from '../lib/connection'
 import { createPortal } from 'react-dom'
 import { call } from '../api'
 import { isNewAlert, markAlertsSeen, useAppUpdate } from '../chats/utils/appUpdate.js'
@@ -88,12 +89,14 @@ function WebInbox() {
     const timer = setInterval(load, 30000)
     document.addEventListener('visibilitychange', load)
     window.addEventListener('focus', load)
+    window.addEventListener(SITE_CHANGED, load)
     window.addEventListener('storage', sync)
     return () => {
       clearInterval(timer)
       ctrl?.abort()
       document.removeEventListener('visibilitychange', load)
       window.removeEventListener('focus', load)
+      window.removeEventListener(SITE_CHANGED, load)
       window.removeEventListener('storage', sync)
     }
   }, [revision])

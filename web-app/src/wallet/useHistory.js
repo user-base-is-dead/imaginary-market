@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getActivity } from './api/wallets'
 
 const REFRESH_EVERY = 4000
-const EMPTY = { first: null, older: null, busy: false, error: '' }
+const EMPTY = { first: null, older: null, busy: false, error: '', reading: false, gaps: [] }
 
 export function useHistory(walletId, { from, to, direction, asset, kind }) {
     const key = [walletId, from, to, direction, asset, kind].join('|')
@@ -21,7 +21,7 @@ export function useHistory(walletId, { from, to, direction, asset, kind }) {
             if (document.visibilityState !== 'visible') return
             try {
                 const page = await getActivity(walletId, { from, to, direction, asset, kind })
-                if (active) update({ first: { items: page.items, more: page.more }, error: '' })
+                if (active) update({ first: { items: page.items, more: page.more }, reading: Boolean(page.reading), gaps: page.gaps ?? [], error: '' })
             } catch (err) {
                 if (active) update({ error: err.message })
             }
@@ -76,5 +76,5 @@ export function useHistory(walletId, { from, to, direction, asset, kind }) {
         }
     }
 
-    return { items, more, ready, busy: history.busy, error: history.error, loadMore }
+    return { items, more, ready, busy: history.busy, error: history.error, reading: history.reading, gaps: history.gaps, loadMore }
 }

@@ -33,6 +33,7 @@
 
 .activity { min-height: 96px; }
 .empty { display: grid; min-height: 96px; margin: 0; place-items: center; text-align: center; }
+.page .note { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 8px; font-size: 13px; line-height: 1.5; text-align: center; text-wrap: balance; }
 .explorer.older { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 132px; font: inherit; }
 .older:disabled { cursor: default; }
 .page h3, .peer small, .details dt, .page p { color: var(--text-muted); }

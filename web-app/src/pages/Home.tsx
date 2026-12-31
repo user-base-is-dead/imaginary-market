@@ -8,7 +8,7 @@ import { useCategories } from '../lib/categories'
 import { useLocale } from '../state/locale'
 import { useTitle } from '../lib/useTitle'
 import { RetryButton } from '../components/Connection'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import Dashed from '../components/art/Dashed'
 import Hero from '../components/Hero'
 import Icon from '../components/Icon'
@@ -159,7 +159,7 @@ export default function Home() {
   const [data, setData] = useState<HomeData | null>(lastHome)
   const layout = useShopLayout()
   const [error, setError] = useState('')
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
 
   useEffect(() => {
     const ctrl = new AbortController()

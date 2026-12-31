@@ -456,13 +456,15 @@ async function idsWhere(where: SQL | undefined, order: SQL[], n: number) {
   return rows.map((r) => r.id)
 }
 
-export async function homeShelves(userId?: string) {
+/** The newest from the stores this shopper follows. */
+export const followedProducts = async (userId: string) =>
+  productsByIds(await idsWhere(and(visible(), sql`${P.storeId} in (select ${F.storeId} from ${F} where ${F.userId} = ${userId})`), [desc(P.createdAt)], 16))
+
+export async function homeShelves() {
   const popular = [desc(P.soldCount), desc(P.ratingCount), desc(P.createdAt)]
   // One shelf per category an admin has created, in their order.
   const shelves = (await listCategories()).map((c) => c.id)
-  const [following, mostBought, deals, newest, topups, ...perCategory] = await Promise.all([
-    // newest first from the stores this shopper follows
-    userId ? idsWhere(and(visible(), sql`${P.storeId} in (select ${F.storeId} from ${F} where ${F.userId} = ${userId})`), [desc(P.createdAt)], 16) : [],
+  const [mostBought, deals, newest, topups, ...perCategory] = await Promise.all([
     idsWhere(and(visible(), sql`${P.soldCount} > 0`), popular, 16),
     idsWhere(and(visible(), gte(P.bestOff, 10)), [desc(P.bestOff), ...popular], 16),
     idsWhere(visible(), [desc(P.createdAt)], 24),
@@ -476,11 +478,10 @@ export async function homeShelves(userId?: string) {
       return { max, count: n }
     }),
   )
-  const all = await productsByIds([...new Set([following, mostBought, deals, newest, topups, ...perCategory].flat())])
+  const all = await productsByIds([...new Set([mostBought, deals, newest, topups, ...perCategory].flat())])
   const byId = new Map(all.map((p) => [p.id, p]))
   const pick = (ids: string[]) => ids.map((id) => byId.get(id)!)
   return {
-    following: pick(following),
     popular: pick(mostBought),
     deals: pick(deals),
     newest: pick(newest),

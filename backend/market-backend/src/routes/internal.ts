@@ -7,6 +7,7 @@ import { handleTaken } from '../lib/handles.js'
 import { fail, type AppEnv } from '../lib/http.js'
 import { saveRoomPhoto } from '../lib/photos.js'
 import { MAX_IMAGE, roomForUpload, tooBig } from '../lib/uploads.js'
+import { getText, setText } from '../lib/shared-cache.js'
 import { RESERVED } from '../lib/username.js'
 
 /*
@@ -14,6 +15,14 @@ import { RESERVED } from '../lib/username.js'
  * server never passes these addresses on, and without the key they don't exist.
  */
 const key = Buffer.from(env.chatServer.key)
+
+/** Wallet transactions made elsewhere are read from the blockchains. They are kept for a week, and never in the database. */
+const WEEK = 7 * 24 * 60 * 60
+const MOST_HISTORY = 4 * 1024 * 1024
+const walletKey = (id: string) => {
+  if (!/^\d{1,19}$/.test(id)) fail(404, 'Not found')
+  return 'outside:' + id
+}
 
 export const internal = new Hono<AppEnv>()
   .use('*', async (c, next) => {
@@ -33,6 +42,12 @@ export const internal = new Hono<AppEnv>()
   .get('/username', async (c) => {
     const name = (c.req.query('name') ?? '').toLowerCase()
     return c.json({ free: name !== '' && !RESERVED.has(name) && !(await handleTaken(name)) })
+  })
+
+  .get('/outside/:wallet', async (c) => c.body((await getText(walletKey(c.req.param('wallet')))) ?? 'null', 200, { 'content-type': 'application/json' }))
+  .put('/outside/:wallet', bodyLimit({ maxSize: MOST_HISTORY }), async (c) => {
+    await setText(walletKey(c.req.param('wallet')), JSON.stringify(await c.req.json()), WEEK)
+    return c.json({ ok: true })
   })
 
   .post('/photo', bodyLimit({ maxSize: MAX_IMAGE, onError: tooBig }), roomForUpload, async (c) => {

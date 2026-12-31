@@ -9,12 +9,8 @@ namespace
 {
 const std::string kEntries =
     "WITH entries AS ("
-    "SELECT m.created_at, m.chain_id, m.asset, m.direction, m.amount::numeric AS amount, 0::numeric AS fee, '' AS fee_asset "
-    "FROM wallet_movements m "
-    "WHERE m.wallet_id = $1 AND m.chain_id = ANY($2::int[]) AND ($3::text = '' OR m.asset = $3) AND (m.direction = 'in' OR NOT EXISTS "
-    "(SELECT 1 FROM wallet_transfers t WHERE t.wallet_id = m.wallet_id AND t.hash = m.hash)) "
-    "UNION ALL "
-    "SELECT t.created_at, t.chain_id, t.asset, 'out', t.amount::numeric, t.network_fee::numeric + t.service_fee::numeric, t.fee_asset "
+    "SELECT t.created_at, t.chain_id, t.asset, 'out' AS direction, t.amount::numeric AS amount, "
+    "t.network_fee::numeric + t.service_fee::numeric AS fee, t.fee_asset "
     "FROM wallet_transfers t "
     "WHERE t.wallet_id = $1 AND t.chain_id = ANY($2::int[]) AND ($3::text = '' OR t.asset = $3) AND t.status = 'done' AND t.type <> 'approve') ";
 }

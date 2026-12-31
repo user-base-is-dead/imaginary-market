@@ -9,7 +9,7 @@ import { AdminStoreActions } from '../components/AdminTools'
 import { countryName } from '../components/PlaceFields'
 import { BadgeList } from '../components/StoreBadges'
 import Icon from '../components/Icon'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import Photo, { Face } from '../components/Photo'
 import ProductCard from '../components/ProductCard'
 import Select from '../components/Select'
@@ -39,7 +39,7 @@ export default function StorePage() {
 }
 
 function StoreView({ slug }: { slug: string }) {
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const { t, date, language } = useLocale()
   const { me, toast } = useStore()
   const navigate = useNavigate()

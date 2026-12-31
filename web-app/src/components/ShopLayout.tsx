@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { getLayout } from '../api'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import type { HomeLayout, Device, Crop, CardArea } from '../api/types'
 
 declare global {
@@ -67,21 +67,24 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const [layout, set] = useState<HomeLayout | null>(() => window.initialLayout ?? null)
   const area = pages[pathname.split('/')[1]]
-  const reconnects = useReconnects()
+  const fresh = useFresh()
+  /** Since when the layout on the page is known to be right: the page itself came with one. */
+  const asked = useRef(fresh)
   const needed = pathname === '/' || !!area
   useEffect(() => {
     delete window.initialLayout
-    if (!needed || layout) return
+    if (!needed || (layout && asked.current === fresh)) return
+    asked.current = fresh
     const abort = new AbortController()
     const request = getLayout(abort.signal).then((r) => r.layout)
     request
       .then((value) => {
         if (abort.signal.aborted) return
-        set(value ?? null)
+        set((old) => (JSON.stringify(old) === JSON.stringify(value) ? old : (value ?? null)))
       })
       .catch(() => {})
     return () => abort.abort()
-  }, [needed, layout, reconnects])
+  }, [needed, layout, fresh])
   return (
     <ShopContext.Provider value={layout}>
       <ShopStyles layout={layout} />

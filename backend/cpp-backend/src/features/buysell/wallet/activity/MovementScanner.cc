@@ -10,6 +10,7 @@
 #include <drogon/drogon.h>
 
 #include "features/buysell/wallet/activity/MovementRepository.h"
+#include "features/buysell/wallet/activity/OutsideLedger.h"
 #include "features/buysell/wallet/activity/TokenRepository.h"
 #include "features/buysell/wallet/chain/ChainClient.h"
 #include "features/buysell/wallet/chain/Encoding.h"
@@ -26,6 +27,7 @@ constexpr double kExtraEverySeconds = 120.0;
 constexpr int64_t kOverlap = 20;
 constexpr int64_t kMaxRange = 5000;
 constexpr int64_t kMaxCatchUp = 5000000;
+constexpr int kMaxRefusals = 5;
 constexpr size_t kAddressesPerCall = 100;
 constexpr size_t kContractsPerCall = 10;
 
@@ -33,6 +35,20 @@ const std::string kTransferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163
 
 std::mutex mutex;
 std::set<int> running;
+std::map<int, int> refusals;
+
+/** Free nodes give no old blocks. Asking for the same ones for ever would find nothing new either, so then the scan goes on from here. */
+bool refusedTooOften(int chainId)
+{
+    std::lock_guard lock(mutex);
+    return ++refusals[chainId] >= kMaxRefusals;
+}
+
+void answered(int chainId)
+{
+    std::lock_guard lock(mutex);
+    refusals.erase(chainId);
+}
 
 std::string hexOf(int64_t value)
 {
@@ -62,7 +78,7 @@ ChainCall logsCall(int64_t from, int64_t to, const Json::Value &contracts, const
     return ChainCall{"eth_getLogs", params};
 }
 
-drogon::Task<> saveLog(MovementRepository &movements, int chainId, Json::Value log, bool incoming)
+drogon::Task<> saveLog(MovementRepository &movements, int chainId, Json::Value log, bool incoming, std::set<int64_t> &touched)
 {
     const auto &topics = log["topics"];
     if (log["removed"].isBool() && log["removed"].asBool())
@@ -76,7 +92,7 @@ drogon::Task<> saveLog(MovementRepository &movements, int chainId, Json::Value l
     if (!coin || !amount || *amount == 0 || receiver.empty() || sender.empty())
         co_return;
     const auto seconds = hexToInt(log["blockTimestamp"]);
-    co_await movements.add(incoming ? receiver : sender,
+    const auto wallets = co_await movements.add(incoming ? receiver : sender,
                            chainId,
                            Movement{0,
                                     chainId,
@@ -87,6 +103,7 @@ drogon::Task<> saveLog(MovementRepository &movements, int chainId, Json::Value l
                                     incoming ? sender : receiver,
                                     unitsToText(*amount),
                                     seconds > 0 ? seconds * 1000 : nowMs()});
+    touched.insert(wallets.begin(), wallets.end());
 }
 
 drogon::Task<> scan(Network network)
@@ -143,20 +160,41 @@ drogon::Task<> scan(Network network)
             calls.push_back(logsCall(from, to, group, owners, false));
         }
     }
-    const auto results = co_await chain.callAll(network, std::move(calls));
+    std::vector<ChainResult> results;
+    std::string refusal;
+    try
+    {
+        results = co_await chain.callAll(network, std::move(calls));
+    }
+    catch (const ChainUnavailable &error)
+    {
+        refusal = error.what();
+    }
     for (const auto &result : results)
     {
         if (!result.error.empty() || !result.value.isArray())
-        {
-            LOG_WARN << "Movement scan of " << network.name << " skipped: " << result.error;
-            co_return;
-        }
+            refusal = result.error.empty() ? "no list" : result.error;
     }
+    if (!refusal.empty())
+    {
+        LOG_WARN << "Movement scan of " << network.name << " skipped: " << refusal;
+        if (latest - from > kMaxRange && refusedTooOften(chainId))
+        {
+            LOG_WARN << "Movement scan of " << network.name << " leaves out blocks " << from << " to " << latest - kMaxRange;
+            answered(chainId);
+            co_await movements.setScannedBlock(chainId, latest - kMaxRange + kOverlap);
+        }
+        co_return;
+    }
+    answered(chainId);
+    std::set<int64_t> touched;
     for (size_t i = 0; i < results.size(); ++i)
     {
         for (const auto &log : results[i].value)
-            co_await saveLog(movements, chainId, log, i % 2 == 0);
+            co_await saveLog(movements, chainId, log, i % 2 == 0, touched);
     }
+    for (const auto walletId : touched)
+        co_await ledger::save(walletId);
     co_await movements.setScannedBlock(chainId, to);
 }
 

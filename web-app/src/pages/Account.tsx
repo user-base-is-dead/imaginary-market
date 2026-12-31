@@ -7,7 +7,7 @@ import { ordersApi, wishlistApi } from '../api'
 import type { ItemFeedback, ItemStatus, Order, OrderItem, OrderStatus, Product } from '../api/types'
 import { ask } from '../components/confirm'
 import { rupees } from '../lib/format'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import { usePoll } from '../lib/usePoll'
 import { useTitle } from '../lib/useTitle'
 import Icon from '../components/Icon'
@@ -232,7 +232,7 @@ export function AccountPage() {
   const { me, signOut } = useStore()
   const title = t('Your orders', 'आपके ऑर्डर', '我的订单')
   const [orders, setOrders] = useState<Order[] | null>(null)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const [error, setError] = useState('')
   useTitle(title)
 
@@ -343,7 +343,7 @@ export function OrderPage() {
   const [error, setError] = useState('')
   const title = `${t('Order', 'ऑर्डर', '订单')} ${code}`
   useTitle(title)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const due = order?.payBy ? date(order.payBy, orderTime) : ''
 
   useEffect(() => {
@@ -480,7 +480,7 @@ export function WishlistPage() {
   const title = t('Wishlist', 'विशलिस्ट', '心愿单')
   const { wishlist } = useStore()
   const [products, setProducts] = useState<Product[] | null>(null)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const [error, setError] = useState('')
   useTitle(title)
 

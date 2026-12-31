@@ -12,6 +12,7 @@
 
 #include "features/buysell/wallet/activity/MovementRepository.h"
 #include "features/buysell/wallet/activity/HistoryIndex.h"
+#include "features/buysell/wallet/activity/OutsideLedger.h"
 #include "features/buysell/wallet/chain/Encoding.h"
 #include "features/buysell/wallet/chain/ChainClient.h"
 #include "features/buysell/wallet/chain/ListedTokens.h"
@@ -24,6 +25,10 @@ namespace
 {
 constexpr int64_t kEveryMs = 25 * 1000;
 constexpr int64_t kSlowEveryMs = 60 * 1000;
+/** The free plan of the history service has a daily limit: networks this wallet uses every few minutes, the others now and then. */
+constexpr int64_t kKeyedEveryMs = 5 * 60 * 1000;
+constexpr int64_t kKeyedIdleEveryMs = 6LL * 60 * 60 * 1000;
+constexpr int64_t kAgainAfterMs = 60 * 1000;
 constexpr size_t kMaxRemembered = 20000;
 constexpr int kMaxPages = 50;
 constexpr int kPageCount = 100;
@@ -32,6 +37,7 @@ constexpr int64_t kUnmatchedIndex = -1000;
 constexpr int64_t kFreshWindowMs = 3LL * 24 * 60 * 60 * 1000;
 constexpr int64_t kWindowMs = 364LL * 24 * 60 * 60 * 1000;
 const std::string kIndexKey = "index";
+const std::string kOpenKey = "open";
 const std::string kRestart = "*";
 
 std::mutex mutex;
@@ -51,7 +57,65 @@ bool due(const std::string &key, int64_t every)
     return true;
 }
 
+void soonAgain(const std::string &key, int64_t every)
+{
+    std::lock_guard lock(mutex);
+    startedAt[key] = nowMs() - every + std::min(every, kAgainAfterMs);
+}
+
 using HistoryPage = TronHistoryPage;
+
+/** Networks with an explorer that anyone may ask, without a key. */
+bool openlyListed(int chainId)
+{
+    static const std::set<int> chains{1, 288, 5000, 43114};
+    return chains.contains(chainId);
+}
+
+const std::string kTokens = "tokentx";
+const std::string kPayments = "txlist";
+const std::vector<std::string> kOpenStreams = {kTokens, kPayments, "txlistinternal"};
+constexpr int kOpenCount = 1000;
+constexpr int kOpenLastPage = 10;
+
+drogon::Task<HistoryPage> openPage(Network network, std::string address, std::string action, std::string cursor, int most)
+{
+    const int number = cursor.empty() ? 1 : std::stoi(cursor);
+    ChainHttp http;
+    const auto reply = co_await http.getJson("https://api.routescan.io",
+                                             "/v2/network/mainnet/evm/" + std::to_string(network.chainId) +
+                                                 "/etherscan/api?module=account&action=" + action + "&address=" + address +
+                                                 "&page=" + std::to_string(number) + "&offset=" + std::to_string(most) + "&sort=desc");
+    if (!reply["result"].isArray())
+        throw ChainUnavailable();
+    HistoryPage page{{}, ""};
+    std::map<std::string, int64_t> count;
+    for (const auto &item : reply["result"])
+    {
+        const auto hash = lowerText(item["hash"].asString());
+        const auto from = lowerText(item["from"].asString());
+        const auto to = lowerText(item["to"].asString());
+        const auto amount = numberText(item["value"]);
+        const auto at = numberOf(item["timeStamp"]) * 1000;
+        const bool incoming = to == address;
+        if (!isHexText(hash, 66, 66) || at <= 0 || amount == "0" || incoming == (from == address) || item.get("isError", "0").asString() == "1")
+            continue;
+        auto asset = network.native;
+        if (action == kTokens)
+        {
+            const auto contract = lowerText(item["contractAddress"].asString());
+            const auto *coin = coinByContract(network.chainId, contract);
+            const auto *listed = coin ? nullptr : listedToken(network.chainId, contract);
+            if (!coin && !listed)
+                continue;
+            asset = coin ? coin->symbol : listed->coin.symbol;
+        }
+        page.movements.push_back(otherMovement(network, incoming, hash, -1 - count[hash]++, asset, incoming ? from : to, amount, at));
+    }
+    if (static_cast<int>(reply["result"].size()) >= most && number < kOpenLastPage)
+        page.next = std::to_string(number + 1);
+    co_return page;
+}
 
 drogon::Task<HistoryPage> indexedEvmPage(const Network &network, const std::string &address,
                                       const std::string &key, const std::string &cursor)
@@ -167,7 +231,6 @@ drogon::Task<> addIndexed(std::vector<Movement> &found, int64_t walletId, const 
     Json::Value receipts(Json::objectValue);
     std::map<std::string, std::set<int64_t>> usedLogs;
     std::map<std::string, int64_t> nativeCount;
-    MovementRepository known;
     for (const auto &record : records)
     {
         const auto at = isoTime(record["created_at"].asString());
@@ -201,7 +264,7 @@ drogon::Task<> addIndexed(std::vector<Movement> &found, int64_t walletId, const 
             const auto *listed = contract.empty() || coin ? nullptr : listedToken(network.chainId, lookup);
             const auto symbol = contract.empty() ? network.native : coin ? coin->symbol : listed ? listed->coin.symbol : std::string();
             const auto direction = incoming ? "in" : "out";
-            if (symbol.empty() || co_await known.has(walletId, network.chainId, hash, direction, symbol, amount))
+            if (symbol.empty() || ledger::has(walletId, network.chainId, hash, direction, symbol, amount))
                 continue;
 
             int64_t index = 0;
@@ -252,112 +315,105 @@ drogon::Task<HistoryPage> indexPage(int64_t walletId, const Network &network, co
 }
 
 template <typename Fetch>
-drogon::Task<> syncPages(int64_t walletId, int chainId, std::string stream, Fetch fetch)
-{
-    MovementRepository movements;
-    const auto saved = co_await movements.historyCursor(walletId, chainId, stream);
-    const auto latest = co_await fetch("");
-    for (const auto &item : latest.movements)
-        co_await movements.addTo(walletId, item);
-
-    auto cursor = saved.value_or(latest.next);
-    if (!cursor.empty())
-    {
-        const auto older = co_await fetch(cursor);
-        for (const auto &item : older.movements)
-            co_await movements.addTo(walletId, item);
-        if (older.next == cursor)
-            throw ChainUnavailable();
-        cursor = older.next;
-    }
-    if (!saved || cursor != *saved)
-        co_await movements.setHistoryCursor(walletId, chainId, stream, cursor);
-}
-
-template <typename Fetch>
 drogon::Task<> drainPages(int64_t walletId, int chainId, std::string stream, Fetch fetch)
 {
-    MovementRepository movements;
-    const auto saved = co_await movements.historyCursor(walletId, chainId, stream);
+    const auto saved = ledger::cursor(walletId, chainId, stream);
     if (saved && saved->empty())
     {
         const auto latest = co_await fetch("", true);
         for (const auto &item : latest.movements)
-            co_await movements.addTo(walletId, item);
+            ledger::add(walletId, item);
         co_return;
     }
     auto cursor = saved && *saved != kRestart ? *saved : std::string();
     for (int round = 0; round < kMaxPages; ++round)
     {
-        HistoryPage page;
-        bool lost = false;
-        try
-        {
-            page = co_await fetch(cursor, false);
-        }
-        catch (const ChainUnavailable &)
-        {
-            lost = true;
-        }
-        if (lost)
-            throw ChainUnavailable();
+        const auto page = co_await fetch(cursor, false);
         for (const auto &item : page.movements)
-            co_await movements.addTo(walletId, item);
+            ledger::add(walletId, item);
         if (page.next.empty() || page.next == cursor)
         {
-            co_await movements.setHistoryCursor(walletId, chainId, stream, "");
+            ledger::setCursor(walletId, chainId, stream, "");
             co_return;
         }
         cursor = page.next;
-        co_await movements.setHistoryCursor(walletId, chainId, stream, cursor);
+        ledger::setCursor(walletId, chainId, stream, cursor);
     }
 }
 
-drogon::Task<> sync(int64_t walletId, Network network, std::string address, std::string slot, std::string apiKey)
+drogon::Task<bool> readNetwork(int64_t walletId, Network network, std::string address, std::string apiKey)
 {
-    try
+    if (apiKey == kIndexKey)
     {
-        if (apiKey == kIndexKey)
-        {
-            co_await drainPages(walletId, network.chainId, "index", [&](std::string cursor, bool fresh) {
-                return indexPage(walletId, network, address, cursor, fresh);
+        co_await drainPages(walletId, network.chainId, "index", [&](std::string cursor, bool fresh) {
+            return indexPage(walletId, network, address, cursor, fresh);
+        });
+        co_return true;
+    }
+    if (apiKey == kOpenKey)
+    {
+        for (const auto &action : kOpenStreams)
+            co_await drainPages(walletId, network.chainId, action, [&](std::string cursor, bool fresh) {
+                return openPage(network, address, action, cursor, fresh ? kPageCount : kOpenCount);
             });
-        }
-        else if (network.kind == "evm")
+        co_return true;
+    }
+    if (network.kind == "evm")
+    {
+        co_await drainPages(walletId, network.chainId, "evm", [&](std::string cursor, bool) {
+            return indexedEvmPage(network, address, apiKey, cursor);
+        });
+        co_return true;
+    }
+    if (network.kind == "tron")
+    {
+        auto *chain = static_cast<TronChain *>(otherChain(network.kind));
+        bool whole = true;
+        for (bool tokens : {true, false})
         {
-            co_await syncPages(walletId, network.chainId, "evm", [&](std::string cursor) {
-                return indexedEvmPage(network, address, apiKey, cursor);
-            });
-        }
-        else if (network.kind == "tron")
-        {
-            auto *chain = static_cast<TronChain *>(otherChain(network.kind));
-            for (bool tokens : {true, false})
+            try
             {
-                try
-                {
-                    co_await syncPages(walletId, network.chainId, tokens ? "trc20" : "trx", [&](std::string cursor) {
-                        return chain->historyPage(network, address, tokens, cursor);
-                    });
-                }
-                catch (const std::exception &error)
-                {
-                    LOG_WARN << "Tron history page failed: " << error.what();
-                }
+                co_await drainPages(walletId, network.chainId, tokens ? "trc20" : "trx", [&](std::string cursor, bool) {
+                    return chain->historyPage(network, address, tokens, cursor);
+                });
+            }
+            catch (const std::exception &error)
+            {
+                whole = false;
+                LOG_WARN << "Tron history page failed: " << error.what();
             }
         }
-        else
-        {
-            MovementRepository movements;
-            const auto found = co_await otherChain(network.kind)->recent(network, address);
-            for (const auto &movement : found)
-                co_await movements.addTo(walletId, movement);
-        }
+        co_return whole;
+    }
+    const auto found = co_await otherChain(network.kind)->recent(network, address);
+    for (const auto &movement : found)
+        ledger::add(walletId, movement);
+    co_return true;
+}
+
+drogon::Task<> sync(int64_t walletId, Network network, std::string address, std::string slot, std::string apiKey, int64_t every)
+{
+    bool answered = false;
+    try
+    {
+        co_await ledger::load(walletId);
+        answered = co_await readNetwork(walletId, network, address, apiKey);
     }
     catch (const std::exception &error)
     {
         LOG_WARN << "History of " << network.name << " failed: " << error.what();
     }
+    ledger::end(walletId, network.chainId, answered);
+    try
+    {
+        co_await ledger::save(walletId);
+    }
+    catch (const std::exception &error)
+    {
+        LOG_WARN << "History of " << network.name << " not kept: " << error.what();
+    }
+    if (!answered)
+        soonAgain(slot, every);
     std::lock_guard lock(mutex);
     running.erase(slot);
 }
@@ -376,9 +432,24 @@ std::string historyKey(const Network &network)
         return {};
     static const std::set<int> indexedChains{1, 10, 25, 56, 100, 137, 146, 250, 1284, 1285, 1329, 2020, 8453, 42161, 43114, 59144};
     const auto moralis = envText("IM_HISTORY_MORALIS_KEY");
-    return indexedChains.contains(network.chainId) ? moralis : std::string();
+    if (!moralis.empty() && indexedChains.contains(network.chainId))
+        return moralis;
+    return openlyListed(network.chainId) ? kOpenKey : std::string();
 }
 
+}
+
+std::vector<int> historyGaps(int64_t walletId)
+{
+    const auto silent = ledger::silent(walletId);
+    std::vector<int> gaps;
+    for (const auto &network : networks())
+    {
+        const bool noSource = network.kind == "evm" && !network.extra && !network.testnet && historyKey(network).empty();
+        if (noSource || (silent.contains(network.chainId) && !network.extra))
+            gaps.push_back(network.chainId);
+    }
+    return gaps;
 }
 
 void syncOthers(const Wallet &wallet)
@@ -398,19 +469,24 @@ void syncOthers(const Wallet &wallet)
             continue;
         }
         const auto slot = std::to_string(wallet.id) + "/" + std::to_string(network.chainId);
-        const auto every = evm || network.kind == "ton" || network.kind == "solana" || network.kind == "tron" ? kSlowEveryMs : kEveryMs;
+        const bool keyed = evm && key != kOpenKey;
+        const auto every = keyed ? (ledger::uses(wallet.id, network.chainId) ? kKeyedEveryMs : kKeyedIdleEveryMs)
+                           : evm || network.kind == "ton" || network.kind == "solana" || network.kind == "tron" ? kSlowEveryMs : kEveryMs;
         if (!due(slot, every))
             continue;
-        drogon::async_run([id = wallet.id, network, address, slot, key]() -> drogon::Task<> {
-            co_await sync(id, network, address, slot, key);
+        ledger::begin(wallet.id);
+        drogon::async_run([id = wallet.id, network, address, slot, key, every]() -> drogon::Task<> {
+            co_await sync(id, network, address, slot, key, every);
         });
     }
     const auto slot = std::to_string(wallet.id) + "/index";
     if (indexed.empty() || !due(slot, kSlowEveryMs))
         return;
+    for (size_t i = 0; i < indexed.size(); ++i)
+        ledger::begin(wallet.id);
     drogon::async_run([id = wallet.id, indexed, slot]() -> drogon::Task<> {
         for (const auto &[network, address] : indexed)
-            co_await sync(id, network, address, slot + "/" + std::to_string(network.chainId), kIndexKey);
+            co_await sync(id, network, address, slot + "/" + std::to_string(network.chainId), kIndexKey, kSlowEveryMs);
         std::lock_guard lock(mutex);
         running.erase(slot);
     });

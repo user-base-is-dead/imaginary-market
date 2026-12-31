@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ordersApi } from '../api'
 import type { BuyMode, Fees } from '../api/types'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import { useLocale } from '../state/locale'
 import Icon from './Icon'
 import './BuyMode.css'
@@ -49,7 +49,7 @@ export const refreshMarket = () =>
 /** The current fees, asked for when a page opens. The server works out the final amount again at checkout. */
 export function useMarket() {
   const [data, setData] = useState(cached)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   useEffect(() => {
     watching.add(setData)
     // one request, however many parts of the page ask at the same time

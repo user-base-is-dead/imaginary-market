@@ -53,6 +53,28 @@ export function retry() {
   emit()
 }
 
+let changes = 0
+let known = ''
+let soon: number | undefined
+/**
+ * Someone, an admin for example, changed something in the shop (locale.tsx hears it from the server). `at` is the
+ * server's count: the same one again is no news, another one after a lost connection means something was missed.
+ */
+export function siteChanged(at: string, spread: number) {
+  const news = known !== '' && at !== known
+  known = at
+  if (!news) return
+  // Everybody hears it in the same moment, so everybody waits a little, each for another while.
+  soon ??= window.setTimeout(() => {
+    soon = undefined
+    changes++
+    void loadCategories(true)
+    emit()
+    window.dispatchEvent(new Event(SITE_CHANGED))
+  }, Math.random() * spread)
+}
+export const SITE_CHANGED = 'im:site-changed'
+
 let asking = 0
 /** The api module counts its requests here, so that a refresh knows when the page has its answers. */
 export async function track<T>(request: Promise<T>): Promise<T> {
@@ -85,5 +107,12 @@ export const useReconnects = () =>
   useSyncExternalStore(
     subscribe,
     () => reconnects,
+    () => 0,
+  )
+/** The same, and also whenever something in the shop changed. For loaders that swap what they show without a flicker. */
+export const useFresh = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => reconnects + changes,
     () => 0,
   )

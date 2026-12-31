@@ -1,7 +1,7 @@
 /** What PM2 keeps running on the real server: pm2 start deploy/ecosystem.config.cjs */
 const { join } = require('node:path')
 const root = join(__dirname, '..')
-const both = { interpreter: 'node', env: { NODE_ENV: 'production' }, time: true, exp_backoff_restart_delay: 200, treekill: false }
+const both = { interpreter: 'node', env: { NODE_ENV: 'production', REDIS_URL: 'redis://127.0.0.1:6379' }, time: true, exp_backoff_restart_delay: 200, treekill: false }
 
 module.exports = {
   apps: [

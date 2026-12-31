@@ -8,7 +8,7 @@ import StoreBadges from '../components/StoreBadges'
 import Icon from '../components/Icon'
 import Photo, { Face } from '../components/Photo'
 import { FeedbackList, Impression } from '../components/Feedback'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import { num } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
 import AccountAvatar from '../components/AccountAvatar'
@@ -30,7 +30,7 @@ function PublicProfile({ username }: { username: string }) {
   const [user, setUser] = useState<PublicUser | null>(null)
   const [missing, setMissing] = useState(false)
   const [error, setError] = useState('')
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   useTitle('@' + username)
 
   useEffect(() => {

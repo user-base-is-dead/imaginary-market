@@ -24,7 +24,7 @@ export function usePullRefresh(section) {
             gesture.current = null
             const scrollTop = document.scrollingElement?.scrollTop ?? window.scrollY
             if (scrollTop > 2) return
-            if (event.touches.length !== 1 || inFlight.current || !(event.target instanceof Element) || event.target.closest('input, textarea, select, dialog, [role="dialog"], [role="menu"], [data-reordering], .hdr, .schat')) return
+            if (event.touches.length !== 1 || inFlight.current || !(event.target instanceof Element) || event.target.closest('input, textarea, select, dialog, [role="dialog"], [role="menu"], [data-reordering], .hdr, .schat, .schat-veil')) return
             for (let element = event.target; element && element !== document.body && element !== document.documentElement; element = element.parentElement) {
                 if (element.scrollTop > 2 && /auto|scroll/.test(getComputedStyle(element).overflowY)) return
             }

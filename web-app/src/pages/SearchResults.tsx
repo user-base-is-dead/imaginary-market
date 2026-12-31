@@ -10,7 +10,7 @@ import { Face } from '../components/Photo'
 import { BesideBack } from '../components/Back'
 import { num } from '../lib/format'
 import AccountAvatar from '../components/AccountAvatar'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import { useTitle } from '../lib/useTitle'
 import { useLocale } from '../state/locale'
 import Listing from './Listing'
@@ -103,7 +103,7 @@ export function SearchExtras() {
   const labels = useScopeLabels()
   const [stores, setStores] = useState<{ items: StoreHit[]; total: number; near: boolean } | null>(null)
   const [users, setUsers] = useState<{ items: UserHit[]; total: number } | null>(null)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   useEffect(() => {
     setStores(null)
     setUsers(null)
@@ -158,7 +158,7 @@ function SideResults({ kind }: { kind: 'stores' | 'users' }) {
   const key = asked + ' ' + page
   const res = !q ? { items: [], total: 0, near: false } : found?.key === key ? found : null
   const [error, setError] = useState('')
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   useTitle(q ? `${labels[kind]}: ${q}` : labels[kind])
   useEffect(() => {
     if (!q) return

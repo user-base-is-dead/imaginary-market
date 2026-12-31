@@ -5,6 +5,7 @@ import { and, asc, desc, eq, gt, gte, inArray, isNotNull, lt, or, sql } from 'dr
 import { db, schema } from '../db/client.js'
 import { getCursor } from './chain-cursor.js'
 import { itemFeedback } from './feedback.js'
+import { changed } from './changes.js'
 import { itemPayouts, recordPayouts } from './payouts.js'
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
@@ -100,6 +101,7 @@ export async function cancelUnpaid(orderId: string, on: Tx | typeof db = db, exp
       .where(and(eq(O.id, orderId), eq(O.status, 'pending_payment')))
       .returning({ id: O.id })
     if (!o) return false
+    changed()
     const items = await tx.update(OI).set({ status: 'cancelled' }).where(eq(OI.orderId, orderId)).returning({ variantId: OI.variantId, qty: OI.qty })
     for (const it of inStockOrder(items)) await restock(tx, it)
     return true
@@ -175,6 +177,7 @@ export async function markPaid(orderId: string, paymentRef: string, on: Tx | typ
       .where(and(eq(O.id, orderId), eq(O.status, 'pending_payment')))
       .returning({ id: O.id, mode: O.mode })
     if (!o) return false
+    changed()
     const items = await tx.update(OI).set({ status: 'to_deliver', escrow: o.mode === 'escrow' ? 'held' : null }).where(eq(OI.orderId, orderId)).returning({ id: OI.id, variantId: OI.variantId, productId: OI.productId, qty: OI.qty })
     for (const it of inStockOrder(items)) await fulfill(tx, it)
     for (const it of items.sort((a, b) => (a.productId < b.productId ? -1 : 1))) await tx.update(P).set({ soldCount: sql`${P.soldCount} + ${it.qty}` }).where(eq(P.id, it.productId))
@@ -245,9 +248,11 @@ export async function refundUndelivered(itemId: string, p: { qty: number; /** th
 
 /** Pays sellers whose buyers neither confirmed nor complained in time. */
 export async function releaseDue() {
-  await db
+  const released = await db
     .update(OI)
     .set({ escrow: 'released', settledAt: new Date(), settleNote: null, releaseAt: null })
     .where(and(eq(OI.escrow, 'held'), eq(OI.status, 'delivered'), lt(OI.releaseAt, new Date())))
+    .returning({ id: OI.id })
   await recordPayouts()
+  if (released.length) changed()
 }

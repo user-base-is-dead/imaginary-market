@@ -119,16 +119,23 @@ function Details({ item, wallet, network, networks, onBack }) {
     </>
 }
 
+/** The networks whose older transactions made elsewhere are missing, in words. Empty when none are. */
+export function gapsText(gaps, networks) {
+    const names = networks.filter(network => gaps.includes(network.chainId)).map(network => network.name)
+    return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0] ?? ''
+}
+
 export default function HistoryPage({ wallet, networks, allNetworks = networks, symbol, onBack }) {
     const [tab, setTab] = useState('All')
     const [opened, setOpened] = useState(null)
     const [exportOpen, setExportOpen] = useState(false)
     const exportId = useId()
-    const { items, more, ready, busy, error, loadMore } = useHistory(wallet.id, {
+    const { items, more, ready, busy, error, reading, gaps, loadMore } = useHistory(wallet.id, {
         asset: symbol,
         kind: tab === 'Swaps' ? 'swaps' : undefined,
     })
     const networkOf = item => allNetworks.find(network => network.chainId === item.chainId)
+    const gapNames = gapsText(gaps, networks)
     const selected = opened && (items.find(item => item.id === opened.id) ?? opened)
     if (selected) return <div className={styles.page}><Details item={selected} wallet={wallet} network={networkOf(selected)} networks={allNetworks} onBack={() => setOpened(null)} /></div>
     const days = new Map()
@@ -142,6 +149,7 @@ export default function HistoryPage({ wallet, networks, allNetworks = networks, 
             {!symbol && <button className={styles.exportAction} type="button" aria-expanded={exportOpen} aria-controls={exportId} onClick={() => setExportOpen(open => !open)}>Download PDF</button>}
         </ScreenHeader>
         {!symbol && <HistoryExport id={exportId} open={exportOpen} wallet={wallet} networks={allNetworks}
+            gapsText={gaps => gapsText(gaps, allNetworks)}
             formatTransaction={item => ({ title: titleOf(item), fields: [['Record ID', item.id], ['Asset', labelOf(item.asset)], ...plainFields(transactionFields(item, wallet, networkOf(item), allNetworks))] })}
             formatAmount={(row, raw, asset) => units(row, raw, asset)} />}
         <div className={styles.tabs} role="group" aria-label="Transaction type">
@@ -171,10 +179,12 @@ export default function HistoryPage({ wallet, networks, allNetworks = networks, 
             })}</section>)}
             {error && <p role="alert">{error}</p>}
             {!error && !ready && <Skeleton />}
-            {!error && ready && !items.length && <p className={styles.empty}>{tab === 'All' ? 'No recorded transactions' : 'No recorded swaps'}</p>}
+            {!error && ready && !items.length && !reading && <p className={styles.empty}>{tab === 'All' ? 'No transactions found' : 'No swaps found'}</p>}
+            {!error && ready && reading && <p className={styles.note} role="status"><Spinner size={16} />Loading transactions made in other apps</p>}
             {more && <button className={`${styles.explorer} ${styles.older}`} type="button" disabled={busy} aria-busy={busy} onClick={loadMore}>
                 {busy && <Spinner size={16} />}<span>Show older</span>
             </button>}
+            {!error && ready && !reading && gapNames && <p className={styles.note}>Older transactions from other apps can’t be loaded on {gapNames}.</p>}
         </div>
     </div>
 }

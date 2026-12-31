@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { siteChanged } from '../lib/connection'
 import type { CategoryId, ExchangeRates } from '../api/types'
 import { localizedCategory } from '../lib/categories'
 import { setSupportStatus } from '../lib/support'
@@ -94,6 +95,11 @@ function useRates() {
       })
       // ... and when my store got a question or a decision.
       feed.addEventListener('store', () => window.dispatchEvent(new Event(STORE_CHANGED)))
+      // ... and when anything in the shop changed: the open page asks again for what it shows.
+      feed.addEventListener('changed', (e) => {
+        const parsed = safeParse<{ at?: string; spread?: number }>((e as MessageEvent<string>).data)
+        if (parsed?.at) siteChanged(parsed.at, parsed.spread ?? 0)
+      })
       feed.onerror = stale // EventSource retries automatically.
       feed.onmessage = ({ data }) => {
         watch()

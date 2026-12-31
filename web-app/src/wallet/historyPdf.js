@@ -52,7 +52,7 @@ const entryLayout = {
     paddingBottom: () => 4,
 }
 
-export async function downloadHistoryPdf(walletName, period, totals, transactions, feesIncomplete = false) {
+export async function downloadHistoryPdf(walletName, period, totals, transactions, feesIncomplete = false, gaps = '') {
     const logo = await logoForPrint()
     const title = 'Wallet statement'
     const generated = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format()
@@ -129,6 +129,7 @@ export async function downloadHistoryPdf(walletName, period, totals, transaction
                 },
                 { text: feesIncomplete ? 'Totals exclude fees that could not be verified. Swap price impact is separate.' : 'Fees include verified network charges and recorded service fees paid by this wallet.', style: 'label', margin: [0, 0, 0, 19] },
             ] : []),
+            ...(gaps ? [{ text: `Older transactions made in other apps on ${gaps} could not be loaded and are not in this statement.`, style: 'label', margin: [0, 0, 0, 19] }] : []),
             {
                 columns: [
                     { text: 'Transactions', style: 'section' },

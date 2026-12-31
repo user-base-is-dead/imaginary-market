@@ -20,6 +20,7 @@ apt-get update -qq
 apt-get install -y -qq --no-install-recommends nodejs postgresql-17 nginx certbot python3-certbot-nginx logrotate cron git \
   sudo unattended-upgrades fail2ban ufw g++ cmake ninja-build libssl-dev libpq-dev libsodium-dev zlib1g-dev libjsoncpp-dev uuid-dev
 npm i -g pm2 --silent
+bash "$ROOT/deploy/redis.sh"
 
 # Memory first, the swap file only when it has to be
 echo 'vm.swappiness = 10' >/etc/sysctl.d/60-imaginary.conf

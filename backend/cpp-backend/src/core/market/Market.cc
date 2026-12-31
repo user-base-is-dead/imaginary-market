@@ -55,6 +55,41 @@ drogon::Task<bool> usernameFree(std::string username)
     co_return (*body)["free"].asBool();
 }
 
+drogon::Task<Json::Value> keptHistory(int64_t walletId)
+{
+    auto request = drogon::HttpRequest::newHttpRequest();
+    request->setPath("/internal/outside/" + std::to_string(walletId));
+    try
+    {
+        const auto response = co_await send(request, kTimeout);
+        const auto body = response->getStatusCode() == drogon::k200OK ? response->getJsonObject() : nullptr;
+        if (body && body->isObject())
+            co_return *body;
+    }
+    catch (const std::exception &error)
+    {
+        LOG_WARN << "Kept history not read: " << error.what();
+    }
+    co_return Json::Value();
+}
+
+drogon::Task<> keepHistory(int64_t walletId, std::string json)
+{
+    auto request = drogon::HttpRequest::newHttpRequest();
+    request->setMethod(drogon::Put);
+    request->setPath("/internal/outside/" + std::to_string(walletId));
+    request->setContentTypeCode(drogon::CT_APPLICATION_JSON);
+    request->setBody(std::move(json));
+    try
+    {
+        co_await send(request, kTimeout);
+    }
+    catch (const std::exception &error)
+    {
+        LOG_WARN << "History not kept: " << error.what();
+    }
+}
+
 drogon::Task<StoredPhoto> savePhoto(int64_t userId, std::string bytes)
 {
     auto request = drogon::HttpRequest::newHttpRequest();

@@ -16,7 +16,7 @@ import Photo, { Face, PhotoButton } from '../components/Photo'
 import Select from '../components/Select'
 import type { MyStore } from '../api/types'
 import { useCategories } from '../lib/categories'
-import { useReconnects } from '../lib/connection'
+import { useFresh, useReconnects } from '../lib/connection'
 import { usePoll } from '../lib/usePoll'
 import CategoryIcon from '../components/art/CategoryIcon'
 import type { CategoryId, Delivery, Product, ProductInput, SellerOrderItem } from '../api/types'
@@ -781,7 +781,7 @@ function SellHomePanel() {
   useTitle(store ? store.name : openTitle)
   const [countError, setCountError] = useState(false)
   const [retryCounts, setRetryCounts] = useState(0)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const [counts, setCounts] = useState<{ live: number; review: number; drafts: number; toDeliver: number; products: number; delivered: number } | null>(null)
 
   useEffect(() => {
@@ -994,7 +994,7 @@ function SellProductsPanel() {
         setError('')
       })
       .catch((e: Error) => setError(e.message))
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   useEffect(() => {
     load()
   }, [reconnects])
@@ -2047,7 +2047,7 @@ function SellOrdersPanel() {
         setError('')
       })
       .catch((e: Error) => setError(e.message))
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   useEffect(() => {
     load()
   }, [reconnects])

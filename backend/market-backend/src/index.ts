@@ -32,6 +32,8 @@ import { internal } from './routes/internal.js'
 import { getLayout } from './lib/layout.js'
 import { watchChain } from './lib/usdt.js'
 import { cleanPhotos } from './lib/photos.js'
+import { noticeChanges, stamp, watchChanges } from './lib/changes.js'
+import { closeCache, openCache, sameForAll } from './lib/shared-cache.js'
 
 const app = new Hono<AppEnv>()
 
@@ -51,6 +53,8 @@ app.use('/api/*', async (c, next) => {
   }
   await next()
 })
+
+app.use('/api/*', noticeChanges)
 
 app.route('/internal', internal)
 
@@ -82,7 +86,11 @@ app.get('/api/exchange-rates/stream', loadUser, (c) => {
               void stream.writeSSE({ event: 'store', data }).catch(() => undefined)
             })
           : () => undefined
+        const tell = (data: string) => void stream.writeSSE({ event: 'changed', data }).catch(() => undefined)
+        tell(stamp())
+        const unhear = watchChanges(tell)
         stream.onAbort(() => {
+          unhear()
           unstore()
           alone()
           unwatch()
@@ -107,7 +115,7 @@ app.use('/api/admin/*', loadAdmin)
 app.route('/api/auth', auth)
 app.route('/api', analytics)
 app.route('/api', supportChat)
-app.get('/api/layout', async (c) => {
+app.get('/api/layout', sameForAll(), async (c) => {
   c.header('Cache-Control', 'no-store')
   return c.json({ layout: await getLayout() })
 })
@@ -138,6 +146,7 @@ app.onError((err, c) => {
   return c.json({ error: 'Something went wrong on our side. Try again in a moment.' }, 500)
 })
 
+await openCache()
 const server = createAdaptorServer({ fetch: app.fetch, hostname: env.host })
 // Room at the door for thousands who come in the same moment; the usual 511 turns the others away.
 server.listen({ host: env.host, port: env.port, backlog: 4096 }, () => {
@@ -180,6 +189,7 @@ async function shutdown() {
   clearInterval(housekeeping)
   clearInterval(chain)
   server.close()
+  closeCache()
   await closeDb()
   process.exit(0)
 }

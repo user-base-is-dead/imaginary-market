@@ -20,6 +20,8 @@ export const env = {
   photoDir: join(path('MEDIA_DIR', '../media-storage'), 'photos'),
   /** The server for chats and wallets (cpp-backend). run.mjs starts both and hands them the same key. */
   chatServer: { url: str('IM_CHAT_URL', 'http://127.0.0.1:8788'), key: str('IM_INTERNAL_KEY', '') },
+  /** Where answers that are the same for everybody are kept for a moment. Without it, this process keeps them itself. */
+  redisUrl: str('REDIS_URL', ''),
   paymentMode: str('PAYMENT_MODE', 'test') as 'test' | 'off',
   /** Locks the private key of the site's own wallet. Lose it and the site can't send any more. */
   walletSecret: str('WALLET_SECRET', ''),

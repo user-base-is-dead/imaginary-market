@@ -5,7 +5,7 @@ import { ApiError, getProduct, getReviews, postReview } from '../api'
 import type { BuyMode, Product, ProductDetail, Review, Variant } from '../api/types'
 import { choiceKeys } from '../lib/choiceKeys'
 import { RetryButton } from '../components/Connection'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import { usePoll } from '../lib/usePoll'
 import { useLocale } from '../state/locale'
 import { offPct, ratingClass } from '../lib/format'
@@ -638,7 +638,7 @@ export default function ProductPage() {
 
 function ProductLoader({ slug }: { slug: string }) {
   const { t } = useLocale()
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const [data, setData] = useState<ProductDetail | null | undefined>(undefined)
   const [error, setError] = useState('')
   const [version, setVersion] = useState(0)

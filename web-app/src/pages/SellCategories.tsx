@@ -7,7 +7,7 @@ import { supportMoved } from '../components/SupportChat'
 import { usePoll } from '../lib/usePoll'
 import Icon from '../components/Icon'
 import { useCategories } from '../lib/categories'
-import { useReconnects } from '../lib/connection'
+import { useFresh } from '../lib/connection'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import { NeedStore, scoped, SellShell, useSeller } from './Sell'
@@ -31,7 +31,7 @@ function Panel() {
   const [error, setError] = useState('')
   const [draft, setDraft] = useState<CategoryRequestInput>(EMPTY)
   const form = useRef<HTMLElement>(null)
-  const reconnects = useReconnects()
+  const reconnects = useFresh()
   const open = params.get('new') === '1'
 
   const show = (on: boolean, from: CategoryRequestInput = EMPTY) => {

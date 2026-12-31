@@ -4,9 +4,10 @@ import { z } from 'zod'
 import { db, schema } from '../db/client.js'
 import { requireUser } from '../lib/auth.js'
 import { categoryExists, listCategories } from '../lib/categories.js'
-import { homeShelves, listProducts, productsByIds, publicUser, recommended, searchStores, searchUsers, suggest, visible, type SearchScope, type SortKey } from '../lib/catalog.js'
+import { followedProducts, homeShelves, listProducts, productsByIds, publicUser, recommended, searchStores, searchUsers, suggest, visible, type SearchScope, type SortKey } from '../lib/catalog.js'
 import { feedbackPage } from '../lib/feedback.js'
 import { body, fail, type AppEnv } from '../lib/http.js'
+import { remember, sameForAll } from '../lib/shared-cache.js'
 
 const { products: P, reviews: R, users: U, orderItems: OI, orders: O } = schema
 
@@ -53,14 +54,78 @@ async function hasDelivered(userId: string, productId: string) {
   return Boolean(row)
 }
 
+/** A product's page, without what only the visitor's own account decides. */
+async function productPage(slug: string) {
+  const product = await bySlug(slug)
+  if (!product) fail(404, 'This listing doesn’t exist or was taken down')
+  const [reviews, histogram, relatedIds] = await Promise.all([
+    reviewsOf(product.id),
+    db.select({ rating: R.rating, n: sql<number>`count(*)::int` }).from(R).where(eq(R.productId, product.id)).groupBy(R.rating),
+    db
+      .select({ id: P.id })
+      .from(P)
+      .where(and(visible(), sql`${P.id} <> ${product.id}`, sql`(${P.category} = ${product.category} or ${P.brand} = ${product.brand})`))
+      .orderBy(desc(sql`${P.brand} = ${product.brand}`), desc(P.soldCount), desc(P.createdAt))
+      .limit(14),
+  ])
+  const [seller] = await db.select({ logo: schema.stores.logo, since: schema.stores.createdAt }).from(schema.stores).where(eq(schema.stores.id, product.store.id))
+  const breakdown = [5, 4, 3, 2, 1].map((stars) => histogram.find((h) => h.rating === stars)?.n ?? 0)
+  return {
+    product,
+    seller: { logo: seller?.logo ?? null, since: seller?.since.toISOString() ?? product.createdAt },
+    reviews,
+    breakdown,
+    related: await productsByIds(relatedIds.map((r) => r.id)),
+  }
+}
+
+async function storePage(slug: string) {
+  const S = schema.stores
+  const [store] = await db
+    .select({ id: S.id, name: S.name, slug: S.slug, about: S.about, logo: S.logo, cover: S.cover, verified: S.verified, badges: S.badges, country: S.country, status: S.status, createdAt: S.createdAt, allowContact: S.allowContact })
+    .from(S)
+    .where(and(eq(S.slug, slug), eq(S.status, 'approved')))
+  if (!store) fail(404, 'This store doesn’t exist')
+  const F = schema.storeFollows
+  const [[stats], [delivered], [followers], [owner]] = await Promise.all([
+    db
+      .select({
+        live: sql<number>`count(*) filter (where ${P.status} = 'active')::int`,
+        sold: sql<number>`coalesce(sum(${P.soldCount}), 0)::int`,
+        stars: sql<number>`coalesce(sum(${P.ratingSum}), 0)::int`,
+        reviews: sql<number>`coalesce(sum(${P.ratingCount}), 0)::int`,
+      })
+      .from(P)
+      .where(eq(P.storeId, store.id)),
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(OI)
+      .where(and(eq(OI.storeId, store.id), eq(OI.status, 'delivered'))),
+    db.select({ n: sql<number>`count(*)::int` }).from(F).where(eq(F.storeId, store.id)),
+    // the owner's public username: their profile and the store link to each other
+    db.select({ username: U.username }).from(schema.stores).innerJoin(U, eq(U.id, schema.stores.ownerId)).where(eq(schema.stores.id, store.id)),
+  ])
+  return {
+    store: { ...store, createdAt: store.createdAt.toISOString(), owner: owner?.username ?? null },
+    stats: {
+      followers: followers.n,
+      live: stats.live,
+      sold: stats.sold,
+      delivered: delivered.n,
+      reviews: stats.reviews,
+      rating: stats.reviews ? Math.round((stats.stars / stats.reviews) * 10) / 10 : 0,
+    },
+  }
+}
+
 export const catalog = new Hono<AppEnv>()
   /** The categories admins have created, in their order. */
-  .get('/categories', async (c) => {
+  .get('/categories', sameForAll(), async (c) => {
     c.header('Cache-Control', 'no-store')
     return c.json({ categories: (await listCategories()).map(({ position: _, ...cat }) => cat) })
   })
 
-  .get('/products', async (c) => {
+  .get('/products', sameForAll((c) => c.req.query('following') !== '1'), async (c) => {
     const q = c.req.query()
     const category = q.category ? q.category.slice(0, 60) : undefined
     if (category && !(await categoryExists(category))) fail(404, 'No such category')
@@ -90,34 +155,17 @@ export const catalog = new Hono<AppEnv>()
   })
 
   .get('/products/:slug', async (c) => {
-    const product = await bySlug(c.req.param('slug'))
-    if (!product) fail(404, 'This listing doesn’t exist or was taken down')
+    const slug = c.req.param('slug').slice(0, 200)
     const user = c.get('user')
-    const [reviews, histogram, relatedIds, mine, delivered] = await Promise.all([
-      reviewsOf(product.id),
-      db.select({ rating: R.rating, n: sql<number>`count(*)::int` }).from(R).where(eq(R.productId, product.id)).groupBy(R.rating),
-      db
-        .select({ id: P.id })
-        .from(P)
-        .where(and(visible(), sql`${P.id} <> ${product.id}`, sql`(${P.category} = ${product.category} or ${P.brand} = ${product.brand})`))
-        .orderBy(desc(sql`${P.brand} = ${product.brand}`), desc(P.soldCount), desc(P.createdAt))
-        .limit(14),
-      user ? db.select({ rating: R.rating, title: R.title, body: R.body }).from(R).where(and(eq(R.productId, product.id), eq(R.userId, user.id))) : [],
-      user ? hasDelivered(user.id, product.id) : false,
+    const page = await remember('product:' + slug, () => productPage(slug))
+    const [mine, delivered] = await Promise.all([
+      user ? db.select({ rating: R.rating, title: R.title, body: R.body }).from(R).where(and(eq(R.productId, page.product.id), eq(R.userId, user.id))) : [],
+      user ? hasDelivered(user.id, page.product.id) : false,
     ])
-    const [seller] = await db.select({ logo: schema.stores.logo, since: schema.stores.createdAt }).from(schema.stores).where(eq(schema.stores.id, product.store.id))
-    const breakdown = [5, 4, 3, 2, 1].map((stars) => histogram.find((h) => h.rating === stars)?.n ?? 0)
-    return c.json({
-      product,
-      seller: { logo: seller?.logo ?? null, since: seller?.since.toISOString() ?? product.createdAt },
-      reviews,
-      breakdown,
-      related: await productsByIds(relatedIds.map((r) => r.id)),
-      review: { mine: mine[0] ?? null, canReview: delivered },
-    })
+    return c.json({ ...page, review: { mine: mine[0] ?? null, canReview: delivered } })
   })
 
-  .get('/products/:slug/reviews', async (c) => {
+  .get('/products/:slug/reviews', sameForAll(), async (c) => {
     const [row] = await db.select({ id: P.id }).from(P).where(and(eq(P.slug, c.req.param('slug')), visible()))
     if (!row) fail(404, 'This listing doesn’t exist or was taken down')
     const total = await db.$count(R, eq(R.productId, row.id))
@@ -157,79 +205,44 @@ export const catalog = new Hono<AppEnv>()
 
   /** A store's public profile: who they are and how they have done, for the store page buyers see. */
   .get('/stores/:slug', async (c) => {
-    const S = schema.stores
-    const [store] = await db
-      .select({ id: S.id, name: S.name, slug: S.slug, about: S.about, logo: S.logo, cover: S.cover, verified: S.verified, badges: S.badges, country: S.country, status: S.status, createdAt: S.createdAt, allowContact: S.allowContact })
-      .from(S)
-      .where(and(eq(S.slug, c.req.param('slug')), eq(S.status, 'approved')))
-    if (!store) fail(404, 'This store doesn’t exist')
-    const F = schema.storeFollows
+    const slug = c.req.param('slug').slice(0, 200)
+    const page = await remember('store:' + slug, () => storePage(slug))
     const viewer = c.get('user')
-    const [[stats], [delivered], [followers], [mine], [owner]] = await Promise.all([
-      db
-        .select({
-          live: sql<number>`count(*) filter (where ${P.status} = 'active')::int`,
-          sold: sql<number>`coalesce(sum(${P.soldCount}), 0)::int`,
-          stars: sql<number>`coalesce(sum(${P.ratingSum}), 0)::int`,
-          reviews: sql<number>`coalesce(sum(${P.ratingCount}), 0)::int`,
-        })
-        .from(P)
-        .where(eq(P.storeId, store.id)),
-      db
-        .select({ n: sql<number>`count(*)::int` })
-        .from(OI)
-        .where(and(eq(OI.storeId, store.id), eq(OI.status, 'delivered'))),
-      db.select({ n: sql<number>`count(*)::int` }).from(F).where(eq(F.storeId, store.id)),
-      viewer
-        ? db.select({ x: F.userId }).from(F).where(and(eq(F.storeId, store.id), eq(F.userId, viewer.id)))
-        : Promise.resolve([] as { x: string }[]),
-      // the owner's public username: their profile and the store link to each other
-      db.select({ username: U.username }).from(schema.stores).innerJoin(U, eq(U.id, schema.stores.ownerId)).where(eq(schema.stores.id, store.id)),
-    ])
-    return c.json({
-      store: { ...store, createdAt: store.createdAt.toISOString(), owner: owner?.username ?? null },
-      following: Boolean(mine),
-      stats: {
-        followers: followers.n,
-        live: stats.live,
-        sold: stats.sold,
-        delivered: delivered.n,
-        reviews: stats.reviews,
-        rating: stats.reviews ? Math.round((stats.stars / stats.reviews) * 10) / 10 : 0,
-      },
-    })
+    const F = schema.storeFollows
+    const [mine] = viewer ? await db.select({ x: F.userId }).from(F).where(and(eq(F.storeId, page.store.id), eq(F.userId, viewer.id))) : []
+    return c.json({ ...page, following: Boolean(mine) })
   })
 
-  .get('/search/suggest', async (c) => {
+  .get('/search/suggest', sameForAll(), async (c) => {
     const scope = SCOPES.find((s) => s === c.req.query('scope')) ?? 'all'
     return c.json(await suggest(c.req.query('q')?.slice(0, 120) ?? '', scope))
   })
 
   /** What the search box shows before anything is typed. */
-  .get('/search/recommended', async (c) => {
+  .get('/search/recommended', sameForAll((c) => !c.get('user')), async (c) => {
     const scope = SCOPES.find((s) => s === c.req.query('scope')) ?? 'all'
     return c.json(await recommended(scope, c.get('user')?.id))
   })
 
   /** Stores whose name matches, for the Stores tab of search. */
-  .get('/search/stores', async (c) =>
+  .get('/search/stores', sameForAll(), async (c) =>
     c.json(await searchStores(c.req.query('q')?.slice(0, 120) ?? '', { page: Math.max(1, int(c.req.query('page'), 50) ?? 1) })),
   )
 
   /** People by username, for the Users tab of search. */
-  .get('/search/users', async (c) =>
+  .get('/search/users', sameForAll(), async (c) =>
     c.json(await searchUsers(c.req.query('q')?.slice(0, 120) ?? '', { page: Math.max(1, int(c.req.query('page'), 50) ?? 1) })),
   )
 
   /** Someone's public page. Only the username and public activity: never their name or email. */
-  .get('/users/:username', async (c) => {
+  .get('/users/:username', sameForAll(), async (c) => {
     const user = await publicUser(c.req.param('username').slice(0, 40))
     if (!user) fail(404, 'No one has that username')
     return c.json({ user })
   })
 
   /** What others said about a person as a seller or as a buyer. */
-  .get('/users/:username/feedback', async (c) => {
+  .get('/users/:username/feedback', sameForAll(), async (c) => {
     const [user] = await db
       .select({ id: U.id })
       .from(U)
@@ -242,7 +255,9 @@ export const catalog = new Hono<AppEnv>()
 
   .get('/home', async (c) => {
     c.header('Cache-Control', 'private, no-store')
-    return c.json(await homeShelves(c.get('user')?.id))
+    const user = c.get('user')
+    const shelves = await remember('home', homeShelves)
+    return c.json({ following: user ? await followedProducts(user.id) : [], ...shelves })
   })
 
   /** Follows or unfollows a store; its products then come first in the Following tab. */
