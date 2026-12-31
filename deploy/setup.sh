@@ -39,6 +39,12 @@ sed -i '1i worker_rlimit_nofile 32768;' /etc/nginx/nginx.conf
 rm -f /etc/nginx/sites-enabled/default
 sed "s#ROOT#$ROOT#g; s#DOMAIN#$DOMAIN#g" "$ROOT/deploy/nginx.conf" >/etc/nginx/sites-available/imaginary
 ln -sf ../sites-available/imaginary /etc/nginx/sites-enabled/imaginary
+# Limits against floods, and "im-attack-mode on" for a real attack
+install -m 644 "$ROOT/deploy/protect.conf" /etc/nginx/conf.d/protect.conf
+install -m 755 "$ROOT/deploy/attack-mode.sh" /usr/local/sbin/im-attack-mode
+echo nf_conntrack >/etc/modules-load.d/imaginary.conf; modprobe nf_conntrack
+install -m 644 "$ROOT/deploy/protect-kernel.conf" /etc/sysctl.d/90-imaginary.conf
+sysctl -q -p /etc/sysctl.d/90-imaginary.conf
 nginx -t
 systemctl reload-or-restart nginx
 
