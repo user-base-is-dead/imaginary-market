@@ -154,6 +154,13 @@ a:where(:not(.capp *)) {
   min-height: 60vh;
   animation: page-in 220ms var(--ease-out);
 }
+/* The Seller Center's menu is on every one of its pages: only what is beside it comes in. */
+#main.scenter {
+  animation: none;
+}
+.scenter__main {
+  animation: page-in 220ms var(--ease-out);
+}
 @keyframes page-in {
   from {
     opacity: 0;
@@ -161,7 +168,8 @@ a:where(:not(.capp *)) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #main {
+  #main,
+  .scenter__main {
     animation: none;
   }
 }

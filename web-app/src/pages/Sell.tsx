@@ -295,19 +295,27 @@ function OpenStoreChat({ store }: { store: MyStore }) {
   )
 }
 
+/** What each store's menu showed last. Every page of the Seller Center draws the menu anew, and it must not start empty. */
+const lastFacts = new Map<string, PublicStore>()
+
 /**
  * The Seller Center: a sidebar for the store's own pages, and the page on the right.
  * Your personal account lives apart, on /profile; this is only about the store.
  */
 function StoreFacts({slug}:{slug:string}){
   const {date}=useLocale()
-  const [details,setDetails]=useState<PublicStore>()
+  const [details,setDetails]=useState(() => lastFacts.get(slug))
+  const [failed,setFailed]=useState(false)
   useEffect(()=>{
     const ctrl=new AbortController()
-    getStore(slug,ctrl.signal).then(setDetails).catch(()=>{})
+    getStore(slug,ctrl.signal).then((d)=>{
+      lastFacts.set(slug,d)
+      setDetails(d)
+    }).catch(()=>{ if(!ctrl.signal.aborted)setFailed(true) })
     return ()=>ctrl.abort()
   },[slug])
-  if(!details)return null
+  // The first time, the lines keep their room, so the menu under them doesn't jump.
+  if(!details)return failed ? null : <div className="store-summary-facts" aria-hidden="true"><span>&nbsp;</span><span>&nbsp;</span><span>&nbsp;</span></div>
   const {store,stats}=details
   return <div className="store-summary-facts">
     {store.owner && <Link to={'/u/'+store.owner}>Owner @{store.owner}</Link>}

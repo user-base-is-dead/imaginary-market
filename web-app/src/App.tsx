@@ -151,7 +151,10 @@ function ScrollPosition() {
       // On a phone a page comes in from the right and going back brings the earlier one from the left.
       const phone = inApp || window.matchMedia('(max-width: 760px)').matches
       const from = phone ? (how === 'POP' ? '-28px 0' : '40px 0') : '0 10px'
-      document.querySelector('main')?.animate([{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }], {
+      // From one page of the Seller Center to another its menu stays still; only the part beside it changes.
+      const inStore = [pathname, before.pathname].every((p) => /^\/sell(\/|$)/.test(p))
+      const moving = (inStore && document.querySelector('.scenter__main')) || document.querySelector('main')
+      moving?.animate([{ opacity: 0, translate: from }, { opacity: 1, translate: '0 0' }], {
         duration: phone ? 300 : 260,
         easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       })
