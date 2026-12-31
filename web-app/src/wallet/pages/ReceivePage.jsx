@@ -62,7 +62,7 @@ function ReceivePage({ symbol, symbols = [], wallet, networks, chosenId, onNetwo
                 {wrapped && <p className={styles.error}>Not supported for native {symbol}. This is the BNB Smart Chain version of {symbol}. Do not send {symbol} from its own network here, it would be lost.</p>}
                 {unlocked && !address
                     ? <button className={styles.primary} type="button" onClick={onSetup}>Complete wallet setup</button>
-                    : <button className={styles.primary + ' ci-plain'} type="button" disabled={!unlocked} onClick={copy}><CopyIcon />{copied || 'Copy address'}</button>}
+                    : <button className={styles.primary} type="button" disabled={!unlocked} onClick={copy}><CopyIcon />{copied || 'Copy address'}</button>}
                 <p className={styles.hint}>
                     {network.kind === 'evm'
                         ? 'This address starts with 0x and is the same on every network in the list whose address starts with 0x, except Aptos and Sui. Coins sent to it on any other network, such as Tron or Bitcoin, can be lost.'

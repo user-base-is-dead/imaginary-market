@@ -268,7 +268,7 @@ fun RoomForm(kind: String, draft: RoomDraft, rooms: RoomRepository, onChange: (R
             when {
                 uploading -> LoadingSpinner(onAccent = true, modifier = Modifier.size(26.dp))
                 draft.photo.isNotEmpty() -> Avatar(draft.title.ifEmpty { label }, 96.dp, photo = draft.photo)
-                else -> Icon(painterResource(R.drawable.ic_camera_line), "Choose photo", tint = Color.White, modifier = Modifier.size(34.dp))
+                else -> Icon(painterResource(R.drawable.ic_camera), "Choose photo", tint = Color.White, modifier = Modifier.size(34.dp))
             }
         }
         if (photoError.isNotEmpty()) {

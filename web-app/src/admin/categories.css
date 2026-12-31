@@ -58,6 +58,11 @@
   flex: none;
   display: grid;
   place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, #ffffff 0%, color-mix(in srgb, var(--tint) 16%, var(--surface-2)) 100%);
+  box-shadow: var(--gloss-lip-soft), inset 0 0 0 1px color-mix(in srgb, var(--tint) 28%, transparent);
 }
 .cat-actions {
   display: flex;
@@ -175,6 +180,11 @@
   padding: 12px;
   border-radius: 12px;
   background: var(--surface-2, #fcf9f7);
+}
+.cat-form__preview .cat-stage {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
 }
 .cat-form__preview > span:last-child {
   display: grid;

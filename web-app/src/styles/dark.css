@@ -19,6 +19,8 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
 }
 [data-theme='dark'] {
+  --cat-ink: #b9b4a9;
+  --cat-paper: #33312e;
 }
 [data-theme='dark'] .art--fallback {
   background: var(--paper-dark, var(--surface-3));
@@ -49,6 +51,8 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 [data-theme='dark'][data-style='slate'] {
+  --cat-ink: #b9c0ce;
+  --cat-paper: #1e222c;
 }
 [data-theme='dark'][data-style='slate'] :is(.rating--mid, .rating--low) {
   color: #fff;

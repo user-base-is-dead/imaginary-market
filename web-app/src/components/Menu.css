@@ -28,11 +28,9 @@
   color: var(--ink-1);
   transition: background 140ms;
 }
-.menu__row .icon-tile {
-  transition: transform var(--dur-1) var(--ease-out);
-}
-.menu__row:active .icon-tile {
-  transform: scale(0.9);
+.menu__row svg {
+  flex: none;
+  color: var(--ink-3);
 }
 .menu__row:hover {
   background: var(--surface-2);
@@ -58,7 +56,8 @@
 .menu__row .menu__go {
   color: var(--ink-4);
 }
-.menu__row.is-danger {
+.menu__row.is-danger,
+.menu__row.is-danger svg {
   color: var(--red-500);
 }
 @media (min-width: 960px) {
@@ -70,5 +69,8 @@
     background: var(--surface-3);
     font-weight: 650;
     box-shadow: inset 3px 0 var(--ember-500);
+  }
+  .profile__side .menu__row[aria-current='page'] svg:first-child {
+    color: var(--ember-ink);
   }
 }

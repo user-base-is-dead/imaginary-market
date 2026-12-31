@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { StoreBadge } from '../api/types'
 import { useLocale } from '../state/locale'
@@ -8,8 +8,6 @@ import './StoreBadges.css'
 type Marks = { verified: boolean; badges: StoreBadge[] }
 type Mark = 'verified' | StoreBadge
 const ICONS: Record<Mark, IconName> = { verified: 'verified', admin: 'shieldCheck', official: 'badgeOfficial', premium: 'badgePremium', best: 'badgeBest' }
-/** The shield is green elsewhere. */
-const hue = (m: Mark) => (m === 'admin' ? ({ '--ic': '#2563eb' } as CSSProperties) : undefined)
 const marksOf = (s: Marks): Mark[] => [...(s.verified ? (['verified'] as const) : []), ...s.badges]
 
 export function useBadgeNames() {
@@ -31,7 +29,7 @@ export default function StoreBadges({ store, size = 15 }: { store: Marks; size?:
   return (
     <span className="marks">
       {marks.slice(0, store.verified ? 2 : 1).map((m) => (
-        <Icon key={m} name={ICONS[m]} size={size} className={'mark mark--' + m} style={hue(m)} title={names[m][0]} />
+        <Icon key={m} name={ICONS[m]} size={size} className={'mark mark--' + m} title={names[m][0]} />
       ))}
     </span>
   )
@@ -84,7 +82,7 @@ function Told({ mark, size }: { mark: Mark; size: number }) {
         onBlur={() => setOpen(false)}
         onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
       >
-        <Icon name={ICONS[mark]} size={size} style={hue(mark)} />
+        <Icon name={ICONS[mark]} size={size} />
       </button>
       {open &&
         createPortal(

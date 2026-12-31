@@ -133,7 +133,7 @@ export function StoreWrite({ send, label, placeholder, action, autoFocus }: { se
       />
       <button type="submit" disabled={busy || !text.trim()}>
         {action ?? t('Send', 'भेजें', '发送')}
-        <Icon name="send" className="ci-plain" size={18} />
+        <Icon name="send" size={18} />
       </button>
     </form>
   )

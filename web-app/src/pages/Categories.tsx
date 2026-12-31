@@ -36,7 +36,7 @@ export default function Categories() {
             <li key={c.id}>
               <Link to={`/c/${c.id}`} className="catmenu__item">
                 <span className="catmenu__icon">
-                  <CategoryIcon id={c.id as RailId} size={36} />
+                  <CategoryIcon id={c.id as RailId} size={26} />
                 </span>
                 <span style={{ minWidth: 0 }}>
                   <b>{category(c.id).name}</b>

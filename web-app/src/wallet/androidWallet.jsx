@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import '../styles/coins.css'
-import '../styles/icons.css'
 import '../chats/index.css'
 import '../styles/ambient.css'
 import './androidWallet.css'

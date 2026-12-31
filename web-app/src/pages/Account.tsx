@@ -24,7 +24,7 @@ import ProductCard from '../components/ProductCard'
 import ProductImage, { stageTint } from '../components/ProductImage'
 import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
-import EmptyArt from '../components/art/EmptyArt'
+import Dashed from '../components/art/Dashed'
 import './Account.css'
 
 const orderTime: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
@@ -304,7 +304,7 @@ export function AccountPage() {
           <StatusTabs label={title} active={tab} onChange={setTab} tabs={(Object.keys(tabs) as BuyerBucket[]).map((key) => ({ key, name: tabs[key][0], count: counts[key] }))} />
           {!orders.length ? (
             <section className="panel page-empty">
-              <EmptyArt name="receipt" />
+              <Dashed name="receipt" />
               <h2>{t('No orders yet', 'अभी कोई ऑर्डर नहीं है', '暂无订单')}</h2>
               <p>{t('Orders you place appear here, together with the codes sellers deliver.', 'आपके ऑर्डर और विक्रेताओं के भेजे कोड यहाँ दिखेंगे।', '你的订单和卖家发送的兑换码都会显示在这里。')}</p>
               <Link to="/" className="btn btn--primary">
@@ -510,7 +510,7 @@ export function WishlistPage() {
         <Loading />
       ) : !shown.length ? (
         <section className="panel page-empty">
-          <EmptyArt name="heart" />
+          <Dashed name="heart" />
           <h2>{t('Nothing saved yet', 'अभी कुछ सेव नहीं किया है', '心愿单还是空的')}</h2>
           <p>{t('Tap the heart on any product to keep it here.', 'किसी भी प्रोडक्ट को यहाँ सेव करने के लिए दिल के आइकन पर टैप करें।', '点击商品上的爱心即可加入心愿单。')}</p>
         </section>

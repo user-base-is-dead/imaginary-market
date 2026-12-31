@@ -117,7 +117,6 @@ import com.imaginarymarket.app.ui.rooms.RoomCreateScreen
 import com.imaginarymarket.app.ui.rooms.RoomsScreen
 import com.imaginarymarket.app.ui.settings.SettingsScreen
 import com.imaginarymarket.app.ui.settings.SettingsView
-import com.imaginarymarket.app.ui.theme.tintOr
 import com.imaginarymarket.app.ui.theme.BubbleBorder
 import com.imaginarymarket.app.ui.theme.Canvas
 import com.imaginarymarket.app.ui.theme.Danger
@@ -680,7 +679,7 @@ private fun FindMenuRow(@DrawableRes icon: Int, label: String, onClick: () -> Un
             .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(30.dp)) {
-            Icon(painterResource(icon), null, tint = icon.tintOr(InkMuted), modifier = Modifier.size(22.dp))
+            Icon(painterResource(icon), null, tint = InkMuted, modifier = Modifier.size(22.dp))
         }
         Text(label, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
@@ -791,7 +790,7 @@ private fun Dock(active: Tab, onChange: (Tab) -> Unit, backdrop: GraphicsLayer, 
                         Icon(
                             painter = painterResource(item.icon),
                             contentDescription = null,
-                            tint = item.icon.tintOr(tint),
+                            tint = tint,
                             modifier = Modifier.size(22.dp).graphicsLayer {
                                 val scale = 1f + 0.14f * lift
                                 scaleX = scale

@@ -324,7 +324,6 @@ Configure SMTP in `backend/.env` for outbound mail. Set `IMAP_HOST` and optional
 - The profile is one list of folders everywhere: `web-app/src/lib/profileMenu.ts` for the shop and Chats' Settings, and a copy in the Android app's `SettingsScreen.kt`. Change both. What loads shows its own shape with a light passing over it (`chats/components/Skeleton`, `Skeleton.kt`); buttons and pulling down show the one ring (`Spinner.jsx`, `LoadingSpinner.kt`). The payout wallet has one copy for all pages (`lib/payoutWallet.ts`), and `me.changed` from the chat server tells every device that a name, photo or payout wallet changed.
 - Vite allows one build per project at a time. The web app's build, its server part and the Android app's wallet run one after the other.
 - `firstPage()` in `vite.config.ts` keeps everything the first page needs in one file. Split over several, the base styles would load last and undo what a page changes.
-- Icons: solid shapes from Microsoft's Fluent UI System Icons (MIT) in `web-app/src/components/glyphs.ts`, their colours in `Icon.tsx`. The app's `res/drawable/ic_*.xml` hold the same paths; change both. Don't draw new ones by hand.
 - The Support button never moves. Pages leave room for it instead: `--support-room` beside it, `--support-foot` under a page's end.
 - Chats and the wallet are written without comments, semicolons and TypeScript, like the project they come from. The rest is TypeScript.
 

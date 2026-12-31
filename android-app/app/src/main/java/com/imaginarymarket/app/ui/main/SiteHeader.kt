@@ -179,7 +179,7 @@ private fun HeaderTool(@DrawableRes icon: Int, label: String, size: Dp, count: I
     // The count is outside the round button, which would cut its corner off.
     Box(Modifier.size(width, 42.dp)) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().clip(CircleShape).pressClickable(onClick = onClick)) {
-            Icon(painterResource(icon), label, tint = Color.Unspecified, modifier = Modifier.size(size))
+            Icon(painterResource(icon), label, tint = Ink, modifier = Modifier.size(size))
         }
         if (online && count == 0) Box(Modifier.align(Alignment.TopEnd).offset((-7).dp, 8.dp).size(8.dp).background(Online, CircleShape))
         if (count > 0) HeaderCount(if (count > 9) "9+" else "$count", Modifier.align(Alignment.TopEnd).offset(0.dp, 1.dp))

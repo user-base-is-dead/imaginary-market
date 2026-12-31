@@ -221,7 +221,7 @@
   .home-empty > :is(h2, p) { grid-column: 1; }
   .home-empty .btn { grid-area: 1 / 2 / 3 / 3; margin: 0; }
   .home-empty.has-art { grid-template-columns: auto 1fr auto; }
-  .home-empty.has-art .tile { grid-area: 1 / 1 / 3 / 2; margin-right: 8px; }
+  .home-empty.has-art .dashed { grid-area: 1 / 1 / 3 / 2; margin-right: 8px; }
   .home-empty.has-art > :is(h2, p) { grid-column: 2; }
   .home-empty.has-art h2 { align-self: end; }
   .home-empty.has-art p { align-self: start; }

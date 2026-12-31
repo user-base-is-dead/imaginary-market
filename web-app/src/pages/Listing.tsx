@@ -14,7 +14,7 @@ import { useReconnects } from '../lib/connection'
 import { pageScroller } from '../lib/pageScroll'
 import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
-import EmptyArt from '../components/art/EmptyArt'
+import Dashed from '../components/art/Dashed'
 import Select from '../components/Select'
 import { BesideBack } from '../components/Back'
 import NotFound from './NotFound'
@@ -694,7 +694,7 @@ export default function Listing({ mode }: { mode: Mode }) {
             </div>
           ) : data.similar ? null : (
             <div className="empty">
-              <EmptyArt name={chips.length || q ? 'search' : 'shop'} />
+              <Dashed name={chips.length || q ? 'search' : 'shop'} />
               <h2>
                 {chips.length || q
                   ? t('No products found', 'कोई प्रोडक्ट नहीं मिला', '暂时没有匹配的商品')

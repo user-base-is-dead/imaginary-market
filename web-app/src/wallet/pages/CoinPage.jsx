@@ -66,7 +66,7 @@ function CoinPage({ symbol, networks, balances, prices, marks, onMark, onOpen, o
             </div>
 
             <div className={styles.actions}>
-                <button className={styles.primary + ' ci-plain'} type="button" onClick={() => onOpen('send')}><SendOutIcon />Send</button>
+                <button className={styles.primary} type="button" onClick={() => onOpen('send')}><SendOutIcon />Send</button>
                 <button className={styles.plain} type="button" onClick={() => onOpen('receive')}><ReceiveIcon />Receive</button>
                 <button className={styles.plain} type="button" onClick={() => onOpen('history')}><HistoryIcon />History</button>
             </div>

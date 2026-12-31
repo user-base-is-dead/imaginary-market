@@ -47,7 +47,7 @@ export function useProfileMenu(openHere?: (view: OwnView) => void): MenuGroup[] 
         main
           ? { icon: 'store', name: t('My store', 'मेरा स्टोर', '我的店铺'), to: `/sell?store=${main.id}`, value: main.status === 'pending' ? t('Pending', 'समीक्षा जारी', '审核中') : main.status === 'rejected' ? t('Declined', 'अस्वीकृत', '未通过') : undefined }
           : { icon: 'store', name: t('Start selling', 'बेचना शुरू करें', '开始出售'), to: '/sell?store=new' },
-        { icon: 'heartFill', name: t('Wishlist', 'पसंदीदा', '心愿单'), to: '/wishlist' },
+        { icon: 'heart', name: t('Wishlist', 'पसंदीदा', '心愿单'), to: '/wishlist' },
         { icon: 'thumbUp', name: t('Sales and feedback', 'बिक्री और फ़ीडबैक', '交易与评价'), to: '/profile/feedback' },
       ],
     },
