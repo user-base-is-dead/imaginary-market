@@ -2,26 +2,26 @@
   display: inline-flex;
   align-items: center;
   flex: none;
-  gap: 2px;
-  vertical-align: -0.16em;
+  gap: 3px;
+  vertical-align: -0.18em;
 }
 .marks .mark {
   flex: none;
 }
-.marks .mark--verified {
-  color: var(--green-600);
+.mark--verified {
+  color: var(--verified);
 }
-.marks .mark--official {
-  color: var(--ember-ink);
+.mark--admin {
+  color: var(--badge-admin);
 }
-.marks .mark--premium {
-  color: #b45309;
+.mark--official {
+  color: var(--badge-official);
 }
-.marks .mark--best {
-  color: #9f1239;
+.mark--premium {
+  color: var(--badge-premium);
 }
-.marks .mark--admin {
-  color: #2563eb;
+.mark--best {
+  color: var(--badge-best);
 }
 .marks--told {
   margin-left: 6px;

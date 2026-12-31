@@ -5,6 +5,7 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: block;
-  src: url('./coins.ttf?inline') format('truetype');
+  src: url('./coins-old.ttf?inline') format('truetype');
+  src: url('./coins.ttf?inline') format('truetype') tech(color-COLRv1), url('./coins-old.ttf?inline') format('truetype');
   unicode-range: U+20AE,U+20B9,U+FF04;
 }

@@ -116,7 +116,7 @@
   }
 }
 .adm-verified {
-  color: var(--ember-600);
+  color: var(--verified);
   flex: none;
 }
 .adm-account__name {

@@ -7,7 +7,7 @@ import './StoreBadges.css'
 
 type Marks = { verified: boolean; badges: StoreBadge[] }
 type Mark = 'verified' | StoreBadge
-const ICONS: Record<Mark, IconName> = { verified: 'verified', admin: 'shieldCheck', official: 'badgeOfficial', premium: 'badgePremium', best: 'badgeBest' }
+export const BADGE_ICONS: Record<Mark, IconName> = { verified: 'verified', admin: 'badgeAdmin', official: 'badgeOfficial', premium: 'badgePremium', best: 'badgeBest' }
 const marksOf = (s: Marks): Mark[] => [...(s.verified ? (['verified'] as const) : []), ...s.badges]
 
 export function useBadgeNames() {
@@ -22,14 +22,14 @@ export function useBadgeNames() {
 }
 
 /** A store's marks as small icons after its name: the tick and its highest badge. */
-export default function StoreBadges({ store, size = 15 }: { store: Marks; size?: number }) {
+export default function StoreBadges({ store, size = 16 }: { store: Marks; size?: number }) {
   const names = useBadgeNames()
   const marks = marksOf(store)
   if (!marks.length) return null
   return (
     <span className="marks">
       {marks.slice(0, store.verified ? 2 : 1).map((m) => (
-        <Icon key={m} name={ICONS[m]} size={size} className={'mark mark--' + m} title={names[m][0]} />
+        <Icon key={m} name={BADGE_ICONS[m]} size={size} className={'mark mark--' + m} title={names[m][0]} />
       ))}
     </span>
   )
@@ -82,7 +82,7 @@ function Told({ mark, size }: { mark: Mark; size: number }) {
         onBlur={() => setOpen(false)}
         onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
       >
-        <Icon name={ICONS[mark]} size={size} />
+        <Icon name={BADGE_ICONS[mark]} size={size} />
       </button>
       {open &&
         createPortal(

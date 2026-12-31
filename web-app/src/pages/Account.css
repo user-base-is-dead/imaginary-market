@@ -16,23 +16,6 @@
   font-weight: 720;
   letter-spacing: -0.032em;
 }
-.auth__password label {
-  color: var(--ink-2);
-  font-size: var(--fs-13);
-  font-weight: 600;
-}
-.auth__password input, .auth__password button {
-  grid-area: 2 / 1;
-}
-.auth__password input { padding-right: 74px; }
-.auth__password button {
-  justify-self: end;
-  padding-inline: 16px;
-  color: var(--ink-2);
-  font-size: var(--fs-13);
-  font-weight: 560;
-}
-.auth__password button:hover { color: var(--ember-ink); }
 .auth__switch {
   padding-top: 16px;
   border-top: 1px solid var(--line);

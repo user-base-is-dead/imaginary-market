@@ -131,15 +131,6 @@
   display: grid;
   gap: 16px;
 }
-.devices__show {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  justify-self: start;
-  min-height: 32px;
-  font-size: var(--fs-13);
-  cursor: pointer;
-}
 @media (max-width: 560px) {
   .devices {
     padding: 16px 16px;

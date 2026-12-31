@@ -44,7 +44,7 @@ function PasswordField({ value, onChange, label, required }: { value: string; on
           placeholder={required ? 'At least 8 characters' : 'Leave empty to keep the current one'}
         />
         <button type="button" onClick={() => setShown((s) => !s)} aria-label={shown ? 'Hide password' : 'Show password'}>
-          <Icon name="eye" size={16} />
+          <Icon name={shown ? 'eyeOff' : 'eye'} size={18} />
         </button>
         <button
           type="button"

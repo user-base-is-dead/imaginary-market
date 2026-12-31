@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { adminApi } from '../api'
 import Icon from '../components/Icon'
+import PasswordInput from '../components/PasswordInput'
 import { useTitle } from '../lib/useTitle'
 import { useAdmin } from './AdminApp'
 
@@ -14,7 +15,6 @@ export default function Login() {
   const next = safeNext(params.get('next'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useTitle('Admin sign in')
@@ -56,18 +56,7 @@ export default function Login() {
           </label>
           <label className="adm-field">
             <span>Password</span>
-            <span className="adm-field__pw">
-              <input
-                type={show ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
-              <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>
-                {show ? 'Hide' : 'Show'}
-              </button>
-            </span>
+            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
           </label>
 
           {error ? (

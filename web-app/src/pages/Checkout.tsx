@@ -182,7 +182,7 @@ function Order({ variantId }: { variantId: string }) {
                 <p className="line__variant">{v?.label ?? t('Option removed', 'विकल्प हटा दिया गया', '此选项已移除')}</p>
                 <p className="line__seller">
                   {t('Seller', 'विक्रेता', '卖家')} · {p.store.name}
-                  <StoreBadges store={p.store} size={14} />
+                  <StoreBadges store={p.store} />
                 </p>
                 {problem ? (
                   <p className="line__problem">

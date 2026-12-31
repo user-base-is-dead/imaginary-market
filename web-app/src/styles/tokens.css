@@ -57,6 +57,11 @@
   --red-600: #9a3412;
   --amber-50: #fcf2de;
   --ember-ink: #bf5021;
+  --verified: #1d8df2;
+  --badge-admin: #353a43;
+  --badge-official: #b34a1e;
+  --badge-premium: #a8741a;
+  --badge-best: #94304d;
   --ink-hover: #34302a;
   --on-ink: #ffffff;
   --on-signal: #ffffff;
@@ -107,6 +112,11 @@
 /* Dark: original warm charcoals matched across Chats, Wallet and Android */
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --verified: #3d9df5;
+  --badge-admin: #dcdfe5;
+  --badge-official: #d9703f;
+  --badge-premium: #d8a649;
+  --badge-best: #d9708d;
   --bg: #1e1d1b;
   --bg-deep: #171614;
   --surface: #282725;

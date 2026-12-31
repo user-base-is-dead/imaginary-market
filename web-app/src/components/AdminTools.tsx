@@ -4,6 +4,7 @@ import { adminApi, modApi, type ModApi } from '../api'
 import type { Moderation, Product, StoreBadge, StoreStatus, User } from '../api/types'
 import { useStore } from '../state/store'
 import Icon from './Icon'
+import { BADGE_ICONS } from './StoreBadges'
 import './AdminTools.css'
 import { ask as confirmBox, askReason } from './confirm'
 
@@ -184,7 +185,9 @@ export function BadgeDialog({ store, mod, onClose, onSaved }: { store: BadgedSto
           <label key={key} className={on.includes(key) ? 'is-on' : ''}>
             <input type="checkbox" checked={on.includes(key)} onChange={(e) => setOn(e.target.checked ? [...on, key] : on.filter((k) => k !== key))} />
             <span>
-              <b>{name}</b>
+              <b>
+                {name} <Icon name={BADGE_ICONS[key]} size={16} className={'mark--' + key} />
+              </b>
               <small>{note}</small>
             </span>
           </label>

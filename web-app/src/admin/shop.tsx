@@ -93,7 +93,7 @@ function Tile({ p, busy, onToggle }: { p: Product; busy: boolean; onToggle: () =
             ) : null}
             <span className="pcard__store">
               {p.store.name}
-              <StoreBadges store={p.store} size={13} />
+              <StoreBadges store={p.store} />
             </span>
           </div>
           <div className="pcard__price">

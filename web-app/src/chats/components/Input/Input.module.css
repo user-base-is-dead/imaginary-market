@@ -51,3 +51,30 @@
 .input:focus + .label {
     color: var(--accent);
 }
+
+.secret .input {
+    padding-right: 56px;
+}
+
+.secret .input::-ms-reveal {
+    display: none;
+}
+
+.eye {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.eye:hover {
+    color: var(--text);
+}

@@ -55,7 +55,7 @@ export default function ProductCard({ product: p, variantIndex = 0 }: { product:
             ) : null}
             <span className="pcard__store">
               <span>{p.store.name}</span>
-              <StoreBadges store={p.store} size={13} />
+              <StoreBadges store={p.store} />
             </span>
           </div>
           <div className="pcard__stub">

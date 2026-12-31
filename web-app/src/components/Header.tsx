@@ -150,11 +150,11 @@ type Recommended = Awaited<ReturnType<typeof getRecommended>>
 const recommendedSeen = new Map<string, Recommended>()
 /** What was searched on this device, newest first. */
 const SEARCHES = 'im.searches'
-const MOST_SEARCHES = 6
+const MOST_SEARCHES = 5
 function readSearches(): string[] {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(SEARCHES) ?? '[]')
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, MOST_SEARCHES) : []
   } catch {
     return []
   }
@@ -185,7 +185,6 @@ function SearchBox() {
   const [hits, setHits] = useState(NO_HITS)
   const recKey = `${me?.user?.id ?? ''}|${scope}`
   const [recommended, setRecommended] = useState<Record<string, Recommended>>({})
-  const rec = recommended[recKey] ?? recommendedSeen.get(recKey)
   const wrap = useRef<HTMLFormElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
@@ -196,6 +195,13 @@ function SearchBox() {
   const cats = !showCats ? [] : trimmed ? categories.filter((c) => lower.split(/\s+/).some((w) => (c.name + ' ' + category(c.id).name).toLowerCase().includes(w))).slice(0, 2) : categories
   const similar = hits.similar?.products ?? []
   const [recent, setRecent] = useState(readSearches)
+  const forget = (list: string[]) => {
+    saveSearches(list)
+    setRecent(list)
+    setActive(-1)
+  }
+  // recommendations only fill the place of recent searches while there are none
+  const rec = recent.length ? { products: [], stores: [] } : recommended[recKey] ?? recommendedSeen.get(recKey)
   useEffect(() => {
     if (!query.trim()) return
     const next = [query.trim(), ...readSearches().filter((x) => x.toLowerCase() !== query.trim().toLowerCase())].slice(0, MOST_SEARCHES)
@@ -238,7 +244,7 @@ function SearchBox() {
   }, [trimmed, scope])
 
   // what to show before anything is typed, asked for when the box is opened
-  const idle = open && !trimmed && scope !== 'users'
+  const idle = open && !trimmed && !recent.length && scope !== 'users'
   useEffect(() => {
     if (!idle) return
     let gone = false
@@ -356,7 +362,7 @@ function SearchBox() {
       </span>
       <span>
         <span className="suggest__title">
-          {s.name} <StoreBadges store={s} size={14} />
+          {s.name} <StoreBadges store={s} />
         </span>
         <span className="suggest__sub">
           {t(`${s.live} ${s.live === 1 ? 'product' : 'products'}`, `${s.live} प्रोडक्ट`, `${s.live} 件商品`)}
@@ -434,26 +440,23 @@ function SearchBox() {
               {recent.length > 0 && (
                 <div className="suggest__recent" role="presentation">
                   <div className="suggest__label">{t('Recent searches', 'हाल की खोज', '最近搜索')}</div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      saveSearches([])
-                      setRecent([])
-                      setActive(-1)
-                    }}
-                  >
+                  <button type="button" onClick={() => forget([])}>
                     {t('Clear', 'हटाएँ', '清除')}
                   </button>
-                  <div className="suggest__chips">
-                    {recent.map((r, i) => (
-                      <Link key={r} {...option(i)} className="suggest__chip">
-                        {r}
+                  {recent.map((r, i) => (
+                    <div key={r} className="suggest__past" role="presentation">
+                      <Link {...option(i)}>
+                        <Icon name="clock" size={17} />
+                        <span>{r}</span>
                       </Link>
-                    ))}
-                  </div>
+                      <button type="button" tabIndex={-1} aria-label={t(`Remove ${r}`, `${r} हटाएँ`, `删除${r}`)} onClick={() => forget(recent.filter((x) => x !== r))}>
+                        <Icon name="x" size={15} />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
-              {scope !== 'users' && (!rec || rec.products.length + rec.stores.length > 0) && heading(t('Recommended for you', 'आपके लिए सुझाव', '为你推荐'))}
+              {!recent.length && scope !== 'users' && (!rec || rec.products.length + rec.stores.length > 0) && heading(t('Recommended for you', 'आपके लिए सुझाव', '为你推荐'))}
               {scope !== 'users' && !rec && <Loading small />}
               {rec?.products.map((p, i) => productRow(p, recent.length + i))}
               {rec?.stores.map((s, i) => storeRow(s, recent.length + rec.products.length + i))}

@@ -7,6 +7,7 @@ import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import { WordBone } from '../chats/components/Skeleton/Skeleton.jsx'
 import Icon from './Icon'
+import PasswordInput from './PasswordInput'
 import './UsdtPay.css'
 
 /** My payout wallet, and changing it. `buying`: beside a purchase, where it stays closed until asked for. */
@@ -76,7 +77,7 @@ export default function WalletForm({ buying = false }: { buying?: boolean }) {
           </label>
           <label className="field">
             <span>{t('Your account password', 'आपके अकाउंट का पासवर्ड', '你的账号密码')}</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required maxLength={200} autoComplete="current-password" />
+            <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} required maxLength={200} autoComplete="current-password" />
           </label>
           {error && (
             <p className="form-error" role="alert">

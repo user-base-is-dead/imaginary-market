@@ -1,6 +1,8 @@
 /*
- * Draws src/styles/coins.ttf: a font with three characters, each one a currency's coin in its own colours.
+ * Draws src/styles/coins.ttf and coins-old.ttf: a font with three characters, each one a currency's coin in its own colours.
  * ₹ rupee, ₮ USDT, ＄ dollar (the wide one, so a "$" somebody types stays a "$").
+ * The two differ only in how the colours are stored. Browsers draw coins.ttf as shapes, with smooth edges;
+ * coins-old.ttf is for browsers that can't (Windows leaves steps on the edges of that kind).
  * Prices are written with these characters, and coins.css puts this font in front of the others.
  * Only needed after changing a coin here:  node coins-font.mjs
  */
@@ -131,16 +133,27 @@ let offset = 0
 const records = names.map(([id], i) => { const r = u16(3, 1, 0x409, id, texts[i].length, offset); offset += texts[i].length; return r })
 const colour = (rgb) => u8(rgb, rgb >> 8, rgb >> 16, 255)
 
+/** Each coin is two layers, [shape, colour]: the disc, then its white mark. */
+const layers = coins.flatMap((_, i) => [[coins.length + 1, i], [coins.length + 2 + i, coins.length]])
+const oldColours = bytes([u16(0, coins.length), u32(14, 14 + coins.length * 6), u16(layers.length),
+  ...coins.map((_, i) => u16(i + 1, i * 2, 2)), ...layers.map((l) => u16(...l))])
+function smoothColours() {
+  const n = coins.length
+  const u24 = (v) => u8(v >> 16, v >> 8, v)
+  const bases = bytes([u32(n), ...coins.map((_, i) => bytes([u16(i + 1), u32(4 + n * 6 + i * 6)])), ...coins.map((_, i) => bytes([u8(1, 2), u32(i * 2)]))])
+  const drawn = layers.map(([shape, paint]) => bytes([u8(10), u24(6), u16(shape), u8(2), u16(paint, 0x4000)]))
+  const list = u32(layers.length, ...layers.map((_, i) => 4 + layers.length * 4 + i * 11))
+  return bytes([u16(1, 0), u32(0, 0), u16(0), u32(34, 34 + bases.length, 0, 0, 0), bases, list, ...drawn])
+}
+
 const tables = {
-  COLR: bytes([u16(0, coins.length), u32(14, 14 + coins.length * 6), u16(coins.length * 2),
-    ...coins.map((_, i) => u16(i + 1, i * 2, 2)),
-    ...coins.map((_, i) => u16(coins.length + 1, i, coins.length + 2 + i, coins.length))]),
   CPAL: bytes([u16(0, coins.length + 1, 1, coins.length + 1), u32(14), u16(0), ...coins.map((c) => colour(c.paint)), colour(0xffffff)]),
   'OS/2': bytes([u16(4, ADVANCE, 400, 5, 0, 650, 600, 0, 75, 650, 600, 0, 350, 50, 300, 0), Buffer.alloc(10), u32(0, 0, 0, 0), Buffer.from('IMKT'),
     u16(0x40, codes[0], codes.at(-1), 800, -200, 0, 900, 300), u32(1, 0), u16(546, 728, 0, 32, 1)]),
   cmap: bytes([u16(0, 1, 3, 1), u32(12), u16(4, map.length + 6, 0), map]),
+  gasp: u16(1, 1, 0xffff, 0b1010), // smooth at every size, in both directions
   glyf: bytes(shapes),
-  head: bytes([u32(0x10000, 0x10000, 0, 0x5f0f3cf5), u16(0b1011, EM), u32(0, 0, 0, 0), u16(...box, 0, 8, 2, 1, 0)]),
+  head: bytes([u32(0x10000, 0x10000, 0, 0x5f0f3cf5), u16(0b0011, EM), u32(0, 0, 0, 0), u16(...box, 0, 8, 2, 1, 0)]),
   hhea: bytes([u32(0x10000), u16(800, -200, 0, ADVANCE, box[0], ADVANCE - box[2], box[2], 1, 0, 0, 0, 0, 0, 0, 0, count)]),
   hmtx: u16(...glyphs.flatMap((g) => [ADVANCE, bounds(g)[0]])),
   loca: u32(...starts),
@@ -150,18 +163,21 @@ const tables = {
 }
 
 const sum = (b) => { let s = 0; for (let i = 0; i < b.length; i += 4) s = (s + b.readUInt32BE(i)) >>> 0; return s }
-const tags = Object.keys(tables).sort((a, b) => (a < b ? -1 : 1))
-const power = 2 ** Math.floor(Math.log2(tags.length))
-const header = [u32(0x10000), u16(tags.length, power * 16, Math.log2(power), (tags.length - power) * 16)]
-let place = 12 + tags.length * 16
-for (const tag of tags) {
-  const body = pad(tables[tag])
-  header.push(Buffer.from(tag), u32(sum(body), place, tables[tag].length))
-  place += body.length
+function write(file, tables) {
+  const tags = Object.keys(tables).sort((a, b) => (a < b ? -1 : 1))
+  const power = 2 ** Math.floor(Math.log2(tags.length))
+  const header = [u32(0x10000), u16(tags.length, power * 16, Math.log2(power), (tags.length - power) * 16)]
+  let place = 12 + tags.length * 16, head = 0
+  for (const tag of tags) {
+    const body = pad(tables[tag])
+    if (tag === 'head') head = place
+    header.push(Buffer.from(tag), u32(sum(body), place, tables[tag].length))
+    place += body.length
+  }
+  const font = bytes([...header, ...tags.map((tag) => pad(tables[tag]))])
+  font.writeUInt32BE((0xb1b0afba - sum(font)) >>> 0, head + 8)
+  writeFileSync(new URL('./src/styles/' + file, import.meta.url), font)
+  console.log(file, font.length, 'bytes')
 }
-const font = bytes([...header, ...tags.map((tag) => pad(tables[tag]))])
-let head = 12 + tags.length * 16
-for (const tag of tags) { if (tag === 'head') break; head += pad(tables[tag]).length }
-font.writeUInt32BE((0xb1b0afba - sum(font)) >>> 0, head + 8)
-writeFileSync(new URL('./src/styles/coins.ttf', import.meta.url), font)
-console.log('coins.ttf', font.length, 'bytes')
+write('coins.ttf', { ...tables, COLR: smoothColours() })
+write('coins-old.ttf', { ...tables, COLR: oldColours })

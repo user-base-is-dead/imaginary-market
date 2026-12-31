@@ -133,28 +133,6 @@
   color: var(--ink-4);
   font-size: var(--fs-12);
 }
-.adm-field__pw {
-  position: relative;
-  display: block;
-}
-.adm-field__pw input {
-  padding-right: 68px;
-}
-.adm-field__pw button {
-  position: absolute;
-  inset: 0 6px 0 auto;
-  margin: auto 0;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--r-sm);
-  font-size: var(--fs-13);
-  font-weight: 600;
-  color: var(--ink-3);
-}
-.adm-field__pw button:hover {
-  background: var(--surface-3);
-  color: var(--ink-1);
-}
 .adm-error {
   display: flex;
   align-items: flex-start;
@@ -911,7 +889,7 @@ a.adm-strong:hover {
   object-fit: cover;
 }
 .adm-verified {
-  color: var(--green-600);
+  color: var(--verified);
   vertical-align: -2px;
 }
 .adm-items {

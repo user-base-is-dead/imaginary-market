@@ -3,6 +3,7 @@ import { call, type SignedInDevice } from '../api'
 import { useAdmin } from './AdminApp'
 import { PageHead } from './Layout'
 import './AdminSecurity.css'
+import PasswordInput from '../components/PasswordInput'
 
 export default function AdminSecurity() {
   const { handle, admin } = useAdmin()
@@ -75,15 +76,15 @@ export default function AdminSecurity() {
           <p>This password also signs you into the shop. Changing it signs out all other sessions for this account.</p>
           <label>
             Current password
-            <input type="password" name="current" autoComplete="current-password" required maxLength={200} />
+            <PasswordInput name="current" autoComplete="current-password" required maxLength={200} />
           </label>
           <label>
             New password
-            <input type="password" name="next" autoComplete="new-password" required minLength={8} maxLength={200} />
+            <PasswordInput name="next" autoComplete="new-password" required minLength={8} maxLength={200} />
           </label>
           <label>
             Repeat new password
-            <input type="password" name="repeat" autoComplete="new-password" required minLength={8} maxLength={200} />
+            <PasswordInput name="repeat" autoComplete="new-password" required minLength={8} maxLength={200} />
           </label>
           <button className="adm-btn adm-btn--primary" disabled={busy}>
             Change password

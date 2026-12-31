@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocale } from '../state/locale'
 import Icon from './Icon'
+import PasswordInput from './PasswordInput'
 import './confirm.css'
 
 /** Asks for proof (a typed name or the password) before something is deleted for good. */
@@ -34,6 +35,7 @@ export default function DeleteDialog({
     d?.showModal()
     return () => d?.close()
   }, [])
+  const Field = password ? PasswordInput : 'input'
   const ready = match ? typed.trim().replace(/^@/, '').toLowerCase() === match : Boolean(typed)
 
   const submit = async (e: FormEvent) => {
@@ -71,8 +73,7 @@ export default function DeleteDialog({
         </ul>
         <label className="field">
           <span>{label}</span>
-          <input
-            type={password ? 'password' : 'text'}
+          <Field
             autoComplete={password ? 'current-password' : 'off'}
             autoCapitalize="none"
             spellCheck={false}

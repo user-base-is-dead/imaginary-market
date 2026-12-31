@@ -4,6 +4,7 @@ import { adminApi } from '../api'
 import type { AdminPayment, AdminPayout, PaymentBook, StrayPayment } from '../api/types'
 import { ask, askReason } from '../components/confirm'
 import Icon from '../components/Icon'
+import PasswordInput from '../components/PasswordInput'
 import { CopyRow, Qr } from '../components/PayParts'
 import { rupees } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
@@ -365,7 +366,7 @@ function PasswordForm({ children, action, busyText, run, cancel }: { children?: 
       {children}
       <label className="adm-field">
         <span>Your admin password</span>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+        <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
       </label>
       {error && (
         <p className="paynote paynote--warn" role="alert">

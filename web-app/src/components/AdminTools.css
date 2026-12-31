@@ -159,6 +159,11 @@
   margin-top: 1px;
   accent-color: var(--ember-600);
 }
+.bdialog b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .bdialog small {
   display: block;
   margin-top: 2px;

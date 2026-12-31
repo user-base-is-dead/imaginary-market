@@ -7,6 +7,7 @@ import Loading from '../components/Loading'
 import Menu from '../components/Menu'
 import NotFound from './NotFound'
 import Icon from '../components/Icon'
+import PasswordInput from '../components/PasswordInput'
 import ProfileShell from '../components/ProfileShell'
 import { useReconnects } from '../lib/connection'
 import { DEVICES_CHANGED, goodbye, leave, stay } from '../lib/leaving'
@@ -307,14 +308,12 @@ function PasswordForm() {
   const { toast, me } = useStore()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
-  const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const close = () => {
     setCurrent('')
     setNext('')
     setError('')
-    setVisible(false)
   }
   const save = async (e: FormEvent) => {
     e.preventDefault()
@@ -334,7 +333,6 @@ function PasswordForm() {
       setBusy(false)
     }
   }
-  const type = visible ? 'text' : 'password'
   return (
     <section className="panel devices">
       <p>{t('Changing it signs out every other device.', 'बदलने पर बाकी सभी डिवाइस साइन आउट हो जाते हैं।', '修改后，其他设备都会退出登录。')}</p>
@@ -344,18 +342,14 @@ function PasswordForm() {
           <div className="profile__pair">
             <label className="field">
               <span>{t('Current password', 'मौजूदा पासवर्ड', '当前密码')}</span>
-              <input type={type} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required maxLength={200} />
+              <PasswordInput autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required maxLength={200} />
             </label>
             <label className="field">
               <span>{t('New password', 'नया पासवर्ड', '新密码')}</span>
-              <input type={type} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required minLength={8} maxLength={200} />
+              <PasswordInput autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required minLength={8} maxLength={200} />
               <small>{t('At least 8 characters.', 'कम से कम 8 अक्षर।', '至少 8 个字符。')}</small>
             </label>
           </div>
-          <label className="devices__show">
-            <input type="checkbox" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
-            {t('Show passwords', 'पासवर्ड दिखाएँ', '显示密码')}
-          </label>
           {error && (
             <p className="form-error" role="alert">
               {error}

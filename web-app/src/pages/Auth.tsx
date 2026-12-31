@@ -6,6 +6,7 @@ import { useLocale } from '../state/locale'
 import { useStore } from '../state/store'
 import './Account.css'
 import './Profile.css' // the "@" box in front of the username
+import PasswordInput from '../components/PasswordInput'
 
 /** Only same-site paths, so a crafted link can't bounce someone to another site after sign-in. */
 export function safeNext(raw: string | null) {
@@ -40,7 +41,6 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const [ownUsername, setUsername] = useState<string>()
   const username = ownUsername ?? usernameFrom(name)
   const [email, setEmail] = useState('')
-  const [visible, setVisible] = useState(false)
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -91,22 +91,17 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           <span>{t('Email', 'ईमेल', '电子邮箱')}</span>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
         </label>
-        <div className="field auth__password">
-          <label htmlFor="password">{t('Password', 'पासवर्ड', '密码')}</label>
-          <input
-            id="password"
-            type={visible ? 'text' : 'password'}
+        <label className="field">
+          <span>{t('Password', 'पासवर्ड', '密码')}</span>
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             minLength={mode === 'register' ? 8 : undefined}
             required
           />
-          <button type="button" aria-controls="password" onClick={() => setVisible(!visible)}>
-            {visible ? t('Hide', 'छिपाएँ', '隐藏') : t('Show', 'दिखाएँ', '显示')}
-          </button>
           {mode === 'register' ? <small>{t('At least 8 characters.', 'कम से कम 8 अक्षर।', '至少 8 个字符。')}</small> : null}
-        </div>
+        </label>
         {mode === 'register' ? (
           <label className="field">
             <span>{t('Username', 'यूज़रनेम', '用户名')}</span>

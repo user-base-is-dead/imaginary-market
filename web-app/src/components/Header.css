@@ -338,10 +338,6 @@
   color: var(--ink-2);
   border: 1px solid var(--line);
 }
-.suggest__tick {
-  vertical-align: -2px;
-  color: var(--green-600);
-}
 .suggest__kind {
   padding: 2px 8px;
   border-radius: 999px;
@@ -365,23 +361,39 @@
 .suggest__recent > button:hover {
   color: var(--ink-1);
 }
-.suggest__chips {
+.suggest__past {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 12px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
 }
-.suggest__chip {
+.suggest__past a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  color: var(--ink-1);
+  font-size: var(--fs-14);
+}
+.suggest__past a span {
   overflow: hidden;
-  max-width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-size: var(--fs-13);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.suggest__past svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.suggest__past button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.suggest__past button:hover {
+  background: var(--surface-3);
 }
 .suggest__topics {
   display: grid;
