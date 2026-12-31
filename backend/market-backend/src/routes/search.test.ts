@@ -177,4 +177,20 @@ test('search', async (t) => {
     const page=await search('kiro')
     assert.equal(new Set(page.items.map((i:any)=>i.product.store.id)).size,4)
   })
+
+  await t.test('reviews come ten at a time, newest first', async () => {
+    const p = await add('Much Reviewed', 'Many', 'cards')
+    const buyers = await addAccounts(Array.from({ length: 23 }, (_, i) => ({ username: 'buyer' + i, name: 'Buyer ' + i, email: `buyer${i}@example.test`, passwordHash: 'x' })))
+    // two share every moment, so the order may not depend on the time alone
+    await db.insert(s.reviews).values(buyers.map((b, i) => ({ productId: p.id, userId: b.id, rating: 5, title: 'Review ' + i, createdAt: new Date(Date.UTC(2026, 0, 1 + Math.floor(i / 2))) })))
+    const page = (n: number | string) => get(`/products/${p.slug}/reviews?page=${n}`)
+    const all = await Promise.all([1, 2, 3].map(page))
+    assert.deepEqual(all.map((r) => [r.reviews.length, r.total, r.page, r.pages]), [[10, 23, 1, 3], [10, 23, 2, 3], [3, 23, 3, 3]])
+    const seen = all.flatMap((r) => r.reviews)
+    assert.equal(new Set(seen.map((r: any) => r.id)).size, 23)
+    assert.equal(seen[0].title, 'Review 22')
+    assert.deepEqual((await get('/products/' + p.slug)).reviews, all[0].reviews)
+    assert.deepEqual([(await page(99)).page, (await page('x')).page, (await page(0)).page], [3, 1, 1])
+    assert.equal((await site.request('/products/not-there/reviews')).status, 404)
+  })
 })

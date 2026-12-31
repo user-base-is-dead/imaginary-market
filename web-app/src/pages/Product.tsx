@@ -1,11 +1,12 @@
 import Loading from '../components/Loading'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ApiError, getProduct, postReview } from '../api'
-import type { BuyMode, Product, ProductDetail, Review } from '../api/types'
+import { ApiError, getProduct, getReviews, postReview } from '../api'
+import type { BuyMode, Product, ProductDetail, Review, Variant } from '../api/types'
 import { choiceKeys } from '../lib/choiceKeys'
 import { RetryButton } from '../components/Connection'
 import { useReconnects } from '../lib/connection'
+import { usePoll } from '../lib/usePoll'
 import { useLocale } from '../state/locale'
 import { offPct, ratingClass } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
@@ -20,7 +21,7 @@ import Rail from '../components/Rail'
 import { useStore } from '../state/store'
 import Quantity, { MAX_QTY } from '../components/Quantity'
 import { checkoutPath } from './Checkout'
-import { costOf, useBuyMode, useBuyWays, useMarket } from '../components/BuyMode'
+import { costOf, refreshMarket, useBuyMode, useBuyWays, useMarket } from '../components/BuyMode'
 import { BesideBack } from '../components/Back'
 import NotFound from './NotFound'
 import './Product.css'
@@ -47,6 +48,55 @@ function ReviewCard({ r }: { r: Review }) {
         <span>{date(r.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
       </div>
     </article>
+  )
+}
+
+const REVIEWS_A_PAGE = 10
+
+/** Ten reviews at a time, with arrows to the older and newer ones. */
+function ReviewPages({ slug, first, total: known }: { slug: string; first: Review[]; total: number }) {
+  const { t, language } = useLocale()
+  const { toast } = useStore()
+  const list = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState<{ page: number; reviews: Review[]; total: number } | null>(null)
+  const [busy, setBusy] = useState(false)
+  // The first page comes with the product, so it stays as fresh as the rest of the page.
+  const { page, reviews, total } = at ?? { page: 1, reviews: first, total: known }
+  const pages = Math.max(1, Math.ceil(total / REVIEWS_A_PAGE))
+  const go = async (next: number) => {
+    if (busy) return
+    setBusy(true)
+    try {
+      if (next <= 1) setAt(null)
+      else setAt(await getReviews(slug, next))
+      const box = list.current
+      if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    } catch (e) {
+      toast({ title: t('Couldn’t load more reviews', 'और समीक्षाएँ लोड नहीं हुईं', '无法加载更多评价'), body: (e as Error).message, tone: 'error' })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const n = (x: number) => x.toLocaleString(language)
+  const from = (page - 1) * REVIEWS_A_PAGE + 1
+  const to = from + reviews.length - 1
+  return (
+    <div className="reviews__list" ref={list} aria-busy={busy}>
+      {reviews.map((r) => (
+        <ReviewCard key={r.id} r={r} />
+      ))}
+      {pages > 1 ? (
+        <nav className="reviews__pages" aria-label={t('Pages of reviews', 'समीक्षाओं के पेज', '评价分页')}>
+          <button type="button" className="btn btn--ghost" disabled={busy || page <= 1} aria-label={t('Newer reviews', 'नई समीक्षाएँ', '较新的评价')} onClick={() => go(page - 1)}>
+            <Icon name="chevronLeft" size={20} />
+          </button>
+          <span className="tnum" aria-live="polite">{t(`${n(from)}–${n(to)} of ${n(total)}`, `${n(total)} में से ${n(from)}–${n(to)}`, `第 ${n(from)}–${n(to)} 条，共 ${n(total)} 条`)}</span>
+          <button type="button" className="btn btn--ghost" disabled={busy || page >= pages} aria-label={t('Older reviews', 'पुरानी समीक्षाएँ', '较早的评价')} onClick={() => go(page + 1)}>
+            <Icon name="chevronRight" size={20} />
+          </button>
+        </nav>
+      ) : null}
+    </div>
   )
 }
 
@@ -118,14 +168,21 @@ function ReviewForm({ slug, mine, onSaved }: { slug: string; mine: ProductDetail
 
 type Tab = 'about' | 'details' | 'reviews' | 'faq'
 
-/** Questions every buyer has, answered from this listing and the current fees. */
-function Questions({ p, more }: { p: Product; more: string }) {
-  const { t } = useLocale()
-  const { ways, feeText } = useBuyWays()
+/** Questions every buyer has, answered from this listing as it is now: the chosen option and quantity, the current fees and the seller's delivery time. */
+function Questions({ p, v, qty, more }: { p: Product; v: Variant; qty: number; more: string }) {
+  const { t, money } = useLocale()
+  const { ways, feeText, fees } = useBuyWays()
+  const what = (p.variants.length > 1 ? v.label : p.title) + (qty > 1 ? ` × ${qty}` : '')
+  const price = (mode: BuyMode) => {
+    if (!fees) return ''
+    const cost = costOf([v.price * qty], mode, fees)
+    const [total, item, fee] = [money(cost.total), money(v.price * qty), money(cost.market + cost.escrow)]
+    return t(`For ${what} you pay ${total} in total: ${item} price + ${fee} fee.`, `${what} के लिए आप कुल ${total} देते हैं: ${item} कीमत + ${fee} फ़ीस।`, `购买 ${what} 共需支付 ${total}：商品 ${item} + 手续费 ${fee}。`)
+  }
   const [escrow, direct] = ways
   const asked: { q: string; a: string[] }[] = [
-    { q: t('How does buying with escrow work?', 'एस्क्रो के साथ खरीदना कैसे काम करता है?', '担保购买如何运作？'), a: [escrow.text, ...escrow.steps, feeText('escrow')] },
-    { q: t('What changes without escrow?', 'बिना एस्क्रो के क्या बदलता है?', '不用担保有什么不同？'), a: [direct.text, ...direct.steps, feeText('direct')] },
+    { q: t('How does buying with escrow work?', 'एस्क्रो के साथ खरीदना कैसे काम करता है?', '担保购买如何运作？'), a: [price('escrow'), escrow.text, ...escrow.steps, feeText('escrow')] },
+    { q: t('What changes without escrow?', 'बिना एस्क्रो के क्या बदलता है?', '不用担保有什么不同？'), a: [price('direct'), direct.text, ...direct.steps, feeText('direct')] },
     { q: t('When do I get it?', 'मुझे यह कब मिलेगा?', '什么时候能收到？'), a: [deliveryText(p, t) + '.', more, t('The delivery shows up on your order page.', 'डिलीवरी आपके ऑर्डर पेज पर दिखेगी।', '交付内容会显示在您的订单页面。')] },
   ]
   return (
@@ -137,8 +194,8 @@ function Questions({ p, more }: { p: Product; more: string }) {
             <Icon name="chevronDown" size={18} />
           </summary>
           <ul>
-            {a.filter(Boolean).map((x) => (
-              <li key={x}>{x}</li>
+            {a.filter(Boolean).map((x, n) => (
+              <li key={n}>{x}</li>
             ))}
           </ul>
         </details>
@@ -514,7 +571,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
               ) : null}
             </div>
           ) : tab === 'faq' ? (
-            <Questions p={p} more={later} />
+            <Questions p={p} v={v} qty={qty} more={later} />
           ) : (
             <div className="reviews__grid">
               <div className="reviews__summary">
@@ -555,11 +612,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
                   </p>
                 ) : null}
               </div>
-              <div className="reviews__list">
-                {reviews.map((r) => (
-                  <ReviewCard key={r.id} r={r} />
-                ))}
-              </div>
+              <ReviewPages slug={p.slug} first={reviews} total={p.ratingCount} />
             </div>
           )}
         </section>
@@ -602,6 +655,14 @@ function ProductLoader({ slug }: { slug: string }) {
       })
     return () => ctrl.abort()
   }, [slug, version, reconnects])
+
+  // While the page is open, a new price, stock, delivery time or fee shows by itself.
+  usePoll(() => {
+    void refreshMarket()
+    getProduct(slug).then(setData, (e: Error) => {
+      if (e instanceof ApiError && e.status === 404) setData(null)
+    })
+  }, Boolean(data))
 
   if (error && !data)
     return (

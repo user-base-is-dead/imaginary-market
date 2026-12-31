@@ -35,21 +35,27 @@ export function useBuyMode() {
 }
 
 let cached: { fees: Fees; paymentMode:string } | undefined
-/** The current fees, asked for once per visit. The server works out the final amount again at checkout. */
+let asking: Promise<void> | undefined
+const watching = new Set<(r: typeof cached) => void>()
+/** Asks for the fees again and tells every part of the page that shows them. */
+export const refreshMarket = () =>
+  ordersApi.config().then(
+    (r) => {
+      cached = r
+      watching.forEach((tell) => tell(r))
+    },
+    () => undefined,
+  )
+/** The current fees, asked for when a page opens. The server works out the final amount again at checkout. */
 export function useMarket() {
   const [data, setData] = useState(cached)
   const reconnects = useReconnects()
   useEffect(() => {
-    let live = true
-    ordersApi.config().then(
-      (r) => {
-        cached = r
-        if (live) setData(r)
-      },
-      () => undefined,
-    )
+    watching.add(setData)
+    // one request, however many parts of the page ask at the same time
+    asking ??= refreshMarket().finally(() => (asking = undefined))
     return () => {
-      live = false
+      watching.delete(setData)
     }
   }, [reconnects])
   return { fees: data?.fees, paymentMode:data?.paymentMode }

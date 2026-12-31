@@ -44,6 +44,7 @@ import type {
   ProductDetail,
   ProductInput,
   ProductPage,
+  Review,
   PhotoGroup,
   PhotoPage,
   PublicStore,
@@ -186,6 +187,8 @@ export function listProducts(q: ProductQuery, signal?: AbortSignal) {
 }
 
 export const getProduct = (slug: string, signal?: AbortSignal) => get<ProductDetail>(`/products/${encodeURIComponent(slug)}`, signal)
+/** Ten reviews at a time, newest first. The first ten come with the product. */
+export const getReviews = (slug: string, page: number) => get<{ reviews: Review[]; total: number; page: number; pages: number }>(`/products/${encodeURIComponent(slug)}/reviews?page=${page}`)
 export const suggest = (q: string, scope: SearchScope = 'all', signal?: AbortSignal) =>
   get<Suggestions>(`/search/suggest?q=${encodeURIComponent(q)}&scope=${scope}`, signal)
 /** What the search box shows before anything is typed. */

@@ -652,6 +652,25 @@ button.tile:hover {
 .reviews__list {
   display: grid;
 }
+.reviews__list {
+  align-content: start;
+  scroll-margin-top: calc(var(--header-h) + 20px);
+}
+.reviews__pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 16px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.reviews__pages .btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
 .review {
   padding: 16px 0;
   border-bottom: 1px solid var(--line);
@@ -659,7 +678,8 @@ button.tile:hover {
 .review:first-child {
   padding-top: 0;
 }
-.review:last-child {
+.review:last-child,
+.review:has(+ .reviews__pages) {
   border-bottom: 0;
 }
 .review__top {

@@ -24,6 +24,19 @@ const int = (v: string | undefined, max: number) => {
   return n === undefined ? undefined : Math.round(n)
 }
 const MAX_PRICE = 2_000_000_000
+const REVIEWS_A_PAGE = 10
+/** One page of a product's reviews, newest first. */
+async function reviewsOf(productId: string, page = 1) {
+  const rows = await db
+    .select({ id: R.id, rating: R.rating, title: R.title, body: R.body, createdAt: R.createdAt, author: U.name })
+    .from(R)
+    .innerJoin(U, eq(U.id, R.userId))
+    .where(eq(R.productId, productId))
+    .orderBy(desc(R.createdAt), desc(R.id))
+    .limit(REVIEWS_A_PAGE)
+    .offset((page - 1) * REVIEWS_A_PAGE)
+  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }))
+}
 async function bySlug(slug: string) {
   const [row] = await db.select({ id: P.id }).from(P).where(and(eq(P.slug, slug), visible()))
   return row ? (await productsByIds([row.id]))[0] : undefined
@@ -81,13 +94,7 @@ export const catalog = new Hono<AppEnv>()
     if (!product) fail(404, 'This listing doesn’t exist or was taken down')
     const user = c.get('user')
     const [reviews, histogram, relatedIds, mine, delivered] = await Promise.all([
-      db
-        .select({ id: R.id, rating: R.rating, title: R.title, body: R.body, createdAt: R.createdAt, author: U.name })
-        .from(R)
-        .innerJoin(U, eq(U.id, R.userId))
-        .where(eq(R.productId, product.id))
-        .orderBy(desc(R.createdAt))
-        .limit(20),
+      reviewsOf(product.id),
       db.select({ rating: R.rating, n: sql<number>`count(*)::int` }).from(R).where(eq(R.productId, product.id)).groupBy(R.rating),
       db
         .select({ id: P.id })
@@ -103,11 +110,20 @@ export const catalog = new Hono<AppEnv>()
     return c.json({
       product,
       seller: { logo: seller?.logo ?? null, since: seller?.since.toISOString() ?? product.createdAt },
-      reviews: reviews.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
+      reviews,
       breakdown,
       related: await productsByIds(relatedIds.map((r) => r.id)),
       review: { mine: mine[0] ?? null, canReview: delivered },
     })
+  })
+
+  .get('/products/:slug/reviews', async (c) => {
+    const [row] = await db.select({ id: P.id }).from(P).where(and(eq(P.slug, c.req.param('slug')), visible()))
+    if (!row) fail(404, 'This listing doesn’t exist or was taken down')
+    const total = await db.$count(R, eq(R.productId, row.id))
+    const pages = Math.max(1, Math.ceil(total / REVIEWS_A_PAGE))
+    const page = Math.min(pages, Math.max(1, int(c.req.query('page'), 100_000) ?? 1))
+    return c.json({ reviews: await reviewsOf(row.id, page), total, page, pages })
   })
 
   .post('/products/:slug/reviews', async (c) => {
