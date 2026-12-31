@@ -15,7 +15,7 @@ const options = [
 ]
 
 const styleOptions = [
-    { id: 'warm', label: 'Classic Warm', hint: 'Warm cream & charcoal' },
+    { id: 'warm', label: 'Classic Warm', hint: 'Light waves, glass and bronze' },
     { id: 'slate', label: 'Studio Slate', hint: 'Porcelain & obsidian' },
 ]
 

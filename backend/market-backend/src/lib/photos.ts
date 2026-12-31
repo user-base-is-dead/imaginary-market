@@ -177,6 +177,7 @@ export const USES = sql`(
   union all select ${named(sql`logo`)}, 'store', name, '/store/' || slug, owner_id from stores where logo is not null
   union all select ${named(sql`cover`)}, 'store-cover', name, '/store/' || slug, owner_id from stores where cover is not null
   union all select ${named(sql`p.image`)}, 'product', p.title, '/p/' || p.slug, s.owner_id from products p join stores s on s.id = p.store_id where p.image is not null
+  union all select substring(more.url from ${sql.raw(`'${HEX}'`)}), 'product', p.title, '/p/' || p.slug, s.owner_id from products p join stores s on s.id = p.store_id cross join jsonb_array_elements_text(p.images) as more(url)
   union all select (regexp_matches(value::text, ${sql.raw(`'${HEX}'`)}, 'g'))[1], 'home', '', '/', null from site_settings where key in ('home-layout', 'banner-photos')
   union all select ${named(sql`m.storage_key`)}, 'room', r.title, '', u.id from chat.rooms r join chat.media m on m.id = r.photo_id left join users u on u.uid = m.owner_id
   union all select ${named(sql`m.photo`)}, 'support', t.subject, '/admin/support?thread=' || t.id, m.author_id from support_messages m join support_threads t on t.id = m.thread_id where m.photo is not null
@@ -392,7 +393,9 @@ export async function removePhoto(name: string) {
       await tx.update(U).set({ cover: null }).where(eq(U.cover, url))
       await tx.update(S).set({ logo: null }).where(eq(S.logo, url))
       await tx.update(S).set({ cover: null }).where(eq(S.cover, url))
-      await tx.update(P).set({ image: null }).where(eq(P.image, url))
+      await tx.update(P).set({ images: sql`${P.images} - ${url}::text` }).where(sql`${P.images} ? ${url}::text`)
+      // The next photo takes the place of a first one that goes.
+      await tx.update(P).set({ image: sql`${P.images} ->> 0`, images: sql`${P.images} - 0` }).where(eq(P.image, url))
       await tx.update(HM).set({ photo: null }).where(eq(HM.photo, url))
       const rooms = rowsOf<{ id: string }>(await tx.execute(sql`update chat.rooms r set photo_id = null from chat.media m where m.id = r.photo_id and m.storage_key = ${url} returning r.chat_id::text as id`))
       await tx.execute(sql`delete from chat.media where storage_key = ${url}`)

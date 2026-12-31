@@ -244,7 +244,7 @@
 }
 
 .folderActive, .folderActive:hover {
-    background: var(--chroma);
+    background: var(--press);
     color: #ffffff;
 }
 
@@ -463,7 +463,7 @@
 
 .inviteAccept {
     border: 1px solid var(--accent);
-    background: var(--accent);
+    background: var(--press);
     color: #FFFFFF;
 }
 

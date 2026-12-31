@@ -226,7 +226,7 @@
 }
 .retention__chips button.is-on {
   background: var(--gloss-btn-primary);
-  border-color: var(--ember-700);
+  border-color: var(--btn-edge);
   box-shadow: var(--gloss-lip);
   color: white;
 }

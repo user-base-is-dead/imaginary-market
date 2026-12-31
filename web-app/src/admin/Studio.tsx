@@ -37,6 +37,7 @@ const sample: Product = {
   brand: 'Sample',
   category: 'gift-cards',
   image: null,
+  images: [],
   variantLabel: 'Edition',
   variants: [{ id: 'example', label: 'Standard', price: 499, mrp: 599, stock: 1 }],
   rating: 4.8,

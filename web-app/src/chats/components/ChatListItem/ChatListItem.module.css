@@ -27,7 +27,7 @@
 }
 
 .itemActive {
-    background: var(--chroma);
+    background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 
 .item.itemSelected {
@@ -76,31 +76,6 @@
 .check svg {
     width: 13px;
     height: 13px;
-}
-
-.itemActive .check {
-    border-color: #ffffff;
-}
-
-.itemActive .name,
-.itemActive .time,
-.itemActive .lastMessage,
-.itemActive .mutedMark,
-.itemActive .pinnedMark,
-.itemActive .name.nameDisabled,
-.itemActive .name.nameDeleted {
-    color: #ffffff;
-}
-
-.itemActive .time,
-.itemActive .lastMessage {
-    opacity: 0.82;
-}
-
-.itemActive .unread,
-.itemActive .unread.unreadMuted {
-    background: #ffffff;
-    color: var(--chroma);
 }
 
 .info {

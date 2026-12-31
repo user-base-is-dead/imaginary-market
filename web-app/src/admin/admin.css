@@ -187,8 +187,8 @@
 }
 .adm-login .adm-btn--primary {
   background: var(--gloss-btn-primary);
-  border-color: var(--ember-700);
-  box-shadow: var(--gloss-lip), 0 4px 14px -4px rgba(163, 67, 27, 0.42);
+  border-color: var(--btn-edge);
+  box-shadow: var(--gloss-lip), 0 4px 14px -4px rgba(12, 18, 36, 0.4);
 }
 .adm-login .adm-btn--primary:hover:not(:disabled) {
   background: var(--gloss-btn-primary-hover);

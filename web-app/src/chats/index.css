@@ -36,6 +36,8 @@
     --muted-icon: #A8A297;
     --muted-badge: #D8D2C7;
     --accent: var(--chroma);
+    /* filled buttons: the same as --gloss-btn-primary on the rest of the site */
+    --press: linear-gradient(180deg, #2a3145 0%, #0d111d 62%, #080b14 100%);
     --accent-hover: color-mix(in srgb, var(--chroma) 86%, #000000);
     --accent-soft: color-mix(in srgb, var(--chroma) 12%, transparent);
     --focus-ring: color-mix(in srgb, var(--chroma) 40%, transparent);
@@ -98,6 +100,7 @@
 
 [data-theme="dark"] .capp,
 .capp[data-theme="dark"] {
+    --press: linear-gradient(180deg, #a8713b 0%, #75481f 60%, #623a17 100%);
     color-scheme: dark;
     --chroma: #D9622B;
     --doodle: url('./assets/doodle-pattern.svg');

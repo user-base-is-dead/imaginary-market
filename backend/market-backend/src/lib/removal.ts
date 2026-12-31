@@ -81,8 +81,8 @@ export async function removeAccount(id: string) {
   const photos = [
     ...(await db.select({ a: U.avatar, b: U.cover }).from(U).where(eq(U.id, id))),
     ...(await db.select({ a: S.logo, b: S.cover }).from(S).where(eq(S.ownerId, id))),
-    ...(await db.select({ a: P.image, b: sql<null>`null` }).from(P).innerJoin(S, eq(S.id, P.storeId)).where(eq(S.ownerId, id))),
-  ].flatMap((r) => [r.a, r.b])
+    ...(await db.select({ a: P.image, more: P.images }).from(P).innerJoin(S, eq(S.id, P.storeId)).where(eq(S.ownerId, id))),
+  ].flatMap((r) => ('more' in r ? [r.a, ...r.more] : [r.a, r.b]))
   const gone = await db.transaction(async (tx) => {
     // The lock keeps a new order from this account out until it is gone.
     const [{ uid }] = await tx.select({ uid: U.uid }).from(U).where(eq(U.id, id)).for('update')

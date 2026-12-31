@@ -331,7 +331,7 @@ fun MainScreen(
                 .onGloballyPositioned { backdropOrigin = it.positionInRoot() }
                 .drawWithContent {
                     backdrop.record {
-                        drawAmbient(Canvas, backdropOrigin.y)
+                        drawAmbient(top = backdropOrigin.y)
                         this@drawWithContent.drawContent()
                     }
                     drawLayer(backdrop)

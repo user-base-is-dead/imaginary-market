@@ -429,7 +429,7 @@
   white-space: pre-wrap;
 }
 .othread article.is-admin p {
-  border-color: var(--ember-700);
+  border-color: var(--btn-edge);
   background: var(--gloss-btn-primary);
   box-shadow: var(--gloss-lip), var(--shadow-1);
   color: #fff;

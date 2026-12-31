@@ -70,7 +70,7 @@
     justify-content: center;
     border: none;
     border-radius: var(--radius-control);
-    background: var(--accent);
+    background: var(--press);
     color: var(--on-accent);
     font: inherit;
     font-size: 16px;

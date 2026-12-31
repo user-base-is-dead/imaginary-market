@@ -64,13 +64,14 @@ export function costOf(amounts: number[], mode: BuyMode, f: Fees) {
   return { market, escrow, total: sum((a) => a) + market + escrow }
 }
 
-export default function BuyModeChoice({ amounts, mode, onChange }: { amounts: number[]; mode: BuyMode; onChange: (m: BuyMode) => void }) {
-  const { t, money } = useLocale()
+/** Both ways to buy in words: what happens, what can go wrong and what it costs. */
+export function useBuyWays() {
+  const { t } = useLocale()
   const { fees } = useMarket()
   const wait = fees ? fees.releaseHours : 72
   const hours = wait % 24 === 0 ? t(`${wait / 24} days`, `${wait / 24} दिन`, `${wait / 24} 天`) : t(`${wait} hours`, `${wait} घंटे`, `${wait} 小时`)
   const pct = (n: number) => (Math.round(n * 100) / 100).toString() + '%'
-  const options = [
+  const ways = [
     {
       id: 'escrow' as const,
       icon: 'shieldCheck' as const,
@@ -97,6 +98,26 @@ export default function BuyModeChoice({ amounts, mode, onChange }: { amounts: nu
       ],
     },
   ]
+  const feeText = (mode: BuyMode) =>
+    !fees
+      ? ''
+      : mode === 'escrow'
+        ? t(
+            `Fees: ${pct(fees.marketPct)} marketplace + ${pct(fees.escrowPct)} escrow, split equally. You pay ${pct((fees.marketPct + fees.escrowPct) / 2)}, the seller pays ${pct((fees.marketPct + fees.escrowPct) / 2)}.`,
+            `फ़ीस: ${pct(fees.marketPct)} मार्केटप्लेस + ${pct(fees.escrowPct)} एस्क्रो, दोनों में बराबर। ${pct((fees.marketPct + fees.escrowPct) / 2)} आप, ${pct((fees.marketPct + fees.escrowPct) / 2)} विक्रेता।`,
+            `手续费：平台 ${pct(fees.marketPct)} + 担保 ${pct(fees.escrowPct)}，双方平分。你付 ${pct((fees.marketPct + fees.escrowPct) / 2)}，卖家付 ${pct((fees.marketPct + fees.escrowPct) / 2)}。`,
+          )
+        : t(
+            `Fee: ${pct(fees.marketPct)} marketplace, split equally. You pay ${pct(fees.marketPct / 2)}, the seller pays ${pct(fees.marketPct / 2)}.`,
+            `फ़ीस: ${pct(fees.marketPct)} मार्केटप्लेस, दोनों में बराबर। ${pct(fees.marketPct / 2)} आप, ${pct(fees.marketPct / 2)} विक्रेता।`,
+            `手续费：平台 ${pct(fees.marketPct)}，双方平分。你付 ${pct(fees.marketPct / 2)}，卖家付 ${pct(fees.marketPct / 2)}。`,
+          )
+  return { ways, feeText, fees }
+}
+
+export default function BuyModeChoice({ amounts, mode, onChange }: { amounts: number[]; mode: BuyMode; onChange: (m: BuyMode) => void }) {
+  const { t, money } = useLocale()
+  const { ways: options, feeText, fees } = useBuyWays()
   const chosen = options.find((o) => o.id === mode)!
   return (
     <fieldset className="bmode">
@@ -138,21 +159,7 @@ export default function BuyModeChoice({ amounts, mode, onChange }: { amounts: nu
           {chosen.steps.map((s) => (
             <li key={s}>{s}</li>
           ))}
-          {fees && (
-            <li>
-              {mode === 'escrow'
-                ? t(
-                    `Fees: ${pct(fees.marketPct)} marketplace + ${pct(fees.escrowPct)} escrow, split equally. You pay ${pct((fees.marketPct + fees.escrowPct) / 2)}, the seller pays ${pct((fees.marketPct + fees.escrowPct) / 2)}.`,
-                    `फ़ीस: ${pct(fees.marketPct)} मार्केटप्लेस + ${pct(fees.escrowPct)} एस्क्रो, दोनों में बराबर। ${pct((fees.marketPct + fees.escrowPct) / 2)} आप, ${pct((fees.marketPct + fees.escrowPct) / 2)} विक्रेता।`,
-                    `手续费：平台 ${pct(fees.marketPct)} + 担保 ${pct(fees.escrowPct)}，双方平分。你付 ${pct((fees.marketPct + fees.escrowPct) / 2)}，卖家付 ${pct((fees.marketPct + fees.escrowPct) / 2)}。`,
-                  )
-                : t(
-                    `Fee: ${pct(fees.marketPct)} marketplace, split equally. You pay ${pct(fees.marketPct / 2)}, the seller pays ${pct(fees.marketPct / 2)}.`,
-                    `फ़ीस: ${pct(fees.marketPct)} मार्केटप्लेस, दोनों में बराबर। ${pct(fees.marketPct / 2)} आप, ${pct(fees.marketPct / 2)} विक्रेता।`,
-                    `手续费：平台 ${pct(fees.marketPct)}，双方平分。你付 ${pct(fees.marketPct / 2)}，卖家付 ${pct(fees.marketPct / 2)}。`,
-                  )}
-            </li>
-          )}
+          {fees && <li>{feeText(mode)}</li>}
         </ul>
       </details>
     </fieldset>

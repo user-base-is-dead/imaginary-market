@@ -23,7 +23,7 @@ test('uploaded photos are made small and kept in the media folder, and backups c
   })
   const { seller } = await import('../routes/seller.js')
   const { account } = await import('../routes/account.js')
-  const { compress, photoUrl } = await import('./photos.js')
+  const { compress, photoUrl, removePhoto } = await import('./photos.js')
   const [user] = await addAccounts([{ username: 'sam', name: 'Sam', email: 'sam@example.test', passwordHash: 'x', emailVerifiedAt: new Date() }])
   const [store] = await db.insert(s.stores).values({ ownerId: user.id, name: 'Sam', slug: 'sam', status: 'approved' }).returning()
   await db.insert(s.categories).values({ id: 'keys', name: 'Keys', short: 'Keys' })
@@ -125,6 +125,30 @@ test('uploaded photos are made small and kept in the media folder, and backups c
     assert.equal((await send('DELETE', '/products/' + twin.data.product.id)).status, 200)
     assert.equal(stored.size, 2)
     assert.equal((await db.select().from(s.products).where(eq(s.products.storeId, store.id)))[0].image, second)
+  })
+
+  await t.test('several photos: kept in order, at most eight, each one leaves the storage when it is taken away', async () => {
+    const before = stored.size
+    const urls = ['', ...(await Promise.all([1, 2].map(async () => (await upload(photo)).data.url)))]
+    const own = (await upload(photo)).data.url
+    const made = await send('POST', '/products', { ...product(null as never), images: [own, urls[1], own, urls[2]] })
+    assert.equal(made.status, 201, JSON.stringify(made.data))
+    // Without a first photo the next one takes its place, and none is there twice.
+    assert.deepEqual([made.data.product.image, made.data.product.images], [own, [urls[1], urls[2]]])
+    const path = '/products/' + made.data.product.id
+    assert.equal((await send('PUT', path, { ...product(own), images: Array(8).fill(own) })).status, 422)
+    assert.equal((await send('PUT', path, { ...product(own), images: ['/uploads/' + 'a'.repeat(32) + '.webp'] })).status, 422)
+    // An older page that knows only one photo leaves the others alone.
+    assert.deepEqual((await send('PUT', path, product(own))).data.product.images, [urls[1], urls[2]])
+    assert.equal(stored.size, before + 6)
+    assert.deepEqual((await send('PUT', path, { ...product(own), images: [urls[2]] })).data.product.images, [urls[2]])
+    assert.equal(stored.size, before + 4)
+    // An admin takes the first one away: the next moves up.
+    await removePhoto(/[a-f0-9]{32}/.exec(own)![0])
+    const [row] = await db.select().from(s.products).where(eq(s.products.id, made.data.product.id))
+    assert.deepEqual([row.image, row.images], [urls[2], []])
+    assert.equal((await send('DELETE', path)).status, 200)
+    assert.equal(stored.size, before)
   })
 
   await t.test('profile and store pictures: cut to shape, replaced, and safe from someone else’s product', async () => {

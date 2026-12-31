@@ -102,6 +102,7 @@ val walletBundle by tasks.registering(Exec::class) {
         file("$webApp/android-wallet.html"),
         file("$webApp/vite.wallet.config.ts"),
         file("$webApp/vite.walletProto.js"),
+        file("$webApp/vite.waves.js"),
         file("$webApp/package-lock.json"),
     )
     outputs.dir(walletBundleDir)

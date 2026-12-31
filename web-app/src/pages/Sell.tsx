@@ -25,7 +25,7 @@ import { useTitle } from '../lib/useTitle'
 import PlaceFields, { countryName } from '../components/PlaceFields'
 import { BadgeList } from '../components/StoreBadges'
 import Icon from '../components/Icon'
-import ProductImage, { stageTint } from '../components/ProductImage'
+import ProductImage, { smallFirst, stageTint } from '../components/ProductImage'
 import { useStore } from '../state/store'
 import DeleteDialog from '../components/DeleteDialog'
 import Fold from '../components/Fold'
@@ -1205,10 +1205,14 @@ interface Draft {
   highlights: string
   redeem: string
   specs: string
-  image: string | null
+  /** the first one is shown in every list */
+  photos: string[]
   /** `was`: the stock when this form was filled in */
   variants: { id?: string; label: string; price: string; mrp: string; stock: string; was?: number; entries?: string[] }[]
 }
+
+/** The server refuses more. */
+const MAX_PHOTOS = 8
 
 const blank: Draft = {
   title: '',
@@ -1223,7 +1227,7 @@ const blank: Draft = {
   highlights: '',
   redeem: '',
   specs: '',
-  image: null,
+  photos: [],
   variants: [{ label: '', price: '', mrp: '', stock: '1' }],
 }
 
@@ -1247,7 +1251,7 @@ function toDraft(p: Product): Draft {
     highlights: p.highlights.join('\n'),
     redeem: p.redeem.join('\n'),
     specs: p.specs.map(([k, v]) => `${k}: ${v}`).join('\n'),
-    image: p.image,
+    photos: p.image ? [p.image, ...p.images] : [],
     // an MRP is only kept when it really is a discount
     variants: p.variants.length
       ? p.variants.map((v) => ({ id: v.id, label: v.label, price: String(v.price), mrp: v.mrp > v.price ? String(v.mrp) : '', stock: String(v.stock), was: v.stock }))
@@ -1275,7 +1279,8 @@ function toInput(d: Draft): ProductInput {
     highlights: lines(d.highlights),
     redeem: lines(d.redeem),
     specs: toSpecs(d.specs),
-    image: d.image,
+    image: d.photos[0] ?? null,
+    images: d.photos.slice(1),
     variants: d.variants.map((v) => ({
       ...(v.id ? { id: v.id } : {}),
       // a single unnamed option is "Standard"
@@ -1413,12 +1418,17 @@ function ProductEditorPanel() {
   }
   const addOption = () => draft && set('variants', [...draft.variants, { label: '', price: '', mrp: '', stock: '1' }])
 
-  const upload = async (file: File | undefined) => {
-    if (!file) return
+  /** One after another, so a slow connection is not split up and the photos keep the order they were picked in. */
+  const upload = async (files: File[]) => {
+    const room = MAX_PHOTOS - (draft?.photos.length ?? 0)
+    if (!files.length) return
     setUploading(true)
-    setImageError('')
+    setImageError(files.length > room ? t(`A product can have at most ${MAX_PHOTOS} photos.`, `एक प्रोडक्ट में ज़्यादा से ज़्यादा ${MAX_PHOTOS} फ़ोटो हो सकती हैं।`, `每件商品最多 ${MAX_PHOTOS} 张照片。`) : '')
     try {
-      set('image', (await sellerApi.upload(file)).url)
+      for (const file of files.slice(0, room)) {
+        const { url } = await sellerApi.upload(file)
+        setDraft((d) => d && { ...d, photos: [...d.photos, url] })
+      }
     } catch (e) {
       setImageError((e as Error).message)
     } finally {
@@ -1617,23 +1627,48 @@ function ProductEditorPanel() {
                     <textarea {...mark('description')} value={draft.description} onChange={(e) => set('description', e.target.value)} rows={4} placeholder="What does the buyer receive? Include restrictions, validity and redemption steps. Never put private codes here." maxLength={5000} />
                     {note('description')}
                   </label>
-                <div className="simage">
-                  <span className="simage__preview" style={stageTint(draft.category)}>
-                    <ProductImage image={draft.image} category={draft.category} size="sm" seed={draft.brand || '?'} />
+                <div className="field" role="group" aria-label={t('Photos', 'फ़ोटो', '照片')}>
+                  <span>
+                    {t('Photos', 'फ़ोटो', '照片')} <span className="tnum">{draft.photos.length}/{MAX_PHOTOS}</span>
                   </span>
-                  <div className="sactions">
-                    <label className="btn btn--ghost btn--sm">
-                      <Icon name="camera" />
-                      {uploading ? t('Uploading…', 'अपलोड हो रहा है…', '正在上传…') : draft.image ? t('Change photo', 'फ़ोटो बदलें', '更换照片') : t('Add a photo', 'फ़ोटो जोड़ें', '添加照片')}
-                      <input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => upload(e.target.files?.[0])} disabled={uploading} />
-                    </label>
-                    {draft.image ? (
-                      <button type="button" className="btn btn--ghost btn--sm" onClick={() => set('image', null)}>
-                        {t('Remove', 'हटाएँ', '移除')}
-                      </button>
-                    ) : null}
-                  </div>
-                  <small>{t('Optional. PNG, JPG or WebP. We make it smaller for you.', 'वैकल्पिक। PNG, JPG या WebP। हम इसे अपने आप छोटा कर देते हैं।', '选填。PNG、JPG 或 WebP，我们会自动压缩。')}</small>
+                  <ul className="sphotos">
+                    {draft.photos.map((url, i) => (
+                      <li key={url}>
+                        <Photo sources={smallFirst(url)} />
+                        {i === 0 ? (
+                          <span className="sphotos__first">{t('Main', 'मुख्य', '主图')}</span>
+                        ) : (
+                          <button type="button" className="sphotos__first" disabled={uploading} onClick={() => set('photos', [url, ...draft.photos.filter((x) => x !== url)])}>
+                            {t('Make main', 'मुख्य बनाएँ', '设为主图')}
+                          </button>
+                        )}
+                        <button type="button" className="sphotos__x" disabled={uploading} aria-label={t(`Remove photo ${i + 1}`, `फ़ोटो ${i + 1} हटाएँ`, `移除第 ${i + 1} 张照片`)} onClick={() => set('photos', draft.photos.filter((x) => x !== url))}>
+                          <Icon name="x" size={15} strokeWidth={2.2} />
+                        </button>
+                      </li>
+                    ))}
+                    {draft.photos.length < MAX_PHOTOS && (
+                      <li>
+                        <label className="sphotos__add">
+                          <Icon name="camera" size={22} />
+                          {uploading ? t('Uploading…', 'अपलोड हो रहा है…', '正在上传…') : draft.photos.length ? t('Add more', 'और जोड़ें', '继续添加') : t('Add photos', 'फ़ोटो जोड़ें', '添加照片')}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            multiple
+                            className="sr-only"
+                            disabled={uploading}
+                            onChange={(e) => {
+                              const files = [...(e.target.files ?? [])]
+                              e.target.value = '' // the same photo can be picked again
+                              void upload(files)
+                            }}
+                          />
+                        </label>
+                      </li>
+                    )}
+                  </ul>
+                  <small>{t('Optional. You can pick several at once. PNG, JPG or WebP. We make them smaller for you.', 'वैकल्पिक। एक साथ कई चुन सकते हैं। PNG, JPG या WebP। हम इन्हें अपने आप छोटा कर देते हैं।', '选填，可一次选择多张。PNG、JPG 或 WebP，我们会自动压缩。')}</small>
                   {imageError && (
                     <small className="oerr" role="alert">
                       {imageError}
@@ -1806,7 +1841,7 @@ function ProductEditorPanel() {
               <div className="panel opreview">
                 <span className="opreview__label">{t('Buyers will see', 'खरीदार देखेंगे', '买家看到的样子')}</span>
                 <span className="opreview__stage" style={stageTint(draft.category)}>
-                  <ProductImage image={draft.image} category={draft.category} seed={draft.brand || '?'} />
+                  <ProductImage image={draft.photos[0] ?? null} category={draft.category} seed={draft.brand || '?'} />
                 </span>
                 <small>
                   {draft.brand || t('Brand', 'ब्रांड', '品牌')} · {draft.category ? category(draft.category).short : t('Category', 'श्रेणी', '分类')}

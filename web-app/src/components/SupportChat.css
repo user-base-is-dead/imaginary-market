@@ -417,7 +417,7 @@
   min-width: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--gloss-btn-primary);
+  background: var(--gloss-tag);
   color: #fff;
   font-size: 11px;
   font-style: normal;
@@ -489,9 +489,9 @@
   padding: 0 24px;
   min-height: 44px;
   border-radius: var(--r-md);
-  border: 1px solid var(--ember-700);
+  border: 1px solid var(--btn-edge);
   background: var(--gloss-btn-primary);
-  box-shadow: var(--gloss-lip), 0 4px 14px -4px rgba(163, 67, 27, 0.4);
+  box-shadow: var(--gloss-lip), 0 4px 14px -4px rgba(12, 18, 36, 0.4);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -557,7 +557,7 @@
   box-shadow: var(--shadow-1);
 }
 .schat .st-line--sent p {
-  border-color: var(--ember-700);
+  border-color: var(--btn-edge);
   border-radius: 12px 4px 12px 12px;
 }
 .schat .st-compose textarea {
@@ -570,7 +570,7 @@
   border-radius: 50%;
 }
 [data-theme='dark'] .schat__head {
-  background: linear-gradient(180deg, #2f2d29 0%, #22201d 100%);
+  background: linear-gradient(180deg, #1d2436 0%, #121827 100%);
   color: #faf8f4;
 }
 [data-theme='dark'] :is(.schat__away, .schat__chip--pending) {

@@ -186,7 +186,7 @@
   font-weight: 650;
 }
 .bdialog__actions .is-main {
-  border-color: var(--ember-700);
+  border-color: var(--btn-edge);
   background: var(--gloss-btn-primary);
   box-shadow: var(--gloss-lip);
   color: #fff;

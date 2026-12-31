@@ -57,6 +57,8 @@ export interface Product {
   brand: string
   category: CategoryId
   image: string | null
+  /** the photos after the first */
+  images: string[]
   variantLabel: string
   variants: Variant[]
   rating: number
@@ -124,6 +126,8 @@ export interface Review {
 
 export interface ProductDetail {
   product: Product
+  /** the store’s picture, and when it opened */
+  seller: { logo: string | null; since: string }
   reviews: Review[]
   /** counts for 5★ down to 1★ */
   breakdown: number[]
@@ -512,6 +516,7 @@ export interface ProductInput {
   redeem: string[]
   specs: [string, string][]
   image: string | null
+  images: string[]
   /** `stockWas` is the stock the seller was looking at: only their own change counts, not units reserved meanwhile */
   variants: { id?: string; label: string; price: number; mrp: number; stock: number; stockWas?: number; entries?: string[] }[]
 }

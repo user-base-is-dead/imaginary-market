@@ -44,7 +44,7 @@ export const reviewAdmin = new Hono<AppEnv>()
   .get('/item/:id', async (c) => {
     requireAdmin(c)
     const [listing] = rowsOf(
-      await db.execute(sql`select p.id,p.title,p.category,p.brand,p.description,p.delivery,p.eta,p.region,p.platform,p.image,
+      await db.execute(sql`select p.id,p.title,p.category,p.brand,p.description,p.delivery,p.eta,p.region,p.platform,p.image,p.images,
       p.review_version,p.review_state,p.status,s.name as store,s.slug,u.username,
       (select json_agg(json_build_object('label',label,'price',price,'stock',stock) order by position) from variants where product_id=p.id and not archived) as options
       from products p join stores s on p.store_id=s.id join users u on s.owner_id=u.id

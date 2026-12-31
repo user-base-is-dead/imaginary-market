@@ -63,7 +63,7 @@ enum class ThemeChoice(val label: String) {
 }
 
 enum class StyleChoice(val label: String, val hint: String) {
-    Warm("Classic Warm", "Warm cream and charcoal"),
+    Warm("Classic Warm", "Light waves, glass and bronze"),
     Slate("Studio Slate", "Porcelain and smoked obsidian"),
 }
 
@@ -129,6 +129,7 @@ object Appearance {
         style = StyleChoice.entries.firstOrNull { it.name == prefs.getString(STYLE, null) } ?: StyleChoice.Warm
         darkMix = if (dark) 1f else 0f
         styleMix = if (slate) 1f else 0f
+        Waves.load(context, dark)
         tellPhone(context)
     }
 
@@ -183,77 +184,73 @@ fun canvasOf(dark: Boolean, slate: Boolean = Appearance.slate) =
     if (slate) {
         if (dark) Color(0xFF0C0D11) else Color(0xFFF1F3F7)
     } else {
-        if (dark) Color(0xFF1E1D1B) else Color(0xFFF6F4F0)
+        if (dark) Color(0xFF0B0F1A) else Color(0xFFE4EAF8)
     }
-val Canvas: Color get() = tone(Color(0xFFF6F4F0), Color(0xFF1E1D1B), Color(0xFFF1F3F7), Color(0xFF0C0D11))
-val Panel: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF282725), Color(0xFFFFFFFF), Color(0xFF15171F))
-val PanelBottom: Color get() = tone(Color(0xFFFCFBF8), Color(0xFF232220), Color(0xFFF9FAFD), Color(0xFF111319))
+val Canvas: Color get() = tone(Color(0xFFE4EAF8), Color(0xFF0B0F1A), Color(0xFFF1F3F7), Color(0xFF0C0D11))
+val Panel: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF161C2B), Color(0xFFFFFFFF), Color(0xFF15171F))
+val PanelBottom: Color get() = tone(Color(0xFFF8FAFF), Color(0xFF121827), Color(0xFFF9FAFD), Color(0xFF111319))
 val Card: Color get() = Panel
-val Surface: Color get() = tone(Color(0xFFF4F1EC), Color(0xFF333230), Color(0xFFF6F8FC), Color(0xFF1D202B))
-val SurfaceStrong: Color get() = tone(Color(0xFFEBE7E0), Color(0xFF41403C), Color(0xFFEAEFF6), Color(0xFF272B3A))
-val SwitchOff: Color get() = tone(Color(0xFFC4BDB0), Color(0xFF5F5D57), Color(0xFFC5CBD8), Color(0xFF484E64))
-val Ink: Color get() = tone(Color(0xFF1F1D1A), Color(0xFFF7F6F3), Color(0xFF101218), Color(0xFFF4F5F8))
-val InkSoft: Color get() = tone(Color(0xFF48443D), Color(0xFFC9C6BF), Color(0xFF363C48), Color(0xFFCED4E2))
-val InkMuted: Color get() = tone(Color(0xFF6E695F), Color(0xFFABA79F), Color(0xFF626A79), Color(0xFF9CA3B4))
-val MutedIcon: Color get() = tone(Color(0xFFA8A297), Color(0xFF76736C), Color(0xFF8D96A6), Color(0xFF6E768A))
-val MutedBadge: Color get() = tone(Color(0xFFD8D2C7), Color(0xFF4A4945), Color(0xFFD5DCE8), Color(0xFF323748))
-val BorderStrong: Color get() = tone(Color(0xFFD3CCBF), Color(0x38FFFFFF), Color(0xFFC9D0DE), Color(0x33FFFFFF))
-val BubbleBorder: Color get() = tone(Color(0xFFE6E0D6), Color(0x1FFFFFFF), Color(0xFFE2E6EF), Color(0x1DFFFFFF))
-val BubbleOther: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF333230), Color(0xFFFFFFFF), Color(0xFF1D202B))
-val BubbleMuted: Color get() = tone(Color(0xFF777166), Color(0xFFABA79F), Color(0xFF626A79), Color(0xFF9CA3B4))
+val Surface: Color get() = tone(Color(0xFFEEF2FB), Color(0xFF1D2436), Color(0xFFF6F8FC), Color(0xFF1D202B))
+val SurfaceStrong: Color get() = tone(Color(0xFFDFE5F3), Color(0xFF2A3349), Color(0xFFEAEFF6), Color(0xFF272B3A))
+val SwitchOff: Color get() = tone(Color(0xFFBCC5D9), Color(0xFF4A556F), Color(0xFFC5CBD8), Color(0xFF484E64))
+val Ink: Color get() = tone(Color(0xFF0E1322), Color(0xFFF3F6FD), Color(0xFF101218), Color(0xFFF4F5F8))
+val InkSoft: Color get() = tone(Color(0xFF353D52), Color(0xFFC6CEE0), Color(0xFF363C48), Color(0xFFCED4E2))
+val InkMuted: Color get() = tone(Color(0xFF545D74), Color(0xFF9AA4BA), Color(0xFF626A79), Color(0xFF9CA3B4))
+val MutedIcon: Color get() = tone(Color(0xFF828CA3), Color(0xFF74809A), Color(0xFF8D96A6), Color(0xFF6E768A))
+val MutedBadge: Color get() = tone(Color(0xFFCCD5E8), Color(0xFF35405A), Color(0xFFD5DCE8), Color(0xFF323748))
+val BorderStrong: Color get() = tone(Color(0xFFC0CAE0), Color(0x38C8D8FF), Color(0xFFC9D0DE), Color(0x33FFFFFF))
+val BubbleBorder: Color get() = tone(Color(0xFFD9E0F0), Color(0x1FC8D8FF), Color(0xFFE2E6EF), Color(0x1DFFFFFF))
+val BubbleOther: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF1D2436), Color(0xFFFFFFFF), Color(0xFF1D202B))
+val BubbleMuted: Color get() = tone(Color(0xFF545D74), Color(0xFF9AA4BA), Color(0xFF626A79), Color(0xFF9CA3B4))
 val AvatarBlank: Color get() = tone(Color(0xFFF3E5DB), Color(0xFF4A3A33), Color(0xFFFFE6DC), Color(0xFF3B231C))
 val AvatarBlankIcon: Color get() = tone(Color(0xFFC98A68), Color(0xFFD98E72), Color(0xFFD63B08), Color(0xFFFB9A71))
-val BubbleMine: Color get() = tone(Color(0xFFE9E4DB), Color(0xFF41403C), Color(0xFFE4E9F3), Color(0xFF2A2F3F))
-val BubbleMineText: Color get() = tone(Color(0xFF1F1D1A), Color.White, Color(0xFF101218), Color.White)
-val BubbleMineMuted: Color get() = tone(Color(0xFF6E695F), Color(0xC2FFFFFF), Color(0xFF626A79), Color(0xC2D4DCEB))
+val BubbleMine: Color get() = tone(Color(0xFFD3DCF3), Color(0xFF2C3A5C), Color(0xFFE4E9F3), Color(0xFF2A2F3F))
+val BubbleMineText: Color get() = tone(Color(0xFF0E1322), Color.White, Color(0xFF101218), Color.White)
+val BubbleMineMuted: Color get() = tone(Color(0xFF545D74), Color(0xC2D4DCEB), Color(0xFF626A79), Color(0xC2D4DCEB))
 val BubbleMineFailed: Color get() = tone(Color(0xFFB8402F), Color(0xFFFFD3D6), Color(0xFFC62828), Color(0xFFFFD3D6))
 val Danger: Color get() = tone(Color(0xFFB8402F), Color(0xFFF2705F), Color(0xFFC62828), Color(0xFFF0625D))
-val Dock: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF302F2D), Color(0xFFFFFFFF), Color(0xFF161820))
+val Dock: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF161C2B), Color(0xFFFFFFFF), Color(0xFF161820))
 val DockAccent: Color get() = Ink
-val SkeletonBase: Color get() = tone(Color(0xFFE9E5DE), Color(0xFF34322F), Color(0xFFE6E9F1), Color(0xFF222633))
-val SkeletonLight: Color get() = tone(Color(0xFFF7F4EF), Color(0xFF45423E), Color(0xFFF5F7FB), Color(0xFF2D3242))
-val DockPill: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF55534E), Color(0xFFFFFFFF), Color(0xFF2B3040))
-val Fab: Color get() = tone(Color(0xFF1F1D1A), Color(0xFF41403C), Color(0xFF101218), Color(0xFF272B3A))
+val SkeletonBase: Color get() = tone(Color(0xFFD3DCEF), Color(0xFF1D2436), Color(0xFFE6E9F1), Color(0xFF222633))
+val SkeletonLight: Color get() = tone(Color(0xFFEEF2FB), Color(0xFF2A3349), Color(0xFFF5F7FB), Color(0xFF2D3242))
+val DockPill: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF35405A), Color(0xFFFFFFFF), Color(0xFF2B3040))
+val Fab: Color get() = tone(Color(0xFF0E1322), Color(0xFF2A3349), Color(0xFF101218), Color(0xFF272B3A))
 val OnFab: Color get() = Color.White
-val Stage: Color get() = tone(Color(0xFFF3EFE8), Color(0xFF222120), Color(0xFFEEF1F7), Color(0xFF101218))
-val DoodleInk: Color get() = tone(Color(0xFFEAE4D9), Color(0xFF2C2B29), Color(0xFFE2E6F0), Color(0xFF1B1E28))
+val Stage: Color get() = tone(Color(0xFFE6ECF9), Color(0xFF0F1422), Color(0xFFEEF1F7), Color(0xFF101218))
+val DoodleInk: Color get() = tone(Color(0xFFD0D9EE), Color(0xFF1A2133), Color(0xFFE2E6F0), Color(0xFF1B1E28))
 val Cover: Color get() = Chroma
 val Online: Color get() = tone(Color(0xFF22C55E), Color(0xFF3DD68C), Color(0xFF14844E), Color(0xFF45C486))
-val SoftShadow: Color get() = tone(Color(0x26282014), Color(0x66000000), Color(0x22101218), Color(0x66000000))
-val HeaderLine: Color get() = tone(Color(0xFFEBE6DE), Color(0x1FFFFFFF), Color(0xFFE2E6EF), Color(0x1AFFFFFF))
-val SwitchBox: Color get() = tone(Color(0xFFF4F1EC), Color(0xFF3A3936), Color(0xFFEAEFF6), Color(0xFF1C1F29))
-val SwitchOn: Color get() = tone(Color(0xFFFFFFFF), Color(0xFF55534E), Color(0xFFFFFFFF), Color(0xFF2D3244))
-val InkTop: Color get() = tone(Color(0xFF33302A), Color(0xFFFAF8F4), Color(0xFF272B36), Color(0xFFF8F9FC))
-val InkBottom: Color get() = tone(Color(0xFF1A1815), Color(0xFFE4DFD5), Color(0xFF101218), Color(0xFFDFE4EE))
-val OnInkGloss: Color get() = tone(Color.White, Color(0xFF1F1D1A), Color.White, Color(0xFF101218))
+val SoftShadow: Color get() = tone(Color(0x261C2C60), Color(0x66000000), Color(0x22101218), Color(0x66000000))
+val HeaderLine: Color get() = tone(Color(0xFFD3DBEE), Color(0x1FC8D8FF), Color(0xFFE2E6EF), Color(0x1AFFFFFF))
+val SwitchBox: Color get() = tone(Color(0xFFEEF2FB), Color(0xFF1D2436), Color(0xFFEAEFF6), Color(0xFF1C1F29))
+/** Filled buttons and what is chosen in a bar: black, bronze in dark. The same as --gloss-btn-primary on the site. */
+val PressTop: Color get() = tone(Color(0xFF2A3145), Color(0xFFA8713B))
+val PressBottom: Color get() = tone(Color(0xFF0B0F1A), Color(0xFF68401A))
+val PressEdge: Color get() = tone(Color(0xFF05070D), Color(0x80ECBE84))
+/** The dot of a chosen option. */
+val PickDot: Color get() = tone(Color(0xFF1B2233), Color(0xFFD39A5E))
+val InkTop: Color get() = tone(Color(0xFF2A3145), Color(0xFFF8FAFF), Color(0xFF272B36), Color(0xFFF8F9FC))
+val InkBottom: Color get() = tone(Color(0xFF0B0F1A), Color(0xFFD9E0EF), Color(0xFF101218), Color(0xFFDFE4EE))
+val OnInkGloss: Color get() = tone(Color.White, Color(0xFF0E1322), Color.White, Color(0xFF101218))
 val CountRed: Color get() = tone(Color(0xFFB8402F), Color(0xFFB8402F), Color(0xFFC62828), Color(0xFFC62828))
 val Ember: Color get() = tone(Color(0xFFBF5021), Color(0xFFBF5021), Color(0xFFF04E16), Color(0xFFF04E16))
 
-/** The still light on the page: the same three soft lights as html::before in web-app/src/styles/ambient.css. */
-val LightA: Color get() = tone(Color(0x24E2703A), Color(0x24D9622B), Color(0x18F0622C), Color(0x1FF05820))
-val LightB: Color get() = tone(Color(0x28EEB660), Color(0x16D69A4A), Color(0x1D5C80F6), Color(0x254668E8))
-val LightC: Color get() = tone(Color(0x217E98BE), Color(0x186C80A4), Color(0x168E68E2), Color(0x1A7C52D6))
-val Glass1: Color get() = tone(Color(0xB3FFFFFF), Color(0x13FFFAF2), Color(0xB3FFFFFF), Color(0x13D6E0FF))
-val Glass2: Color get() = tone(Color(0x85FFFFFF), Color(0x0AFFFAF2), Color(0x85FFFFFF), Color(0x0AD6E0FF))
-val GlassEdge: Color get() = tone(Color(0x1F4A3A24), Color(0x1AFFFAF2), Color(0x1A101218), Color(0x1CD6E0FF))
-val GlassBar: Color get() = tone(Color(0xCCFBF8F3), Color(0xCC22201D), Color(0xCCF6F8FD), Color(0xCC0E1016))
+val Glass1: Color get() = tone(Color(0xA8FFFFFF), Color(0x1CCEDCFF), Color(0xB3FFFFFF), Color(0x13D6E0FF))
+val Glass2: Color get() = tone(Color(0x5CFFFFFF), Color(0x0DCEDCFF), Color(0x85FFFFFF), Color(0x0AD6E0FF))
+val GlassEdge: Color get() = tone(Color(0xBFFFFFFF), Color(0x29CEDCFF), Color(0x1A101218), Color(0x1CD6E0FF))
+val GlassBar: Color get() = tone(Color(0xCCE8EEFC), Color(0xCC0E1320), Color(0xCCF6F8FD), Color(0xCC0E1016))
 val GlassCard: Brush get() = Brush.verticalGradient(listOf(Glass1, Glass2))
 
-/** Paints [base] with the ambient light on it. [top] is how far below the top of the screen this drawing starts. */
-fun DrawScope.drawAmbient(base: Color, top: Float = 0f) {
-    drawRect(base)
-    val height = size.height + top
-    fun light(color: Color, x: Float, y: Float, radius: Float) {
-        val center = Offset(size.width * x, height * y - top)
-        drawRect(Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), center = center, radius = radius))
-    }
-    val reach = maxOf(size.width, height * 0.5f)
-    light(LightA, 0.04f, -0.06f, reach)
-    light(LightB, 1.04f, 0.16f, reach)
-    light(LightC, 0.58f, 1.1f, reach)
+/**
+ * Paints the light waves. [veil] lies thinly over them, for a page with much to read on it, such as a chat.
+ * [top] is how far below the top of the screen this drawing starts.
+ */
+fun DrawScope.drawAmbient(veil: Color? = null, top: Float = 0f) {
+    with(Waves) { drawWaves(Appearance.darkMix, top) }
+    if (veil != null) drawRect(veil.copy(alpha = 0.55f))
 }
 
-fun Modifier.ambient(base: Color? = null): Modifier = drawBehind { drawAmbient(base ?: Canvas) }
+fun Modifier.ambient(veil: Color? = null): Modifier = drawBehind { drawAmbient(veil) }
 
 /**
  * A soft shadow under a see-through surface. Modifier.shadow also darkens what is inside the shape, which shows through
@@ -275,14 +272,14 @@ fun Modifier.floating(shape: Shape, elevation: Dp): Modifier = drawWithCache {
 fun Modifier.glossPrimary(shape: Shape, elevation: Dp = 4.dp): Modifier = this
     .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
     .clip(shape)
-    .background(Brush.verticalGradient(listOf(ChromaHighlight, ChromaDeep)))
-    .border(1.dp, ChromaBorder, shape)
+    .background(Brush.verticalGradient(listOf(PressTop, PressBottom)))
+    .border(1.dp, PressEdge, shape)
 
 fun Modifier.glossInk(shape: Shape, elevation: Dp = 4.dp): Modifier = this
     .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)
     .clip(shape)
     .background(Brush.verticalGradient(listOf(InkTop, InkBottom)))
-    .border(1.dp, tone(Color(0xFF1F1D1A), Color(0x24FFFFFF)), shape)
+    .border(1.dp, tone(Color(0xFF05070D), Color(0x24FFFFFF)), shape)
 
 fun Modifier.glossGhost(shape: Shape, elevation: Dp = 1.dp): Modifier = this
     .shadow(elevation, shape, ambientColor = SoftShadow, spotColor = SoftShadow)

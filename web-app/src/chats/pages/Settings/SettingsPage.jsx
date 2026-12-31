@@ -15,7 +15,7 @@ const themes = [
 ]
 
 const palettes = [
-    { id: 'warm', label: 'Classic Warm', hint: 'Warm cream and charcoal' },
+    { id: 'warm', label: 'Classic Warm', hint: 'Light waves, glass and bronze' },
     { id: 'slate', label: 'Studio Slate', hint: 'Porcelain and smoked obsidian' },
 ]
 

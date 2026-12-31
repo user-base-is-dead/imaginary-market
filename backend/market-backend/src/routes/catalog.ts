@@ -98,9 +98,11 @@ export const catalog = new Hono<AppEnv>()
       user ? db.select({ rating: R.rating, title: R.title, body: R.body }).from(R).where(and(eq(R.productId, product.id), eq(R.userId, user.id))) : [],
       user ? hasDelivered(user.id, product.id) : false,
     ])
+    const [seller] = await db.select({ logo: schema.stores.logo, since: schema.stores.createdAt }).from(schema.stores).where(eq(schema.stores.id, product.store.id))
     const breakdown = [5, 4, 3, 2, 1].map((stars) => histogram.find((h) => h.rating === stars)?.n ?? 0)
     return c.json({
       product,
+      seller: { logo: seller?.logo ?? null, since: seller?.since.toISOString() ?? product.createdAt },
       reviews: reviews.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })),
       breakdown,
       related: await productsByIds(relatedIds.map((r) => r.id)),

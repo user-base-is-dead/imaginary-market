@@ -26,7 +26,7 @@
   transform: scale(0.95);
 }
 .dtime__quick button[aria-pressed='true'] {
-  border-color: var(--ember-700);
+  border-color: var(--btn-edge);
   background: var(--gloss-btn-primary);
   color: #fff;
 }

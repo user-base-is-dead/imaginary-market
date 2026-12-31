@@ -45,6 +45,7 @@ export function shapeProduct(p: ProductRow, store: StoreRow, vs: VariantRow[]) {
     brand: p.brand,
     category: p.category as CategoryId,
     image: p.image,
+    images: p.images,
     variantLabel: p.variantLabel,
     variants: vs
       .filter((v) => !v.archived)

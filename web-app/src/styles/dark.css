@@ -7,11 +7,6 @@
     display: block;
   }
 }
-[data-theme='dark'] .mode a[aria-current] {
-  background: linear-gradient(180deg, #4b4945 0%, #3d3b37 100%);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
-}
 [data-theme='dark'] .btn--ink,
 [data-theme='dark'] .chip[aria-pressed='true'],
 [data-theme='dark'] .chip.is-active {
@@ -19,8 +14,8 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
 }
 [data-theme='dark'] {
-  --cat-ink: #b9b4a9;
-  --cat-paper: #33312e;
+  --cat-ink: #b9c2d6;
+  --cat-paper: #1b2233;
 }
 [data-theme='dark'] .art--fallback {
   background: var(--paper-dark, var(--surface-3));
@@ -39,11 +34,6 @@
 }
 
 /* Studio Slate dark precision overrides */
-[data-theme='dark'][data-style='slate'] .mode a[aria-current] {
-  background: linear-gradient(180deg, #2d3240 0%, #222633 100%);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-}
 [data-theme='dark'][data-style='slate'] .btn--ink,
 [data-theme='dark'][data-style='slate'] .chip[aria-pressed='true'],
 [data-theme='dark'][data-style='slate'] .chip.is-active {

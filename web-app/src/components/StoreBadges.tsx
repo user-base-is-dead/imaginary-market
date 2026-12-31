@@ -24,13 +24,15 @@ export function useBadgeNames() {
 /** A store's marks as small icons after its name: the tick and its highest badge. */
 export default function StoreBadges({ store, size = 16 }: { store: Marks; size?: number }) {
   const names = useBadgeNames()
-  const marks = marksOf(store)
+  const marks = marksOf(store).slice(0, store.verified ? 2 : 1)
   if (!marks.length) return null
   return (
     <span className="marks">
-      {marks.slice(0, store.verified ? 2 : 1).map((m) => (
-        <Icon key={m} name={BADGE_ICONS[m]} size={size} className={'mark mark--' + m} title={names[m][0]} />
+      {marks.map((m) => (
+        <Icon key={m} name={BADGE_ICONS[m]} size={size} className={'mark mark--' + m} />
       ))}
+      {/* read out, but no label pops up under the mouse */}
+      <span className="sr-only">{marks.map((m) => names[m][0]).join(', ')}</span>
     </span>
   )
 }

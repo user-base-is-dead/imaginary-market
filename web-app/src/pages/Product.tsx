@@ -1,8 +1,8 @@
 import Loading from '../components/Loading'
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError, getProduct, postReview } from '../api'
-import type { Product, ProductDetail, Review } from '../api/types'
+import type { BuyMode, Product, ProductDetail, Review } from '../api/types'
 import { choiceKeys } from '../lib/choiceKeys'
 import { RetryButton } from '../components/Connection'
 import { useReconnects } from '../lib/connection'
@@ -11,51 +11,21 @@ import { offPct, ratingClass } from '../lib/format'
 import { useTitle } from '../lib/useTitle'
 import Icon, { type IconName } from '../components/Icon'
 import ProductCard, { deliveryText } from '../components/ProductCard'
-import ProductImage, { stageTint } from '../components/ProductImage'
+import Gallery from '../components/Gallery'
+import { Face } from '../components/Photo'
+import { etaName, readEta } from '../lib/eta'
 import { AdminProductActions } from '../components/AdminTools'
 import { BadgeList } from '../components/StoreBadges'
 import Rail from '../components/Rail'
 import { useStore } from '../state/store'
 import Quantity, { MAX_QTY } from '../components/Quantity'
 import { checkoutPath } from './Checkout'
-import BuyModeChoice, { useBuyMode } from '../components/BuyMode'
+import { costOf, useBuyMode, useBuyWays, useMarket } from '../components/BuyMode'
 import { BesideBack } from '../components/Back'
 import NotFound from './NotFound'
 import './Product.css'
 
 const LOW_STOCK = 10
-
-function facts(p: Product, stock: number, t: ReturnType<typeof useLocale>['t']): { icon: IconName; title: string; body: string }[] {
-  const out: { icon: IconName; title: string; body: string }[] = [
-    p.delivery === 'instant'
-      ? { icon: 'bolt', title: deliveryText(p, t), body: t('The seller’s delivery shows up on your order page', 'डिलीवरी आपके ऑर्डर पेज पर दिखेगी', '您可在订单页面查看卖家交付的商品') }
-      : { icon: 'clock', title: deliveryText(p, t), body: t('The seller hands it over through your order page', 'विक्रेता आपके ऑर्डर पेज पर डिलीवरी करेगा', '卖家将在订单页面交付商品') },
-  ]
-  if (p.region)
-    out.push(
-      p.region === 'Global'
-        ? { icon: 'globe', title: t('Works worldwide', 'दुनिया भर में उपलब्ध', '全球通用'), body: t('The seller lists no region lock', 'विक्रेता के अनुसार क्षेत्र की कोई पाबंदी नहीं है', '卖家注明无地区限制') }
-        : { icon: 'globe', title: t('Region', 'क्षेत्र', '地区'), body: p.region },
-    )
-  if (p.platform) out.push({ icon: 'monitor', title: p.platform, body: t('Platform', 'प्लैटफ़ॉर्म', '平台') })
-  if (stock <= 0) out.push({ icon: 'info', title: t('Sold out', 'स्टॉक ख़त्म', '已售罄'), body: t('This option is out of stock right now', 'यह विकल्प अभी उपलब्ध नहीं है', '此选项暂时缺货') })
-  else if (stock <= LOW_STOCK) out.push({ icon: 'fire', title: t(`Only ${stock} left`, `सिर्फ़ ${stock} बचे हैं`, `仅剩 ${stock} 件`), body: t('As listed by the seller', 'विक्रेता के अनुसार', '库存由卖家提供') })
-  return out
-}
-
-function Fact({ icon, title, body }: { icon: IconName; title: string; body: string }) {
-  return (
-    <li className="fact">
-      <span className="fact__icon">
-        <Icon name={icon} size={18} />
-      </span>
-      <span>
-        <b>{title}</b>
-        <small>{body}</small>
-      </span>
-    </li>
-  )
-}
 
 function ReviewCard({ r }: { r: Review }) {
   const { t, date } = useLocale()
@@ -144,20 +114,42 @@ function ReviewForm({ slug, mine, onSaved }: { slug: string; mine: ProductDetail
   )
 }
 
-function Panel({ title, children, className = '', id }: { title: string; children: ReactNode; className?: string; id?: string }) {
+/* --------------------------------- View --------------------------------- */
+
+type Tab = 'about' | 'details' | 'reviews' | 'faq'
+
+/** Questions every buyer has, answered from this listing and the current fees. */
+function Questions({ p, more }: { p: Product; more: string }) {
+  const { t } = useLocale()
+  const { ways, feeText } = useBuyWays()
+  const [escrow, direct] = ways
+  const asked: { q: string; a: string[] }[] = [
+    { q: t('How does buying with escrow work?', 'एस्क्रो के साथ खरीदना कैसे काम करता है?', '担保购买如何运作？'), a: [escrow.text, ...escrow.steps, feeText('escrow')] },
+    { q: t('What changes without escrow?', 'बिना एस्क्रो के क्या बदलता है?', '不用担保有什么不同？'), a: [direct.text, ...direct.steps, feeText('direct')] },
+    { q: t('When do I get it?', 'मुझे यह कब मिलेगा?', '什么时候能收到？'), a: [deliveryText(p, t) + '.', more, t('The delivery shows up on your order page.', 'डिलीवरी आपके ऑर्डर पेज पर दिखेगी।', '交付内容会显示在您的订单页面。')] },
+  ]
   return (
-    <section className={`panel ppanel ${className}`} id={id}>
-      <h2 className="ppanel__title">{title}</h2>
-      {children}
-    </section>
+    <div className="faq">
+      {asked.map(({ q, a }, i) => (
+        <details key={q} open={i === 0}>
+          <summary>
+            {q}
+            <Icon name="chevronDown" size={18} />
+          </summary>
+          <ul>
+            {a.filter(Boolean).map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
   )
 }
 
-/* --------------------------------- View --------------------------------- */
-
 function ProductView({ data, reload }: { data: ProductDetail; reload: () => void }) {
-  const { t, category, money, language } = useLocale()
-  const { product: p, reviews, breakdown, related, review } = data
+  const { t, category, money, language, date } = useLocale()
+  const { product: p, seller, reviews, breakdown, related, review } = data
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -168,7 +160,11 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   const [chosen, setChosen] = useState(() => (p.variants[vParam] ?? p.variants[0]).id)
   const vi = Math.max(0, p.variants.findIndex((x) => x.id === chosen))
 
-  const [mode, setMode] = useBuyMode()
+  const [, setMode] = useBuyMode()
+  const { fees } = useMarket()
+  const [tab, setTab] = useState<Tab>(location.hash === '#reviews' ? 'reviews' : 'about')
+  const tabs = useRef<HTMLDivElement>(null)
+  const countries = useRef<HTMLDetailsElement>(null)
   const v = p.variants[vi]
   const off = offPct(v.price, v.mrp)
   const cat = category(p.category)
@@ -176,10 +172,10 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
   const count = p.ratingCount.toLocaleString(language)
   const reviewCount = t(`${count} ${p.ratingCount === 1 ? 'review' : 'reviews'}`, `${count} समीक्षाएँ`, `${count} 条评价`)
   const discount = (pct: number) => t(`${pct}% off`, `${pct}% छूट`, `省 ${pct}%`)
-  const buyNow = t('Buy now', 'अभी खरीदें', '立即购买')
   const wished = wishlist.includes(p.id)
   const soldOut = v.stock <= 0
   const own = me?.stores?.some((s) => s.id === p.store.id) ?? me?.store?.id === p.store.id
+  const store = `/store/${encodeURIComponent(p.store.slug)}`
   useTitle(p.title)
 
   const chooseVariant = (i: number) => {
@@ -192,8 +188,10 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
 
   const [wanted, setQty] = useState(1)
   const qty = Math.max(1, Math.min(wanted, MAX_QTY, v.stock))
-  const buy = () => {
-    if (!soldOut && !own) navigate(checkoutPath(v.id, qty))
+  const buy = (mode: BuyMode) => {
+    if (soldOut || own) return
+    setMode(mode)
+    navigate(checkoutPath(v.id, qty))
   }
 
   const share = async () => {
@@ -205,8 +203,60 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
     }
   }
 
+  const seeCountries = () => {
+    const box = countries.current
+    if (!box) return
+    box.open = true
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    box.querySelector('summary')?.focus({ preventScroll: true })
+  }
+  const show = (next: Tab) => {
+    setTab(next)
+    tabs.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
+
   const maxBar = Math.max(1, ...breakdown)
   const buyLabel = own ? t('Your product', 'आपका प्रोडक्ट', '您的商品') : soldOut ? t('Sold out', 'स्टॉक ख़त्म', '已售罄') : null
+  const instant = p.delivery === 'instant'
+  const eta = readEta(p.eta)
+  const time = eta && etaName(eta.n, eta.unit, t)
+  /** what the promise is worth, in the words under it */
+  const later = instant
+    ? t('It is sent right after your payment is confirmed. It can sometimes take a few minutes longer.', 'भुगतान की पुष्टि होते ही भेजा जाता है। कभी-कभी कुछ मिनट ज़्यादा लग सकते हैं।', '付款确认后立即发送，偶尔可能会晚几分钟。')
+    : t('Usually on time, but it can sometimes take longer.', 'आमतौर पर समय पर, लेकिन कभी-कभी देर भी हो सकती है।', '通常会准时，但偶尔可能会晚一些。')
+  const where = p.region === 'Global' ? t('Works worldwide', 'दुनिया भर में उपलब्ध', '全球通用') : p.region || t('The seller hasn’t said where it works', 'विक्रेता ने नहीं बताया कि यह कहाँ चलता है', '卖家未说明适用地区')
+
+  const ways: { mode: BuyMode; name: string; short: string; icon: IconName }[] = [
+    { mode: 'escrow', name: t('Buy now with escrow', 'एस्क्रो के साथ अभी खरीदें', '担保购买'), short: t('Buy with escrow', 'एस्क्रो के साथ', '担保购买'), icon: 'shieldCheck' },
+    { mode: 'direct', name: t('Buy now without escrow', 'बिना एस्क्रो के अभी खरीदें', '不用担保购买'), short: t('Buy without escrow', 'बिना एस्क्रो', '不用担保'), icon: 'boltLine' },
+  ]
+  const buyButtons = (short: boolean) =>
+    buyLabel ? (
+      <button type="button" className="btn btn--lg btn--primary buy" disabled>
+        {buyLabel}
+      </button>
+    ) : (
+      ways.map((w) => {
+        const cost = fees && costOf([v.price * qty], w.mode, fees)
+        return (
+          <button key={w.mode} type="button" className={`btn btn--lg buy ${w.mode === 'escrow' ? 'btn--primary' : 'btn--ghost'}`} onClick={() => buy(w.mode)}>
+            <Icon name={w.icon} size={22} />
+            <span>
+              <b>{short ? w.short : w.name}</b>
+              <small className="tnum">{cost ? t(`Total ${money(cost.total)}`, `कुल ${money(cost.total)}`, `合计 ${money(cost.total)}`) : '\u00a0'}</small>
+            </span>
+          </button>
+        )
+      })
+    )
+
+  const tabList: { id: Tab; name: string; icon: IconName; hide?: boolean }[] = [
+    { id: 'about', name: t('About', 'परिचय', '介绍'), icon: 'info' },
+    { id: 'details', name: t('Details', 'विवरण', '详情'), icon: 'inbox', hide: !p.specs.length && !p.redeem.length && !p.platform },
+    { id: 'reviews', name: t('Reviews', 'समीक्षाएँ', '评价') + (p.ratingCount ? ` (${compact(p.ratingCount)})` : ''), icon: 'star' },
+    { id: 'faq', name: t('FAQ', 'सवाल-जवाब', '常见问题'), icon: 'chat' },
+  ]
+  const specs: [string, string][] = [...(p.platform ? [[t('Platform', 'प्लैटफ़ॉर्म', '平台'), p.platform] as [string, string]] : []), ...p.specs]
 
   return (
     <main id="main" className="container pdp">
@@ -224,236 +274,295 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
       <AdminProductActions key={p.id} product={p} />
 
       <div className="pdp__top">
-        {/* ------------------------------ Gallery ------------------------------ */}
-        <div className="pdp__left">
-          <div className="gallery panel">
-            <div className="gallery__stage" style={stageTint(p.category)}>
-              <ProductImage image={p.image} category={p.category} size="lg" seed={p.brand} />
-              <div className="gallery__tools">
-                <button
-                  type="button"
-                  className={`gallery__tool${wished ? ' is-on' : ''}`}
-                  aria-pressed={wished}
-                  aria-label={wished ? t('Remove from wishlist', 'विशलिस्ट से हटाएँ', '从心愿单移除') : t('Save to wishlist', 'विशलिस्ट में जोड़ें', '加入心愿单')}
-                  onClick={async () => {
-                    const on = await toggleWish(p.id)
-                    if (on !== null) toast({ title: on ? t('Saved to wishlist', 'विशलिस्ट में जोड़ा गया', '已加入心愿单') : t('Removed from wishlist', 'विशलिस्ट से हटाया गया', '已从心愿单移除'), body: p.title })
-                  }}
-                >
-                  <Icon name={wished ? 'heartFill' : 'heart'} size={18} />
-                </button>
-                <button type="button" className="gallery__tool" aria-label={t('Copy link', 'लिंक कॉपी करें', '复制链接')} onClick={share}>
-                  <Icon name="copy" size={17} />
-                </button>
-              </div>
-            </div>
-          </div>
+        <div className="pdp__photos">
+          <Gallery product={p}>
+            <button
+              type="button"
+              className={`gallery__tool${wished ? ' is-on' : ''}`}
+              aria-pressed={wished}
+              aria-label={wished ? t('Remove from wishlist', 'विशलिस्ट से हटाएँ', '从心愿单移除') : t('Save to wishlist', 'विशलिस्ट में जोड़ें', '加入心愿单')}
+              onClick={async () => {
+                const on = await toggleWish(p.id)
+                if (on !== null) toast({ title: on ? t('Saved to wishlist', 'विशलिस्ट में जोड़ा गया', '已加入心愿单') : t('Removed from wishlist', 'विशलिस्ट से हटाया गया', '已从心愿单移除'), body: p.title })
+              }}
+            >
+              <Icon name={wished ? 'heartFill' : 'heart'} size={20} />
+            </button>
+            <button type="button" className="gallery__tool" aria-label={t('Copy link', 'लिंक कॉपी करें', '复制链接')} onClick={share}>
+              <Icon name="share" size={19} />
+            </button>
+          </Gallery>
         </div>
 
         {/* ------------------------------- Info ------------------------------- */}
-        <div className="pdp__right">
-          <section className="panel pinfo">
-            <Link to={`/search?q=${encodeURIComponent(p.brand)}&cat=${cat.id}`} className="pinfo__brand">
-              {p.brand} <Icon name="chevronRight" size={14} />
-            </Link>
-            <h1 className="pinfo__title">{p.title}</h1>
-            <div className="pinfo__rating">
-              {p.ratingCount ? (
-                <>
-                  <span className={ratingClass(p.rating)}>
-                    {p.rating.toFixed(1)}
-                    <Icon name="star" />
-                  </span>
-                  <a href="#reviews">{reviewCount}</a>
-                </>
-              ) : (
-                <span>{t('No reviews yet', 'अभी कोई समीक्षा नहीं है', '暂无评价')}</span>
-              )}
-              {p.sold ? <span>{t(`${compact(p.sold)} sold`, `${compact(p.sold)} बिके`, `已售 ${compact(p.sold)} 件`)}</span> : null}
-            </div>
-
-            <div className="pinfo__price">
-              <div className="pinfo__row">
-                <b className="pinfo__now tnum">{money(v.price)}</b>
-                {off > 0 ? (
-                  <>
-                    <s className="tnum">{money(v.mrp)}</s>
-                    <span className="offtag offtag--big" aria-label={discount(off)}>−{off}%</span>
-                  </>
-                ) : null}
-              </div>
-            </div>
-
-            {p.variants.length > 1 ? (
-              <div className="pinfo__block">
-                <div className="pinfo__label">
-                  {p.variantLabel}: <b>{v.label}</b>
-                </div>
-                <div className="variants" role="radiogroup" aria-label={p.variantLabel} onKeyDown={choiceKeys}>
-                  {p.variants.map((x, i) => {
-                    const o = offPct(x.price, x.mrp)
-                    return (
-                      <button
-                        key={x.id}
-                        type="button"
-                        className={`variant${i === vi ? ' is-on' : ''}${x.stock <= 0 ? ' is-out' : ''}`}
-                        onClick={() => chooseVariant(i)}
-                        role="radio"
-                        aria-checked={i === vi}
-                        tabIndex={i === vi ? 0 : -1}
-                      >
-                        <span className="variant__label">{x.label}</span>
-                        <span className="variant__price tnum">{money(x.price)}</span>
-                        {x.stock <= 0 ? (
-                          <span className="variant__off variant__off--none">{t('Sold out', 'स्टॉक ख़त्म', '已售罄')}</span>
-                        ) : o > 0 ? (
-                          <span className="variant__off">{discount(o)}</span>
-                        ) : null}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            {buyLabel ? null : (
-              <div className="pinfo__block pinfo__qty">
-                <span className="pinfo__label">{t('Quantity', 'मात्रा', '数量')}</span>
-                <Quantity value={qty} stock={v.stock} onChange={setQty} />
-              </div>
+        <section className="pdp__info">
+          <div className="pinfo__tags">
+            <Link to={`/c/${cat.id}`}>{cat.name}</Link>
+            <Link to={`/search?q=${encodeURIComponent(p.brand)}&cat=${cat.id}`}>{p.brand}</Link>
+          </div>
+          <h1 className="pinfo__title">{p.title}</h1>
+          <div className="pinfo__rating">
+            {p.ratingCount ? (
+              <button type="button" onClick={() => show('reviews')}>
+                <Icon name="star" size={20} />
+                <b>{p.rating.toFixed(1)}</b> ({reviewCount})
+              </button>
+            ) : (
+              <button type="button" onClick={() => show('reviews')}>
+                {t('No reviews yet', 'अभी कोई समीक्षा नहीं है', '暂无评价')}
+              </button>
             )}
+            {p.sold ? <span>{t(`${compact(p.sold)} sold`, `${compact(p.sold)} बिके`, `已售 ${compact(p.sold)} 件`)}</span> : null}
+          </div>
 
-            {buyLabel ? null : <BuyModeChoice amounts={[v.price * qty]} mode={mode} onChange={setMode} />}
+          <div className="pinfo__price">
+            <div>
+            <b className="pinfo__now tnum">{money(v.price)}</b>
+            {off > 0 ? (
+              <>
+                <s className="tnum">{money(v.mrp)}</s>
+                <span className="offtag offtag--big" aria-label={discount(off)}>−{off}%</span>
+              </>
+            ) : null}
+            <span className={'pinfo__stock' + (soldOut ? ' is-out' : v.stock <= LOW_STOCK ? ' is-low' : '')}>
+              <Icon name={soldOut ? 'info' : v.stock <= LOW_STOCK ? 'fire' : 'check'} size={14} strokeWidth={2.4} />
+              {soldOut ? t('Sold out', 'स्टॉक ख़त्म', '已售罄') : v.stock <= LOW_STOCK ? t(`Only ${v.stock} left`, `सिर्फ़ ${v.stock} बचे हैं`, `仅剩 ${v.stock} 件`) : t('In stock', 'स्टॉक में है', '有货')}
+            </span>
+            </div>
+            {buyLabel ? null : <Quantity value={qty} stock={v.stock} onChange={setQty} />}
+          </div>
 
-            <div className="pdp__cta">
-              <button type="button" className="btn btn--lg btn--primary" onClick={buy} disabled={Boolean(buyLabel)}>
-                {buyLabel ?? buyNow}
+          {p.variants.length > 1 ? (
+            <div className="pinfo__block">
+              <div className="pinfo__label">
+                {p.variantLabel}: <b>{v.label}</b>
+              </div>
+              <div className="variants" role="radiogroup" aria-label={p.variantLabel} onKeyDown={choiceKeys}>
+                {p.variants.map((x, i) => {
+                  const o = offPct(x.price, x.mrp)
+                  return (
+                    <button
+                      key={x.id}
+                      type="button"
+                      className={`variant${i === vi ? ' is-on' : ''}${x.stock <= 0 ? ' is-out' : ''}`}
+                      onClick={() => chooseVariant(i)}
+                      role="radio"
+                      aria-checked={i === vi}
+                      tabIndex={i === vi ? 0 : -1}
+                    >
+                      <span className="variant__label">{x.label}</span>
+                      <span className="variant__price tnum">{money(x.price)}</span>
+                      {x.stock <= 0 ? (
+                        <span className="variant__off variant__off--none">{t('Sold out', 'स्टॉक ख़त्म', '已售罄')}</span>
+                      ) : o > 0 ? (
+                        <span className="variant__off">{discount(o)}</span>
+                      ) : null}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+
+          <div className="pdp__cta">{buyButtons(false)}</div>
+          {own ? (
+            <p className="pdp__own">
+              <Link to={`/sell/products/${p.id}?store=${p.store.id}`}>{t('Edit this product', 'प्रोडक्ट बदलें', '编辑此商品')}</Link>
+            </p>
+          ) : buyLabel ? null : (
+            <p className="pdp__risk">
+              {t('Without escrow the seller is paid straight away, and we can’t get your money back.', 'बिना एस्क्रो के विक्रेता को तुरंत पैसा मिल जाता है और हम उसे वापस नहीं ला सकते।', '不用担保时卖家会立即收款，我们无法追回款项。')}{' '}
+              <button type="button" onClick={() => show('faq')}>
+                {t('How it works', 'यह कैसे काम करता है', '了解详情')}
+              </button>
+            </p>
+          )}
+
+          <details className="panel country" ref={countries}>
+            <summary>
+              <Icon name="globe" size={26} />
+              <span>
+                <b>{t('Country availability', 'किन देशों में चलता है', '适用国家/地区')}</b>
+                <small>{where}</small>
+              </span>
+              <Icon name="chevronDown" size={20} className="country__chev" />
+            </summary>
+            <div className="country__all">
+              {p.region ? <p>{where}</p> : null}
+              <small>{t('As listed by the seller. Check that it works in your country before you buy.', 'यह जानकारी विक्रेता ने दी है। खरीदने से पहले देख लें कि यह आपके देश में चलता है।', '信息由卖家提供，购买前请确认在您所在的国家/地区可用。')}</small>
+            </div>
+          </details>
+
+          <div className="pdp__tiles">
+            <div className="panel tile">
+              <Icon name={instant ? 'boltLine' : 'clock'} size={26} />
+              <span>
+                <b>{instant ? t('Instant delivery', 'तुरंत डिलीवरी', '即时发货') : t('Delivery', 'डिलीवरी', '发货')}</b>
+                <small>{instant ? t('Right after payment', 'भुगतान के तुरंत बाद', '付款后立即') : time ? t(`Within ${time}`, `${time} के अंदर`, `${time}内`) : t('By the seller', 'विक्रेता द्वारा', '由卖家发货')}</small>
+              </span>
+            </div>
+            <button
+              type="button"
+              className="panel tile"
+              onClick={() => toast({ title: t('Chat with seller is coming soon', 'विक्रेता से चैट जल्द आ रही है', '与卖家聊天即将推出'), body: t('Until then, Support can help you with this product.', 'तब तक सपोर्ट इस प्रोडक्ट में आपकी मदद कर सकता है।', '在此之前，客服可以协助您。') })}
+            >
+              <Icon name="chat" size={26} />
+              <span>
+                <b>{t('Chat with seller', 'विक्रेता से चैट', '与卖家聊天')}</b>
+                <small>{t('Coming soon', 'जल्द आ रहा है', '即将推出')}</small>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        {/* ------------------------------- Side ------------------------------- */}
+        <aside className="pdp__side">
+          <section className="panel sidebox">
+            <h2>{t('Delivery & access', 'डिलीवरी और उपयोग', '发货与使用')}</h2>
+            <div className="sidebox__row">
+              <Icon name={instant ? 'boltLine' : 'clock'} size={26} />
+              <span>
+                <b>{deliveryText(p, t)}</b>
+                <small>{later}</small>
+              </span>
+            </div>
+            <div className="sidebox__row">
+              <Icon name="globe" size={26} />
+              <b>{t('Region', 'क्षेत्र', '地区')}</b>
+              <button type="button" className="sidebox__more" onClick={seeCountries}>
+                {t('See details', 'विवरण देखें', '查看详情')}
               </button>
             </div>
-            {own ? (
-              <p className="pdp__own">
-                <Link to={`/sell/products/${p.id}?store=${p.store.id}`}>{t('Edit this product', 'प्रोडक्ट बदलें', '编辑此商品')}</Link>
-              </p>
-            ) : null}
-
-            <ul className="facts">
-              {facts(p, v.stock, t).map((f) => (
-                <Fact key={f.title} {...f} />
-              ))}
-            </ul>
           </section>
-
-          <section className="panel ppanel sellerbox">
-            <div className="sellerbox__row">
-              <div className="sellerbox__main">
-                <span className="eyebrow">{t('Sold by', 'विक्रेता', '卖家')}</span>
-                <div className="sellerbox__who">
-                  <Link to={`/store/${encodeURIComponent(p.store.slug)}`} className="sellerbox__name">
-                    {p.store.name}
-                  </Link>
+          <section className="panel sidebox">
+            <small>{t('Sold by', 'विक्रेता', '卖家')}</small>
+            <div className="soldby">
+              <Link to={store} className="soldby__face" aria-hidden="true" tabIndex={-1}>
+                <Face src={seller.logo}>
+                  <Icon name="store" size={24} />
+                </Face>
+              </Link>
+              <div className="soldby__who">
+                <span>
+                  <Link to={store}>{p.store.name}</Link>
                   <BadgeList store={p.store} />
-                </div>
+                </span>
+                <small>{t(`Member since ${date(seller.since, { month: 'short', year: 'numeric' })}`, `${date(seller.since, { month: 'short', year: 'numeric' })} से सदस्य`, `${date(seller.since, { month: 'short', year: 'numeric' })}入驻`)}</small>
               </div>
-              <Link to={`/store/${encodeURIComponent(p.store.slug)}`} className="btn btn--ghost btn--sm">
-                {t('All products', 'सभी प्रोडक्ट', '全部商品')}
+              <Link to={store} className="btn btn--ghost btn--sm">
+                {t('View store', 'स्टोर देखें', '查看店铺')} <Icon name="arrowRight" size={16} />
               </Link>
             </div>
           </section>
-        </div>
+        </aside>
       </div>
 
       {/* ------------------------------ Details ------------------------------ */}
-      <div className="pdp__details">
-        {p.highlights.length || p.description ? (
-          <Panel title={t('About this product', 'इस प्रोडक्ट के बारे में', '商品详情')} className="pdesc">
-            {p.highlights.length ? (
-              <ul className="hl">
-                {p.highlights.map((h) => (
-                  <li key={h}>
-                    <Icon name="check" size={15} strokeWidth={2.2} /> {h}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {p.description ? (
-              <>
-                {p.highlights.length ? <h3 className="pdesc__sub">{t('Description', 'विवरण', '商品描述')}</h3> : null}
-                <p className="pdesc__text">{p.description}</p>
-              </>
-            ) : null}
-          </Panel>
-        ) : null}
-        {p.redeem.length ? (
-          <Panel title={t('How to redeem', 'रिडीम कैसे करें', '兑换方法')} className="redeem">
-            <ol>
-              {p.redeem.map((s, i) => (
-                <li key={i}>
-                  <span className="redeem__n">{i + 1}</span>
-                  <p>{s}</p>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-        ) : null}
-        {p.specs.length ? (
-          <Panel title={t('Specifications', 'विशेषताएँ', '规格参数')} className="specs">
-            <dl>
-              {p.specs.map(([k, val]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{val}</dd>
+      <div className="pdp__more" ref={tabs}>
+        <div className="panel ptabs no-scrollbar" role="tablist" aria-label={t('About this product', 'इस प्रोडक्ट के बारे में', '商品详情')} onKeyDown={choiceKeys}>
+          {tabList
+            .filter((x) => !x.hide)
+            .map((x) => (
+              <button key={x.id} type="button" role="tab" id={'tab-' + x.id} aria-selected={tab === x.id} aria-controls="tab-panel" tabIndex={tab === x.id ? 0 : -1} onClick={() => setTab(x.id)}>
+                <Icon name={x.icon} size={19} />
+                {x.name}
+              </button>
+            ))}
+        </div>
+        <section className="panel ppanel" id="tab-panel" role="tabpanel" aria-labelledby={'tab-' + tab} key={tab}>
+          {tab === 'about' ? (
+            <>
+              {p.highlights.length ? (
+                <ul className="hl">
+                  {p.highlights.map((h) => (
+                    <li key={h}>
+                      <Icon name="check" size={16} strokeWidth={2.2} /> {h}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {p.description ? <p className="pdesc__text">{p.description}</p> : null}
+              {!p.highlights.length && !p.description ? <p className="muted">{t('The seller hasn’t written anything yet.', 'विक्रेता ने अभी कुछ नहीं लिखा है।', '卖家还没有填写介绍。')}</p> : null}
+            </>
+          ) : tab === 'details' ? (
+            <div className="pdp__details">
+              {specs.length ? (
+                <div className="specs">
+                  <h2 className="ppanel__title">{t('Specifications', 'विशेषताएँ', '规格参数')}</h2>
+                  <dl>
+                    {specs.map(([k, val], i) => (
+                      <div key={i}>
+                        <dt>{k}</dt>
+                        <dd>{val}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
-              ))}
-            </dl>
-          </Panel>
-        ) : null}
-        <Panel title={t('Ratings & reviews', 'रेटिंग और समीक्षाएँ', '评分与评价')} className="reviews" id="reviews">
-          <div className="reviews__grid">
-            <div className="reviews__summary">
-              {p.ratingCount ? (
-                <>
-                  <div className="reviews__avg">
-                    <b>{p.rating.toFixed(1)}</b>
-                    <Icon name="star" size={22} />
-                  </div>
-                  <p>{reviewCount}</p>
-                  <ul className="hist">
-                    {breakdown.map((c, i) => {
-                      const stars = 5 - i
-                      return (
-                        <li key={stars}>
-                          <span className="hist__k">
-                            {stars}
-                            <Icon name="star" size={10} />
-                          </span>
-                          <span className="hist__bar">
-                            <span className={`hist__fill hist__fill--${stars}`} style={{ width: `${(c / maxBar) * 100}%` }} />
-                          </span>
-                          <span className="hist__n tnum">{compact(c)}</span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </>
-              ) : (
-                <p>{t('No reviews yet. Only buyers whose order was delivered can review.', 'अभी कोई समीक्षा नहीं है। डिलीवरी के बाद ही खरीदार समीक्षा दे सकते हैं।', '暂无评价。仅限已收货的买家发表评价。')}</p>
-              )}
-              {review.canReview ? (
-                <ReviewForm slug={p.slug} mine={review.mine} onSaved={reload} />
-              ) : !me?.user ? (
-                <p>
-                  <Link to={`/login?next=${encodeURIComponent(location.pathname)}`}>{t('Sign in', 'साइन इन करें', '登录')}</Link>
-                  {t(' to review something you bought.', ' और अपनी खरीदारी की समीक्षा करें।', '后即可评价您购买的商品。')}
-                </p>
+              ) : null}
+              {p.redeem.length ? (
+                <div className="redeem">
+                  <h2 className="ppanel__title">{t('How to redeem', 'रिडीम कैसे करें', '兑换方法')}</h2>
+                  <ol>
+                    {p.redeem.map((s, i) => (
+                      <li key={i}>
+                        <span className="redeem__n">{i + 1}</span>
+                        <p>{s}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               ) : null}
             </div>
-            <div className="reviews__list">
-              {reviews.map((r) => (
-                <ReviewCard key={r.id} r={r} />
-              ))}
+          ) : tab === 'faq' ? (
+            <Questions p={p} more={later} />
+          ) : (
+            <div className="reviews__grid">
+              <div className="reviews__summary">
+                {p.ratingCount ? (
+                  <>
+                    <div className="reviews__avg">
+                      <b>{p.rating.toFixed(1)}</b>
+                      <Icon name="star" size={22} />
+                    </div>
+                    <p>{reviewCount}</p>
+                    <ul className="hist">
+                      {breakdown.map((c, i) => {
+                        const stars = 5 - i
+                        return (
+                          <li key={stars}>
+                            <span className="hist__k">
+                              {stars}
+                              <Icon name="star" size={10} />
+                            </span>
+                            <span className="hist__bar">
+                              <span className={`hist__fill hist__fill--${stars}`} style={{ width: `${(c / maxBar) * 100}%` }} />
+                            </span>
+                            <span className="hist__n tnum">{compact(c)}</span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </>
+                ) : (
+                  <p>{t('No reviews yet. Only buyers whose order was delivered can review.', 'अभी कोई समीक्षा नहीं है। डिलीवरी के बाद ही खरीदार समीक्षा दे सकते हैं।', '暂无评价。仅限已收货的买家发表评价。')}</p>
+                )}
+                {review.canReview ? (
+                  <ReviewForm slug={p.slug} mine={review.mine} onSaved={reload} />
+                ) : !me?.user ? (
+                  <p>
+                    <Link to={`/login?next=${encodeURIComponent(location.pathname)}`}>{t('Sign in', 'साइन इन करें', '登录')}</Link>
+                    {t(' to review something you bought.', ' और अपनी खरीदारी की समीक्षा करें।', '后即可评价您购买的商品。')}
+                  </p>
+                ) : null}
+              </div>
+              <div className="reviews__list">
+                {reviews.map((r) => (
+                  <ReviewCard key={r.id} r={r} />
+                ))}
+              </div>
             </div>
-          </div>
-        </Panel>
+          )}
+        </section>
       </div>
 
       {related.length ? (
@@ -464,15 +573,7 @@ function ProductView({ data, reload }: { data: ProductDetail; reload: () => void
         </Rail>
       ) : null}
 
-      <div className="pdp__bar">
-        <div className="pdp__bar-price">
-          <b key={qty} className="tnum">{money(v.price * qty)}</b>
-          {off > 0 ? <span>{discount(off)}</span> : null}
-        </div>
-        <button type="button" className="btn btn--primary" onClick={buy} disabled={Boolean(buyLabel)}>
-          {buyLabel ?? buyNow}
-        </button>
-      </div>
+      <div className="pdp__bar">{buyButtons(true)}</div>
     </main>
   )
 }

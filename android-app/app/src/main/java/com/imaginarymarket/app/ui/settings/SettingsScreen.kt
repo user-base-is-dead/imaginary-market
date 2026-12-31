@@ -1,5 +1,10 @@
 package com.imaginarymarket.app.ui.settings
 
+import com.imaginarymarket.app.ui.theme.PickDot
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -326,24 +331,15 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                         .padding(horizontal = 16.dp),
                 ) {
                     Text(item.label, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                    val chosen = Appearance.theme == item
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, if (chosen) Chroma else MutedIcon, CircleShape),
-                    ) {
-                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, CircleShape))
-                    }
+                    PickMark(Appearance.theme == item)
                 }
             }
         }
         Titled("Theme") {
             StyleChoice.entries.forEachIndexed { index, item ->
-                val lightBg = if (item == StyleChoice.Slate) Color(0xFFF1F3F7) else Color(0xFFF6F4F0)
-                val darkBg = if (item == StyleChoice.Slate) Color(0xFF0C0D11) else Color(0xFF1E1D1B)
-                val accentBg = if (item == StyleChoice.Slate) Color(0xFFF04E16) else Color(0xFFBF5021)
+                val lightBg = if (item == StyleChoice.Slate) Color(0xFFF1F3F7) else Color(0xFFE4EAF8)
+                val darkBg = if (item == StyleChoice.Slate) Color(0xFF0C0D11) else Color(0xFF0B0F1A)
+                val accentBg = if (item == StyleChoice.Slate) Color(0xFFF04E16) else Color(0xFFA8713B)
                 val swatchShape = RoundedCornerShape(8.dp)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -367,19 +363,19 @@ private fun AppearanceSettings(onBack: () -> Unit) {
                         Text(item.label, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                         Text(item.hint, color = InkMuted, fontSize = 12.sp)
                     }
-                    val chosen = Appearance.style == item
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, if (chosen) Chroma else MutedIcon, CircleShape),
-                    ) {
-                        if (chosen) Box(Modifier.size(10.dp).background(Chroma, CircleShape))
-                    }
+                    PickMark(Appearance.style == item)
                 }
             }
         }
+    }
+}
+
+/** The circle of an option. The dot grows softly into it. */
+@Composable
+private fun PickMark(chosen: Boolean) {
+    val mix by animateFloatAsState(if (chosen) 1f else 0f, tween(220), label = "pick")
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(20.dp).border(1.5.dp, lerp(MutedIcon, PickDot, mix), CircleShape)) {
+        Box(Modifier.size(10.dp).graphicsLayer { scaleX = mix; scaleY = mix }.background(PickDot, CircleShape))
     }
 }
 

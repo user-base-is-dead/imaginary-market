@@ -49,6 +49,7 @@
     text-align: left;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: border-color 220ms var(--ease-out), background-color 220ms var(--ease-out);
 }
 
 .option:hover {
@@ -62,38 +63,38 @@
 
 .active,
 .active:hover {
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
+    border-color: color-mix(in srgb, var(--text) 34%, transparent);
+    background-color: color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 .lightTone {
-    --p-canvas: #F6F4F0;
+    --p-canvas: #E4EAF8;
     --p-panel: #FFFFFF;
-    --p-line: #E6E0D6;
-    --p-text: #1F1D1A;
+    --p-line: #D9E0F0;
+    --p-text: #0E1322;
 }
 
 .darkTone {
-    --p-canvas: #1E1D1B;
-    --p-panel: #282725;
-    --p-line: #45443F;
-    --p-text: #F7F7F7;
+    --p-canvas: #0B0F1A;
+    --p-panel: #161C2B;
+    --p-line: #35405A;
+    --p-text: #F3F6FD;
 }
 
 .warmLight {
-    --p-canvas: #F6F4F0;
+    --p-canvas: #E4EAF8;
     --p-panel: #FFFFFF;
-    --p-line: #E6E0D6;
-    --p-text: #1F1D1A;
-    --p-accent: #BF5021;
+    --p-line: #D9E0F0;
+    --p-text: #0E1322;
+    --p-accent: #0D111D;
 }
 
 .warmDark {
-    --p-canvas: #1E1D1B;
-    --p-panel: #282725;
-    --p-line: #45443F;
-    --p-text: #F7F7F7;
-    --p-accent: #D9622B;
+    --p-canvas: #0B0F1A;
+    --p-panel: #161C2B;
+    --p-line: #35405A;
+    --p-text: #F3F6FD;
+    --p-accent: #A8713B;
 }
 
 :global([data-style="slate"]) .lightTone,

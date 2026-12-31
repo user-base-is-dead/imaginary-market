@@ -167,7 +167,10 @@ export const products = pgTable(
     highlights: jsonb('highlights').$type<string[]>().notNull().default([]),
     redeem: jsonb('redeem').$type<string[]>().notNull().default([]),
     specs: jsonb('specs').$type<[string, string][]>().notNull().default([]),
+    /** the first photo, shown in every list */
     image: text('image'),
+    /** the ones after it, on the product's own page */
+    images: jsonb('images').$type<string[]>().notNull().default([]),
     status: text('status').$type<ProductStatus>().notNull().default('draft'),
     reviewState: text('review_state').$type<'new' | 'pending' | 'approved' | 'changes'>().notNull().default('new'),
     reviewVersion: integer('review_version').notNull().default(0),

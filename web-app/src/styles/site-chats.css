@@ -1,0 +1,52 @@
+/*
+ * Chats and Wallet in the site's own colours, over the light waves. The Android app's wallet uses this too: there the
+ * page itself carries the class .capp. The same values are in Theme.kt.
+ */
+html:not([data-style='slate']) .capp,
+html.capp:not([data-style='slate']) {
+  --canvas: #e4eaf8;
+  --surface-base: #eef2fb;
+  --surface-strong: #dfe5f3;
+  --switch-off: #bcc5d9;
+  --stage: #e6ecf9;
+  --doodle-ink: #d6def1;
+  --bubble-shadow: 0 1px 2px rgba(28, 44, 96, 0.08);
+  --border: #d9e0f0;
+  --border-strong: #c0cae0;
+  --text: #0e1322;
+  --text-muted: #545d74;
+  --icon: #545d74;
+  --input-icon: #353d52;
+  --muted-icon: #828ca3;
+  --muted-badge: #ccd5e8;
+  --bubble-other-text: #0e1322;
+  --bubble-other-muted: #545d74;
+  --bubble-ring: rgba(28, 44, 96, 0.12);
+  --bubble-mine-base: #d3dcf3;
+  --bubble-mine-text: #0e1322;
+}
+html[data-theme='dark']:not([data-style='slate']) .capp,
+html.capp[data-theme='dark']:not([data-style='slate']) {
+  --canvas: #0b0f1a;
+  --panel-base: #161c2b;
+  --surface-base: #1d2436;
+  --surface-strong: #2a3349;
+  --switch-off: #4a556f;
+  --stage: #0f1422;
+  --doodle-ink: #1a2133;
+  --bubble-shadow: none;
+  --border: rgba(200, 216, 255, 0.12);
+  --border-strong: rgba(200, 216, 255, 0.22);
+  --text: #f3f6fd;
+  --text-muted: #9aa4ba;
+  --icon: #9aa4ba;
+  --input-icon: #c6cee0;
+  --muted-icon: #74809a;
+  --muted-badge: #35405a;
+  --bubble-other: #1d2436;
+  --bubble-other-text: #f3f6fd;
+  --bubble-other-muted: #9aa4ba;
+  --bubble-ring: rgba(200, 216, 255, 0.12);
+  --bubble-mine-base: #2c3a5c;
+  --bubble-mine-text: #ffffff;
+}

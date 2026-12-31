@@ -204,6 +204,7 @@
     { "idx": 31, "version": "7", "when": 1798720000000, "tag": "0031_region_is_optional", "breakpoints": true },
     { "idx": 32, "version": "7", "when": 1798740000000, "tag": "0032_approval_tickets", "breakpoints": true },
     { "idx": 33, "version": "7", "when": 1798760000000, "tag": "0033_no_cart", "breakpoints": true },
-    { "idx": 34, "version": "7", "when": 1798780000000, "tag": "0034_tickets_on_demand", "breakpoints": true }
+    { "idx": 34, "version": "7", "when": 1798780000000, "tag": "0034_tickets_on_demand", "breakpoints": true },
+    { "idx": 35, "version": "7", "when": 1798800000000, "tag": "0035_more_photos", "breakpoints": true }
   ]
 }

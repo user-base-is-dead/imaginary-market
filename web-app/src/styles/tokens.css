@@ -1,30 +1,30 @@
 /* ------------------------------------------------------------------
    imaginary — design tokens
-   Warm linen & charcoal palette, crisp optical glass chrome, glossy lacquer actions.
+   Clear glass over still light waves, black buttons with an amber glint.
    ------------------------------------------------------------------ */
 :root {
-  /* Warm, soft neutrals: paper and charcoal, no cold blue cast */
-  --bg: #f6f4f0;
-  --bg-deep: #ece8e1;
+  /* Cool, clear neutrals over the light waves (vite.waves.js) */
+  --bg: #e4eaf8;
+  --bg-deep: #d5def3;
   --surface: #ffffff;
-  --surface-2: #fcfbf8;
-  --surface-3: #f4f1ec;
-  --surface-4: #ebe7e0;
-  --ink-1: #1f1d1a;
-  --ink-2: #48443d;
-  --ink-3: #6e695f;
-  --ink-4: #9c968b;
-  --line: #ebe6de;
-  --line-2: #dcd6cc;
-  --line-strong: #aaa398;
+  --surface-2: #f7f9fe;
+  --surface-3: #ecf0fa;
+  --surface-4: #dfe5f3;
+  --ink-1: #0e1322;
+  --ink-2: #353d52;
+  --ink-3: #545d74;
+  --ink-4: #828ca3;
+  --line: rgba(24, 38, 82, 0.09);
+  --line-2: rgba(24, 38, 82, 0.14);
+  --line-strong: rgba(24, 38, 82, 0.28);
 
-  /* Header / warm charcoal dark surfaces */
-  --night: #1a1815;
-  --night-2: #23211d;
-  --night-3: #33302a;
-  --night-line: rgba(255, 255, 255, 0.08);
-  --night-ink: #faf8f4;
-  --night-ink-2: #c9c3b8;
+  /* The black of buttons and dark surfaces */
+  --night: #0b0f1a;
+  --night-2: #141a29;
+  --night-3: #222a3d;
+  --night-line: rgba(255, 255, 255, 0.1);
+  --night-ink: #f6f8fd;
+  --night-ink-2: #b9c2d6;
 
   /* Accent: warm terracotta ember */
   --ember-50: #fdf5ef;
@@ -33,15 +33,24 @@
   --ember-500: #d9622b;
   --ember-600: #bf5021;
   --ember-700: #a3431b;
-  --focus: #1f1d1a;
+  --focus: #0e1322;
 
   /* Glossy lacquer finishes. The glass itself is in ambient.css */
   --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
-  --gloss-btn-primary: linear-gradient(180deg, #df6a33 0%, #bf5021 100%);
-  --gloss-btn-primary-hover: linear-gradient(180deg, #e77740 0%, #cc5624 100%);
-  --gloss-btn-ink: linear-gradient(180deg, #33302a 0%, #1a1815 100%);
-  --gloss-btn-ink-hover: linear-gradient(180deg, #3d3932 0%, #23211d 100%);
-  --gloss-btn-ghost: linear-gradient(180deg, #ffffff 0%, #f6f4f0 100%);
+  --gloss-btn-primary: linear-gradient(180deg, #2a3145 0%, #0d111d 62%, #080b14 100%);
+  --gloss-btn-primary-hover: linear-gradient(180deg, #363f57 0%, #161c2c 62%, #0d111d 100%);
+  --gloss-btn-ink: linear-gradient(180deg, #2a3145 0%, #0d111d 62%, #080b14 100%);
+  --gloss-btn-ink-hover: linear-gradient(180deg, #363f57 0%, #161c2c 62%, #0d111d 100%);
+  --gloss-btn-ghost: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 249, 255, 0.66) 100%);
+  /* counters and discount tags keep the brand's orange */
+  --gloss-tag: linear-gradient(180deg, #df6a33 0%, #bf5021 100%);
+  --btn-edge: #05070d;
+  /* what is chosen in a list of links, and the dot of a chosen option */
+  --pick: rgba(28, 44, 96, 0.075);
+  --pick-dot: #1b2233;
+  --btn-shine: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  /* the amber light at the end of the big button */
+  --glint: radial-gradient(5.5rem 160% at 101% 60%, rgba(240, 160, 72, 0.85) 0%, rgba(190, 112, 44, 0.42) 42%, transparent 100%);
   --gloss-lip: 0 0 0 transparent;
   --gloss-lip-soft: 0 0 0 transparent;
 
@@ -109,7 +118,7 @@
   --catnav-h: 48px;
 }
 
-/* Dark: original warm charcoals matched across Chats, Wallet and Android */
+/* Dark: the same glass at night, buttons in bronze */
 :root[data-theme='dark'] {
   color-scheme: dark;
   --verified: #3d9df5;
@@ -117,50 +126,54 @@
   --badge-official: #d9703f;
   --badge-premium: #d8a649;
   --badge-best: #d9708d;
-  --bg: #1e1d1b;
-  --bg-deep: #171614;
-  --surface: #282725;
-  --surface-2: #2d2c2a;
-  --surface-3: #3a3936;
-  --surface-4: #474642;
-  --ink-1: #f7f6f3;
-  --ink-2: #c9c6bf;
-  --ink-3: #aba79f;
-  --ink-4: #8d8a83;
-  --line: #3b3a37;
-  --line-2: #4c4a46;
-  --line-strong: #76736c;
-  --night: #151412;
-  --night-2: #1f1d1a;
-  --night-3: #2d2c2a;
-  --ember-50: #3a2b23;
-  --ember-100: #4d3527;
+  --bg: #0b0f1a;
+  --bg-deep: #070a12;
+  --surface: #161c2b;
+  --surface-2: #1b2233;
+  --surface-3: #232b3e;
+  --surface-4: #2f394f;
+  --ink-1: #f3f6fd;
+  --ink-2: #c6cee0;
+  --ink-3: #9aa4ba;
+  --ink-4: #74809a;
+  --line: rgba(200, 216, 255, 0.09);
+  --line-2: rgba(200, 216, 255, 0.15);
+  --line-strong: rgba(200, 216, 255, 0.3);
+  --night: #070a12;
+  --night-2: #121827;
+  --night-3: #1b2233;
+  --ember-50: rgba(224, 122, 62, 0.16);
+  --ember-100: rgba(224, 122, 62, 0.26);
   --ember-300: #a8633f;
   --ember-ink: #f0966a;
-  --focus: #f7f6f3;
+  --focus: #f3f6fd;
   --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
-  --gloss-btn-primary: linear-gradient(180deg, #df6a33 0%, #bf5021 100%);
-  --gloss-btn-primary-hover: linear-gradient(180deg, #e77740 0%, #cc5624 100%);
-  --gloss-btn-ink: linear-gradient(180deg, #faf8f4 0%, #e4dfd5 100%);
-  --gloss-btn-ink-hover: linear-gradient(180deg, #ffffff 0%, #f1ede4 100%);
-  --gloss-btn-ghost: linear-gradient(180deg, #3a3936 0%, #2d2c2a 100%);
+  --gloss-btn-primary: linear-gradient(180deg, #a8713b 0%, #75481f 60%, #623a17 100%);
+  --gloss-btn-primary-hover: linear-gradient(180deg, #ba8047 0%, #865427 60%, #70441d 100%);
+  --gloss-btn-ink: linear-gradient(180deg, #f8faff 0%, #d9e0ef 100%);
+  --gloss-btn-ink-hover: linear-gradient(180deg, #ffffff 0%, #e8edf8 100%);
+  --gloss-btn-ghost: linear-gradient(180deg, rgba(214, 226, 255, 0.13) 0%, rgba(214, 226, 255, 0.06) 100%);
   --gloss-lip: 0 0 0 transparent;
   --gloss-lip-soft: 0 0 0 transparent;
-  --green-50: #26382d;
+  --green-50: rgba(58, 160, 100, 0.18);
   --green-500: #3a8659;
   --green-600: #7fd3a2;
-  --amber-50: #3d3322;
+  --amber-50: rgba(233, 176, 84, 0.16);
   --amber-500: #e9bf6b;
-  --red-50: #42292a;
-  --red-line: #6d413c;
+  --red-50: rgba(240, 112, 96, 0.16);
+  --red-line: rgba(240, 144, 127, 0.36);
   --red-500: #f0907f;
   --red-600: #f7b0a3;
-  --ink-hover: #dedbd3;
-  --on-ink: #1f1d1a;
-  --on-signal: #1f1d1a;
+  --ink-hover: #dbe2f1;
+  --on-ink: #0e1322;
+  --on-signal: #0e1322;
   --shadow-1: var(--float-1);
   --shadow-2: var(--float-2);
   --shadow-3: var(--float-3);
+  --btn-edge: rgba(236, 190, 132, 0.5);
+  --pick: rgba(206, 220, 255, 0.09);
+  --pick-dot: #d39a5e;
+  --glint: radial-gradient(5.5rem 160% at 101% 60%, rgba(255, 196, 116, 0.6) 0%, rgba(214, 140, 66, 0.3) 42%, transparent 100%);
 }
 
 /* Studio Slate palette: crisp porcelain light & smoked obsidian dark */
@@ -192,8 +205,6 @@
   --ember-700: #b32d03;
   --focus: #101218;
   --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
-  --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
-  --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
   --gloss-btn-ink: linear-gradient(180deg, #272b36 0%, #101218 100%);
   --gloss-btn-ink-hover: linear-gradient(180deg, #323745 0%, #181c26 100%);
   --gloss-btn-ghost: linear-gradient(180deg, #ffffff 0%, #f4f6fa 100%);
@@ -240,8 +251,6 @@
   --ember-ink: #ff8559;
   --focus: #f5f6f9;
   --gloss-panel: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
-  --gloss-btn-primary: linear-gradient(180deg, #f65b24 0%, #d43907 100%);
-  --gloss-btn-primary-hover: linear-gradient(180deg, #fc6934 0%, #df410d 100%);
   --gloss-btn-ink: linear-gradient(180deg, #ffffff 0%, #e4e7ef 100%);
   --gloss-btn-ink-hover: linear-gradient(180deg, #ffffff 0%, #f1f3f8 100%);
   --gloss-btn-ghost: linear-gradient(180deg, #232734 0%, #1b1e28 100%);

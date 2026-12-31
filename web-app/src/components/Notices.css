@@ -114,7 +114,7 @@
 .notice-tabs b {
   border-radius: var(--r-xs);
   min-width: 18px;
-  background: var(--gloss-btn-primary);
+  background: var(--gloss-tag);
   color: white;
   font-size: 11px;
   padding: 1px 4px;

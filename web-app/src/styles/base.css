@@ -69,7 +69,6 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--bg);
   color: var(--ink-1);
   font-family: var(--font-ui);
   font-size: var(--fs-14);
@@ -209,7 +208,7 @@ a:where(:not(.capp *)) {
 
 .panel {
   background: var(--gloss-panel);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--glass-edge);
   border-radius: var(--r-lg);
   box-shadow: var(--glass-shine), var(--shadow-1);
   transition:
@@ -232,7 +231,7 @@ dialog[open] {
   align-self: center;
   padding: 1px 8px;
   border-radius: var(--r-xs);
-  background: var(--gloss-btn-primary);
+  background: var(--gloss-tag);
   border: 1px solid rgba(163, 67, 27, 0.45);
   box-shadow: var(--gloss-lip), 0 1px 2px rgba(163, 67, 27, 0.2);
   color: #fff;
@@ -312,13 +311,13 @@ dialog[open] {
 }
 .btn--primary {
   background: var(--gloss-btn-primary);
-  border: 1px solid var(--ember-700);
-  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.14), 0 6px 16px -6px rgba(163, 67, 27, 0.42);
+  border: 1px solid var(--btn-edge);
+  box-shadow: var(--btn-shine), 0 1px 2px rgba(12, 18, 36, 0.16), 0 8px 20px -8px rgba(12, 18, 36, 0.5);
   color: #fff;
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--gloss-btn-primary-hover);
-  box-shadow: 0 2px 4px rgba(40, 32, 20, 0.18), 0 10px 22px -6px rgba(163, 67, 27, 0.5);
+  box-shadow: var(--btn-shine), 0 2px 4px rgba(12, 18, 36, 0.18), 0 12px 26px -8px rgba(12, 18, 36, 0.6);
 }
 .btn--primary:active:not(:disabled) {
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.24);
@@ -337,7 +336,7 @@ dialog[open] {
   background: var(--gloss-btn-ghost);
   color: var(--ink-1);
   border: 1px solid var(--line-2);
-  box-shadow: var(--gloss-lip-soft), 0 1px 2px rgba(16, 18, 24, 0.04);
+  box-shadow: var(--glass-shine), 0 4px 12px -6px rgba(28, 44, 96, 0.2);
 }
 .btn--ghost:hover:not(:disabled) {
   border-color: var(--line-strong);

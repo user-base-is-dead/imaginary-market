@@ -17,6 +17,7 @@ export type Listing = {
   region: string
   platform: string | null
   image: string
+  images: string[]
   store: string
   slug: string
   username: string
@@ -104,6 +105,15 @@ export function ApprovalItem({ item }: { item: Item }) {
           </small>
         </div>
       </div>
+      {p.images.length > 0 && (
+        <div className="review-more">
+          {p.images.map((url) => (
+            <a key={url} className="review-pic" href={url} target="_blank" rel="noreferrer" aria-label="Open photo">
+              <Photo sources={smallFirst(url)} width={48} height={48} />
+            </a>
+          ))}
+        </div>
+      )}
       <p>{p.description || 'No description.'}</p>
       {!!p.options?.length && (
         <table className="review-options">

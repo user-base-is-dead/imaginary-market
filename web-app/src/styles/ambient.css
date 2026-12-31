@@ -2,7 +2,7 @@
    Light and glass, shared by the site and the packaged Android wallet.
 
    Three layers, from back to front:
-     1. ambient   still, soft light on the page itself
+     1. ambient   still, soft light on the page itself (vite.waves.js)
      2. panel     cards and panes: see-through, no blur (nothing but light is behind them)
      3. floating  bars, menus and windows: blurred, because content moves behind them.
                   Windows over a darkened page are nearly solid, or the dark would grey them.
@@ -10,46 +10,37 @@
    Spacing follows an 8px grid with 4px half steps: 4 8 12 16 20 24 32 40 48 64.
    ------------------------------------------------------------------ */
 :root {
-  --glass-bar: rgba(251, 248, 243, 0.72);
-  --glass-pop: rgba(255, 253, 250, 0.84);
-  --glass-window: rgba(255, 253, 250, 0.95);
-  --light-a: rgba(226, 112, 58, 0.2);
-  --light-b: rgba(238, 182, 96, 0.22);
-  --light-c: rgba(126, 152, 190, 0.18);
-  --glass-1: rgba(255, 255, 255, 0.7);
-  --glass-2: rgba(255, 255, 255, 0.52);
+  --glass-bar: rgba(232, 238, 252, 0.6);
+  --glass-pop: rgba(248, 250, 255, 0.86);
+  --glass-window: rgba(250, 252, 255, 0.96);
+  --glass-1: rgba(255, 255, 255, 0.66);
+  --glass-2: rgba(255, 255, 255, 0.36);
   --glass-card: linear-gradient(180deg, var(--glass-1), var(--glass-2));
-  --glass-edge: rgba(74, 58, 36, 0.12);
-  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.28);
   --blur-bar: saturate(1.6) blur(20px);
   --blur-pop: saturate(1.6) blur(28px);
-  --float-1: 0 1px 2px rgba(56, 40, 18, 0.05), 0 8px 24px -12px rgba(56, 40, 18, 0.16);
-  --float-2: 0 2px 4px rgba(56, 40, 18, 0.05), 0 16px 40px -16px rgba(56, 40, 18, 0.24);
-  --float-3: 0 8px 16px -8px rgba(56, 40, 18, 0.12), 0 32px 64px -24px rgba(56, 40, 18, 0.34);
+  --float-1: 0 1px 2px rgba(28, 44, 96, 0.05), 0 10px 28px -14px rgba(28, 44, 96, 0.24);
+  --float-2: 0 2px 4px rgba(28, 44, 96, 0.05), 0 18px 44px -18px rgba(28, 44, 96, 0.32);
+  --float-3: 0 8px 16px -8px rgba(28, 44, 96, 0.14), 0 32px 64px -24px rgba(28, 44, 96, 0.4);
 }
 :root[data-style='slate'] {
   --glass-bar: rgba(246, 248, 253, 0.72);
   --glass-pop: rgba(255, 255, 255, 0.84);
   --glass-window: rgba(255, 255, 255, 0.95);
-  --light-a: rgba(240, 98, 44, 0.13);
-  --light-b: rgba(92, 128, 246, 0.16);
-  --light-c: rgba(142, 104, 226, 0.12);
   --glass-edge: rgba(16, 18, 24, 0.1);
   --float-1: 0 1px 2px rgba(16, 22, 44, 0.05), 0 8px 24px -12px rgba(16, 22, 44, 0.16);
   --float-2: 0 2px 4px rgba(16, 22, 44, 0.05), 0 16px 40px -16px rgba(16, 22, 44, 0.24);
   --float-3: 0 8px 16px -8px rgba(16, 22, 44, 0.12), 0 32px 64px -24px rgba(16, 22, 44, 0.34);
 }
 :root[data-theme='dark'] {
-  --glass-bar: rgba(34, 32, 29, 0.7);
-  --glass-pop: rgba(48, 46, 43, 0.84);
-  --glass-window: rgba(48, 46, 43, 0.95);
-  --light-a: rgba(217, 98, 43, 0.2);
-  --light-b: rgba(214, 154, 74, 0.12);
-  --light-c: rgba(108, 128, 164, 0.13);
-  --glass-1: rgba(255, 250, 242, 0.075);
-  --glass-2: rgba(255, 250, 242, 0.04);
-  --glass-edge: rgba(255, 250, 242, 0.1);
-  --glass-shine: inset 0 1px 0 rgba(255, 250, 242, 0.07);
+  --glass-bar: rgba(14, 19, 32, 0.66);
+  --glass-pop: rgba(26, 33, 50, 0.88);
+  --glass-window: rgba(26, 33, 50, 0.96);
+  --glass-1: rgba(206, 220, 255, 0.11);
+  --glass-2: rgba(206, 220, 255, 0.05);
+  --glass-edge: rgba(206, 220, 255, 0.16);
+  --glass-shine: inset 0 1px 0 rgba(214, 226, 255, 0.14);
   --float-1: 0 1px 2px rgba(0, 0, 0, 0.24), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
   --float-2: 0 2px 4px rgba(0, 0, 0, 0.24), 0 16px 40px -16px rgba(0, 0, 0, 0.65);
   --float-3: 0 8px 16px -8px rgba(0, 0, 0, 0.4), 0 32px 64px -24px rgba(0, 0, 0, 0.8);
@@ -58,35 +49,8 @@
   --glass-bar: rgba(14, 16, 22, 0.7);
   --glass-pop: rgba(26, 29, 39, 0.84);
   --glass-window: rgba(26, 29, 39, 0.95);
-  --light-a: rgba(240, 88, 32, 0.17);
-  --light-b: rgba(70, 104, 232, 0.2);
-  --light-c: rgba(124, 82, 214, 0.14);
   --glass-1: rgba(214, 224, 255, 0.075);
   --glass-2: rgba(214, 224, 255, 0.04);
   --glass-edge: rgba(214, 224, 255, 0.11);
   --glass-shine: inset 0 1px 0 rgba(214, 224, 255, 0.08);
-}
-
-/* The light itself: still, behind everything, never in the way of a tap. */
-html::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(min(56rem, 150vw) 40rem at 4% -8%, var(--light-a), transparent 72%),
-    radial-gradient(min(52rem, 120vw) 44rem at 104% 16%, var(--light-b), transparent 72%),
-    radial-gradient(min(60rem, 160vw) 44rem at 58% 112%, var(--light-c), transparent 72%);
-  pointer-events: none;
-}
-/* On a phone the same light covers the whole width, so there is less of it. */
-@media (max-width: 760px) {
-  html::before {
-    opacity: 0.72;
-  }
-}
-@media (forced-colors: active), print {
-  html::before {
-    display: none;
-  }
 }

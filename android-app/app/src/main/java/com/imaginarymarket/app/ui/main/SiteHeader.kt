@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
@@ -67,7 +68,9 @@ import com.imaginarymarket.app.ui.theme.Online
 import com.imaginarymarket.app.ui.theme.Panel
 import com.imaginarymarket.app.ui.theme.SoftShadow
 import com.imaginarymarket.app.ui.theme.SwitchBox
-import com.imaginarymarket.app.ui.theme.SwitchOn
+import com.imaginarymarket.app.ui.theme.PressBottom
+import com.imaginarymarket.app.ui.theme.PressEdge
+import com.imaginarymarket.app.ui.theme.PressTop
 import com.imaginarymarket.app.ui.theme.TitleWeight
 import com.imaginarymarket.app.ui.theme.pageDp
 import com.imaginarymarket.app.ui.theme.pressClickable
@@ -142,8 +145,8 @@ private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () 
     val lift = if (chosen) {
         Modifier
             .dropShadow(shape, Shadow(radius = 3.dp, color = SoftShadow, offset = DpOffset(0.dp, 1.dp)))
-            .background(SwitchOn, shape)
-            .border(1.dp, BubbleBorder, shape)
+            .background(Brush.verticalGradient(listOf(PressTop, PressBottom)), shape)
+            .border(1.dp, PressEdge, shape)
     } else {
         Modifier
     }
@@ -159,7 +162,7 @@ private fun SwitchItem(label: String, chosen: Boolean, unread: Int, onClick: () 
             },
     ) {
         Box(Modifier.matchParentSize().then(lift))
-        Text(label, modifier = Modifier.padding(horizontal = if (LocalConfiguration.current.screenWidthDp < NARROW) 6.dp else 8.76.dp), color = if (chosen) Ink else InkSoft, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = TitleWeight, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
+        Text(label, modifier = Modifier.padding(horizontal = if (LocalConfiguration.current.screenWidthDp < NARROW) 6.dp else 8.76.dp), color = if (chosen) Color.White else InkSoft, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = TitleWeight, maxLines = 1, softWrap = false, style = LocalTextStyle.current.merge(HeaderText))
         if (unread > 0) HeaderCount(if (unread > MOST_SHOWN) "$MOST_SHOWN+" else "$unread", Modifier.align(Alignment.TopEnd).offset(7.24.dp, (-7).dp))
     }
 }

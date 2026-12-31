@@ -45,7 +45,7 @@
 }
 
 .main .actionIcon {
-    background: var(--accent);
+    background: var(--press);
     color: var(--on-accent);
 }
 
@@ -90,7 +90,7 @@
     .main,
     .main:hover {
         border-color: transparent;
-        background: var(--accent);
+        background: var(--press);
         color: var(--on-accent);
     }
 }
@@ -141,7 +141,7 @@
 }
 
 .primary {
-    background: var(--accent);
+    background: var(--press);
     color: var(--on-accent);
 }
 

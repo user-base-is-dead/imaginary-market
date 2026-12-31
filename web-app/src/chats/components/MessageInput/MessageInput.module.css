@@ -90,7 +90,7 @@
     flex-shrink: 0;
     border: none;
     border-radius: 50%;
-    background: var(--chroma);
+    background: var(--press);
     color: #ffffff;
     cursor: pointer;
     display: flex;

@@ -45,8 +45,8 @@ function applyTheme(choice, style = getStyleChoice()) {
     const dark = !window.location.pathname.startsWith('/admin') && (choice === 'dark' || (choice === 'system' && systemDark()))
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document.documentElement.dataset.style = styles.includes(style) ? style : DEFAULT_STYLE
-    const darkChrome = document.documentElement.dataset.style === 'slate' ? '#161820' : '#282725'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? darkChrome : '#ffffff')
+    const darkChrome = document.documentElement.dataset.style === 'slate' ? '#161820' : '#0b0f1a'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? darkChrome : '#e2eafb')
     listeners.forEach((listener) => listener())
 }
 

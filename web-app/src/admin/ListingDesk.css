@@ -21,6 +21,11 @@
   height: 100%;
   object-fit: cover;
 }
+.review-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .review-event b {
   font-size: 14px;
   font-weight: 620;

@@ -3,9 +3,8 @@
   flex: none;
   padding: 4px;
   border-radius: var(--r-md);
-  border: 1px solid var(--line);
-  background: var(--surface-3);
-  box-shadow: inset 0 1px 2px rgba(16, 18, 24, 0.06);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-2);
 }
 .mode a {
   position: relative;
@@ -27,11 +26,11 @@
   color: var(--ink-1);
 }
 .mode a[aria-current] {
-  background: var(--gloss-panel);
-  border-color: var(--line-2);
-  color: var(--ink-1);
+  background: var(--gloss-btn-primary);
+  border-color: var(--btn-edge);
+  color: #fff;
   font-weight: 650;
-  box-shadow: var(--gloss-lip-soft), 0 1px 3px rgba(16, 18, 24, 0.1);
+  box-shadow: var(--btn-shine), 0 4px 12px -6px rgba(12, 18, 36, 0.5);
 }
 /* Messages waiting. */
 .count {
@@ -40,7 +39,7 @@
   height: 18px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--gloss-btn-primary);
+  background: var(--gloss-tag);
   border: 1px solid var(--ember-700);
   box-shadow: var(--gloss-lip), 0 1px 3px rgba(0, 0, 0, 0.2);
   color: #fff;
@@ -136,7 +135,7 @@
   padding: 0 16px;
   border-radius: var(--r-md);
   background: var(--gloss-btn-primary);
-  border: 1px solid var(--ember-700);
+  border: 1px solid var(--btn-edge);
   box-shadow: var(--gloss-lip);
   color: #fff;
   font-size: var(--fs-14);

@@ -54,6 +54,9 @@ const applicationInput = storeInput.extend({
   application: z.string().trim().min(20, 'Tell the admins a little more (at least 20 characters)').max(2000),
 })
 
+/** Photos of one product, the first one included. */
+export const MAX_PHOTOS = 8
+
 const productInput = z
   .object({
     title: z.string().trim().min(3, 'Title needs at least 3 characters').max(140),
@@ -72,6 +75,11 @@ const productInput = z
       .max(20)
       .default([]),
     image: z.string().regex(photoUrl, 'Upload the image again').nullable().default(null),
+    /** the photos after the first. A page from before there were several doesn't send any: then they stay as they are. */
+    images: z
+      .array(z.string().regex(photoUrl, 'Upload the image again'))
+      .max(MAX_PHOTOS - 1, `A product can have at most ${MAX_PHOTOS} photos`)
+      .optional(),
     variants: z
       .array(
         z.object({
@@ -89,6 +97,12 @@ const productInput = z
       .max(30),
   })
   .refine((p) => p.variants.every((v) => v.mrp >= v.price), { message: 'MRP can’t be lower than the price', path: ['variants'] })
+  // The first photo is in every list, so it is never the one that is missing, and none is there twice.
+  .transform((p) => {
+    if (!p.images) return p
+    const [image = null, ...images] = [...new Set([p.image, ...p.images].filter((x) => x !== null))]
+    return { ...p, image, images }
+  })
 
 /** "2 hours", as the picker writes it, or nothing. Other words for a time, from an older page, become one; anything else is left out. */
 function readEta(text: string) {
@@ -162,6 +176,7 @@ const fields = (p: ProductInput) => ({
   redeem: p.redeem,
   specs: p.specs,
   image: p.image,
+  ...(p.images && { images: p.images }),
 })
 
 /** Saves the option list: updates the ones sent back, adds new ones, removes or archives the rest. */
@@ -230,9 +245,10 @@ async function saveVariants(tx: Tx, productId: string, input: ProductInput, was:
 }
 
 /** An uploaded photo that never got into an offer is removed after a day, so it may be gone when a form stayed open. */
-async function checkImage(url: string | null) {
-  if (url && !(await stillStored(url))) fail(422, 'Upload the image again')
+async function checkImages(urls: (string | null)[]) {
+  for (const url of urls) if (url && !(await stillStored(url))) fail(422, 'Upload the image again')
 }
+const photosOf = (p: { image: string | null; images?: string[] }) => [p.image, ...(p.images ?? [])]
 
 export const seller = new Hono<AppEnv>()
   /* --------------------------------- Store -------------------------------- */
@@ -310,10 +326,10 @@ export const seller = new Hono<AppEnv>()
     if (store.status === 'suspended') fail(409, 'A suspended store can’t be deleted. You can appeal the suspension first.')
     const { confirm } = await body(c, z.object({ confirm: z.string().trim().max(60) }))
     if (confirm.replace(/^@/, '').toLowerCase() !== store.slug) fail(422, 'Type the store username exactly to delete it')
-    const photos = await db.select({ image: P.image }).from(P).where(eq(P.storeId, store.id))
+    const photos = await db.select({ image: P.image, images: P.images }).from(P).where(eq(P.storeId, store.id))
     const [own] = await db.select({ logo: S.logo, cover: S.cover }).from(S).where(eq(S.id, store.id))
     await db.transaction((tx) => removeStore(tx, store.id))
-    for (const url of [...photos.map((p) => p.image), own.logo, own.cover]) await dropPhoto(url)
+    for (const url of [...photos.flatMap(photosOf), own.logo, own.cover]) await dropPhoto(url)
     return c.json({ ok: true })
   })
 
@@ -352,7 +368,7 @@ export const seller = new Hono<AppEnv>()
     const store = await myStore(c)
     const input = await body(c, productInput)
     if (!(await categoryExists(input.category))) fail(422, 'Pick a category')
-    await checkImage(input.image)
+    await checkImages(photosOf(input))
     const slug = await uniqueSlug(input.title, P)
     const p = await db.transaction(async (tx) => {
       const [row] = await tx
@@ -372,7 +388,8 @@ export const seller = new Hono<AppEnv>()
     const input = await body(c, productInput)
     // A listing may keep a category that was since removed, but can only move into one that exists.
     if (input.category !== p.category && !(await categoryExists(input.category))) fail(422, 'Pick a category')
-    if (input.image !== p.image) await checkImage(input.image)
+    const had = photosOf(p)
+    await checkImages(photosOf(input).filter((url) => !had.includes(url)))
     await db.transaction(async (tx) => {
       const [old] = await tx
         .select()
@@ -394,8 +411,8 @@ export const seller = new Hono<AppEnv>()
         .set({ ...fields(input), reviewVersion: old.reviewVersion + 1, ...(reset ? { status: 'draft' as const, reviewState: 'new' as const } : {}) })
         .where(eq(P.id, p.id))
     })
-    if (p.image !== input.image) await dropPhoto(p.image)
     const [product] = await ownProducts([p.id])
+    for (const url of had) if (!photosOf(product).includes(url)) await dropPhoto(url)
     return c.json({ product })
   })
 
@@ -436,7 +453,7 @@ export const seller = new Hono<AppEnv>()
     const p = await ownProduct(store.id, c.req.param('id'))
     const ticket = await db.transaction(async (tx) => {
       const ticket = await closeTicket(tx, 'listing', p.id, '', 'The seller deleted this listing.')
-      await tx.update(P).set({ retired: true, status: 'draft', reviewState: 'new', image: null }).where(eq(P.id, p.id))
+      await tx.update(P).set({ retired: true, status: 'draft', reviewState: 'new', image: null, images: [] }).where(eq(P.id, p.id))
       const [sold] = await tx.select({ id: OI.id }).from(OI).where(eq(OI.productId, p.id)).limit(1)
       if (!sold) await tx.delete(P).where(eq(P.id, p.id))
       else
@@ -445,7 +462,7 @@ export const seller = new Hono<AppEnv>()
       return ticket
     })
     changed(ticket)
-    await dropPhoto(p.image)
+    for (const url of photosOf(p)) await dropPhoto(url)
     return c.json({ ok: true })
   })
 

@@ -65,12 +65,33 @@
     min-height: 44px;
     font-size: var(--fs-14);
   }
-  .profile__side .menu__row[aria-current='page'] {
-    background: var(--surface-3);
-    font-weight: 650;
-    box-shadow: inset 3px 0 var(--ember-500);
+  /* The open one: a faint rounded veil that fades in, no hard edge. */
+  .profile__side .menu__row {
+    isolation: isolate;
+  }
+  .profile__side .menu__row::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 4px 6px;
+    border-radius: var(--r-md);
+    background: var(--pick);
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+  }
+  .profile__side .menu__row:hover {
+    background: none;
+  }
+  .profile__side .menu__row:hover::before {
+    opacity: 0.55;
+  }
+  .profile__side .menu__row[aria-current='page']::before {
+    opacity: 1;
+  }
+  .profile__side .menu__row svg {
+    transition: color 260ms var(--ease-out);
   }
   .profile__side .menu__row[aria-current='page'] svg:first-child {
-    color: var(--ember-ink);
+    color: var(--ink-1);
   }
 }
