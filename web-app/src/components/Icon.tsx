@@ -426,9 +426,9 @@ export default function Icon({ name, size = 20, title, strokeWidth = 1.7, ...res
       strokeLinejoin="round"
       aria-hidden={title ? undefined : true}
       role={title ? 'img' : undefined}
+      aria-label={title}
       {...rest}
     >
-      {title ? <title>{title}</title> : null}
       {glyphs[name]}
     </svg>
   )

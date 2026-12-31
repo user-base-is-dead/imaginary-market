@@ -16,7 +16,10 @@ import { LocaleProvider } from './state/locale'
 import { StoreProvider } from './state/store'
 
 import { initTheme } from './chats/utils/theme.js'
+import { hoverLabels } from './lib/hoverLabel'
 import { loadCategories, setCategories } from './lib/categories'
+
+hoverLabels()
 
 const root = document.getElementById('root')!
 const catalog = document.getElementById('shop-catalog')

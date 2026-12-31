@@ -52,7 +52,7 @@ function ReceivePage({ symbol, symbols = [], wallet, networks, chosenId, onNetwo
                             <path d="M0 0h21v21H0z" fill="url(#blocked-receive-pattern)" />
                         </svg>
                         <strong className={styles.receiveStamp}>NOT ALLOWED</strong>
-                    </div> : address ? <QRCodeSVG className={styles.receiveQr} value={address} size={208} marginSize={4} level="M" title={`${network.name} wallet address QR code`} /> : <p className={styles.hint}>This wallet still needs an address for this network.</p>}
+                    </div> : address ? <QRCodeSVG className={styles.receiveQr} value={address} size={208} marginSize={4} level="M" role="img" aria-label={`${network.name} wallet address QR code`} /> : <p className={styles.hint}>This wallet still needs an address for this network.</p>}
                     {unlocked ? <span className={styles.fullAddress}>{address}</span> : <span className={styles.crossedAddress} aria-label="Wallet address hidden"><span aria-hidden="true">••••••••••••••••••••••••••••••</span></span>}
                     <span className={styles.hint}>{wrapped ? 'Selected token' : 'Supported tokens'}</span>
                     <div className={styles.tokenNames}>

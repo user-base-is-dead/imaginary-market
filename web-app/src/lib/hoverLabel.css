@@ -1,0 +1,33 @@
+/* The name of a button under the mouse, in the site's own look (lib/hoverLabel.ts). */
+.hover-label {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 200;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 16px));
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(42, 49, 69, 0.97), rgba(13, 17, 29, 0.97));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px -12px rgba(8, 12, 26, 0.6);
+  color: #fff;
+  font: 550 var(--fs-13, 13px) / 1.4 var(--font-ui, system-ui, sans-serif);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.hover-label:not(.is-on) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hover-label.is-on {
+    animation: hover-label 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes hover-label {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.97);
+  }
+}
